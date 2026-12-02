@@ -1,0 +1,107 @@
+"""Verify category integrity, platform precedence and the compiled sing-box rules."""
+from functools import cache
+import ipaddress
+import json
+import re
+import subprocess
+import sys
+from adapter import ReleaseCatalog
+from geo import cidrs
+from sources import DIST, ROOT
+
+db=ReleaseCatalog()
+def load(name):
+    return json.loads((DIST/name).read_text(encoding='utf8'))
+
+rows=load('policy.json')
+choices=load('catalog.json')
+direct_terms=(ROOT/'domains/direct.txt').read_text().splitlines()
+if len({r['id'] for r in rows+choices})!=len(rows+choices):
+    raise ValueError('Duplicate rule ID')
+for r in rows+choices:
+    for item in r['domains']+r['ips']:
+        if item.startswith('geosite:'):
+            n,_,a=item[8:].partition('@')
+            if not db.entries(n).get(a): raise ValueError('Missing GeoSite '+item)
+        elif item.startswith('geoip:') and item[6:] not in db.ip: raise ValueError('Missing GeoIP '+item)
+
+@cache
+def tag_index(spec):
+    n,_,a=spec.partition('@')
+    vals=db.entries(n)[a]
+    return vals,[v for k,v in vals if k==0],[re.compile(v,re.I) for k,v in vals if k==1]
+
+@cache
+def match_tag(spec,host):
+    vals,keywords,patterns=tag_index(spec)
+    parts=host.split('.')
+    if (3,host) in vals or any((2,'.'.join(parts[i:])) in vals for i in range(len(parts))):
+        return True
+    return any(v in host for v in keywords) or any(p.search(host) for p in patterns)
+
+def hit(expr,h):
+    k,v=expr.split(':',1)
+    if k=='geosite': return match_tag(v,h)
+    if k=='domain': return h==v or h.endswith('.'+v)
+    if k=='full': return h==v
+    if k=='regexp': return re.search(v,h,re.I) is not None
+    if k=='keyword': return v in h
+    return False
+
+def choose(host):
+    for r in rows:
+        if any(hit(e,host) for e in r['domains']): return r['id']
+    return 'Default'
+
+@cache
+def base_winner(host):
+    for r in rows:
+        if any(hit(e,host) for e in r['domains']): return r
+    return {'id':'Default','rank':float('inf')}
+
+for option in choices:
+    examples=set()
+    for expr in option['domains']:
+        kind,value=expr.split(':',1)
+        if kind=='geosite':
+            name,_,attr=value.partition('@')
+            examples.update(('www.'+v if k==2 else v) for k,v in db.entries(name)[attr] if k in (2,3))
+        elif kind in ('full','domain'):
+            examples.add(value)
+    if not any(base_winner(h)['rank']>=option['rank'] for h in sorted(examples,key=lambda s:(len(s),s))):
+        raise ValueError('Unreachable platform selector: '+option['id'])
+
+for label,targets in {
+        'PfYoutube':['youtube.com','i.ytimg.com','rr2---sn-a5mekn7e.googlevideo.com'],
+        'PfTiktok':['tik-tokapi.com','www.tiktok.com'],
+        'PfGithub':['avatars.githubusercontent.com'],
+        'PfSteamDownloadCn':['cdn-ali.content.steamchina.com','alibaba.cdn.steampipe.steamcontent.com','st.dl.bscstorage.net'],
+        'PfSteamDownloadWorld':['cache1-lax1.steamcontent.com','steampipe.akamaized.net'],
+        'PfSteam':['store.steampowered.com','steamcommunity.com','login.steampowered.com'],
+        'PfOpenai':['chatgpt.com'],'PfLocalDirect':direct_terms+['www.'+x for x in direct_terms],
+        'Default':['fake'+x for x in direct_terms]+[x+'.example.invalid' for x in direct_terms],
+    }.items():
+    for host in targets:
+        actual=choose(host)
+        if actual!=label: raise ValueError(f'{host}: expected {label}, got {actual}')
+for label,value in [('telegram','149.154.167.51'),('telegram','2001:67c:4e8:f004::a'),('private','10.0.0.1'),('cn','223.5.5.5'),('cn','2400:3200::1')]:
+    if not any(ipaddress.ip_address(value) in net for net in cidrs(db.ip[label])):
+        raise ValueError('GeoIP regression for '+label)
+
+def srs_match(host, name='cn-supplement.srs'):
+    result=subprocess.run([sys.argv[1],'--disable-color','rule-set','match','-f','binary',str(DIST/name),host],text=True,capture_output=True)
+    msg=(result.stdout+result.stderr).lower()
+    if result.returncode==0 and 'match rules.' in msg: return True
+    if result.returncode==0 and not msg.strip(): return False
+    if 'not match' in msg or 'no rule matched' in msg: return False
+    raise ValueError(f'Unexpected sing-box match response: {msg}')
+for name in direct_terms:
+    if not srs_match(name) or not srs_match('www.'+name) or srs_match('fake'+name) or srs_match(name+'.example.invalid'):
+        raise ValueError('SRS suffix semantics changed')
+for name in ('airasia.com','galaxymacau.com','nikke-global.com'):
+    if srs_match(name): raise ValueError('Unverified domestic candidate activated')
+for host in ['bistu.edu.cn','vpn.bistu.edu.cn','chaoxing.com','www.cldisk.com','211.82.96.101']:
+    if not srs_match(host,'education-direct.srs') or not srs_match(host): raise ValueError('Education rules missing')
+for host in ['fakebistu.edu.cn','xuexitong.com.example.invalid']:
+    if srs_match(host,'education-direct.srs'): raise ValueError('Education suffix boundary regression')
+print('Verified GeoIP, GeoSite, all platform references, Steam boundaries and compiled SRS')

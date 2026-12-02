@@ -1,0 +1,27 @@
+GeoSite is redistributed byte-for-byte from the versioned release of Loyalsoldier/v2ray-rules-dat.
+Its build instructions, upstream datasets, attribution and licensing are available at
+https://github.com/Loyalsoldier/v2ray-rules-dat and https://github.com/Loyalsoldier/domain-list-custom.
+These include V2Fly domain-list-community, felixonmars, the GFWList project and the
+filter-list authors named in that repository. Original listings and notices apply.
+See https://github.com/v2fly/domain-list-community and https://github.com/Loyalsoldier/v2ray-rules-dat/blob/master/LICENSE.
+
+IP Geolocation by DB-IP, https://db-ip.com . Worldwide country records originate
+from the DB-IP Country Lite CSV under Creative Commons Attribution 4.0 International,
+https://creativecommons.org/licenses/by/4.0/ . This project converts ranges into
+V2Ray CIDRs, excludes unknown addresses and substitutes the China category.
+Display the DB-IP attribution with a link on pages displaying results.
+
+Regional CIDRs come from gaoyifan/china-operator-ip (MIT) and independent APNIC
+allocation statistics. The CN/private snapshot and Tor exit list are distributed by
+Loyalsoldier/geoip. None of the MaxMind country or ASN tables are used in this GeoIP file.
+APNIC makes no accuracy guarantee and assumes no liability for loss or damage from
+using these data. Registration and actual location can differ.
+https://ftp.apnic.net/stats/apnic/  https://github.com/gaoyifan/china-operator-ip
+China domain candidates are credited to Felix Yan and dnsmasq-china-list (WTFPL v2).
+https://github.com/felixonmars/dnsmasq-china-list
+
+IPverse as-ip-blocks supplies BGP observations (CC0). Cloudflare, Google, Telegram,
+Fastly, AWS and the Tor Project publish the operational ranges used here.
+https://github.com/ipverse/as-ip-blocks  https://github.com/Loyalsoldier/geoip
+Per-release manifest.json records exact source URLs, revisions and content hashes.
+Third-party data and notices are governed by their respective upstream terms.

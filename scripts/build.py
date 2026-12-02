@@ -1,0 +1,121 @@
+"""Compile and validate release assets. The publisher exposes only successful runs."""
+import argparse
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+from geo import build_ip, cidrs, domains, tags
+from inputs import ASN, derive_labels, fetch
+from sources import CACHE, DIST, ROOT, sha
+from supplement import supplement
+
+def dump(path,data):
+    path.write_text(json.dumps(data,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8')
+
+def load(path):
+    return json.loads(path.read_text(encoding='utf8'))
+
+def public_prefixes():
+    ip=ipaddress.ip_network
+    pool={}
+    raw=(CACHE/'geoip-only-cn-private.dat').read_bytes()
+    if sha(raw)!=(CACHE/'geoip-only-cn-private.dat.sha256sum').read_text().split()[0]:
+        raise ValueError('CN/private SHA-256 mismatch')
+    bases=tags(raw)
+    if set(bases)!={'cn','private'}: raise ValueError('Unexpected country input')
+    for n,r in bases.items(): pool[n]=list(cidrs(r))
+    for n,members in ASN.items():
+        nets=set()
+        for asn in members:
+            data=load(CACHE/f'as{asn}.json')
+            if data['asn']!=asn: raise ValueError('Incorrect ASN')
+            nets.update(ip(x) for x in data['prefixes']['ipv4']+data['prefixes']['ipv6'])
+        pool[n]=nets
+    for name,files in {'tor':['tor.txt'],'telegram':['telegram.txt'],'cloudflare':['cloudflare-v4.txt','cloudflare-v6.txt']}.items():
+        pool[name]={ip(s) for f in files for s in (CACHE/f).read_text().splitlines() if s and not s.startswith('#')}
+    data=load(CACHE/'fastly.json')
+    pool['fastly']={ip(s) for s in data['addresses']+data['ipv6_addresses']}
+    pool['google']={ip(next(s[k] for k in ('ipv4Prefix','ipv6Prefix') if k in s)) for f in ('google.json','google-cloud.json') for s in load(CACHE/f)['prefixes']}
+    data=load(CACHE/'cloudfront.json')
+    pool['cloudfront']={ip(s.get('ip_prefix') or s['ipv6_prefix']) for s in data['prefixes']+data['ipv6_prefixes'] if s['service'] in ('CLOUDFRONT','CLOUDFRONT_ORIGIN_FACING')}
+    if any(not nets for nets in pool.values()): raise ValueError('Provider input empty')
+    return pool
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cached',action='store_true',help='use and rehash frozen source files')
+    parser.add_argument('--sing-box',default='sing-box')
+    parser.add_argument('--previous',type=Path)
+    args=parser.parse_args()
+    if not args.cached: fetch()
+    sources=load(CACHE/'sources.json')
+    for name,metadata in sources.items():
+        if not re.fullmatch(r'[a-zA-Z0-9_.-]+',name) or sha((CACHE/name).read_bytes())!=metadata['sha256']:
+            raise ValueError('Source checksum mismatch: '+name)
+    derive_labels((CACHE/'domain-source.tar.gz').read_bytes(),load(CACHE/'domain-source-ref.json')[0]['sha'])
+    DIST.mkdir(exist_ok=True)
+    geo=(CACHE/'geosite.dat').read_bytes()
+    if sha(geo)!=(CACHE/'geosite.sha256').read_text().split()[0]: raise ValueError('GeoSite digest changed')
+    site=tags(geo)
+    if not 1300<=len(site)<=10000: raise ValueError('Unexpected domain category count')
+    for name in ('cn','google','youtube','tiktok','steam','github','openai','chaoxing','telegram','geolocation-!cn'):
+        if not list(domains(site[name])): raise ValueError('Empty '+name)
+    (DIST/'geosite.dat').write_bytes(geo)
+    prefix=public_prefixes()
+    raw,counts,rows=build_ip((CACHE/'country.csv.gz').read_bytes(),prefix)
+    if not 600000<=rows<=1300000 or len(counts)<259 or min(counts.values())<1:
+        raise ValueError('Unexpected GeoIP size or coverage')
+    (DIST/'geoip.dat').write_bytes(raw)
+    rule,report=supplement(site,prefix['cn'])
+    education=[]
+    for group in load(ROOT/'policies/education.json')['groups'].values():
+        kinds=('domain_keyword','domain_regex','domain_suffix','domain')
+        terms={k:set(group.get(k,[])) for k in kinds}
+        for name in group['geosite']:
+            for kind,val in domains(site[name]): terms[kinds[kind]].add(val)
+        education.extend({key:sorted(vals)} for key,vals in terms.items() if vals)
+        if group['ip_cidr']: education.append({'ip_cidr':sorted(set(group['ip_cidr']))})
+    rule['rules']+=education
+    dump(DIST/'education-direct.json',{'version':3,'rules':education})
+    dump(DIST/'cn-supplement.json',rule)
+    for kind in ('cn-supplement','education-direct'):
+        subprocess.run([args.sing_box,'rule-set','compile','--output',str(DIST/(kind+'.srs')),str(DIST/(kind+'.json'))],check=True)
+    subprocess.run([sys.executable,str(ROOT/'policies/test_education.py')],check=True)
+    subprocess.run([sys.executable,str(ROOT/'scripts/platforms.py')],check=True)
+    index=load(DIST/'tag-index.json')
+    if set(index)!=set(site): raise ValueError('Incomplete platform index')
+    assets=['geosite.dat','geoip.dat','cn-supplement.srs','cn-supplement.json','education-direct.srs','education-direct.json','policy.json','catalog.json','tag-index.json','NOTICES.txt']
+    notices=(ROOT/'NOTICES.txt').read_text(encoding='utf8')
+    for license in sorted((ROOT/'licenses').glob('*.txt')):
+        notices+='\n\n'+license.name+'\n\n'+license.read_text(encoding='utf8')
+    (DIST/'NOTICES.txt').write_text(notices,encoding='utf8')
+    manifest={'schema':1,'upstream_geosite':load(CACHE/'geosite-release.json')['tag_name'],'sources':sources,
+        'counts':{'geosite_tags':len(site),'geoip_tags':len(counts),'dbip_located_country_ranges':rows,'active_policy_groups':len(load(DIST/'policy.json')),'catalog_groups':len(load(DIST/'catalog.json'))},
+        'geoip_tags':sorted(x.lower() for x in counts),'geosite_tags':sorted(site),'cn_supplement':report,
+        'provider_prefix_counts':{k:counts[k.upper()] for k in sorted(prefix)},'geosite_changes':{'added':[],'removed':[]},
+        'assets':{name:{'sha256':sha((DIST/name).read_bytes()),'size':(DIST/name).stat().st_size} for name in assets}}
+    if args.previous:
+        old=load(args.previous)
+        for k,n in manifest['counts'].items():
+            prior=old['counts'][k]
+            if not prior*0.85<=n<=prior*1.25: raise ValueError('Unexpected size change: '+k)
+        for n in ('geosite.dat','geoip.dat'):
+            oldsz=old['assets'][n]['size']
+            if not oldsz*0.7<=manifest['assets'][n]['size']<=oldsz*1.4: raise ValueError('Large byte size change')
+        if not set(old['geoip_tags'])<=set(manifest['geoip_tags']): raise ValueError('GeoIP label disappeared')
+        for name,previous in old.get('provider_prefix_counts',{}).items():
+            count=manifest['provider_prefix_counts'][name]
+            if not previous*0.55<=count<=previous*2: raise ValueError('Unexpected provider range change: '+name)
+        prior_tags=set(old.get('geosite_tags',site))
+        manifest['geosite_changes']={'added':sorted(set(site)-prior_tags),'removed':sorted(prior_tags-set(site))}
+    dump(DIST/'manifest.json',manifest)
+    assets+=['manifest.json']
+    (DIST/'SHA256SUMS').write_text(''.join(f'{sha((DIST/n).read_bytes())}  {n}\n' for n in sorted(assets)),encoding='utf8')
+    subprocess.run([sys.executable,str(ROOT/'scripts/check.py'),args.sing_box],check=True)
+    print(json.dumps(manifest['counts']))
+
+if __name__=='__main__': main()

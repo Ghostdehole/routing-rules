@@ -1,0 +1,38 @@
+"""Upload a whole, checksum-verified draft before making a release public."""
+import hashlib
+import json
+import os
+import subprocess
+from sources import DIST
+
+def gh(*args):
+    return subprocess.check_output(['gh',*args],text=True).strip()
+
+checks=(DIST/'SHA256SUMS').read_bytes()
+full_digest=hashlib.sha256(checks).hexdigest()
+tag='rules-'+json.loads((DIST/'manifest.json').read_text(encoding='utf8'))['upstream_geosite']+'-'+full_digest[:12]
+repo=os.environ['GITHUB_REPOSITORY']
+files={line.split('  ')[1]:line.split('  ')[0] for line in checks.decode().splitlines()}
+files['SHA256SUMS']=full_digest
+for name,digest in files.items():
+    if hashlib.sha256((DIST/name).read_bytes()).hexdigest()!=digest: raise ValueError('Staged checksum changed')
+def find_release():
+    releases=gh('api','--paginate','--slurp',f'repos/{repo}/releases?per_page=100')
+    return next((r for page in json.loads(releases) for r in page if r['tag_name']==tag),None)
+
+rel=find_release()
+if rel is not None:
+    existing={x['name']:x['digest'] for x in rel['assets']}
+    if not rel['draft']:
+        if existing!={k:'sha256:'+v for k,v in files.items()}: raise ValueError('Published tag conflict')
+        print('Identical complete release already available')
+        raise SystemExit(0)
+else:
+    gh('release','create',tag,'--draft','--target',os.environ['GITHUB_SHA'],'--title',tag,'--notes',
+       'Rules, category coverage and source checksums are listed in manifest.json. IP Geolocation by [DB-IP](https://db-ip.com). See NOTICES.txt for all sources.')
+gh('release','upload',tag,*[str(DIST/n) for n in files],'--clobber')
+remote=find_release()
+if not remote['draft'] or {a['name']:a['digest'] for a in remote['assets']}!={k:'sha256:'+v for k,v in files.items()}:
+    raise ValueError('Remote draft content failed digest verification')
+gh('release','edit',tag,'--draft=false','--latest')
+print('Published',tag)
