@@ -78,6 +78,10 @@ for label,targets in {
         'PfSteamDownloadCn':['cdn-ali.content.steamchina.com','alibaba.cdn.steampipe.steamcontent.com','st.dl.bscstorage.net'],
         'PfSteamDownloadWorld':['cache1-lax1.steamcontent.com','steampipe.akamaized.net'],
         'PfSteam':['store.steampowered.com','steamcommunity.com','login.steampowered.com'],
+        'PfDomesticRegion':['login.partner.microsoftonline.cn','officecdn.microsoft.com','dl.google.com',
+                            'www.google.cn','www.apple.com.cn','steamchina.com','www.csgo.com.cn',
+                            'www.dota2.com.cn','www.nintendoswitch.com.cn','lpl.com.cn','www.dungeonkeeper.com.cn',
+                            'cdn.jetbrains.com','www.adobedc.cn','captive.apple.com','www.apple.com','support.apple.com'],
         'PfOpenai':['chatgpt.com'],'PfLocalDirect':direct_terms+['www.'+x for x in direct_terms],
         'Default':['fake'+x for x in direct_terms]+[x+'.example.invalid' for x in direct_terms],
     }.items():

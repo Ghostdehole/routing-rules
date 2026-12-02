@@ -215,7 +215,10 @@ for expr in DIRECT_TAGS:
     if expr.startswith('geosite:'):
         tag, _, attr = expr[8:].partition('@')
         domestic_exceptions -= fingerprint(tag, attr)
-row('domestic-region','已标注中国服务',['geosite:geolocation-cn']+render(domestic_exceptions),
+mainland_service_exceptions=['domain:battlenet.com.cn','domain:dungeonkeeper.cn','domain:dungeonkeeper.com.cn',
+                             'full:captive.apple.com']
+row('domestic-region','已标注中国服务',['geosite:geolocation-cn']+DIRECT_TAGS+
+    mainland_service_exceptions+render(domestic_exceptions),
     'before_directfront','direct')
 
 # For very broad affiliate collections, narrower services must precede parents. The
