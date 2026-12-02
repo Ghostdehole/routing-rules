@@ -34,6 +34,8 @@ IP 补集先求 APNIC 中国分配记录与运营商 BGP 前缀的交集，再�
 
 ## 广告过滤和平台 IP
 
+开启广告组后，广告平台的域名也会按优先级被拒绝。例如，单独为 Taboola 选出口时，需要先关闭广告组才能观察到它走这个出口。构建测试会分别报告开启和关闭广告组时可命中的平台数量。
+
 「广告与跟踪」在自定义及教育直连之后、平台规则之前匹配。PassWall2 可选拒绝或关闭。上游 GeoSite 的 `category-ads-all` 和 HaGeZi Multi LIGHT 均命中的域名才会入集。两份清单可能引用相同的原始来源。匹配保留子域边界、排除白名单和受保护服务。路径、页面元素和带浏览器上下文的拦截条件仍交给客户端过滤器。可见域名的透明代理流量即使使用远程 DNS，也可按域名拦截；仅有目的 IP 的连接无法识别域名广告。共享视频域名内部的广告和节目可能使用同一连接。[HaGeZi 上游](https://github.com/hagezi/dns-blocklists)
 
 发布的覆盖报告逐项区分运营方给出的服务地址、集团共用地址、共享基础设施和缺少可信专用地址的情形。Telegram 采用官方 CIDR。Google 集团的 `geoip:google-service` 扣除 Google Cloud 客户地址。GitHub 集团的 `geoip:github-family` 取官方 Web、API、Git 重合地址和 AS36459 通告范围的交集，再扣除第三方托管地址。已知域名优先将 YouTube、Copilot 等业务导向各自出站；同一公司 IP 上的加密流量有时只能识别到集团。CloudFront 和 Cloudflare 租户、Steam 下载及普通广告均可能共享地址。[GitHub IP 官方说明](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-githubs-ip-addresses)

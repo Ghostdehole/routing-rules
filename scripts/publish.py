@@ -13,6 +13,11 @@ full_digest=hashlib.sha256(checks).hexdigest()
 tag='rules-'+json.loads((DIST/'manifest.json').read_text(encoding='utf8'))['upstream_geosite']+'-'+full_digest[:12]
 repo=os.environ['GITHUB_REPOSITORY']
 files={line.split('  ')[1]:line.split('  ')[0] for line in checks.decode().splitlines()}
+required={'ads.json','ads.srs','catalog.json','cn-supplement.json','cn-supplement.srs',
+          'education-direct.json','education-direct.srs','geoip.dat','geosite.dat','manifest.json',
+          'NOTICES.txt','platform-coverage.json','policy.json','tag-index.json'}
+if set(files)!=required or len(files)!=len(checks.splitlines()):
+    raise ValueError('Checksum list is incomplete or contains unexpected files')
 files['SHA256SUMS']=full_digest
 for name,digest in files.items():
     if hashlib.sha256((DIST/name).read_bytes()).hexdigest()!=digest: raise ValueError('Staged checksum changed')

@@ -2,9 +2,11 @@
 import hashlib
 import gzip
 import json
+import os
 import re
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
@@ -17,6 +19,30 @@ offline = False
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
+def source_request(url):
+    req = Request(url, headers={'User-Agent':'Mozilla/5.0 (compatible; routing-rules data builder)'})
+    origin = urlsplit(url)
+    if origin.scheme == 'https' and origin.netloc == 'api.github.com':
+        token = os.environ.get('GITHUB_API_READ_TOKEN')
+        if token:
+            # urllib sends this on the original request only. Redirects, including
+            # redirects to an asset CDN, are intentionally followed anonymously.
+            req.add_unredirected_header('Authorization', 'Bearer ' + token)
+    return req
+
+def retry_seconds(error, attempt):
+    backoff = 2 ** attempt
+    if not isinstance(error, HTTPError): return backoff
+    limited = (error.code == 429 or error.code == 403 and
+               ('Retry-After' in error.headers or error.headers.get('X-RateLimit-Remaining') == '0'))
+    if not limited and error.code not in (408, 500, 502, 503, 504): return None
+    delay = error.headers.get('Retry-After', '')
+    if delay.isdecimal(): return max(backoff, int(delay))
+    reset = error.headers.get('X-RateLimit-Reset', '')
+    if limited and error.headers.get('X-RateLimit-Remaining') == '0' and reset.isdecimal():
+        return max(backoff, int(reset) - int(time.time()) + 1)
+    return max(60, backoff) if limited else backoff
+
 def get(name, url):
     CACHE.mkdir(exist_ok=True)
     path = CACHE / name
@@ -26,16 +52,17 @@ def get(name, url):
         if previous != {'url':url,'sha256':sha(data),'size':len(data)}:
             raise ValueError(f'Cached source mismatch for {name}')
     else:
-        for attempt in range(3):
+        for attempt in range(4):
             try:
-                req = Request(url,headers={'User-Agent':'Mozilla/5.0 (compatible; routing-rules data builder)'})
-                with urlopen(req, timeout=100) as res:
+                with urlopen(source_request(url), timeout=100) as res:
                     data = res.read()
                 break
-            except OSError:
-                if attempt == 2:
+            except OSError as error:
+                delay = retry_seconds(error, attempt)
+                if attempt == 3 or delay is None or delay > 180:
                     raise
-                time.sleep(1+attempt)
+                print(f'Retrying {name} in {delay}s', flush=True)
+                time.sleep(delay)
         path.write_bytes(data)
     sources[name] = {'url':url,'sha256':sha(data),'size':len(data)}
     return data

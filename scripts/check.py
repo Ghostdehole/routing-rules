@@ -39,14 +39,21 @@ def match_tag(spec,host):
         return True
     return any(v in host for v in keywords) or any(p.search(host) for p in patterns)
 
+ad_source=load('ads.json')['rules']
+ad_suffixes={h for rule in ad_source for h in rule.get('domain_suffix',[])}
+ad_exact={h for rule in ad_source for h in rule.get('domain',[])}
+
 def hit(expr,h):
     k,v=expr.split(':',1)
     if k=='geosite': return match_tag(v,h)
     if k=='domain': return h==v or h.endswith('.'+v)
     if k=='full': return h==v
     if k=='regexp': return re.search(v,h,re.I) is not None
-    if k=='keyword': return v in h
-    return False
+    if k=='keyword': raise ValueError('PassWall2 treats keyword: as literal text; emit an escaped regexp')
+    if k=='rule-set' and v=='local:/usr/share/routing-rules/current/ads.srs':
+        parts=h.split('.')
+        return h in ad_exact or any('.'.join(parts[i:]) in ad_suffixes for i in range(len(parts)))
+    raise ValueError('Unknown domain expression in precedence check: '+expr)
 
 def choose(host):
     for r in rows:
@@ -54,11 +61,13 @@ def choose(host):
     return 'Default'
 
 @cache
-def base_winner(host):
+def base_winner(host,ads_enabled=True):
     for r in rows:
+        if not ads_enabled and r['id']=='PfAdsSafe': continue
         if any(hit(e,host) for e in r['domains']): return r
     return {'id':'Default','rank':float('inf')}
 
+ad_conditional=[]
 for option in choices:
     examples=set()
     for expr in option['domains']:
@@ -68,8 +77,14 @@ for option in choices:
             examples.update(('www.'+v if k==2 else v) for k,v in db.entries(name)[attr] if k in (2,3))
         elif kind in ('full','domain'):
             examples.add(value)
-    if not any(base_winner(h)['rank']>=option['rank'] for h in sorted(examples,key=lambda s:(len(s),s))):
+    witnesses=sorted(examples,key=lambda s:(len(s),s))
+    if any(base_winner(h)['rank']>=option['rank'] for h in witnesses): continue
+    if any(base_winner(h)['id']=='PfAdsSafe' and base_winner(h,False)['rank']>=option['rank'] for h in witnesses):
+        ad_conditional.append(option['id'])
+    else:
         raise ValueError('Unreachable platform selector: '+option['id'])
+print('Optional selectors with a tested reachable host:',len(choices)-len(ad_conditional),
+      'with ad blocking enabled;',len(ad_conditional),'require the ad group disabled:', ', '.join(ad_conditional))
 
 for label,targets in {
         'PfYoutube':['youtube.com','i.ytimg.com','rr2---sn-a5mekn7e.googlevideo.com'],
@@ -83,6 +98,7 @@ for label,targets in {
                             'www.dota2.com.cn','www.nintendoswitch.com.cn','lpl.com.cn','www.dungeonkeeper.com.cn',
                             'cdn.jetbrains.com','www.adobedc.cn','captive.apple.com','www.apple.com','support.apple.com'],
         'PfOpenai':['chatgpt.com'],'PfLocalDirect':direct_terms+['www.'+x for x in direct_terms],
+        'PfAdsSafe':['analytics.tiktok.com','hm.baidu.com','adnxs.com','abc.adnxs.com'],
         'Default':['fake'+x for x in direct_terms]+[x+'.example.invalid' for x in direct_terms],
     }.items():
     for host in targets:

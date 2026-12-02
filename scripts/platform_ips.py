@@ -57,8 +57,8 @@ def coverage(policy,choices,db,ad_stats):
         'PfEducationBistu':('published-service-subset',['policies/education.json']),
         'PfEducationChaoxing':('no-verified-exclusive-prefix',['policies/education.json']),
         'PfAdsSafe':('no-verified-exclusive-prefix',['policies/ads.json']),
-        'PfDomainsCn':('regional-fallback',['geoip-only-cn-private.dat','china.txt','china6.txt']),
-        'PfDomainsWorld':('default-policy-fallback',[]),
+        'PfDomainsCn':('regional-domain-set',['geosite.dat']),
+        'PfDomainsWorld':('regional-domain-set',['geosite.dat']),
     }
     shared={'PfCloudflare':['cloudflare'],'PfFastly':['fastly'],'PfAws':['cloudfront'],
             'PfFacebook':['facebook'],'PfInstagram':['facebook'],'PfWhatsapp':['facebook'],
@@ -95,7 +95,6 @@ def coverage(policy,choices,db,ad_stats):
             'statuses':{'published-service-subset':'operator-published service subset','provider-aggregate':'provider or platform family; address alone cannot distinguish subservices',
                         'shared-infrastructure-domain-routed':'shared infrastructure; IP references are for information only',
                         'no-verified-exclusive-prefix':'no independently verified service-specific ranges selected',
-                        'regional-fallback':'country-level IP fallback follows higher-priority domain decisions',
-                        'default-policy-fallback':'unclassified traffic follows the default outbound'},
-            'fallback':{'known_mainland':'geoip:cn then corroborated CN supplement','otherwise':'configured default outbound'},
+                        'regional-domain-set':'known regional domain names; address-only traffic is classified separately'},
+            'fallback':{'known_mainland':'corroborated CN supplement then geoip:cn','otherwise':'configured default outbound'},
             'platforms':report}

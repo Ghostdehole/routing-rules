@@ -127,8 +127,10 @@ def row(name, label, domains, pos, action='default', ips=(), rank=0, aliases=())
     return r
 
 def render(entries):
-    names = ('keyword','regexp','domain','full')
-    return sorted(f'{names[k]}:{v}' for k,v in entries)
+    # PassWall2 accepts "regexp:" but treats "keyword:foo" as a literal string
+    # including the prefix. An unanchored, escaped regex preserves substring rules.
+    names = ('regexp','regexp','domain','full')
+    return sorted(f'{names[k]}:{re.escape(v) if k==0 else v}' for k,v in entries)
 
 def early(key, label, domains, rank=0):
     return row(key,label,domains,'before_world',rank=rank)
