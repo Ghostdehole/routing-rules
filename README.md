@@ -10,6 +10,8 @@
 | [geoip.dat](https://github.com/Ghostdehole/routing-rules/releases/latest/download/geoip.dat) | V2Ray 格式全球国家、地区、服务商和私有地址；国家数据来自 DB-IP Lite，中国大陆采用运营商公布路由 |
 | [education-direct.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/education-direct.srs) | 北京信息科技大学、超星学习通独立直连规则，可设置高于共享 CDN 的优先级 |
 | [cn-supplement.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/cn-supplement.srs) | 自定义、教育域名及多源核对后补入的国内域名和 IP 段 |
+| [ads.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/ads.srs) · [可读源数据](https://github.com/Ghostdehole/routing-rules/releases/latest/download/ads.json) | 双清单交叉核验的广告与跟踪域名，可绑定独立拒绝出站 |
+| [platform-coverage.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/platform-coverage.json) | 每个分流选项对应的域名条目数、已应用的 IPv4 与 IPv6 前缀数、归属证据，以及仅供参考的共享网段 |
 | [policy.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) | 常用平台、独立出站选项、匹配顺序；含 Steam 大陆下载和 Steam 全球下载 |
 | [catalog.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) | 可以按需启用的长尾服务、Steam 商店及社区；每组独立 ID，按 rank 排序 |
 | [tag-index.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/tag-index.json) | 全部 GeoSite 标签的用途，包括平台映射、地域和组合分类 |
@@ -29,6 +31,14 @@
 数据构建保留原始 GeoSite 的精确、后缀、正则与关键词含义。Felix Yan 的大陆、Apple 和 Google 表均纳入来源清单。主表中新出现、尚未覆盖的域名须另有独立来源方可自动加入。机构官网的相关证据列于 [域名证据](domains/independent-evidence.json)。Apple、Google 和带中国属性的具体服务按平台规则处理；待核实项可在发布清单查看。
 
 IP 补集先求 APNIC 中国分配记录与运营商 BGP 前缀的交集，再扣除现有 CN 地址空间。IPv4 与 IPv6 独立计算。APNIC 反映初始登记，BGP 反映网络通告，两项均有地域判定局限。
+
+## 广告过滤和平台 IP
+
+「广告与跟踪」在自定义及教育直连之后、平台规则之前匹配。PassWall2 可选拒绝或关闭。上游 GeoSite 的 `category-ads-all` 和 HaGeZi Multi LIGHT 均命中的域名才会入集。两份清单可能引用相同的原始来源。匹配保留子域边界、排除白名单和受保护服务。路径、页面元素和带浏览器上下文的拦截条件仍交给客户端过滤器。可见域名的透明代理流量即使使用远程 DNS，也可按域名拦截；仅有目的 IP 的连接无法识别域名广告。共享视频域名内部的广告和节目可能使用同一连接。[HaGeZi 上游](https://github.com/hagezi/dns-blocklists)
+
+发布的覆盖报告逐项区分运营方给出的服务地址、集团共用地址、共享基础设施和缺少可信专用地址的情形。Telegram 采用官方 CIDR。Google 集团的 `geoip:google-service` 扣除 Google Cloud 客户地址。GitHub 集团的 `geoip:github-family` 取官方 Web、API、Git 重合地址和 AS36459 通告范围的交集，再扣除第三方托管地址。已知域名优先将 YouTube、Copilot 等业务导向各自出站；同一公司 IP 上的加密流量有时只能识别到集团。CloudFront 和 Cloudflare 租户、Steam 下载及普通广告均可能共享地址。[GitHub IP 官方说明](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-githubs-ip-addresses)
+
+广告专用 IP 可在 `policies/ads.json` 的 `dedicated_ips` 增补。一项需给出公网单主机 `cidr`（IPv4 /32 或 IPv6 /128）、`operator`、`reviewed_on` 和由两方独立维护的 HTTPS `sources`。应在人工确认专用于广告后提交。当前配置通过域名过滤广告。
 
 ## 自动更新与复现
 

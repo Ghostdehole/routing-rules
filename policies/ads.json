@@ -1,0 +1,4 @@
+{
+  "protected_suffixes": ["accounts.google.com", "avatars.githubusercontent.com", "captive.apple.com", "github.com", "githubassets.com", "gitlab.com", "googlevideo.com", "gstatic.com", "i.ytimg.com", "icloud.com", "login.microsoftonline.com", "media.steampowered.com", "microsoftonline.cn", "steamcommunity.com", "steamcontent.com", "steamstatic.com", "www.youtube.com", "youtubei.googleapis.com"],
+  "dedicated_ips": []
+}

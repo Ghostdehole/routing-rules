@@ -12,10 +12,12 @@ def fetch():
     with ThreadPoolExecutor(10) as pool:
         jobs=[pool.submit(dbip),pool.submit(geosite)]
         repos=[('felixonmars/dnsmasq-china-list','master'),('gaoyifan/china-operator-ip','ip-lists'),
-               ('Loyalsoldier/geoip','release'),('ipverse/as-ip-blocks','master')]
+               ('Loyalsoldier/geoip','release'),('ipverse/as-ip-blocks','master'),
+               ('hagezi/dns-blocklists','main')]
         refs={repo:pool.submit(revision,repo,branch) for repo,branch in repos}
         urls={'apnic.txt':'https://ftp.apnic.net/stats/apnic/delegated-apnic-latest',
               'google.json':'https://www.gstatic.com/ipranges/goog.json',
+              'github-meta.json':'https://api.github.com/meta',
               'google-cloud.json':'https://www.gstatic.com/ipranges/cloud.json',
               'telegram.txt':'https://core.telegram.org/resources/cidr.txt',
               'cloudfront.json':'https://ip-ranges.amazonaws.com/ip-ranges.json',
@@ -33,6 +35,8 @@ def fetch():
         for members in ASN.values():
             for n in members:
                 urls[f'as{n}.json']=raw(repos[3][0],f'as/{n}/aggregated.json')
+        urls['as36459.json']=raw(repos[3][0],'as/36459/aggregated.json')
+        urls['ads-light.txt']=raw(repos[4][0],'adblock/light.txt')
         jobs.extend(pool.submit(get,k,v) for k,v in urls.items())
         for job in jobs: job.result()
     released=json.loads((CACHE/'geosite-release.json').read_text())['published_at']

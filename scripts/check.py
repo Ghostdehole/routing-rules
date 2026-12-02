@@ -108,4 +108,32 @@ for host in ['bistu.edu.cn','vpn.bistu.edu.cn','chaoxing.com','www.cldisk.com','
     if not srs_match(host,'education-direct.srs') or not srs_match(host): raise ValueError('Education rules missing')
 for host in ['fakebistu.edu.cn','xuexitong.com.example.invalid']:
     if srs_match(host,'education-direct.srs'): raise ValueError('Education suffix boundary regression')
+for host in ('googleads.g.doubleclick.net','pagead2.googlesyndication.com','adnxs.com','abc.adnxs.com','analytics.tiktok.com','hm.baidu.com'):
+    if not srs_match(host,'ads.srs'): raise ValueError('Advertising coverage missing: '+host)
+for host in ('adnxs.com.example.invalid','www.chaoxing.com','vpn.bistu.edu.cn','www.youtube.com','i.ytimg.com',
+             'avatars.githubusercontent.com','captive.apple.com','github.com','store.steampowered.com','www.tiktok.com',
+             '1.1.1.1','8.8.8.8','104.16.1.1','2606:4700:4700::1111','2001:4860:4860::8888',*direct_terms):
+    if srs_match(host,'ads.srs'): raise ValueError('Advertising false positive: '+host)
+from advertising import parse_light
+fixture=['||track.example^','@@||login.example^','||disabled.example^$badfilter','||conditional.example^$third-party','||asset.example/path','/track/']
+assert parse_light(fixture)==({'track.example'},{'login.example','disabled.example'})
+try: parse_light(['@@/exception/'])
+except ValueError: pass
+else: raise ValueError('Unhandled allowlist would be ignored')
+
+from platform_ips import data
+def assert_disjoint(group, nets):
+    from supplement import intervals,intersection
+    a,b=intervals(cidrs(db.ip[group])),intervals(nets)
+    if any(next(intersection(a[v],b[v]),None) is not None for v in (4,6)): raise ValueError('Unexpected shared IP in '+group)
+assert_disjoint('google-service',[ipaddress.ip_network(v) for p in data('google-cloud.json')['prefixes'] for k,v in p.items() if k in ('ipv4Prefix','ipv6Prefix')])
+gh=data('github-meta.json')
+assert_disjoint('github-family',[ipaddress.ip_network(s) for k in ('actions','actions_macos','codespaces','pages') for s in gh[k]])
+cv=load('platform-coverage.json')['platforms']
+assert len(cv)==len(rows+choices) and {c['id'] for c in cv}=={r['id'] for r in rows+choices}
+for c in cv:
+    if c['id'] in ('PfYoutube','PfSteamDownloadCn','PfSteamDownloadWorld','PfGithubCopilot','PfCloudflare'):
+        if c['route_ip_rules']: raise ValueError('Shared IP assigned to '+c['id'])
+    if c['id'] in ('PfGoogle','PfGithub','PfMeta','PfTelegram','PfNetflix','PfTwitter'):
+        if min(c['ipv4_prefixes'],c['ipv6_prefixes'])<1: raise ValueError('Missing IP family for '+c['id'])
 print('Verified GeoIP, GeoSite, all platform references, Steam boundaries and compiled SRS')

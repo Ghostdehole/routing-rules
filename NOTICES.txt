@@ -25,3 +25,19 @@ Fastly, AWS and the Tor Project publish the operational ranges used here.
 https://github.com/ipverse/as-ip-blocks  https://github.com/Loyalsoldier/geoip
 Per-release manifest.json records exact source URLs, revisions and content hashes.
 Third-party data and notices are governed by their respective upstream terms.
+
+Advertising data incorporates HaGeZi's Multi LIGHT by Gerd HaGeZi under the GNU
+General Public License v3.0. The ads.json and ads.srs datasets are distributed
+under GPL-3.0. The identical GPL text distributed by HaGeZi and Loyalsoldier is
+included in licenses/Loyalsoldier-GPL-3.0.txt and in the release NOTICES.txt.
+The readable JSON, scripts/advertising.py, policies/ads.json and manifest.json
+provide the source and transformation for this modified list. It intersects
+host-level advertising filters and removes exceptions. The release tag identifies
+the snapshot. Upstream: https://github.com/hagezi/dns-blocklists
+
+github-family combines GitHub's published meta API services with IPverse BGP
+observations. google-service subtracts Google Cloud customer prefixes from
+Google's published ranges. These are provider-level ranges with residual overlap
+between products. GitHub's meta API list is non-exhaustive.
+https://api.github.com/meta  https://www.gstatic.com/ipranges/goog.json
+https://www.gstatic.com/ipranges/cloud.json

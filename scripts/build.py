@@ -12,6 +12,8 @@ from geo import build_ip, cidrs, domains, tags
 from inputs import ASN, derive_labels, fetch
 from sources import CACHE, DIST, ROOT, sha
 from supplement import supplement
+from advertising import build_ads
+from platform_ips import provider_services, coverage
 
 def dump(path,data):
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8')
@@ -66,6 +68,7 @@ def main():
         if not list(domains(site[name])): raise ValueError('Empty '+name)
     (DIST/'geosite.dat').write_bytes(geo)
     prefix=public_prefixes()
+    prefix.update(provider_services())
     raw,counts,rows=build_ip((CACHE/'country.csv.gz').read_bytes(),prefix)
     if not 600000<=rows<=1300000 or len(counts)<259 or min(counts.values())<1:
         raise ValueError('Unexpected GeoIP size or coverage')
@@ -80,22 +83,27 @@ def main():
         education.extend({key:sorted(vals)} for key,vals in terms.items() if vals)
         if group['ip_cidr']: education.append({'ip_cidr':sorted(set(group['ip_cidr']))})
     rule['rules']+=education
+    ads,ad_stats=build_ads(site,education)
+    if not 10000<=ad_stats['confirmed_suffixes']<=180000: raise ValueError('Ad intersection unexpectedly sized')
+    dump(DIST/'ads.json',ads)
     dump(DIST/'education-direct.json',{'version':3,'rules':education})
     dump(DIST/'cn-supplement.json',rule)
-    for kind in ('cn-supplement','education-direct'):
+    for kind in ('cn-supplement','education-direct','ads'):
         subprocess.run([args.sing_box,'rule-set','compile','--output',str(DIST/(kind+'.srs')),str(DIST/(kind+'.json'))],check=True)
     subprocess.run([sys.executable,str(ROOT/'policies/test_education.py')],check=True)
     subprocess.run([sys.executable,str(ROOT/'scripts/platforms.py')],check=True)
     index=load(DIST/'tag-index.json')
     if set(index)!=set(site): raise ValueError('Incomplete platform index')
-    assets=['geosite.dat','geoip.dat','cn-supplement.srs','cn-supplement.json','education-direct.srs','education-direct.json','policy.json','catalog.json','tag-index.json','NOTICES.txt']
+    from adapter import ReleaseCatalog
+    dump(DIST/'platform-coverage.json',coverage(load(DIST/'policy.json'),load(DIST/'catalog.json'),ReleaseCatalog(),ad_stats))
+    assets=['geosite.dat','geoip.dat','cn-supplement.srs','cn-supplement.json','education-direct.srs','education-direct.json','ads.json','ads.srs','platform-coverage.json','policy.json','catalog.json','tag-index.json','NOTICES.txt']
     notices=(ROOT/'NOTICES.txt').read_text(encoding='utf8')
     for license in sorted((ROOT/'licenses').glob('*.txt')):
         notices+='\n\n'+license.name+'\n\n'+license.read_text(encoding='utf8')
     (DIST/'NOTICES.txt').write_text(notices,encoding='utf8')
     manifest={'schema':1,'upstream_geosite':load(CACHE/'geosite-release.json')['tag_name'],'sources':sources,
         'counts':{'geosite_tags':len(site),'geoip_tags':len(counts),'dbip_located_country_ranges':rows,'active_policy_groups':len(load(DIST/'policy.json')),'catalog_groups':len(load(DIST/'catalog.json'))},
-        'geoip_tags':sorted(x.lower() for x in counts),'geosite_tags':sorted(site),'cn_supplement':report,
+        'geoip_tags':sorted(x.lower() for x in counts),'geosite_tags':sorted(site),'cn_supplement':report,'advertising':ad_stats,
         'provider_prefix_counts':{k:counts[k.upper()] for k in sorted(prefix)},'geosite_changes':{'added':[],'removed':[]},
         'assets':{name:{'sha256':sha((DIST/name).read_bytes()),'size':(DIST/name).stat().st_size} for name in assets}}
     if args.previous:
@@ -110,6 +118,8 @@ def main():
         for name,previous in old.get('provider_prefix_counts',{}).items():
             count=manifest['provider_prefix_counts'][name]
             if not previous*0.55<=count<=previous*2: raise ValueError('Unexpected provider range change: '+name)
+        if 'advertising' in old and not old['advertising']['confirmed_suffixes']*0.65 <= ad_stats['confirmed_suffixes'] <= old['advertising']['confirmed_suffixes']*1.5:
+            raise ValueError('Unexpected change to corroborated advertising suffixes')
         prior_tags=set(old.get('geosite_tags',site))
         manifest['geosite_changes']={'added':sorted(set(site)-prior_tags),'removed':sorted(prior_tags-set(site))}
     dump(DIST/'manifest.json',manifest)

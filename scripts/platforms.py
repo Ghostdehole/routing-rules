@@ -142,6 +142,8 @@ for key,group in education.items():
     domain_list+=['geosite:'+v for v in group['geosite']]
     row('education-'+key,{'bistu':'BISTU','chaoxing':'超星学习通'}[key],
         domain_list,'before_world','direct',group['ip_cidr'],rank=-99990)['locked']=True
+row('ads-safe','广告与跟踪', ['rule-set:local:/usr/share/routing-rules/current/ads.srs'],
+    'before_world','reject',rank=-99000)
 
 # Depot CDN hosts only. Shared Akamai, Steam web, community and login endpoints
 # continue to use their own group. CN service aliases must precede steamcontent.com.
@@ -259,7 +261,9 @@ for entries, names in sorted(groups.items(), key=lambda t: (len(t[0]),t[1][0])):
     if tag in ('amazon','microsoft','alphabet'):
         rank = 20000 + rank
     label = preferred.get(tag,tag)
-    ips = ['geoip:' + tag] if tag in ('telegram','twitter','netflix') else []
+    ip_groups={'telegram':'telegram','twitter':'twitter','netflix':'netflix',
+               'google':'google-service','github':'github-family','meta':'facebook'}
+    ips = ['geoip:'+ip_groups[tag]] if tag in ip_groups else []
     action = 'hy2' if tag == 'youtube' else 'default' if tag in preferred else 'inherit'
     r = row(tag,label,['geosite:'+tag], 'before_proxyfront',action,ips,rank,sorted(set(names)-{tag}))
     if tag == 'twitter':
