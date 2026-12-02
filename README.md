@@ -26,6 +26,10 @@
 3. 常用全球平台各有选择，其余已识别的平台可在目录中按需启用。按服务细分后再匹配集团、跨业务平台和共享云服务。YouTube 有独立出站建议，具体端点、协议支持及带宽由订阅端决定。
 4. 国内域名和已核实的国内 IP 直连。未知目的地可设置海外代理兜底。仅能看到 IP 的连接、同域多业务以及未公布的新域名仍有判定边界。
 
+### 单独设置子服务
+
+在平台目录中可以分别选择 Gmail、Google Drive、Google Maps、YouTube Music、Microsoft 365 门户与 Office 网页版，以及 GitHub 遥测。未单独选择时，原有集团或平台出站继续生效。YouTube Music 的网页入口可以单选，音乐和普通视频共用的 `googlevideo.com` 播放流继续使用 YouTube 出站。微软的公共登录、OneDrive 和中国运营端点也保留各自的匹配顺序。GitHub 遥测采用上游 `@telemetry`，已命中广告拦截组的域名仍先拦截。[子服务主机及供应商依据](policies/subservices.json) · [GitHub 上游标注](https://github.com/v2fly/domain-list-community/blob/master/data/github)
+
 ## 国内增量如何核验
 
 数据构建保留原始 GeoSite 的精确、后缀、正则与关键词含义。Felix Yan 的大陆、Apple 和 Google 表均纳入来源清单。主表中新出现、尚未覆盖的域名须另有独立来源方可自动加入。机构官网的相关证据列于 [域名证据](domains/independent-evidence.json)。Apple、Google 和带中国属性的具体服务按平台规则处理；待核实项可在发布清单查看。

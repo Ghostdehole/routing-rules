@@ -170,6 +170,11 @@ early('tiktok','TikTok',['geosite:tiktok'])
 early('bilibili-intl','Bilibili 国际版',['geosite:bilibili@!cn'])
 row('steam-store','Steam 商店',['full:store.steampowered.com'],'before_proxyfront','inherit',rank=-2)
 row('steam-community','Steam 社区',['domain:steamcommunity.com'],'before_proxyfront','inherit',rank=-2)
+subservices = json.loads((ROOT / 'policies/subservices.json').read_text(encoding='utf8'))
+for name, service in subservices.items():
+    terms = [kind + ':' + host for kind in ('full', 'domain') for host in service.get(kind, [])]
+    row(name, service['label'], terms, 'before_proxyfront', 'inherit', rank=-3)
+row('github-telemetry','GitHub · 遥测',['geosite:github@telemetry'],'before_proxyfront','inherit',rank=-3)
 early('tencent-games-intl','腾讯游戏国际',['geosite:tencent-games@!cn'])
 early('lark-global','Lark 全球',['geosite:lark-global'])
 early('webnovel','Webnovel',['geosite:webnovel'])

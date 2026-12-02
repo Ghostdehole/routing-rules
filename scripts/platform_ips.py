@@ -2,7 +2,7 @@
 import ipaddress
 import json
 from geo import cidrs
-from sources import CACHE
+from sources import CACHE, ROOT
 from supplement import intervals, intersection
 
 def subtract(left,right):
@@ -65,6 +65,13 @@ def coverage(policy,choices,db,ad_stats):
             'PfThreads':['facebook'],'PfMessenger':['facebook'],'PfYoutube':['google-service'],
             'PfGoogleGemini':['google-service'],'PfGooglePlay':['google-service'],
             'PfSteamDownloadCn':[], 'PfSteamDownloadWorld':[], 'PfGithubCopilot':['github-family']}
+    subservices=json.loads((ROOT/'policies/subservices.json').read_text(encoding='utf8'))
+    for key, item in subservices.items():
+        rule_id = 'Pf' + ''.join(part.capitalize() for part in key.split('-'))
+        shared[rule_id] = [] if rule_id == 'PfMicrosoft365' else ['google-service']
+        status[rule_id] = ('shared-infrastructure-domain-routed', item['sources'])
+    shared['PfGithubTelemetry'] = ['github-family']
+    status['PfGithubTelemetry'] = ('shared-infrastructure-domain-routed', ['geosite.dat', 'https://github.com/v2fly/domain-list-community/blob/master/data/github'])
     report=[]
     for r in policy+choices:
         classification,sources=status.get(r['id'],('no-verified-exclusive-prefix',[]))

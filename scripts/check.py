@@ -55,10 +55,44 @@ def hit(expr,h):
         return h in ad_exact or any('.'.join(parts[i:]) in ad_suffixes for i in range(len(parts)))
     raise ValueError('Unknown domain expression in precedence check: '+expr)
 
-def choose(host):
-    for r in rows:
+def choose(host, enabled=None):
+    for r in (rows if enabled is None else enabled):
         if any(hit(e,host) for e in r['domains']): return r['id']
     return 'Default'
+
+# Installing a catalog release must preserve the active parent until a child is
+# selected. With every child enabled, each office, media or API hostname must
+# still reach the intended rule and leave shared and China endpoints alone.
+child_cases = {
+    'PfGoogleGmail': ('PfGoogle', ['mail.google.com', 'smtp.gmail.com', 'gmail.googleapis.com']),
+    'PfGoogleDrive': ('PfGoogle', ['drive.google.com', 'drive.usercontent.google.com', 'driveactivity.googleapis.com']),
+    'PfGoogleMaps': ('PfGoogle', ['maps.google.com', 'maps.gstatic.com', 'places.googleapis.com']),
+    'PfYoutubeMusic': ('PfYoutube', ['music.youtube.com']),
+    'PfMicrosoft365': ('PfMicrosoft', ['www.office.com', 'm365.cloud.microsoft', 'excel.officeapps.live.com']),
+}
+subrules = {r['id']: r for r in choices if r['id'] in {*child_cases, 'PfGithubTelemetry'}}
+assert set(subrules) == {*child_cases, 'PfGithubTelemetry'}
+enabled = sorted(rows+list(subrules.values()), key=lambda r:r['rank'])
+for child, (parent, hosts) in child_cases.items():
+    for host in hosts:
+        assert choose(host)==parent, (host, 'expected parent', parent, choose(host))
+        assert choose(host,enabled)==child, (host, 'expected selected child', child, choose(host,enabled))
+        assert choose(host+'.example.invalid',enabled)=='Default'
+protected = ['accounts.google.com','www.googleapis.com','lh3.googleusercontent.com','fonts.gstatic.com',
+             'rr2---sn-a5mekn7e.googlevideo.com','i.ytimg.com','login.microsoftonline.com','login.partner.microsoftonline.cn',
+             'outlook.office365.com','onedrive.live.com','github.com','avatars.githubusercontent.com',
+             'fonts.googleapis.com','bistu.edu.cn','www.chaoxing.com','www.taobao.com']
+for host in protected:
+    assert choose(host,enabled)==choose(host), (host, 'existing policy shadowed by subservice')
+for host in ('wx.qq.com','weixin.qq.com','open.weixin.qq.com','wechat.com','www.deepseek.com',
+             'game.bilibili.com','www.4399.com','map.baidu.com'):
+    assert choose(host,enabled)=='PfDomesticRegion', (host, 'mainland service')
+for host in ('x.com','api.x.com'):
+    assert choose(host,enabled)=='PfTwitter', (host, 'X / Twitter')
+without_ads=[r for r in enabled if r['id']!='PfAdsSafe']
+for host in ('collector.github.com', 'cafe.github.com'):
+    assert choose(host,without_ads)=='PfGithubTelemetry'
+    assert choose(host,enabled) in ('PfGithubTelemetry','PfAdsSafe')
 
 @cache
 def base_winner(host,ads_enabled=True):

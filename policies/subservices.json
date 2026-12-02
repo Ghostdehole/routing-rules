@@ -1,0 +1,39 @@
+{
+  "google-gmail": {
+    "label": "Gmail · 邮箱",
+    "full": ["mail.google.com", "gmail.googleapis.com"],
+    "domain": ["gmail.com"],
+    "sources": [
+      "https://knowledge.workspace.google.com/admin/security/firewall-and-proxy-settings",
+      "https://developers.google.com/workspace/gmail/api/reference/rest",
+      "https://developers.google.com/workspace/gmail/imap/imap-smtp"
+    ]
+  },
+  "google-drive": {
+    "label": "Google Drive · 云端硬盘",
+    "full": ["drive.google.com", "drive.usercontent.google.com", "driveactivity.googleapis.com"],
+    "sources": [
+      "https://knowledge.workspace.google.com/admin/drive/drive-and-sites-firewall-and-proxy-settings",
+      "https://developers.google.com/workspace/drive/activity/v2/reference/rest"
+    ]
+  },
+  "google-maps": {
+    "label": "Google Maps · 地图",
+    "full": ["maps.google.com", "maps.googleapis.com", "maps.gstatic.com", "mapsresources-pa.googleapis.com", "mapsmobilesdks-pa.googleapis.com", "mapsplatformdatasets.googleapis.com", "routes.googleapis.com", "places.googleapis.com", "roads.googleapis.com", "streetviewpixels-pa.googleapis.com"],
+    "sources": ["https://developers.google.com/maps/domains", "https://maps.google.com"]
+  },
+  "youtube-music": {
+    "label": "YouTube Music · 音乐入口",
+    "full": ["music.youtube.com"],
+    "sources": ["https://support.google.com/youtubemusic/answer/6308244"]
+  },
+  "microsoft365": {
+    "label": "Microsoft 365 · 门户与 Office 网页版",
+    "full": ["office.com", "www.office.com", "office.live.com", "microsoft365.com", "www.microsoft365.com", "m365.cloud.microsoft"],
+    "domain": ["officeapps.live.com"],
+    "sources": [
+      "https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges",
+      "https://learn.microsoft.com/en-us/microsoftsearch/security-for-search"
+    ]
+  }
+}
