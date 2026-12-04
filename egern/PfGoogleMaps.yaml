@@ -1,0 +1,11 @@
+domain_set:
+  - "maps.google.com"
+  - "maps.googleapis.com"
+  - "maps.gstatic.com"
+  - "mapsmobilesdks-pa.googleapis.com"
+  - "mapsplatformdatasets.googleapis.com"
+  - "mapsresources-pa.googleapis.com"
+  - "places.googleapis.com"
+  - "roads.googleapis.com"
+  - "routes.googleapis.com"
+  - "streetviewpixels-pa.googleapis.com"

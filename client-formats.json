@@ -2,18 +2,34 @@
   "schema": 1,
   "audience": "Mainland China split routing, with selectable international services",
   "formats": {
+    "egern": {"clients": ["Egern"], "type": "native remote rule-set YAML, match sets combined with OR; policy chosen in client", "validation": "schema and membership checks; no app UI test", "spec": "https://egernapp.com/docs/configuration/rules"},
     "sing-box": {"clients": ["sing-box", "GUI.for.SingBox"], "type": "remote source JSON rule-set", "validation": "compiled with sing-box and semantic checks", "spec": "https://sing-box.sagernet.org/configuration/rule-set/"},
     "srs": {"clients": ["sing-box", "GUI.for.SingBox"], "type": "binary remote rule-set", "validation": "compiled with pinned sing-box; canonical SRS retained for curated groups", "spec": "https://sing-box.sagernet.org/configuration/rule-set/"},
     "v2ray-routing": {"clients": ["Xray-core", "V2Ray"], "type": "configuration fragment; replace SELECT_OUTBOUND; domain and IP use separate rules", "validation": "structure checked; frontend import varies", "spec": "https://xtls.github.io/en/config/routing.html"},
-    "mihomo": {"clients": ["Mihomo", "Clash Verge Rev using Mihomo", "Stash supporting classical text"], "type": "classical text; some groups include DOMAIN-REGEX", "validation": "format and membership checked; no app UI claim", "spec": "https://wiki.metacubex.one/en/config/rule-providers/"},
-    "classical-yaml": {"clients": ["Clash Premium with rule-providers", "Mihomo", "Stash"], "type": "classical YAML payload restricted to shared types", "validation": "text round-trip checked", "spec": "https://stash.wiki/en/rules/rule-set"},
-    "classical": {"clients": ["Surge", "Loon", "Mihomo", "Stash"], "type": "policy-free DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, IP-CIDR, IP-CIDR6", "validation": "text round-trip checked, ruleset attached to user-selected policy", "specs": ["https://manual.nssurge.com/rules/ruleset.html", "https://nsloon.app/en/docs/Rule/sub_rule/", "https://stash.wiki/en/rules/rule-set"]},
+    "mihomo": {"clients": ["Mihomo", "Clash Verge Rev using Mihomo", "Stash supporting classical text"], "type": "classical text; some groups include DOMAIN-REGEX", "validation": "format and membership checked; sample_counts below are runtime-verified in Mihomo, not frontend UI tests", "spec": "https://wiki.metacubex.one/en/config/rule-providers/"},
+    "classical-yaml": {"clients": ["Clash Premium with rule-providers", "Mihomo", "Stash"], "type": "classical YAML payload restricted to shared types", "validation": "text round-trip checked; sample_counts below include a YAML provider in Mihomo; original Clash Premium and Stash were not run", "specs": ["https://en.clash.wiki/premium/rule-providers.html", "https://stash.wiki/en/rules/rule-set"]},
+    "classical": {"clients": ["Surge", "Loon", "Mihomo", "Stash", "Surfboard"], "type": "policy-free DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, IP-CIDR, IP-CIDR6", "validation": "text round-trip checked and referenced by a policy; Surfboard, Surge, Loon, and Stash were checked against documentation rather than tested in app", "specs": ["https://manual.nssurge.com/rules/ruleset.html", "https://nsloon.app/en/docs/Rule/sub_rule/", "https://stash.wiki/en/rules/rule-set", "https://getsurfboard.com/docs/profile-format/rule/ruleset/"]},
     "quantumult-x": {"clients": ["Quantumult X"], "type": "filter_remote with force-policy override", "validation": "text round-trip checked", "spec": "https://github.com/crossutility/Quantumult-X/blob/master/sample.conf"},
     "adguard-domains": {"clients": ["AdGuard Home"], "type": "advertising DNS filter only", "validation": "exact and suffix DNS rule count checked", "spec": "https://adguard-dns.io/kb/general/dns-filtering-syntax/"}
   },
+  "runtime_sample": {
+    "date": "2026-12-04", "engine": "Mihomo Meta v1.19.33 Windows amd64",
+    "input_tag": "feeds-v1-202612032204-3a3931c7289e-607a048c655319f6",
+    "method": "Anonymous pinned downloads verified with SHA256SUMS, loaded into isolated file providers, counts read from the engine API; no traffic or frontend UI test.",
+    "sample_counts": {"text/PfYoutube":178,"text/education-direct":38,"text/PfOpenai including DOMAIN-REGEX":25,"yaml/PfYoutube":178}
+  },
   "conditional": [
+    {"client": "Hiddify App 5.9", "candidate": ["srs", "sing-box"], "validation": "vendor's Routing > Add Rule > URLset accepts a remote SRS or JSON rule set; frontend not tested", "source": "https://hiddify.com/app/Routing-in-Hiddify-app/"},
+    {"client": "dae (Linux)", "candidate": ["canonical geosite.dat", "canonical geoip.dat"], "validation": "official example documents domain(geosite:cn) and dip(geoip:cn); no runtime test", "source": "https://github.com/daeuniverse/dae/blob/main/example.dae"},
     {"client": "Shadowrocket", "candidate": "classical", "validation": "vendor documents remote rules and these matcher families; verify syntax and sample matches in the installed app", "source": "https://apps.apple.com/us/app/shadowrocket/id932747118"},
     {"clients": ["v2rayN", "v2rayNG", "PassWall2", "OpenClash", "Clash-compatible GUIs"], "validation": "choose by selected core and frontend import capability; core fragments may require manual integration"},
+    {"client": "NekoBox for Android (MatsuriDayo)", "validation": "original app is archived; published documentation covers individual custom sing-box rules. Remote SRS requires support for a route.rule_set declaration in the installed build; no app test", "source": "https://matsuridayo.github.io/nb4a-route/"},
     {"clients": ["plain SOCKS/HTTP proxies", "WireGuard configuration"], "validation": "external domain rules require a policy-capable frontend, OS or gateway"}
-  ]
+  ],
+  "xray_runtime_sample": {
+    "date": "2026-12-04", "engine": "Xray 26.11.9", "device": "GL-MT3600BE",
+    "input_tag": "feeds-v1-202612032204-3a3931c7289e-caa3cfab8be67e89",
+    "groups": ["education-direct", "PfSteamDownloadCn", "PfYoutube", "cn-supplement"],
+    "method": "Downloaded public fragments, verified their SHA256SUMS, then checked the resulting configuration with xray run -test on the router. No live traffic replay."
+  }
 }

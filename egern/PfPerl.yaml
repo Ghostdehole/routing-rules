@@ -1,0 +1,6 @@
+domain_suffix_set:
+  - "cpan.org"
+  - "metacpan.org"
+  - "modperl.pl"
+  - "perl.apache.org"
+  - "perl.org"

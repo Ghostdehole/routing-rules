@@ -1,0 +1,5 @@
+domain_suffix_set:
+  - "crates.io"
+  - "docs.rs"
+  - "rust-lang.org"
+  - "rustup.rs"

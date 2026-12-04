@@ -1,0 +1,9 @@
+domain_set:
+  - "metrika.kontur.ru"
+  - "sentry.kontur.host"
+domain_suffix_set:
+  - "kontur-inc.com"
+  - "kontur.host"
+  - "kontur.ru"
+  - "ktalk.host"
+  - "ktalk.ru"

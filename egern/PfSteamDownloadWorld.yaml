@@ -1,0 +1,10 @@
+domain_set:
+  - "steampipe-kr.akamaized.net"
+  - "steampipe-partner.akamaized.net"
+  - "steampipe.akamaized.net"
+domain_suffix_set:
+  - "steam.cdn.on.net"
+  - "steam.cdn.orcon.net.nz"
+  - "steam.cdn.slingshot.co.nz"
+  - "steam.cdn.webra.ru"
+  - "steamcontent.com"

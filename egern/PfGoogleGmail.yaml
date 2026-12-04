@@ -1,0 +1,5 @@
+domain_set:
+  - "gmail.googleapis.com"
+  - "mail.google.com"
+domain_suffix_set:
+  - "gmail.com"

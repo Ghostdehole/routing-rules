@@ -1,0 +1,9 @@
+domain_set:
+  - "m365.cloud.microsoft"
+  - "microsoft365.com"
+  - "office.com"
+  - "office.live.com"
+  - "www.microsoft365.com"
+  - "www.office.com"
+domain_suffix_set:
+  - "officeapps.live.com"
