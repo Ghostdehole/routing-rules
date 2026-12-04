@@ -19,6 +19,10 @@
 
 ### 各客户端怎么填
 
+**Hiddify App 5.9** 的「设置 → 路由 → 添加规则 → URLset」可以填入单组 SRS 或 JSON 的完整远程地址，再选出站。Linux **dae** 用户可使用路由器正式发布中的 `geosite.dat` 与 `geoip.dat`，并在路由中分别引用 `domain(geosite:cn)` 和 `dip(geoip:cn)`。这两个入口已按官方文档核实，尚无本次前端或 dae 实机结果。[Hiddify 路由说明](https://hiddify.com/app/Routing-in-Hiddify-app/) · [dae 官方示例](https://github.com/daeuniverse/dae/blob/main/example.dae)
+
+**Egern** 使用 `files.egern` 对应的原生 YAML，在客户端规则的 `rule_set.match` 填订阅 URL、`policy` 选择出站。[Egern 订阅示例及匹配方式](egern.md)
+
 面向中国大陆网络，先处理局域网、校园认证、明示直连的域名和教育业务，再安排独立海外平台和中外子服务，最后才用境内域名、境内 IP 和默认海外出站兜底。不可根据同一 CDN 的一个地址推断整个平台或所有租户的出口。YouTube 可绑 HY2；Steam 大陆及全球下载可以各自选择。按域名分流时，客户端需要实际获得域名，裸 IP 请求只能依据已有地址证据处理。
 
 - **sing-box / GUI.for.SingBox** 选择远程规则集，格式选 `binary`，粘贴目录 `files.srs` 的完整地址，再将规则集绑定到所需出站。源码对应 `files.sing-box`。本库使用 sing-box 1.14.7 编译。[官方规则集文档](https://sing-box.sagernet.org/configuration/rule-set/)
@@ -30,6 +34,8 @@
 部分平台使用域名正则。Mihomo 可接收能在其文本格式中无歧义表达的正则。Surge 和 Quantumult X 目录仅列出整个组都能转换的订阅。组缺少所需格式时，可使用该组的 sing-box SRS。目录中的 `program=advertising` 表示专用过滤组。订阅教育、视频或游戏下载本身不会启用通用广告拦截。
 
 ### 其他内核和前端
+
+2026 年 12 月 4 日，GL-MT3600BE 上的 Xray 26.11.9 对公开固定版 `feeds-v1-202612032204-3a3931c7289e-caa3cfab8be67e89` 的教育直连、Steam 大陆下载、YouTube、国内补集四个 JSON 片段做了配置校验。下载内容与该版 SHA256SUMS 一致，四份配置均通过 `xray run -test`。这项检查覆盖核心加载，不包含逐站流量回放。[固定版本](https://github.com/Ghostdehole/routing-rules/releases/tag/feeds-v1-202612032204-3a3931c7289e-caa3cfab8be67e89)
 
 下面列出可消费的产物、接入方式与证据层级。各客户端自身的 DNS 模式、匹配顺序和是否启用订阅均可能影响实际命中。[机器可读兼容性目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/client-formats.json)
 
@@ -65,8 +71,12 @@ CI 实际编译 SRS，对其他导出做规则字段与集合对照。文档标�
 
 组成员的总数包含跨组重叠。地址地理位置适合地区分类；据此判断具体应用、把共享 CDN 绑定给单个平台会造成误分。带 `@cn` 或其他属性的 GeoSite 条目可通过 `attributes` 筛选，平台政策的明确增补已出现在每组客户端 JSON 中。
 
+索引的 `domain_records`、`ip_records` 统计规范数据中的分组记录数，含平台政策的字面匹配项。`unique_domain_matchers` 对“匹配类型和原值”跨组去重，因此同一字符串分别精确匹配和后缀匹配会计为两项。`unique_ip_prefixes` 对“地址族和 CIDR”跨组去重。两个有包含关系但长度不同的前缀仍是两项。这些数字不代表独立网站或终端设备的数量。
+
 ## 更新失败与回退
 
 每日上游正式构建成功后，独立的 Actions 从固定正式版重新校验文件，生成全部客户订阅，检查归属、匹配种类和文件摘要。全部数据资产上传并完成远端摘要检查后才推进稳定分支。上游下载失败、校验失败、发布不完整或构建期间正式版向前推进时，稳定订阅继续提供上一成功版本。[工作流记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)
 
 需要在自己的客户端回退时，从之前保存的 `index.json` 取 `pinned`，接上原来的相对路径即可。也可到 `feeds` 分支提交历史，打开以前某个提交中的 `index.json`。同一批规则应全部切换到同一个 `feed_tag`。经确认恢复后改回 `feeds` 稳定地址。[稳定订阅历史](https://github.com/Ghostdehole/routing-rules/commits/feeds/)
+
+GitHub 的 Raw/CDN 会缓存分支地址。刚发布时，某些请求仍可能收到上一版完整索引。程序先读一次索引，再按其中固定标签取所有文件，可避免把不同版本拼在一起。离线设备继续使用已下载的有效规则；全新安装需要至少一次成功下载。

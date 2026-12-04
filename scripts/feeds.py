@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from geo import cidrs, fields, tags
+from feeds_egern import render_egern
 
 REPO = "Ghostdehole/routing-rules"
 KINDS = ("domain_keyword", "domain_regex", "domain_suffix", "domain")
@@ -115,11 +116,13 @@ def curated_rows(source):
 
 def jsonl_archive(path, rows):
     count = 0
+    unique = defaultdict(set)
     with path.open("wb") as raw, gzip.GzipFile(fileobj=raw, filename="", mode="wb", mtime=0, compresslevel=4) as dst:
         for row in rows:
             dst.write((compact(row) + "\n").encode("utf-8"))
             count += 1
-    return count
+            unique[row["kind"]].add(row["value"])
+    return count, sum(map(len, unique.values()))
 
 
 def client_group(path, key, entries, disposition):
@@ -132,6 +135,10 @@ def client_group(path, key, entries, disposition):
     sbox = "sing-box/" + key + ".json"
     write(path / sbox, compact({"version": 3, "rules": [{k: v} for k, v in grouped.items()]}) + "\n")
     result = {"sing-box": sbox}
+    native_yaml = render_egern(entries)
+    if native_yaml is not None:
+        result["egern"] = f"egern/{key}.yaml"
+        write(path / result["egern"], native_yaml)
     # Xray/V2Ray combine different fields in a single rule with AND. Separate
     # domain and address rules here so either condition selects the same outbound.
     prefixes = {"domain": "full:", "domain_suffix": "domain:", "domain_regex": "regexp:", "domain_keyword": "keyword:"}
@@ -179,7 +186,10 @@ def export(src, out, sing_box, expected_tag=None):
     if set(site) != set(manifest["geosite_tags"]) or set(ips) != set(manifest["geoip_tags"]):
         raise ValueError("GeoData category index mismatch")
     # Cache only the per-category matchers that are needed later for client exports.
-    policy = read(src / "policy.json") + read(src / "catalog.json")
+    active, optional = read(src / "policy.json"), read(src / "catalog.json")
+    policy = active + optional
+    sources_by_rule = {r["id"]: name for name, group in (("policy.json", active), ("catalog.json", optional)) for r in group}
+    types = {"domain": "domain_suffix", "full": "domain", "keyword": "domain_keyword", "regexp": "domain_regex"}
     selected = defaultdict(set)
     for row in policy:
         for expr in row["domains"]:
@@ -213,6 +223,12 @@ def export(src, out, sing_box, expected_tag=None):
                 if kind in KINDS:
                     yield {"group": name, "kind": kind, "value": value,
                            "source": name + ".json", "attributes": []}
+        for group in policy:
+            for expr in sorted(set(group["domains"])):
+                prefix, value = expr.split(":", 1)
+                if prefix in types:
+                    yield {"group": group["id"], "kind": types[prefix], "value": value,
+                           "source": sources_by_rule[group["id"]], "attributes": []}
 
     def ip_rows():
         wanted = {x[6:] for r in policy for x in r["ips"] if x.startswith("geoip:")} | {"cn"}
@@ -230,9 +246,14 @@ def export(src, out, sing_box, expected_tag=None):
             for kind, value in sorted(entries):
                 if kind in ("ipv4", "ipv6"):
                     yield {"group": name, "kind": kind, "value": value, "source": name + ".json"}
+        for group in policy:
+            for expr in sorted(set(group["ips"])):
+                if not expr.startswith("geoip:"):
+                    kind, value = ip_key(expr.removeprefix("cidr:"))
+                    yield {"group": group["id"], "kind": kind, "value": value, "source": sources_by_rule[group["id"]]}
 
-    counts["domain_records"] = jsonl_archive(bulk / "domains.jsonl.gz", domain_rows())
-    counts["ip_records"] = jsonl_archive(bulk / "ips.jsonl.gz", ip_rows())
+    counts["domain_records"], counts["unique_domain_matchers"] = jsonl_archive(bulk / "domains.jsonl.gz", domain_rows())
+    counts["ip_records"], counts["unique_ip_prefixes"] = jsonl_archive(bulk / "ips.jsonl.gz", ip_rows())
     provider_inputs = {
         "cn": ["geoip-only-cn-private.dat"], "private": ["geoip-only-cn-private.dat"],
         "google-service": ["google.json", "google-cloud.json"], "google": ["google.json", "google-cloud.json"],
@@ -245,6 +266,8 @@ def export(src, out, sing_box, expected_tag=None):
     evidence = {"geosite.dat": {"source_files": ["geosite.dat"]},
                 "geoip.dat": {"source_files_by_group": provider_inputs, "other_country_groups": ["country.csv.gz"]},
                 "cn-bgp-agreement.json": {"provenance_file": "cn-bgp-provenance.json"},
+                "policy.json": {"description": "Canonical active platform rules; literal matchers"},
+                "catalog.json": {"description": "Canonical optional platform rules; literal matchers"},
                 "ads.json": {"source_files": ["geosite.dat", "ads-light.txt"], "local_paths": ["policies/ads.json"]},
                 "education-direct.json": {"source_files": ["geosite.dat"], "local_paths": ["policies/education.json"]},
                 "cn-supplement.json": {"source_files": ["apnic.txt", "china.txt", "china6.txt", "geosite.dat",
@@ -254,7 +277,6 @@ def export(src, out, sing_box, expected_tag=None):
     write(bulk / "provenance.json", compact({"schema": 1, "canonical_tag": tag, "inputs": evidence,
           "source_index": "canonical-manifest.json", "source_tree": f"https://github.com/{REPO}/tree/{tag}/",
           "scope": "Source chains describe datasets and groups; cross-source overlap is not independent confirmation of every record."}) + "\n")
-    types = {"domain": "domain_suffix", "full": "domain", "keyword": "domain_keyword", "regexp": "domain_regex"}
     groups = []
     for row in sorted(policy, key=lambda r: r["rank"]):
         entries = set()

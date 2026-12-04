@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 from feeds import FORMATS, curated_rows, read
 from feeds_publish import verify
+from feeds_egern import FIELDS, egern_regex
 
 
 def check(out, compiler):
@@ -51,6 +52,21 @@ def check(out, compiler):
                 decoded.add(("ipv6" if ":" in val else "ipv4", val))
         if decoded != rules:
             raise ValueError("Xray fragment mismatch: " + g["id"])
+        egern_rules = {(FIELDS[k], egern_regex(v) if k == "domain_regex" else v) for k, v in rules}
+        supported = all(v is not None for _, v in egern_rules)
+        if supported != ("egern" in files):
+            raise ValueError("Incomplete Egern export: " + g["id"])
+        if supported:
+            imported, field = set(), None
+            for line in (clients / files["egern"]).read_text(encoding="utf-8").splitlines():
+                if line.endswith(":") and not line.startswith(" "):
+                    field = line[:-1]
+                elif field and line.startswith("  - "):
+                    imported.add((field, json.loads(line[4:])))
+                else:
+                    raise ValueError("Malformed Egern group: " + g["id"])
+            if imported != egern_rules:
+                raise ValueError("Egern matcher mismatch: " + g["id"])
         portable = all(kind != "domain_regex" and not any(c in val for c in ",\r\n") for kind, val in rules)
         if portable != ("classical" in files) or portable != ("quantumult-x" in files):
             raise ValueError("Partial client rule set: " + g["id"])
@@ -71,10 +87,17 @@ def check(out, compiler):
                 raise ValueError("AdGuard DNS filter mismatch")
         if g["program"] == "advertising" and g["outbound"] != "reject":
             raise ValueError("Advertising program mixed with routing")
-    for data, count in (("domains.jsonl.gz", "domain_records"), ("ips.jsonl.gz", "ip_records")):
+    for data, count, unique_key in (("domains.jsonl.gz", "domain_records", "unique_domain_matchers"),
+                                    ("ips.jsonl.gz", "ip_records", "unique_ip_prefixes")):
+        unique, actual = set(), 0
         with gzip.open(bulk / data, "rt", encoding="utf-8") as src:
-            actual = sum(1 for line in src if set(("source", "group", "kind", "value")) <= json.loads(line).keys())
-        if actual != index["counts"][count]:
+            for line in src:
+                row = json.loads(line)
+                if not row["source"] or not row["group"]:
+                    raise ValueError("Missing provenance or category")
+                unique.add((row["kind"], row["value"]))
+                actual += 1
+        if actual != index["counts"][count] or len(unique) != index["counts"][unique_key]:
             raise ValueError("Normalized data count mismatch: " + data)
     for group, value, expected in (
         ("PfSteamDownloadCn", "alibaba.cdn.steampipe.steamcontent.com", True),
