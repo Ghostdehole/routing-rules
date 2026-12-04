@@ -916,3 +916,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+Optional cn-bgp-agreement files and their IP records. Misaka Network, Inc. and chnroutes2 contributors (https://github.com/misakaio/chnroutes2), intersected with the canonical CN database by Ghostdehole/routing-rules. CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). See cn-bgp-provenance.json.
+GitLab operator-scope records. GitLab and contributors, adapted by Ghostdehole/routing-rules. CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). See gitlab-provenance.json.
