@@ -1,0 +1,1575 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-04",
+  "purpose": "人工维护与 AI 检索。构建器不自动加载此目录。",
+  "sources": [
+    {
+      "id": "v2fly/domain-list-community",
+      "url": "https://github.com/v2fly/domain-list-community",
+      "role": "original",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "domain",
+        "geosite.dat"
+      ],
+      "disposition": "build_input",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T04:44:16Z",
+      "branch": "master",
+      "checked_revision": "dbc72aba07463d0fa61f5767079969983d7cd80f",
+      "repository_license_spdx": "MIT",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "直接读取冻结版本的数据标签以构建平台目录，同时也是分发的 geosite.dat 的共同祖先。",
+      "evidence": [
+        "https://github.com/v2fly/domain-list-community/tree/dbc72aba07463d0fa61f5767079969983d7cd80f",
+        "https://api.github.com/repos/v2fly/domain-list-community"
+      ]
+    },
+    {
+      "id": "Loyalsoldier/domain-list-custom",
+      "url": "https://github.com/Loyalsoldier/domain-list-custom",
+      "role": "derivative",
+      "regions": [
+        "global",
+        "CN"
+      ],
+      "formats": [
+        "domain",
+        "geosite.dat"
+      ],
+      "disposition": "transitive",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T04:44:24Z",
+      "branch": "master",
+      "checked_revision": "0b3b2122b819ff0b8a747663890e6b3ef4ace4a0",
+      "repository_license_spdx": "MIT",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "扩充 V2Fly 域名分类；本仓库经 v2ray-rules-dat 取得相关规则。",
+      "evidence": [
+        "https://github.com/Loyalsoldier/domain-list-custom/tree/0b3b2122b819ff0b8a747663890e6b3ef4ace4a0",
+        "https://api.github.com/repos/Loyalsoldier/domain-list-custom"
+      ],
+      "related_upstreams": [
+        "v2fly/domain-list-community",
+        "felixonmars/dnsmasq-china-list",
+        "gfwlist/gfwlist"
+      ]
+    },
+    {
+      "id": "Loyalsoldier/v2ray-rules-dat",
+      "url": "https://github.com/Loyalsoldier/v2ray-rules-dat",
+      "role": "derivative",
+      "regions": [
+        "global",
+        "CN"
+      ],
+      "formats": [
+        "geosite.dat",
+        "geoip.dat"
+      ],
+      "disposition": "build_input",
+      "activity": "recent_push",
+      "last_push": "2026-12-03T22:05:22Z",
+      "branch": "master",
+      "checked_revision": "9a1fbf47e0a1f673eac87ebe90178db5ecd7d21c",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "本仓库直接取版本化 geosite.dat，校验发行摘要；该项目引用其他维护者的数据。",
+      "evidence": [
+        "https://github.com/Loyalsoldier/v2ray-rules-dat/tree/9a1fbf47e0a1f673eac87ebe90178db5ecd7d21c",
+        "https://api.github.com/repos/Loyalsoldier/v2ray-rules-dat"
+      ],
+      "related_upstreams": [
+        "Loyalsoldier/domain-list-custom",
+        "Loyalsoldier/geoip"
+      ]
+    },
+    {
+      "id": "Loyalsoldier/geoip",
+      "url": "https://github.com/Loyalsoldier/geoip",
+      "role": "derivative",
+      "regions": [
+        "global",
+        "CN"
+      ],
+      "formats": [
+        "CIDR",
+        "geoip.dat"
+      ],
+      "disposition": "build_input",
+      "activity": "recent_push",
+      "last_push": "2026-12-03T06:46:25Z",
+      "branch": "master",
+      "checked_revision": "c2a4a4fb332e5760b24ea0d4a2fa8b428a9d2602",
+      "repository_license_spdx": "CC-BY-SA-4.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "本项目使用选定的 CN、私网和 Tor 内容；各上游条款分别保留。",
+      "evidence": [
+        "https://github.com/Loyalsoldier/geoip/tree/c2a4a4fb332e5760b24ea0d4a2fa8b428a9d2602",
+        "https://api.github.com/repos/Loyalsoldier/geoip"
+      ]
+    },
+    {
+      "id": "Loyalsoldier/clash-rules",
+      "url": "https://github.com/Loyalsoldier/clash-rules",
+      "role": "derivative",
+      "regions": [
+        "global",
+        "CN"
+      ],
+      "formats": [
+        "Clash YAML"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-03T22:37:53Z",
+      "branch": "master",
+      "checked_revision": "a3e81203072fad94597cae674260f3f19d55ee10",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "与同作者 GeoSite/GeoIP 和其输入存在重叠。可比较分类，不作为独立投票。",
+      "evidence": [
+        "https://github.com/Loyalsoldier/clash-rules/tree/a3e81203072fad94597cae674260f3f19d55ee10",
+        "https://api.github.com/repos/Loyalsoldier/clash-rules"
+      ]
+    },
+    {
+      "id": "MetaCubeX/meta-rules-dat",
+      "url": "https://github.com/MetaCubeX/meta-rules-dat",
+      "role": "derivative",
+      "regions": [
+        "global",
+        "CN"
+      ],
+      "formats": [
+        "MRS",
+        "geosite.dat",
+        "geoip.dat"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-03T21:42:04Z",
+      "branch": "master",
+      "checked_revision": "4178770badecb1b349fbcd62c737e0d7a2079729",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "Mihomo 的衍生数据及分发；适合检查分类与客户端格式。",
+      "evidence": [
+        "https://github.com/MetaCubeX/meta-rules-dat/tree/4178770badecb1b349fbcd62c737e0d7a2079729",
+        "https://api.github.com/repos/MetaCubeX/meta-rules-dat"
+      ]
+    },
+    {
+      "id": "SagerNet/sing-geosite",
+      "url": "https://github.com/SagerNet/sing-geosite",
+      "role": "derivative",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "SRS"
+      ],
+      "disposition": "feed_input",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T00:30:42Z",
+      "branch": "main",
+      "checked_revision": "dd64ae0ebf2ee69166c0510042b3e96c085f27df",
+      "repository_license_spdx": "NOASSERTION",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "独立出版渠道索引并抽验发布者的 SRS 文件；目录提供原始链接，未据此重新许可所有二进制。",
+      "evidence": [
+        "https://github.com/SagerNet/sing-geosite/tree/dd64ae0ebf2ee69166c0510042b3e96c085f27df",
+        "https://api.github.com/repos/SagerNet/sing-geosite"
+      ],
+      "publication_role": "index_and_sample"
+    },
+    {
+      "id": "SagerNet/sing-geoip",
+      "url": "https://github.com/SagerNet/sing-geoip",
+      "role": "derivative",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "SRS"
+      ],
+      "disposition": "feed_input",
+      "activity": "recent_push",
+      "last_push": "2026-11-12T16:38:43Z",
+      "branch": "main",
+      "checked_revision": "ecd02c178af5efbac38d427a8d178f940327de1f",
+      "repository_license_spdx": "NOASSERTION",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "独立出版渠道索引并抽验官方地域 IP 二进制。维护索引不用作路由器隐式更新来源。",
+      "evidence": [
+        "https://github.com/SagerNet/sing-geoip/tree/ecd02c178af5efbac38d427a8d178f940327de1f",
+        "https://api.github.com/repos/SagerNet/sing-geoip"
+      ],
+      "publication_role": "index_and_sample"
+    },
+    {
+      "id": "felixonmars/dnsmasq-china-list",
+      "url": "https://github.com/felixonmars/dnsmasq-china-list",
+      "role": "original",
+      "regions": [
+        "CN"
+      ],
+      "formats": [
+        "domain",
+        "dnsmasq"
+      ],
+      "disposition": "build_input",
+      "activity": "recent_push",
+      "last_push": "2026-12-03T15:02:01Z",
+      "branch": "master",
+      "checked_revision": "66304930c7b80e0aa83a99cb118a02762985024c",
+      "repository_license_spdx": "NOASSERTION",
+      "rights": "项目文件声明 WTFPL v2；GitHub 自动识别未给出具体 SPDX。见本仓库 NOTICES.txt 和上游 LICENSE。",
+      "relationship": "中国域名候选与 CDN 例外；自行引入新分类时需分别检查。",
+      "evidence": [
+        "https://github.com/felixonmars/dnsmasq-china-list/tree/66304930c7b80e0aa83a99cb118a02762985024c",
+        "https://api.github.com/repos/felixonmars/dnsmasq-china-list"
+      ]
+    },
+    {
+      "id": "gaoyifan/china-operator-ip",
+      "url": "https://github.com/gaoyifan/china-operator-ip",
+      "role": "derivative",
+      "regions": [
+        "CN"
+      ],
+      "formats": [
+        "CIDR"
+      ],
+      "disposition": "build_input",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T03:41:25Z",
+      "branch": "master",
+      "checked_revision": "74030c39ae554571790a62302d8e706cb2843d55",
+      "repository_license_spdx": "MIT",
+      "rights": "仓库元数据为 MIT；保留原许可与归属，另列 APNIC 交叉验证资料。",
+      "relationship": "中国运营商路由前缀；项目使用 APNIC 注册信息作交叉核对。",
+      "evidence": [
+        "https://github.com/gaoyifan/china-operator-ip/tree/74030c39ae554571790a62302d8e706cb2843d55",
+        "https://api.github.com/repos/gaoyifan/china-operator-ip"
+      ]
+    },
+    {
+      "id": "misakaio/chnroutes2",
+      "url": "https://github.com/misakaio/chnroutes2",
+      "role": "derivative",
+      "regions": [
+        "CN"
+      ],
+      "formats": [
+        "CIDR"
+      ],
+      "disposition": "feed_input",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T10:00:11Z",
+      "branch": "master",
+      "checked_revision": "02e4f8fe97487d347fa9f5e16bc9571417a09cea",
+      "repository_license_spdx": "CC-BY-SA-4.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "独立出版渠道计算与本项目 CN 标签的 IPv4 交集，标为可选 BGP 交叉验证；现行路由器策略未自动引入。",
+      "evidence": [
+        "https://github.com/misakaio/chnroutes2/tree/02e4f8fe97487d347fa9f5e16bc9571417a09cea",
+        "https://api.github.com/repos/misakaio/chnroutes2"
+      ],
+      "publication_role": "optional_cn_ipv4_intersection"
+    },
+    {
+      "id": "17mon/china_ip_list",
+      "url": "https://github.com/17mon/china_ip_list",
+      "role": "original",
+      "regions": [
+        "CN"
+      ],
+      "formats": [
+        "CIDR"
+      ],
+      "disposition": "historical",
+      "activity": "stale_unconfirmed",
+      "last_push": "2025-03-04T12:11:59Z",
+      "branch": "master",
+      "checked_revision": "ad969874df17c5e15e437c682cd928309db5059c",
+      "repository_license_spdx": null,
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "旧中国 IPv4 列表。近期维护与数据再发布权待核，暂不用于更新。",
+      "evidence": [
+        "https://github.com/17mon/china_ip_list/tree/ad969874df17c5e15e437c682cd928309db5059c",
+        "https://api.github.com/repos/17mon/china_ip_list"
+      ]
+    },
+    {
+      "id": "Hackl0us/GeoIP2-CN",
+      "url": "https://github.com/Hackl0us/GeoIP2-CN",
+      "role": "derivative",
+      "regions": [
+        "CN"
+      ],
+      "formats": [
+        "MMDB"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T02:18:18Z",
+      "branch": "master",
+      "checked_revision": "4eb80dad60f81139f20d2d049ff6ec3236c6b1a7",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "中国 IPv4/IPv6 数据库，可用来交叉检查；需溯源验证再发布条件。",
+      "evidence": [
+        "https://github.com/Hackl0us/GeoIP2-CN/tree/4eb80dad60f81139f20d2d049ff6ec3236c6b1a7",
+        "https://api.github.com/repos/Hackl0us/GeoIP2-CN"
+      ]
+    },
+    {
+      "id": "ipverse/as-ip-blocks",
+      "url": "https://github.com/ipverse/as-ip-blocks",
+      "role": "derivative",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "CIDR"
+      ],
+      "disposition": "build_input",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T02:28:06Z",
+      "branch": "master",
+      "checked_revision": "74c371ab976afd80aae728b1d51d12bd1a7bffe0",
+      "repository_license_spdx": "CC0-1.0",
+      "rights": "仓库数据发布为 CC0-1.0；记录提取前缀及原始快照。",
+      "relationship": "按自治系统发布的 BGP 前缀。只能提供运营方/网络层线索。",
+      "evidence": [
+        "https://github.com/ipverse/as-ip-blocks/tree/74c371ab976afd80aae728b1d51d12bd1a7bffe0",
+        "https://api.github.com/repos/ipverse/as-ip-blocks"
+      ]
+    },
+    {
+      "id": "SukkaW/Surge",
+      "url": "https://github.com/SukkaW/Surge",
+      "role": "mixed",
+      "regions": [
+        "global",
+        "CN"
+      ],
+      "formats": [
+        "Surge",
+        "Clash"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T10:54:34Z",
+      "branch": "master",
+      "checked_revision": "5a71893c440cd65331df1e03879a0635d8f90251",
+      "repository_license_spdx": "AGPL-3.0",
+      "rights": "README 的 License 段说明 List/ip/china_ip.conf 使用 CC BY-SA 2.0，其余按 AGPL-3.0。衍生文件同时追溯原料。",
+      "relationship": "有独立维护的规则及衍生分类。规则说明、生成器与各输入分别核对；中国 IP 文件有单独许可。",
+      "evidence": [
+        "https://github.com/SukkaW/Surge/tree/5a71893c440cd65331df1e03879a0635d8f90251",
+        "https://api.github.com/repos/SukkaW/Surge"
+      ]
+    },
+    {
+      "id": "blackmatrix7/ios_rule_script",
+      "url": "https://github.com/blackmatrix7/ios_rule_script",
+      "role": "mixed",
+      "regions": [
+        "global",
+        "CN"
+      ],
+      "formats": [
+        "Surge",
+        "Clash",
+        "Quantumult X",
+        "Loon"
+      ],
+      "disposition": "historical",
+      "activity": "archived",
+      "last_push": "2026-10-27T21:45:44Z",
+      "branch": "master",
+      "checked_revision": "0b6897dc17e0c513d25449c935a9694818e32f0c",
+      "repository_license_spdx": "GPL-2.0",
+      "rights": "GitHub 所识别的仓库 GPL-2.0 与 README 所列使用声明和外部来源需分开查。此处只列历史链接。",
+      "relationship": "官方仓库已归档。搜索到的镜像、订阅和衍生仓库不得计作官方持续维护。",
+      "evidence": [
+        "https://github.com/blackmatrix7/ios_rule_script/tree/0b6897dc17e0c513d25449c935a9694818e32f0c",
+        "https://api.github.com/repos/blackmatrix7/ios_rule_script"
+      ]
+    },
+    {
+      "id": "ACL4SSR/ACL4SSR",
+      "url": "https://github.com/ACL4SSR/ACL4SSR",
+      "role": "mixed",
+      "regions": [
+        "global",
+        "CN"
+      ],
+      "formats": [
+        "Clash",
+        "ACL"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-11-29T04:59:43Z",
+      "branch": "master",
+      "checked_revision": "079be51298965266e62a319d2f5770622314fc10",
+      "repository_license_spdx": "CC-BY-SA-4.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "可参考路由分类和订阅转换模板；其中部分规则与已有广告或中国分类重复。",
+      "evidence": [
+        "https://github.com/ACL4SSR/ACL4SSR/tree/079be51298965266e62a319d2f5770622314fc10",
+        "https://api.github.com/repos/ACL4SSR/ACL4SSR"
+      ]
+    },
+    {
+      "id": "Chocolate4U/Iran-sing-box-rules",
+      "url": "https://github.com/Chocolate4U/Iran-sing-box-rules",
+      "role": "derivative",
+      "regions": [
+        "IR",
+        "global"
+      ],
+      "formats": [
+        "SRS",
+        "JSON"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T05:53:34Z",
+      "branch": "main",
+      "checked_revision": "33fa2596e08bd20c47ecf276d21883cec36b1dfc",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "README 明确排除外部数据，项目 GPL-3.0 之外须遵循每一项上游许可。",
+      "relationship": "维护者列明多方上游与不同许可；伊朗本土服务分类可作地区补充。",
+      "evidence": [
+        "https://github.com/Chocolate4U/Iran-sing-box-rules/tree/33fa2596e08bd20c47ecf276d21883cec36b1dfc",
+        "https://api.github.com/repos/Chocolate4U/Iran-sing-box-rules"
+      ],
+      "related_upstreams": [
+        "Loyalsoldier/v2ray-rules-dat"
+      ]
+    },
+    {
+      "id": "bootmortis/iran-hosted-domains",
+      "url": "https://github.com/bootmortis/iran-hosted-domains",
+      "role": "original",
+      "regions": [
+        "IR"
+      ],
+      "formats": [
+        "domain"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-10-23T08:04:57Z",
+      "branch": "main",
+      "checked_revision": "43b6079ef7abee44cd572630f3bcaf4f19adcf08",
+      "repository_license_spdx": "MIT",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "伊朗托管域名资料，托管地点与服务全部客户端的实际位置可能不同。",
+      "evidence": [
+        "https://github.com/bootmortis/iran-hosted-domains/tree/43b6079ef7abee44cd572630f3bcaf4f19adcf08",
+        "https://api.github.com/repos/bootmortis/iran-hosted-domains"
+      ]
+    },
+    {
+      "id": "runetfreedom/russia-v2ray-rules-dat",
+      "url": "https://github.com/runetfreedom/russia-v2ray-rules-dat",
+      "role": "derivative",
+      "regions": [
+        "RU"
+      ],
+      "formats": [
+        "geosite.dat",
+        "geoip.dat"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T08:46:34Z",
+      "branch": "main",
+      "checked_revision": "f175e3f94891dbc1bb88edfc2d9d85f5a9051a23",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "俄罗斯本地分类，可检验地区覆盖，不能套用其默认出站动作。",
+      "evidence": [
+        "https://github.com/runetfreedom/russia-v2ray-rules-dat/tree/f175e3f94891dbc1bb88edfc2d9d85f5a9051a23",
+        "https://api.github.com/repos/runetfreedom/russia-v2ray-rules-dat"
+      ]
+    },
+    {
+      "id": "hagezi/dns-blocklists",
+      "url": "https://github.com/hagezi/dns-blocklists",
+      "role": "mixed",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "domain",
+        "hosts",
+        "AdGuard DNS"
+      ],
+      "disposition": "build_input",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T08:31:21Z",
+      "branch": "main",
+      "checked_revision": "b24c13a42c2f734bfc641920bbc69f69f3a2ff7b",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "本项目只收录 NOTICES.txt 说明的选集并同时提供 GPL-3.0、可读源码与转换步骤。",
+      "relationship": "只使用 Multi LIGHT 的合格交集；GitLab 和 Codeberg 仓库为同一作者的镜像。",
+      "evidence": [
+        "https://github.com/hagezi/dns-blocklists/tree/b24c13a42c2f734bfc641920bbc69f69f3a2ff7b",
+        "https://api.github.com/repos/hagezi/dns-blocklists"
+      ]
+    },
+    {
+      "id": "AdguardTeam/HostlistsRegistry",
+      "url": "https://github.com/AdguardTeam/HostlistsRegistry",
+      "role": "index",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "JSON",
+        "AdGuard DNS"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T10:12:14Z",
+      "branch": "main",
+      "checked_revision": "6e1d21a51693948282add8f49eaa12011ef924dc",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "收录多家 DNS 列表。登记表的许可证不赋予被收录列表的统一再发布权。",
+      "evidence": [
+        "https://github.com/AdguardTeam/HostlistsRegistry/tree/6e1d21a51693948282add8f49eaa12011ef924dc",
+        "https://api.github.com/repos/AdguardTeam/HostlistsRegistry"
+      ]
+    },
+    {
+      "id": "AdguardTeam/AdguardFilters",
+      "url": "https://github.com/AdguardTeam/AdguardFilters",
+      "role": "original",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "Adblock"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T10:45:42Z",
+      "branch": "master",
+      "checked_revision": "2ad58fce32bbdbd85413b7ab7218d1225c5b0493",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "网页广告规则含 URL、元素和例外语义。只可独立审查明确的整站 DNS 规则。",
+      "evidence": [
+        "https://github.com/AdguardTeam/AdguardFilters/tree/2ad58fce32bbdbd85413b7ab7218d1225c5b0493",
+        "https://api.github.com/repos/AdguardTeam/AdguardFilters"
+      ]
+    },
+    {
+      "id": "easylist/easylist",
+      "url": "https://github.com/easylist/easylist",
+      "role": "original",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "Adblock"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T10:57:05Z",
+      "branch": "master",
+      "checked_revision": "9079c1673256935c7cc63d83a7bc4de96fbcf2ec",
+      "repository_license_spdx": null,
+      "rights": "官方许可页：自有资料可选 GPL-3.0-or-later 或 CC-BY-SA-3.0-or-later。外部订阅需另审。",
+      "relationship": "EasyList/EasyPrivacy 等；官方许可页区分自有规则与外部地区订阅。",
+      "evidence": [
+        "https://github.com/easylist/easylist/tree/9079c1673256935c7cc63d83a7bc4de96fbcf2ec",
+        "https://api.github.com/repos/easylist/easylist",
+        "https://easylist.to/pages/licence.html"
+      ]
+    },
+    {
+      "id": "easylist/easylistchina",
+      "url": "https://github.com/easylist/easylistchina",
+      "role": "original",
+      "regions": [
+        "CN"
+      ],
+      "formats": [
+        "Adblock"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T07:45:03Z",
+      "branch": "master",
+      "checked_revision": "2cb256fb0bb06e337b70a50fab5e3cac8938e1c5",
+      "repository_license_spdx": null,
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "中文网页过滤规则。地区列表和上层广告合集可能重复。",
+      "evidence": [
+        "https://github.com/easylist/easylistchina/tree/2cb256fb0bb06e337b70a50fab5e3cac8938e1c5",
+        "https://api.github.com/repos/easylist/easylistchina"
+      ]
+    },
+    {
+      "id": "DandelionSprout/adfilt",
+      "url": "https://github.com/DandelionSprout/adfilt",
+      "role": "mixed",
+      "regions": [
+        "global",
+        "Northern Europe"
+      ],
+      "formats": [
+        "Adblock"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-01T15:21:40Z",
+      "branch": "master",
+      "checked_revision": "ce672e8ef50c76cf8b911c5a31a73068f7028cc8",
+      "repository_license_spdx": "NOASSERTION",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "多语言及北欧地区过滤；按具体文件核实适用的许可、维护者和行为。",
+      "evidence": [
+        "https://github.com/DandelionSprout/adfilt/tree/ce672e8ef50c76cf8b911c5a31a73068f7028cc8",
+        "https://api.github.com/repos/DandelionSprout/adfilt"
+      ]
+    },
+    {
+      "id": "List-KR/List-KR",
+      "url": "https://github.com/List-KR/List-KR",
+      "role": "original",
+      "regions": [
+        "KR"
+      ],
+      "formats": [
+        "Adblock"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-03T11:25:34Z",
+      "branch": "master",
+      "checked_revision": "0135f85b52b92f147b019fee90fd1d071ef0716c",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "韩语网站广告规则；保留网页例外，只有域名级规则可供路由器进一步审查。",
+      "evidence": [
+        "https://github.com/List-KR/List-KR/tree/0135f85b52b92f147b019fee90fd1d071ef0716c",
+        "https://api.github.com/repos/List-KR/List-KR"
+      ]
+    },
+    {
+      "id": "yous/YousList",
+      "url": "https://github.com/yous/YousList",
+      "role": "original",
+      "regions": [
+        "KR"
+      ],
+      "formats": [
+        "Adblock"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-01T06:55:12Z",
+      "branch": "master",
+      "checked_revision": "dbb3dac9425468614a9de45f3b1c962bed23db9f",
+      "repository_license_spdx": null,
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "另一个韩语网页订阅，需要文件级权利复核。",
+      "evidence": [
+        "https://github.com/yous/YousList/tree/dbb3dac9425468614a9de45f3b1c962bed23db9f",
+        "https://api.github.com/repos/yous/YousList"
+      ]
+    },
+    {
+      "id": "abpvn/abpvn",
+      "url": "https://github.com/abpvn/abpvn",
+      "role": "original",
+      "regions": [
+        "VN"
+      ],
+      "formats": [
+        "Adblock"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T06:37:43Z",
+      "branch": "master",
+      "checked_revision": "ac978f2394507d376c0e8bba43005550e1c0c540",
+      "repository_license_spdx": "GPL-3.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "越南语广告订阅，EasyList 官方地区目录有列出。",
+      "evidence": [
+        "https://github.com/abpvn/abpvn/tree/ac978f2394507d376c0e8bba43005550e1c0c540",
+        "https://api.github.com/repos/abpvn/abpvn"
+      ]
+    },
+    {
+      "id": "ABPindo/indonesianadblockrules",
+      "url": "https://github.com/ABPindo/indonesianadblockrules",
+      "role": "original",
+      "regions": [
+        "ID"
+      ],
+      "formats": [
+        "Adblock"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-03T21:56:53Z",
+      "branch": "master",
+      "checked_revision": "90d1d9bf4640380a151846a777206c294fefe603",
+      "repository_license_spdx": "NOASSERTION",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "印度尼西亚语广告订阅，EasyList 官方地区目录有列出。",
+      "evidence": [
+        "https://github.com/ABPindo/indonesianadblockrules/tree/90d1d9bf4640380a151846a777206c294fefe603",
+        "https://api.github.com/repos/ABPindo/indonesianadblockrules"
+      ]
+    },
+    {
+      "id": "badmojr/1Hosts",
+      "url": "https://github.com/badmojr/1Hosts",
+      "role": "mixed",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "hosts",
+        "domain"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-09-03T12:28:12Z",
+      "branch": "master",
+      "checked_revision": "7a4588e87bcf7e86e0b8169d391b8422bd3c5d36",
+      "repository_license_spdx": "MPL-2.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "广告/追踪域名候选，按档位和来源处理与既有输入的交集。",
+      "evidence": [
+        "https://github.com/badmojr/1Hosts/tree/7a4588e87bcf7e86e0b8169d391b8422bd3c5d36",
+        "https://api.github.com/repos/badmojr/1Hosts"
+      ]
+    },
+    {
+      "id": "v2fly/geoip",
+      "url": "https://github.com/v2fly/geoip",
+      "role": "derivative",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "geoip.dat"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-11-19T05:24:44Z",
+      "branch": "master",
+      "checked_revision": "dcb3001639b418c8cacbfb9a8b9422db12839cb7",
+      "repository_license_spdx": "CC-BY-SA-4.0",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "用于生成 GeoIP 的代码与预构建数据需分别审查，不能将工具许可证套到数据库。",
+      "evidence": [
+        "https://github.com/v2fly/geoip/tree/dcb3001639b418c8cacbfb9a8b9422db12839cb7",
+        "https://api.github.com/repos/v2fly/geoip"
+      ]
+    },
+    {
+      "id": "gfwlist/gfwlist",
+      "url": "https://github.com/gfwlist/gfwlist",
+      "role": "original",
+      "regions": [
+        "CN",
+        "global"
+      ],
+      "formats": [
+        "AutoProxy"
+      ],
+      "disposition": "transitive",
+      "activity": "recent_push",
+      "last_push": "2026-12-04T09:44:32Z",
+      "branch": "master",
+      "checked_revision": "ed9785b06db17e4d7b3c76224939361422227c1d",
+      "repository_license_spdx": "LGPL-2.1",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "仅用作访问策略的信号；其镜像同源，未收录也不意味着目的地属于中国。",
+      "evidence": [
+        "https://github.com/gfwlist/gfwlist/tree/ed9785b06db17e4d7b3c76224939361422227c1d",
+        "https://api.github.com/repos/gfwlist/gfwlist"
+      ]
+    },
+    {
+      "id": "privacy-protection-tools/anti-AD",
+      "url": "https://github.com/privacy-protection-tools/anti-AD",
+      "role": "mixed",
+      "regions": [
+        "CN",
+        "global"
+      ],
+      "formats": [
+        "domain",
+        "dnsmasq",
+        "AdGuard DNS"
+      ],
+      "disposition": "catalog_only",
+      "activity": "recent_push",
+      "last_push": "2026-12-02T15:12:11Z",
+      "branch": "master",
+      "checked_revision": "a13edb3a62c34ffe21ee93a45226f353446f23e5",
+      "repository_license_spdx": "MIT",
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "中文场景的域名级广告列表候选，分开核查合并来源和例外。",
+      "evidence": [
+        "https://github.com/privacy-protection-tools/anti-AD/tree/a13edb3a62c34ffe21ee93a45226f353446f23e5",
+        "https://api.github.com/repos/privacy-protection-tools/anti-AD"
+      ]
+    },
+    {
+      "id": "easylistbrasil/easylistbrasil",
+      "url": "https://github.com/easylistbrasil/easylistbrasil",
+      "role": "original",
+      "regions": [
+        "BR"
+      ],
+      "formats": [
+        "Adblock"
+      ],
+      "disposition": "historical",
+      "activity": "stale_unconfirmed",
+      "last_push": "2021-09-04T03:30:09Z",
+      "branch": "master",
+      "checked_revision": "1636f34878669626adb4f150ee0fb32a71a51ea7",
+      "repository_license_spdx": null,
+      "rights": "见固定提交的 LICENSE、README 和每项上游归属；项目级许可识别不能代替对第三方数据的授权核查。",
+      "relationship": "葡语地区历史候选。该路径长期无更新；不能从中断言所有巴西订阅已停更。",
+      "evidence": [
+        "https://github.com/easylistbrasil/easylistbrasil/tree/1636f34878669626adb4f150ee0fb32a71a51ea7",
+        "https://api.github.com/repos/easylistbrasil/easylistbrasil"
+      ]
+    },
+    {
+      "id": "db-ip/country-lite",
+      "url": "https://db-ip.com/db/download/ip-to-country-lite",
+      "role": "original",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "CSV",
+        "MMDB"
+      ],
+      "disposition": "build_input",
+      "activity": "published_dataset",
+      "rights": "Country Lite 数据按 CC BY 4.0 使用，展示结果应附 DB-IP 署名链接。商业完整版另有条款。",
+      "relationship": "项目使用 Lite 的版本化 CSV 并进行范围转换。",
+      "evidence": [
+        "https://db-ip.com/db/download/ip-to-country-lite"
+      ]
+    },
+    {
+      "id": "nro/rir-delegated",
+      "url": "https://www.nro.net/about/rirs/statistics/",
+      "role": "index",
+      "regions": [
+        "Africa",
+        "Asia Pacific",
+        "North America",
+        "Latin America and Caribbean",
+        "Europe and Middle East",
+        "Central Asia",
+        "Oceania"
+      ],
+      "formats": [
+        "delegated text"
+      ],
+      "disposition": "catalog_only",
+      "activity": "published_dataset",
+      "rights": "按相应注册机构的数据条款核对，不能从 NRO 索引推导统一许可证。",
+      "relationship": "五个 RIR 的号码分配统计，可对照注册国家与运营方。",
+      "evidence": [
+        "https://www.nro.net/about/rirs/statistics/"
+      ]
+    },
+    {
+      "id": "apnic/delegated",
+      "url": "https://ftp.apnic.net/stats/apnic/",
+      "role": "original",
+      "regions": [
+        "Asia Pacific",
+        "Oceania",
+        "CN"
+      ],
+      "formats": [
+        "delegated text"
+      ],
+      "disposition": "build_input",
+      "activity": "published_dataset",
+      "rights": "采用源文件的使用及免责说明，保留来源。",
+      "relationship": "与中国 BGP 数据交叉验证；记录的是资源注册。",
+      "evidence": [
+        "https://ftp.apnic.net/stats/apnic/"
+      ]
+    },
+    {
+      "id": "github/meta",
+      "url": "https://api.github.com/meta",
+      "role": "operator",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "disposition": "build_input",
+      "activity": "published_dataset",
+      "rights": "运营方公布作运行用途；按其条款和当前 NOTICES.txt 归属处理，未据此给出独立开源许可证。",
+      "relationship": "官方公布的服务网段有明确的非穷尽限制；不能据此区分 GitHub 每个产品。",
+      "evidence": [
+        "https://api.github.com/meta"
+      ]
+    },
+    {
+      "id": "google/service-ranges",
+      "url": "https://www.gstatic.com/ipranges/goog.json",
+      "role": "operator",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "disposition": "build_input",
+      "activity": "published_dataset",
+      "rights": "运营方公布作运行用途；按其条款和当前 NOTICES.txt 归属处理，未据此给出独立开源许可证。",
+      "relationship": "按本项目现有逻辑减去公开 GCP 客户范围；剩余范围仍可能在 Google 产品之间共享。",
+      "evidence": [
+        "https://www.gstatic.com/ipranges/goog.json"
+      ]
+    },
+    {
+      "id": "google/cloud-ranges",
+      "url": "https://www.gstatic.com/ipranges/cloud.json",
+      "role": "operator",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "disposition": "build_input",
+      "activity": "published_dataset",
+      "rights": "运营方公布作运行用途；按其条款和当前 NOTICES.txt 归属处理，未据此给出独立开源许可证。",
+      "relationship": "用于排除 Google Cloud 客户前缀。",
+      "evidence": [
+        "https://www.gstatic.com/ipranges/cloud.json"
+      ]
+    },
+    {
+      "id": "cloudflare/ips",
+      "url": "https://www.cloudflare.com/ips/",
+      "role": "operator",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "CIDR"
+      ],
+      "disposition": "build_input",
+      "activity": "published_dataset",
+      "rights": "运营方公布作运行用途；按其条款和当前 NOTICES.txt 归属处理，未据此给出独立开源许可证。",
+      "relationship": "全球边缘共享地址，仅用于基础设施级分类。",
+      "evidence": [
+        "https://www.cloudflare.com/ips/"
+      ]
+    },
+    {
+      "id": "telegram/cidr",
+      "url": "https://core.telegram.org/resources/cidr.txt",
+      "role": "operator",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "CIDR"
+      ],
+      "disposition": "build_input",
+      "activity": "published_dataset",
+      "rights": "运营方公布作运行用途；按其条款和当前 NOTICES.txt 归属处理，未据此给出独立开源许可证。",
+      "relationship": "由 Telegram 发布，供服务域名判定补充。",
+      "evidence": [
+        "https://core.telegram.org/resources/cidr.txt"
+      ]
+    },
+    {
+      "id": "aws/ranges",
+      "url": "https://ip-ranges.amazonaws.com/ip-ranges.json",
+      "role": "operator",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "disposition": "build_input",
+      "activity": "published_dataset",
+      "rights": "运营方公布作运行用途；按其条款和当前 NOTICES.txt 归属处理，未据此给出独立开源许可证。",
+      "relationship": "云产品和区域信息不能指认租用该地址的单个平台。",
+      "evidence": [
+        "https://ip-ranges.amazonaws.com/ip-ranges.json"
+      ]
+    },
+    {
+      "id": "fastly/public-ip",
+      "url": "https://api.fastly.com/public-ip-list",
+      "role": "operator",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "disposition": "build_input",
+      "activity": "published_dataset",
+      "rights": "运营方公布作运行用途；按其条款和当前 NOTICES.txt 归属处理，未据此给出独立开源许可证。",
+      "relationship": "CDN 的共享服务网络。",
+      "evidence": [
+        "https://api.fastly.com/public-ip-list"
+      ]
+    },
+    {
+      "id": "easylist/affiliates",
+      "url": "https://easylist.to/pages/other-supplementary-filter-lists-and-easylist-variants.html",
+      "role": "index",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "HTML",
+        "Adblock"
+      ],
+      "disposition": "catalog_only",
+      "activity": "publisher_documented",
+      "rights": "外部列表条款分别核对。",
+      "relationship": "官方维护的语言/地区项目入口，含 Arabic、Spanish、Chinese、Indonesian、Vietnamese 和欧洲多语种。",
+      "evidence": [
+        "https://easylist.to/pages/other-supplementary-filter-lists-and-easylist-variants.html",
+        "https://easylist.to/pages/licence.html"
+      ]
+    },
+    {
+      "id": "gitlab/quidsup-notrack",
+      "url": "https://gitlab.com/quidsup/notrack-blocklists",
+      "role": "original",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "domain",
+        "hosts"
+      ],
+      "disposition": "historical",
+      "activity": "publisher_limited_maintenance",
+      "rights": "数据仓库 README 明示 GPL-3.0。",
+      "relationship": "GitLab 原作者 2023-05-05 起停止收新提交，只保留自动/个人增补；不能推断之后文件再无更新。",
+      "evidence": [
+        "https://gitlab.com/quidsup/notrack-blocklists",
+        "https://gitlab.com/quidsup/notrack-blocklists/-/raw/master/README.md"
+      ]
+    },
+    {
+      "id": "gitlab/urlhaus-filter",
+      "url": "https://gitlab.com/malware-filter/urlhaus-filter",
+      "role": "derivative",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "AdGuard DNS",
+        "hosts",
+        "domain",
+        "URL"
+      ],
+      "disposition": "catalog_only",
+      "activity": "publisher_documented",
+      "rights": "维护者列明 URLhaus CC0、Tranco MIT，引用发布者数据前还需复核当前获取条款及具体制品归属。",
+      "relationship": "GitLab 是此转换项目的主站；GitHub 列作镜像。威胁情报用于拦截，不按国家分配代理。",
+      "evidence": [
+        "https://gitlab.com/malware-filter/urlhaus-filter",
+        "https://gitlab.com/malware-filter/urlhaus-filter/-/raw/main/README.md",
+        "https://github.com/curbengh/urlhaus-filter",
+        "https://urlhaus.abuse.ch/"
+      ]
+    },
+    {
+      "id": "duckduckgo/tracker-radar",
+      "url": "https://github.com/duckduckgo/tracker-radar",
+      "role": "original",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "JSON"
+      ],
+      "disposition": "catalog_only",
+      "activity": "publisher_documented",
+      "rights": "数据采用 CC BY-NC-SA 4.0，商业使用另行授权；不能直接混入无用途限制的公共订阅。",
+      "relationship": "分类数据可作研究线索，须与同名代码许可证区分。",
+      "evidence": [
+        "https://github.com/duckduckgo/tracker-radar"
+      ]
+    },
+    {
+      "id": "gitlab/ntrk-tracker-radar",
+      "url": "https://gitlab.com/quidsup/ntrk-tracker-radar",
+      "role": "derivative",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "hosts"
+      ],
+      "disposition": "catalog_only",
+      "activity": "unknown",
+      "rights": "上游 DuckDuckGo Tracker Radar 数据有 NC/SA 限制；转换不消除。",
+      "relationship": "将 DuckDuckGo Tracker Radar 整理成 DNS 列表。同源关系公开，当前维护活跃程度未核实。",
+      "evidence": [
+        "https://gitlab.com/quidsup/ntrk-tracker-radar",
+        "https://github.com/duckduckgo/tracker-radar"
+      ],
+      "related_upstreams": [
+        "duckduckgo/tracker-radar"
+      ]
+    },
+    {
+      "id": "gitlab/hagezi-mirror",
+      "url": "https://gitlab.com/hagezi/mirror",
+      "role": "mirror",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "domain",
+        "hosts",
+        "AdGuard DNS"
+      ],
+      "disposition": "mirror_only",
+      "activity": "publisher_documented",
+      "rights": "与 hagezi/dns-blocklists 对应文件同源同条款。",
+      "relationship": "维护者 FAQ 确认的同数据镜像，不作独立票数；Codeberg 页面本次受抓取限制。",
+      "evidence": [
+        "https://gitlab.com/hagezi/mirror",
+        "https://github.com/hagezi/dns-blocklists/blob/main/FAQ.md"
+      ],
+      "related_upstreams": [
+        "hagezi/dns-blocklists"
+      ]
+    },
+    {
+      "id": "codeberg/hagezi-mirror2",
+      "url": "https://codeberg.org/hagezi/mirror2",
+      "role": "mirror",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "domain",
+        "hosts",
+        "AdGuard DNS"
+      ],
+      "disposition": "mirror_only",
+      "activity": "publisher_documented",
+      "rights": "与 hagezi/dns-blocklists 对应文件同源同条款。",
+      "relationship": "维护者 FAQ 确认的同数据镜像，不作独立票数；Codeberg 页面本次受抓取限制。",
+      "evidence": [
+        "https://codeberg.org/hagezi/mirror2",
+        "https://github.com/hagezi/dns-blocklists/blob/main/FAQ.md"
+      ],
+      "related_upstreams": [
+        "hagezi/dns-blocklists"
+      ]
+    },
+    {
+      "id": "gitee/felixonmars-dnsmasq",
+      "url": "https://gitee.com/felixonmars/dnsmasq-china-list",
+      "role": "alternate_distribution",
+      "regions": [
+        "CN"
+      ],
+      "formats": [
+        "dnsmasq",
+        "domain"
+      ],
+      "disposition": "mirror_only",
+      "activity": "unknown",
+      "rights": "回溯 GitHub 数据许可，每次用作备用下载前逐文件校验摘要。",
+      "relationship": "同名代码与规则的另一发布位置；未独立证明同一时间点所有文件逐字节相同。",
+      "evidence": [
+        "https://gitee.com/felixonmars/dnsmasq-china-list",
+        "https://gitee.com/felixonmars/dnsmasq-china-list/blob/master/Makefile",
+        "https://github.com/felixonmars/dnsmasq-china-list"
+      ],
+      "related_upstreams": [
+        "felixonmars/dnsmasq-china-list"
+      ]
+    },
+    {
+      "id": "gitee/mirrors-gfwlist",
+      "url": "https://gitee.com/mirrors_gfwlist/gfwlist",
+      "role": "mirror",
+      "regions": [
+        "CN",
+        "global"
+      ],
+      "formats": [
+        "AutoProxy"
+      ],
+      "disposition": "mirror_only",
+      "activity": "unknown",
+      "rights": "镜像不产生新许可。",
+      "relationship": "站点列有上游说明；仓库所有者并未因此成为独立数据提供方。",
+      "evidence": [
+        "https://gitee.com/mirrors_gfwlist/gfwlist",
+        "https://gitee.com/mirrors_gfwlist/gfwlist/blob/master/README.md",
+        "https://github.com/gfwlist/gfwlist"
+      ],
+      "related_upstreams": [
+        "gfwlist/gfwlist"
+      ]
+    },
+    {
+      "id": "gitee/hanksuuu-chnroute",
+      "url": "https://gitee.com/hanksuuu/chnroute",
+      "role": "derivative",
+      "regions": [
+        "CN"
+      ],
+      "formats": [
+        "RouterOS RSC",
+        "dnsmasq",
+        "domain"
+      ],
+      "disposition": "catalog_only",
+      "activity": "unknown",
+      "rights": "登记时无该产物完整数据许可证明，未加入构建。",
+      "relationship": "维护者 README 指向 iwik.org 与 GFWList 并描述由 GitHub Actions 同步，Gitee 页面不能证明独立观察。",
+      "evidence": [
+        "https://gitee.com/hanksuuu/chnroute",
+        "https://gitee.com/hanksuuu/chnroute/blob/master/README.en.md"
+      ],
+      "related_upstreams": [
+        "gfwlist/gfwlist"
+      ]
+    },
+    {
+      "id": "gitlab/malware-filter-pup",
+      "url": "https://gitlab.com/malware-filter/pup-filter",
+      "role": "derivative",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "AdGuard DNS",
+        "hosts",
+        "URL"
+      ],
+      "disposition": "historical",
+      "activity": "publisher_paused",
+      "rights": "沿链核对原始 malware-discoverer 数据与实际发布文件；只保留历史引用。",
+      "relationship": "维护者于 2023-05-10 宣布暂停按日更新以等待上游迁移，未给恢复日期；此声明仅针对 PUP。",
+      "evidence": [
+        "https://gitlab.com/malware-filter/pup-filter",
+        "https://gitlab.com/malware-filter/pup-filter/-/raw/main/README.md",
+        "https://gitlab.com/malware-filter/pup-filter/-/issues/2"
+      ]
+    },
+    {
+      "id": "gitlab/v2fly-geosite-mirror",
+      "url": "https://gitlab.com/v2fly-mirror/domain-list-community",
+      "role": "mirror",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "domain",
+        "geosite.dat"
+      ],
+      "disposition": "mirror_only",
+      "activity": "unknown",
+      "rights": "作为 V2Fly 镜像保留同样的文件级来源，不能视为额外授权。",
+      "relationship": "命名空间标注 V2Fly Mirror；未验证当前与 GitHub 提交逐字节一致。",
+      "evidence": [
+        "https://gitlab.com/v2fly-mirror/domain-list-community",
+        "https://github.com/v2fly/domain-list-community"
+      ],
+      "related_upstreams": [
+        "v2fly/domain-list-community"
+      ]
+    },
+    {
+      "id": "adguard/dns-filter",
+      "url": "https://github.com/AdguardTeam/AdGuardSDNSFilter",
+      "role": "derivative",
+      "regions": [
+        "global",
+        "JP",
+        "Europe",
+        "Latin America"
+      ],
+      "formats": [
+        "AdGuard DNS"
+      ],
+      "disposition": "catalog_only",
+      "activity": "publisher_documented",
+      "rights": "单独核对 README 声明、配置中所列各地区来源和目标制品许可。",
+      "relationship": "官方明确列出从哪些上游和哪些章节提取 DNS 规则，涵盖日语、西班牙语、葡萄牙语和多种欧洲语言。",
+      "evidence": [
+        "https://github.com/AdguardTeam/AdGuardSDNSFilter",
+        "https://github.com/AdguardTeam/AdGuardSDNSFilter/blob/master/configuration.json"
+      ],
+      "related_upstreams": [
+        "AdguardTeam/AdguardFilters"
+      ]
+    },
+    {
+      "id": "oisd/blocklist",
+      "url": "https://oisd.nl/",
+      "role": "mixed",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "Adblock",
+        "dnsmasq"
+      ],
+      "disposition": "catalog_only",
+      "activity": "publisher_documented",
+      "rights": "本次未确认可覆盖全部上游的再发布授权，仅登记发布站及格式说明。",
+      "relationship": "Reddit 讨论所指的发布者站点。通配域名与精确主机在 DNS 中有不同语义。",
+      "evidence": [
+        "https://oisd.nl/",
+        "https://oisd.nl/faq"
+      ]
+    },
+    {
+      "id": "iana/special-purpose-ip",
+      "url": "https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xml",
+      "role": "original",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "XML",
+        "IPv4",
+        "IPv6"
+      ],
+      "disposition": "feed_input",
+      "activity": "published_dataset",
+      "rights": "注册表数据依 IANA 公示条款采用 CC0-1.0；协议 RFC 的文字不由此重新许可。",
+      "relationship": "独立出版渠道记录协议语义和可达性标志；特殊用途范围不自动判为直连、代理或拦截。",
+      "evidence": [
+        "https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xml",
+        "https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xml",
+        "https://www.iana.org/help/licensing-terms"
+      ],
+      "publication_role": "protocol_metadata"
+    },
+    {
+      "id": "gitlab/service-scope",
+      "url": "https://docs.gitlab.com/user/gitlab_com/",
+      "role": "operator",
+      "regions": [
+        "global"
+      ],
+      "formats": [
+        "Markdown",
+        "domain",
+        "CIDR"
+      ],
+      "disposition": "feed_input",
+      "activity": "published_dataset",
+      "rights": "GitLab 文档内容依贡献说明使用 CC BY-SA 4.0，衍生记录单独署名、注明改动和来源。",
+      "relationship": "GitLab.com 一手产品文档；独立出版渠道保留主机名匹配方式、共享 Registry 依赖和 webhook 等出站源网段的方向信息。",
+      "evidence": [
+        "https://docs.gitlab.com/user/gitlab_com/",
+        "https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/gitlab_com/_index.md",
+        "https://gitlab.com/gitlab-org/gitlab/-/blob/master/CONTRIBUTING.md"
+      ],
+      "publication_role": "directional_operator_records"
+    },
+    {
+      "id": "bitbucket/gfwlist",
+      "url": "https://bitbucket.org/gfwlist/gfwlist/",
+      "role": "mirror",
+      "regions": [
+        "CN",
+        "global"
+      ],
+      "formats": [
+        "AutoProxy"
+      ],
+      "disposition": "mirror_only",
+      "activity": "publisher_documented",
+      "rights": "同源说明不能代替下载时的完整性校验。",
+      "relationship": "GFWList 维护者 README 将其列为官方镜像，并提示可能不同步；本次未对镜像逐字节比对。",
+      "evidence": [
+        "https://bitbucket.org/gfwlist/gfwlist/",
+        "https://raw.githubusercontent.com/gfwlist/gfwlist/master/README.md"
+      ],
+      "related_upstreams": [
+        "gfwlist/gfwlist"
+      ]
+    },
+    {
+      "id": "repo.or.cz/gfwlist",
+      "url": "https://repo.or.cz/gfwlist.git",
+      "role": "mirror",
+      "regions": [
+        "CN",
+        "global"
+      ],
+      "formats": [
+        "AutoProxy"
+      ],
+      "disposition": "mirror_only",
+      "activity": "publisher_documented",
+      "rights": "同源说明不能代替下载时的完整性校验。",
+      "relationship": "GFWList 维护者 README 将其列为官方镜像，并提示可能不同步；本次未对镜像逐字节比对。",
+      "evidence": [
+        "https://repo.or.cz/gfwlist.git",
+        "https://raw.githubusercontent.com/gfwlist/gfwlist/master/README.md"
+      ],
+      "related_upstreams": [
+        "gfwlist/gfwlist"
+      ]
+    },
+    {
+      "id": "gitlab/gfwlist",
+      "url": "https://gitlab.com/gfwlist/gfwlist",
+      "role": "mirror",
+      "regions": [
+        "CN",
+        "global"
+      ],
+      "formats": [
+        "AutoProxy"
+      ],
+      "disposition": "mirror_only",
+      "activity": "publisher_documented",
+      "rights": "同源说明不能代替下载时的完整性校验。",
+      "relationship": "GFWList 维护者 README 将其列为官方镜像，并提示可能不同步；本次未对镜像逐字节比对。",
+      "evidence": [
+        "https://gitlab.com/gfwlist/gfwlist",
+        "https://raw.githubusercontent.com/gfwlist/gfwlist/master/README.md"
+      ],
+      "related_upstreams": [
+        "gfwlist/gfwlist"
+      ]
+    }
+  ],
+  "discovery_channels": [
+    {
+      "name": "GitHub",
+      "result": "publisher_and_discovery",
+      "note": "GitHub API 已读取所列 GitHub 仓库的归档状态、默认分支提交及许可证元数据。",
+      "evidence": [
+        "https://docs.github.com/en/graphql/reference/objects#repository"
+      ]
+    },
+    {
+      "name": "GitLab",
+      "result": "publisher_and_discovery",
+      "note": "查到原创 NoTrack、以 GitLab 为主站的 URLhaus 转换项目，以及来自 GitHub 的镜像。",
+      "evidence": [
+        "https://gitlab.com/quidsup/notrack-blocklists",
+        "https://gitlab.com/malware-filter/urlhaus-filter",
+        "https://gitlab.com/hagezi/mirror"
+      ]
+    },
+    {
+      "name": "Codeberg",
+      "result": "author_cross_reference",
+      "note": "直接网页搜索遭 robots 限制；HaGeZi 一手 FAQ 明确列出该镜像，不宣称独立验过当前字节。",
+      "evidence": [
+        "https://github.com/hagezi/dns-blocklists/blob/main/FAQ.md",
+        "https://codeberg.org/hagezi/mirror2"
+      ]
+    },
+    {
+      "name": "Gitee",
+      "result": "public_results",
+      "note": "查到同名分发、显式镜像和 RouterOS 格式转换。记录原始维护者，避免镜像被当成第三个数据源。",
+      "evidence": [
+        "https://gitee.com/felixonmars/dnsmasq-china-list/blob/master/Makefile",
+        "https://gitee.com/hanksuuu/chnroute/blob/master/README.en.md"
+      ]
+    },
+    {
+      "name": "V2EX",
+      "result": "discovery_only",
+      "note": "社区帖指向 blackmatrix7、MetaCubeX、ACL4SSR 和中国 IP 资料。实际维护状态以原仓库为准。",
+      "evidence": [
+        "https://www.v2ex.com/t/1178174",
+        "https://www.v2ex.com/t/1132709"
+      ]
+    },
+    {
+      "name": "Reddit",
+      "result": "discovery_only",
+      "note": "NextDNS 社区讨论 HaGeZi 和 OISD，帖子里的效果判断未直接用于放行或拦截。",
+      "evidence": [
+        "https://www.reddit.com/r/nextdns/comments/13vroxd/hagezis_lists_dns_blocking_analysis/"
+      ]
+    },
+    {
+      "name": "Telegram",
+      "result": "discovery_only",
+      "note": "Sukka 公开频道作为维护者发布线索；规则与授权回到仓库核实。",
+      "evidence": [
+        "https://t.me/s/SukkaChannel",
+        "https://github.com/SukkaW/Surge"
+      ]
+    },
+    {
+      "name": "X/Twitter",
+      "result": "no_confirmed_addition",
+      "note": "检索 HaGeZi、Sukka、AdGuard 和 DNS rules；没有找到足以核实新增原始规则源的公开帖子。未登录。",
+      "evidence": [
+        "https://x.com/search?q=HaGeZi%20DNS%20blocklists"
+      ]
+    },
+    {
+      "name": "LINUX DO",
+      "result": "discovery_only",
+      "note": "中文订阅配置交流，用作格式和生态线索；不接入个人模板。",
+      "evidence": [
+        "https://linux.do/t/topic/1353812"
+      ]
+    },
+    {
+      "name": "EasyList Forum",
+      "result": "discovery_only",
+      "note": "过滤器维护者社区提供线索，政策和规则许可另以发布站为准。",
+      "evidence": [
+        "https://forums.lanik.us/viewtopic.php?t=35815",
+        "https://easylist.to/pages/licence.html"
+      ]
+    },
+    {
+      "name": "NRO / RIR",
+      "result": "publisher_and_discovery",
+      "note": "对照各地区注册机构，记录国家/经济体注册、范围与报告时间。",
+      "evidence": [
+        "https://www.nro.net/about/rirs/statistics/"
+      ]
+    }
+  ]
+}

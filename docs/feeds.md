@@ -15,6 +15,7 @@
 | 北信科、超星及已核实校园地址 | `education-direct` | [教育直连](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/education-direct.srs) |
 | 有独立证据的境内补集 | `cn-supplement` | [直连补集](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/cn-supplement.srs) |
 | 按地址匹配大陆网段 | `cn-ip` | [大陆地址](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/cn-ip.srs) |
+| 只直连两个数据来源均收录的大陆 IPv4 网段 | `cn-bgp-agreement` | [保守直连](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/cn-bgp-agreement.srs) |
 
 ### 各客户端怎么填
 
@@ -56,6 +57,8 @@ CI 实际编译 SRS，对其他导出做规则字段与集合对照。文档标�
 | `ips.jsonl.gz` | 一行一个地址前缀的组成员身份，`kind` 为 `ipv4` 或 `ipv6`。同一前缀可能属于国家及运营商多个组 |
 | `iana-special.ndjson.gz`、`iana-provenance.json` | IANA 特殊用途地址登记与其来源。解释一条地址时应优先检查最具体前缀及登记的例外属性 |
 | `gitlab-service-scope.ndjson.gz`、`gitlab-provenance.json` | GitLab 官方公布的服务目的地、依赖和源地址用途。Webhooks 发起连接的地址单独标记，不会作为用户访问 GitLab 的目的地址 |
+| `sagernet-official-index.ndjson.gz`、`sagernet-provenance.json` | SagerNet 官方 sing-geosite 和 sing-geoip 发布分支中的 SRS 文件索引，含固定提交、路径与 Git blob。每个来源抽查一个文件的内容与长度；平台订阅目录中的 SRS 则由本项目为每个组编译或从同一正式版复制 |
+| `cn-bgp-agreement.json`、`cn-bgp-provenance.json` | Misaka chnroutes2 的大陆 IPv4 公告网段与本次正式版 CN IPv4 的交集。该组用于需要更多证据的直连场景；仍应先匹配明确的国际平台例外。随附原始提交、许可与合并口径 |
 | `provenance.json`、`canonical-manifest.json` | 从记录的 `source` 和组名定位上游文件、网址和校验值。复核本地修订时按正式发布标签查看源码 |
 | `platform-coverage.json` | 平台的域名与 IPv4/IPv6 覆盖、来源和共享基础设施说明。缺乏独立地址证据的服务继续按域名识别 |
 | `NOTICES.txt` | 数据署名与上游许可，包含 DB-IP 地理位置等提供方 |

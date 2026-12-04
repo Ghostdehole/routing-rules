@@ -8,7 +8,10 @@ import re
 from pathlib import Path
 from xml.etree import ElementTree
 
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
+from sources import source_request
+from geo import cidrs, tags
+from supplement import intervals, intersection
 
 IANA = "https://www.iana.org/assignments/iana-ipv{v}-special-registry/iana-ipv{v}-special-registry.xml"
 NS = "{http://www.iana.org/assignments}"
@@ -19,7 +22,7 @@ GITLAB_API = ("https://gitlab.com/api/v4/projects/278964/repository/files/"
 
 
 def read_input(url):
-    with urlopen(Request(url, headers={"User-Agent": "Ghostdehole/routing-rules"}), timeout=35) as response:
+    with urlopen(source_request(url), timeout=35) as response:
         data = response.read(2_000_001)
     if len(data) > 2_000_000:
         raise ValueError("Upstream operator record exceeds expected size")
@@ -109,6 +112,77 @@ def write_json(path, record):
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
+def official_sets(data):
+    """Index every official SRS at a pinned commit; leave upstream distribution terms intact."""
+    items, sources = [], {}
+    for family, example in (("geosite", "youtube"), ("geoip", "cn")):
+        repo = f"SagerNet/sing-{family}"
+        api = "https://api.github.com/repos/" + repo
+        head = json.loads(read_input(api + "/git/ref/heads/rule-set"))["object"]
+        commit = head["sha"]
+        if head["type"] != "commit" or not re.fullmatch("[0-9a-f]{40}", commit):
+            raise ValueError("Invalid SagerNet rule-set revision")
+        tree = json.loads(read_input(f"{api}/git/trees/{commit}?recursive=1"))
+        if tree["truncated"]:
+            raise ValueError("Incomplete SagerNet rule-set tree")
+        subset = []
+        for obj in tree["tree"]:
+            name = obj["path"]
+            if not name.endswith(".srs"):
+                continue
+            if (obj["type"] != "blob" or not re.fullmatch(r"[a-zA-Z0-9@!_./+-]+\.srs", name)
+                    or ".." in name.split("/") or not re.fullmatch("[a-f0-9]{40}", obj["sha"])
+                    or obj["size"] <= 0):
+                raise ValueError("Unrecognized official rule file")
+            subset.append({"source": repo, "path": name, "commit": commit, "git_blob_sha1": obj["sha"],
+                           "size": obj["size"], "url": f"https://raw.githubusercontent.com/{repo}/{commit}/{name}"})
+        if len(subset) < (1000 if family == "geosite" else 200):
+            raise ValueError("Official SRS catalog shrank unexpectedly")
+        sample = next(row for row in subset if row["path"] == f"{family}-{example}.srs")
+        payload = read_input(sample["url"])
+        git_hash = hashlib.sha1(b"blob " + str(len(payload)).encode() + b"\0" + payload).hexdigest()
+        if not payload.startswith(b"SRS") or len(payload) != sample["size"] or git_hash != sample["git_blob_sha1"]:
+            raise ValueError("Official binary example differs from its pinned Git tree")
+        sources[repo] = {"commit": commit, "tree": tree["sha"], "binary_count": len(subset),
+                         "checked_binary": sample["path"], "checked_sha256": checksum(payload)}
+        items.extend(subset)
+    write_lines(data / "sagernet-official-index.ndjson.gz", sorted(items, key=lambda row: (row["source"], row["path"])))
+    write_json(data / "sagernet-provenance.json", {"sources": sources,
+               "scope": "Official binary references and Git object identifiers. Upstream files and their licenses remain at the source."})
+    return len(items)
+
+
+def mainland_bgp(data, source):
+    repo = "misakaio/chnroutes2"
+    commit = json.loads(read_input(f"https://api.github.com/repos/{repo}/git/ref/heads/master"))["object"]["sha"]
+    if not re.fullmatch("[0-9a-f]{40}", commit):
+        raise ValueError("Invalid CN BGP source revision")
+    url = f"https://raw.githubusercontent.com/{repo}/{commit}/chnroutes.txt"
+    raw = read_input(url)
+    prefixes = [ipaddress.IPv4Network(line) for line in raw.decode("ascii").splitlines()
+                if line and not line.startswith("#")]
+    if len(prefixes) < 1000 or len(prefixes) != len(set(prefixes)) or any(n.prefixlen == 0 for n in prefixes):
+        raise ValueError("Unexpected mainland BGP input size or default route")
+    geodata = (source / "geoip.dat").read_bytes()
+    country = intervals(cidrs(tags(geodata)["cn"]))[4]
+    common = []
+    for first, last in intersection(intervals(prefixes)[4], country):
+        common.extend(str(net) for net in ipaddress.summarize_address_range(
+            ipaddress.IPv4Address(first), ipaddress.IPv4Address(last)))
+    if not 1000 <= len(common) < 100000:
+        raise ValueError("Unexpected mainland consensus size")
+    write_json(data / "cn-bgp-agreement.json", {"version": 3, "rules": [{"ip_cidr": common}]})
+    write_json(data / "cn-bgp-provenance.json", {
+        "schema": 1, "license": "CC-BY-SA-4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source_license": f"https://github.com/{repo}/blob/{commit}/LICENSE",
+        "attribution": "Misaka Network, Inc. chnroutes2 and contributors; intersected with the canonical CN database by Ghostdehole/routing-rules",
+        "url": url, "revision": commit, "sha256": checksum(raw), "observed_prefixes": len(prefixes),
+        "canonical_input": "geoip.dat#cn", "canonical_sha256": checksum(geodata),
+        "semantics": "IPv4-only intersection of observed CN routing and the release's CN group. "
+                     "Optional IP fallback after more specific platform and domain matches. Coverage is intentionally conservative."})
+    return len(common)
+
+
 def export_extra(data: Path, source: Path):
     special, references = [], []
     for version in (4, 6):
@@ -141,4 +215,6 @@ def export_extra(data: Path, source: Path):
         "terms_source": f"{GITLAB}/-/blob/{commit}/CONTRIBUTING.md",
         "semantics": "Hostname wildcard excludes apex; registry dependencies can be shared. "
                      "Webhook/mirror networks identify source traffic and must not route browser destinations."})
-    return {"iana_special_records": len(special), "gitlab_service_records": len(scoped)}
+    return {"iana_special_records": len(special), "gitlab_service_records": len(scoped),
+            "sagernet_official_files": official_sets(data),
+            "cn_bgp_agreement_prefixes": mainland_bgp(data, source)}

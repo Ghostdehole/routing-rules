@@ -188,7 +188,14 @@ def export(src, out, sing_box, expected_tag=None):
                 selected[category].add(attr)
     domain_sets, ip_sets = {}, {}
     curated = {n: curated_rows(read(src / (n + ".json"))) for n in CURATED}
-    counts = {}
+    from feeds_extra import export_extra
+    counts = export_extra(bulk, src)
+    required_extra = ("iana-special.ndjson.gz", "iana-provenance.json", "gitlab-service-scope.ndjson.gz",
+                      "gitlab-provenance.json", "sagernet-official-index.ndjson.gz", "sagernet-provenance.json",
+                      "cn-bgp-agreement.json", "cn-bgp-provenance.json")
+    if not all((bulk / name).is_file() for name in required_extra):
+        raise ValueError("Missing operator records or provenance")
+    curated["cn-bgp-agreement"] = curated_rows(read(bulk / "cn-bgp-agreement.json"))
 
     def domain_rows():
         for name, body in sorted(site.items()):
@@ -226,12 +233,6 @@ def export(src, out, sing_box, expected_tag=None):
 
     counts["domain_records"] = jsonl_archive(bulk / "domains.jsonl.gz", domain_rows())
     counts["ip_records"] = jsonl_archive(bulk / "ips.jsonl.gz", ip_rows())
-    from feeds_extra import export_extra
-    counts.update(export_extra(bulk, src))
-    required_extra = ("iana-special.ndjson.gz", "iana-provenance.json",
-                      "gitlab-service-scope.ndjson.gz", "gitlab-provenance.json")
-    if not all((bulk / name).is_file() for name in required_extra):
-        raise ValueError("Missing operator records or provenance")
     provider_inputs = {
         "cn": ["geoip-only-cn-private.dat"], "private": ["geoip-only-cn-private.dat"],
         "google-service": ["google.json", "google-cloud.json"], "google": ["google.json", "google-cloud.json"],
@@ -243,6 +244,7 @@ def export(src, out, sing_box, expected_tag=None):
         raise ValueError("Review provenance for a changed provider")
     evidence = {"geosite.dat": {"source_files": ["geosite.dat"]},
                 "geoip.dat": {"source_files_by_group": provider_inputs, "other_country_groups": ["country.csv.gz"]},
+                "cn-bgp-agreement.json": {"provenance_file": "cn-bgp-provenance.json"},
                 "ads.json": {"source_files": ["geosite.dat", "ads-light.txt"], "local_paths": ["policies/ads.json"]},
                 "education-direct.json": {"source_files": ["geosite.dat"], "local_paths": ["policies/education.json"]},
                 "cn-supplement.json": {"source_files": ["apnic.txt", "china.txt", "china6.txt", "geosite.dat",
@@ -312,10 +314,16 @@ def export(src, out, sing_box, expected_tag=None):
     catalog = {"schema": 1, "canonical_tag": tag, "counts": counts, "groups": groups}
     write(clients / "catalog.json", compact(catalog) + "\n")
     shutil.copyfile(Path(__file__).resolve().parents[1] / "docs/client-formats.json", clients / "client-formats.json")
-    shutil.copyfile(src / "NOTICES.txt", clients / "NOTICES.txt")
+    added_notices = ("\n\nOptional cn-bgp-agreement files and their IP records. Misaka Network, Inc. and "
+                     "chnroutes2 contributors (https://github.com/misakaio/chnroutes2), intersected with the "
+                     "canonical CN database by Ghostdehole/routing-rules. CC BY-SA 4.0 "
+                     "(https://creativecommons.org/licenses/by-sa/4.0/). See cn-bgp-provenance.json.\n"
+                     "GitLab operator-scope records. GitLab and contributors, adapted by Ghostdehole/routing-rules. "
+                     "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). See gitlab-provenance.json.\n")
+    write(clients / "NOTICES.txt", (src / "NOTICES.txt").read_text(encoding="utf-8") + added_notices)
     shutil.copyfile(src / "manifest.json", bulk / "canonical-manifest.json")
     shutil.copyfile(src / "platform-coverage.json", bulk / "platform-coverage.json")
-    shutil.copyfile(src / "NOTICES.txt", bulk / "NOTICES.txt")
+    shutil.copyfile(clients / "NOTICES.txt", bulk / "NOTICES.txt")
     # Include a byte-level checksum for every exported output, including catalogs.
     for folder in (clients, bulk):
         checks = "".join(f"{digest(f)}  {f.relative_to(folder).as_posix()}\n" for f in sorted(folder.rglob("*")) if f.is_file())

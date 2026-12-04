@@ -2,12 +2,13 @@
 import argparse
 import gzip
 import json
+import subprocess
 from pathlib import Path
 from feeds import FORMATS, curated_rows, read
 from feeds_publish import verify
 
 
-def check(out):
+def check(out, compiler):
     clients, bulk = out / "clients", out / "data"
     verify(clients, ("index.json",))
     verify(bulk)
@@ -75,10 +76,32 @@ def check(out):
             actual = sum(1 for line in src if set(("source", "group", "kind", "value")) <= json.loads(line).keys())
         if actual != index["counts"][count]:
             raise ValueError("Normalized data count mismatch: " + data)
+    for group, value, expected in (
+        ("PfSteamDownloadCn", "alibaba.cdn.steampipe.steamcontent.com", True),
+        ("PfSteamDownloadCn", "x.alibaba.cdn.steampipe.steamcontent.com", False),
+        ("PfSteamDownloadWorld", "cache.steamcontent.com", True),
+        ("PfYoutube", "www.youtube.com", True), ("PfYoutube", "youtube.com.example.invalid", False),
+        ("education-direct", "211.82.96.101", True), ("education-direct", "211.82.96.102", False),
+        ("education-direct", "api.chaoxing.com", True), ("ads", "inc.bistu.edu.cn", False),
+        ("cn-ip", "223.5.5.5", True), ("cn-ip", "2400:3200::1", True)):
+        target = clients / groups[group]["files"]["srs"]
+        result = subprocess.run([compiler, "--disable-color", "rule-set", "match", "-f", "binary", target, value],
+                                capture_output=True, text=True)
+        msg = (result.stderr + result.stdout).strip().lower()
+        if result.returncode == 0 and "match rules." in msg and "not match" not in msg:
+            matched = True
+        elif (result.returncode == 0 and not msg) or "not match" in msg or "no rule matched" in msg:
+            matched = False
+        else:
+            raise RuntimeError("Unexpected sing-box match result: " + msg)
+        if expected != matched:
+            raise ValueError(f"Compiled {group} returned {matched} for {value}")
     print("Client catalogs, match methods, rollback artifacts and normalized records checked")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    check(parser.parse_args().output)
+    parser.add_argument("--sing-box", default="sing-box")
+    args = parser.parse_args()
+    check(args.output, args.sing_box)

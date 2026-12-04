@@ -6,6 +6,8 @@
 
 桌面和手机可以分别订阅 YouTube、GitHub、Steam 大陆下载、Steam 全球下载等服务。每个服务提供 sing-box 源文件和二进制 SRS。Mihomo、Surge 和 Quantumult X 的可用格式列在目录中。开发者和 AI 工具可读取附来源和校验值的域名、IPv4 和 IPv6 数据。[客户端配置与数据说明](docs/feeds.md) · [稳定索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [全部订阅组](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/catalog.json)
 
+需要按程序、格式和验证层级选订阅时，查看[客户端兼容表](docs/client-formats.json)。上游项目的维护状态、许可证和此次检索过的 GitHub 以外渠道见[规则来源调查](docs/source-discovery.md)及[机器可读来源清单](sources/discovery.json)。
+
 | 文件 | 用途 |
 | --- | --- |
 | [geosite.dat](https://github.com/Ghostdehole/routing-rules/releases/latest/download/geosite.dat) | 完整的 Loyalsoldier 域名库，字节与该版本上游相同，包含服务、企业、地域和带属性的子集 |
