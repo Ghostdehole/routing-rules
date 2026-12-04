@@ -1,0 +1,13 @@
+HOST,hses.akamaized.net,proxy
+HOST,hses1.akamaized.net,proxy
+HOST,hses2.akamaized.net,proxy
+HOST,hses3.akamaized.net,proxy
+HOST,hses4.akamaized.net,proxy
+HOST,hses5.akamaized.net,proxy
+HOST,hses6.akamaized.net,proxy
+HOST,hses7.akamaized.net,proxy
+HOST-SUFFIX,hotstar-cdn.net,proxy
+HOST-SUFFIX,hotstar-labs.com,proxy
+HOST-SUFFIX,hotstar.com,proxy
+HOST-SUFFIX,hotstarext.com,proxy
+HOST-SUFFIX,hsprepack.akamaized.net,proxy
