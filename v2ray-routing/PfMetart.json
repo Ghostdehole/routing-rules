@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:metart.com","domain:metartnetwork.com","domain:metcams.com","domain:naiadsystems.com","domain:nsimg.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

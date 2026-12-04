@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:morisawa.co.jp","domain:typesquare.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

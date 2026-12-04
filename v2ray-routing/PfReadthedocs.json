@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:readthedocs-hosted.com","domain:readthedocs.com","domain:readthedocs.io","domain:readthedocs.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

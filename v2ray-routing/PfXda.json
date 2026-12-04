@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:xda-cdn.com","domain:xda-developers.com","domain:xdaforums.com","domain:xdaimages.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

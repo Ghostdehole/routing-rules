@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:anon-v.com","domain:anon-v.lol"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

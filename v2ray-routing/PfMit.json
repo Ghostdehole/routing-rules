@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mit","domain:mit.edu","domain:mit.net","domain:mitpressjournals.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

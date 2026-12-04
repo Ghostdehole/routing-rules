@@ -1,0 +1,4 @@
+HOST,lastfm-img.freetls.fastly.net,proxy
+HOST,lastfm.freetls.fastly.net,proxy
+HOST,ws.audioscrobbler.com,proxy
+HOST-SUFFIX,last.fm,proxy

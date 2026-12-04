@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:thetype.cloud","domain:thetype.com","domain:typeisbeautiful.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

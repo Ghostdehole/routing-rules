@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:boomerang.com","domain:wbdnbo.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

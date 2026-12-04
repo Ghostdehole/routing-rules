@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:nico","domain:nico.ms","domain:nicochannel.jp","domain:nicodic.jp","domain:nicomanga.jp","domain:niconico.com","domain:nicoseiga.jp","domain:nicovideo.jp","domain:nimg.jp","domain:simg.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

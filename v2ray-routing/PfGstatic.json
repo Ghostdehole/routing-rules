@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fonts.gstatic.com","domain:ssl.gstatic.com","domain:www.gstatic.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

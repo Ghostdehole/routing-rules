@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pinkcore.com","domain:pinkcore.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

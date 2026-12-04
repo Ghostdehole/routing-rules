@@ -1,0 +1,10 @@
+HOST,acd89244c803f7181.awsglobalaccelerator.com,proxy
+HOST,afa7f374f51cc8991.awsglobalaccelerator.com,proxy
+HOST,d33wubrfki0l68.cloudfront.net,proxy
+HOST-SUFFIX,bitballoon.com,proxy
+HOST-SUFFIX,netlify.app,proxy
+HOST-SUFFIX,netlify.com,proxy
+HOST-SUFFIX,netlifydns.com,proxy
+HOST-SUFFIX,netlifystatus.com,proxy
+HOST-SUFFIX,netlifyusercontent.com,proxy
+HOST-SUFFIX,ntl.fyi,proxy

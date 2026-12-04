@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ogury.co","domain:ogury.com","domain:presage.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

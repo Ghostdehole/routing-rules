@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:anaconda.cloud","domain:anaconda.com","domain:anaconda.org","domain:conda.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

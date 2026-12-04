@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:imageshack.com","domain:imageshack.us"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

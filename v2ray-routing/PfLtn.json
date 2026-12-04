@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ltn.com.tw","domain:yes123.com.tw"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

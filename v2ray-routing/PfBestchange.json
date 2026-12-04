@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bestchange.com","domain:bestchange.net","domain:bestchange.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

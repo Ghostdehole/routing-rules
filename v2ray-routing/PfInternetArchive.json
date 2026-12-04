@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:archive-it.org","domain:archive.org","domain:openlibrary.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

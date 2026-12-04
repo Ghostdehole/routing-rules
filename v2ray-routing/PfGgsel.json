@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ggsel.com","domain:ggsel.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

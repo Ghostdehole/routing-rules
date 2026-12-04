@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:termux.com","domain:termux.dev","domain:termux.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

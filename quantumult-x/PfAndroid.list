@@ -1,0 +1,4 @@
+HOST,android.googlesource.com,proxy
+HOST-SUFFIX,android,proxy
+HOST-SUFFIX,android.com,proxy
+HOST-SUFFIX,androidify.com,proxy

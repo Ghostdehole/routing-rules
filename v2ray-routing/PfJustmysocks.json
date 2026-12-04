@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:justmysocks.net","domain:justmysocks1.net","domain:justmysocks2.net","domain:justmysocks4.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

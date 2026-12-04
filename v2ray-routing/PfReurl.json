@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:reurl.cc"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

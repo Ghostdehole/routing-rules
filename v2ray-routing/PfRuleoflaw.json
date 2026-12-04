@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:rolfoundation.org","domain:rolsociety.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:youmind.ai","domain:youmind.com","domain:youmind.site"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

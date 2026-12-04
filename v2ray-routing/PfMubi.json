@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mubi.com","domain:mubicdn.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

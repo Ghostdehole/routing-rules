@@ -1,0 +1,7 @@
+HOST,gamedownloads-rockstargames-com.akamaized.net,proxy
+HOST,media-rockstargames-com.akamaized.net,proxy
+HOST,videos-rockstargames-com.akamaized.net,proxy
+HOST-SUFFIX,rockstargames.com,proxy
+HOST-SUFFIX,rockstarnorth.com,proxy
+HOST-SUFFIX,rsg.ms,proxy
+HOST-SUFFIX,rsg.sc,proxy

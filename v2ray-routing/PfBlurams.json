@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:blurams.app","domain:blurams.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

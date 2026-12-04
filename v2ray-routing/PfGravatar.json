@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:gravatar.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:rmbl.ws","domain:rumble.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

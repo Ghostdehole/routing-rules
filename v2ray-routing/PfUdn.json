@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:udn.com","domain:udn.com.tw","domain:udndata.com","domain:udnfunlife.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

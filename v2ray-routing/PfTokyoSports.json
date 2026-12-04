@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:tokyo-sports.co.jp","domain:tospo-keiba.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

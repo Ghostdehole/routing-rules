@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pingan.com.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

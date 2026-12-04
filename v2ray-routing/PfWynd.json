@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:wynd.network","domain:wyndlabs.ai"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

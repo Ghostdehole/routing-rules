@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:i.jeded.com","domain:subscene.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

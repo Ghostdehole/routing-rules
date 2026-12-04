@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pycon.org","domain:pypa.io","domain:pypi.io","domain:pypi.org","domain:python.org","domain:pythonhosted.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:waa.tw","domain:watchout.tw"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

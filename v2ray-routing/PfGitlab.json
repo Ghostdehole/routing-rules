@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:gitlab-assets.oss-cn-hongkong.aliyuncs.com","domain:gitlab-static.net","domain:gitlab.com","domain:gitlab.io","domain:gitlab.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

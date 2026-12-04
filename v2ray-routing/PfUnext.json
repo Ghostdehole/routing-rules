@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:nxtv.jp","domain:unext-info.jp","domain:unext.co.jp","domain:unext.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:7tv.app","domain:7tv.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:liveperson.net","domain:lpsnmedia.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

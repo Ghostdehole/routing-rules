@@ -1,0 +1,6 @@
+HOST,crl.microsoft.com,proxy
+HOST,mscrl.microsoft.com,proxy
+HOST,ocsp.microsoft.com,proxy
+HOST,oneocsp.microsoft.com,proxy
+HOST,www.microsoft.com,proxy
+HOST-SUFFIX,msocsp.com,proxy

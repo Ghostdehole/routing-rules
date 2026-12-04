@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:embedwistia-a.akamaihd.net","domain:wistia.com","domain:wistia.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

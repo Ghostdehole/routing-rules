@@ -1,0 +1,5 @@
+HOST-SUFFIX,cpan.org,proxy
+HOST-SUFFIX,metacpan.org,proxy
+HOST-SUFFIX,modperl.pl,proxy
+HOST-SUFFIX,perl.apache.org,proxy
+HOST-SUFFIX,perl.org,proxy

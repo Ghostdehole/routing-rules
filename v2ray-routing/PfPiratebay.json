@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:apibay.org","domain:pirates-forum.org","domain:thepiratebay.org","domain:torrindex.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,9 @@
+HOST,epc-de-agent-proxy.germanywestcentral.cloudapp.azure.com,proxy
+HOST,eset-prod-ca48648d0ce7cadf.elb.eu-central-1.amazonaws.com,proxy
+HOST-SUFFIX,cn.eset.com,proxy
+HOST-SUFFIX,e5.sk,proxy
+HOST-SUFFIX,eset.com,proxy
+HOST-SUFFIX,eset.eu,proxy
+HOST-SUFFIX,eset.sk,proxy
+HOST-SUFFIX,eset.systems,proxy
+HOST-SUFFIX,esetsoftware.com,proxy

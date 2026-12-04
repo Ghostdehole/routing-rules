@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:drbl.in","domain:dribbble.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,7 @@
+HOST,metrika.kontur.ru,proxy
+HOST,sentry.kontur.host,proxy
+HOST-SUFFIX,kontur-inc.com,proxy
+HOST-SUFFIX,kontur.host,proxy
+HOST-SUFFIX,kontur.ru,proxy
+HOST-SUFFIX,ktalk.host,proxy
+HOST-SUFFIX,ktalk.ru,proxy

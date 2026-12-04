@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:s-bid.rmp.rakuten.com","domain:vbcdn.com","domain:vbcdn.net","domain:viber.co","domain:viber.com","domain:viber.me"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

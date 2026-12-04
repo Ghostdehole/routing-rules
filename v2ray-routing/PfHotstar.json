@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["regexp:^hses[1-7]?\\.akamaized\\.net$","domain:hotstar-cdn.net","domain:hotstar-labs.com","domain:hotstar.com","domain:hotstarext.com","domain:hsprepack.akamaized.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

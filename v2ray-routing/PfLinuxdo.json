@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ldstatic.com","domain:linux.do"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

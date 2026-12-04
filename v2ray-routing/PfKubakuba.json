@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:kubakuba.global","domain:kubakuba1996.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

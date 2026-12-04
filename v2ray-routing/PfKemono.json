@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:kemono.cr","domain:kemono.party","domain:kemono.su"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

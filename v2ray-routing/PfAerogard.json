@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:aerogard.com.au","domain:aerogard.com.cn","domain:aerogardcn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

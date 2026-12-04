@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:translatewiki.net","domain:translatewiki.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

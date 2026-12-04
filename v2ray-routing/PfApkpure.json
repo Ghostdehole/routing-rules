@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:apkpure.com","domain:apkpure.net","domain:apkpures.xyz","domain:cdnpure.com","domain:pureapk.com","domain:winudf.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

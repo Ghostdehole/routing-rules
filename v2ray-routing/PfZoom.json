@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:zoom.com","domain:zoom.com.cn","domain:zoom.us"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

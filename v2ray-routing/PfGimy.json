@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:gimy.cc","domain:gimy.co","domain:gimy.to","domain:gimy.tv"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

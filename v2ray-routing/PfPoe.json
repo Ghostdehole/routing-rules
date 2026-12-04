@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:poe.com","domain:poecdn.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:kktv.com.tw","domain:kktv.me","domain:theater-kktv.cdn.hinet.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:4gtv.tv","domain:ftv.com.tw","domain:ftvnews.com.tw"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

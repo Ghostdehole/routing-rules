@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:deutschewelle.h-cdn.com","domain:dw.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

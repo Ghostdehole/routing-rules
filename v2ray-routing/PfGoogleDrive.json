@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:drive.google.com","full:drive.usercontent.google.com","full:driveactivity.googleapis.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

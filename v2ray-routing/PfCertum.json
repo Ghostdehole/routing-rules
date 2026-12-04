@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:certum.pl","domain:ocsp-certum.com","domain:ocsp-responder.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

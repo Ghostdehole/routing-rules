@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:deepin.io","domain:deepin.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

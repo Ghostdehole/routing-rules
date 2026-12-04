@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:banned.video","domain:infowars.com","domain:infowarsmedia.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

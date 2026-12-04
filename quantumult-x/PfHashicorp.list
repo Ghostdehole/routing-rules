@@ -1,0 +1,8 @@
+HOST-SUFFIX,consul.io,proxy
+HOST-SUFFIX,hashicorp.com,proxy
+HOST-SUFFIX,nomadproject.io,proxy
+HOST-SUFFIX,packer.io,proxy
+HOST-SUFFIX,terraform.io,proxy
+HOST-SUFFIX,vagrantcloud.com,proxy
+HOST-SUFFIX,vagrantup.com,proxy
+HOST-SUFFIX,vaultproject.io,proxy

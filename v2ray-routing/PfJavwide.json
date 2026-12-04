@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:javwide.com","domain:javwide.tv"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

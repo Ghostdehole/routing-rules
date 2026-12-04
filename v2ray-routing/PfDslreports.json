@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:broadbandreports.com","domain:dslr.net","domain:dslreports.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

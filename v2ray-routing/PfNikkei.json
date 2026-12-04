@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:nikkei-cnbc.co.jp","domain:nikkei.co.jp","domain:nikkei.com","domain:nikkei.jp","domain:nikkei4946.com","domain:nikkeibp.co.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

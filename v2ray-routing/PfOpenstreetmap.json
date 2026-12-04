@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:openmaps.org","domain:openstreetmap.com","domain:openstreetmap.net","domain:openstreetmap.org","domain:openstreetmaps.org","domain:osm.org","domain:osmfoundation.org","domain:stateofthemap.com","domain:stateofthemap.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

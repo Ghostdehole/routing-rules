@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:flutter.dev","domain:flutterapp.com","domain:pub.dev"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

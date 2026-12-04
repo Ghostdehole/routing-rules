@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mdhcdn.com","domain:mydirtyhobby.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

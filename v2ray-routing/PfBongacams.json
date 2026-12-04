@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bcicdn.com","domain:bcrncdn.com","domain:bcvcdn.com","domain:bgicdn.com","domain:bongacams.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:economist.com","domain:economistgroup.com","domain:economistgroupcareers.com","domain:eiu.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

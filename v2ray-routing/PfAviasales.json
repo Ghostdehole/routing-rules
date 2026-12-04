@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:aviasales.com","domain:aviasales.ru","domain:avs.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

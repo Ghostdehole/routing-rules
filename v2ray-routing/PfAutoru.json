@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:apiauto.ru","domain:auto.ru","domain:autoru.me","domain:avto.ru","domain:cm.expert"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

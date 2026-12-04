@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:dailymotion.com","domain:dm-event.net","domain:dmcdn.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

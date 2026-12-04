@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:etvonline.hk","domain:rthk.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

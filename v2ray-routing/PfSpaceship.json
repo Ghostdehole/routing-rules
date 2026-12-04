@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:spacemail.com","domain:spaceship.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

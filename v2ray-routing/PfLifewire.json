@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:lifewire.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

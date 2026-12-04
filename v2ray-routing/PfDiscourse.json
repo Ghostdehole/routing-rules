@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:discourse-cdn.com","domain:discourse.group","domain:discourse.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

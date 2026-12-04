@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:hubblephone.com","domain:tsi.ai"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

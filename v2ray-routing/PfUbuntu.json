@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ubuntu-touch.io","domain:ubuntu.com","domain:ubuntu.net","domain:ubuntuforums.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

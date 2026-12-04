@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:liv.ac.uk","domain:liverpool.ac.uk","domain:livinno.org","domain:opac-project.eu"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

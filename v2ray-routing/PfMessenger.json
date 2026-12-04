@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fbmessenger.com","domain:m.me","domain:messenger.com","domain:nbabot.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:envato-static.com","domain:envato.com","domain:envatousercontent.com","domain:themeforest.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

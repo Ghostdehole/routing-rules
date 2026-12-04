@@ -1,0 +1,11 @@
+HOST-SUFFIX,analytics.cloud.unity3d.com,proxy
+HOST-SUFFIX,cdp.cloud.unity3d.com,proxy
+HOST-SUFFIX,config.uca.cloud.unity3d.com,proxy
+HOST-SUFFIX,iads.unity3d.com,proxy
+HOST-SUFFIX,perf-events.cloud.unity3d.com,proxy
+HOST-SUFFIX,perf.cloud.unity3d.com,proxy
+HOST-SUFFIX,prd-lender.cdp.internal.unity3d.com,proxy
+HOST-SUFFIX,unity.com,proxy
+HOST-SUFFIX,unity3d.com,proxy
+HOST-SUFFIX,unityads.unity3d.com,proxy
+HOST-SUFFIX,vivox.com,proxy

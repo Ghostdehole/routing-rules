@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:openweather.co.uk","domain:openweathermap.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

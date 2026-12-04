@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:webflow-ext.com","domain:webflow.com","domain:webflow.io","domain:website-files.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

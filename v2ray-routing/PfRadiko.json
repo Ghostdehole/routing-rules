@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:radiko-cf.com","domain:radiko.jp","domain:smartstream.ne.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

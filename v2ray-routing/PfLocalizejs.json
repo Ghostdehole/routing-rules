@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:localizecdn.com","domain:localizejs.com","domain:localizestatus.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

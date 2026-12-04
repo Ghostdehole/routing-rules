@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:mvideo.edna.io","domain:acmvid.com","domain:mvideo.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

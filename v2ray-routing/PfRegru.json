@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:reg.cloud","domain:reg.com","domain:reg.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

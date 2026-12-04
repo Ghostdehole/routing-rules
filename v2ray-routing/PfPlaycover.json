@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:playcover.io","domain:playcover.workers.dev"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

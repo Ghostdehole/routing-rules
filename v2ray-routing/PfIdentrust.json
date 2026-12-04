@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:identrust.co.uk","domain:identrust.com","domain:identrust.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

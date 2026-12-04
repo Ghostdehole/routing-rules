@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:getlantern.org","domain:lantern.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

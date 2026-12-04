@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:c-span.org","domain:c-spanvideo.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

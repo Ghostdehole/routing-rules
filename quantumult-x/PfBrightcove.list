@@ -1,0 +1,14 @@
+HOST,bcovlive-a.akamaihd.net,proxy
+HOST,bcsecure01-a.akamaihd.net,proxy
+HOST,brightcove.imgix.net,proxy
+HOST-SUFFIX,bcove.video,proxy
+HOST-SUFFIX,bcovlive.io,proxy
+HOST-SUFFIX,bcvp0rtal.com,proxy
+HOST-SUFFIX,boltdns.net,proxy
+HOST-SUFFIX,brightcove.com,proxy
+HOST-SUFFIX,brightcove.net,proxy
+HOST-SUFFIX,brightcove.services,proxy
+HOST-SUFFIX,brightcovecdn.com,proxy
+HOST-SUFFIX,videojs.com,proxy
+HOST-SUFFIX,zencdn.net,proxy
+HOST-SUFFIX,zencoder.com,proxy

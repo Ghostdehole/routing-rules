@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:adjust.com","domain:adjust.io","domain:adjust.net.in","domain:adjust.world"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

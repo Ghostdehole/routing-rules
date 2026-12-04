@@ -1,0 +1,8 @@
+payload:
+  - "DOMAIN,m365.cloud.microsoft"
+  - "DOMAIN,microsoft365.com"
+  - "DOMAIN,office.com"
+  - "DOMAIN,office.live.com"
+  - "DOMAIN,www.microsoft365.com"
+  - "DOMAIN,www.office.com"
+  - "DOMAIN-SUFFIX,officeapps.live.com"

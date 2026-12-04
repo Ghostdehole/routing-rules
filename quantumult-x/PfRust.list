@@ -1,0 +1,4 @@
+HOST-SUFFIX,crates.io,proxy
+HOST-SUFFIX,docs.rs,proxy
+HOST-SUFFIX,rust-lang.org,proxy
+HOST-SUFFIX,rustup.rs,proxy

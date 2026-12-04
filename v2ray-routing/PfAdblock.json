@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:adblockcdn.com","domain:getadblock.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

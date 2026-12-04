@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:andysparis.com","domain:newsmax.com","domain:newsmax.in","domain:newsmaxtv.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

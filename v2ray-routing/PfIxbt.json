@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ixbt.com","domain:ixbt.games","domain:ixbt.market","domain:ixbt.media","domain:ixbt.pro","domain:ixbt.ru","domain:ixbt.shop","domain:ixbt.site","domain:ixbt.video"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

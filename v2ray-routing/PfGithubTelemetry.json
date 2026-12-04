@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:copilot-telemetry-service.githubusercontent.com","full:copilot-telemetry.githubusercontent.com","domain:cafe.github.com","domain:collector.github.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["regexp:^(.+\\.)*zh\\.okaapps\\.com$","domain:okaapps.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bistu.edu.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"},{"ip":["211.82.96.101/32"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

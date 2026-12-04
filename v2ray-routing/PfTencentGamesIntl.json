@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:levelinfinite.com","domain:nikke-en.com","domain:tencentgames.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

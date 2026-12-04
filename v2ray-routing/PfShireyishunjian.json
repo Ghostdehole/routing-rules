@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:shireyishunjian.com","domain:yingpianqu.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

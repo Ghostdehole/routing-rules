@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:netflav.com","domain:netflav1.com","domain:netflav5.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

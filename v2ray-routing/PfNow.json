@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:now-ashare.com","domain:now-tv.com","domain:now.com","domain:now.com.hk","domain:nowe.com","domain:nowe.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

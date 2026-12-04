@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:divar.cloud","domain:divar.ir","domain:divarcdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

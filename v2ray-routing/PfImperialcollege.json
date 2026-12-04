@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:imperial.insendi.com","domain:ic.ac.uk","domain:imperial.ac.uk","domain:imperialbusiness.school"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:dcard.cc","domain:dcard.io","domain:dcard.link","domain:dcard.tw"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:eca.hinet.net","domain:gtlsca.nat.gov.tw","domain:pki.hinet.net","domain:publicca.hinet.net","domain:tls.hinet.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

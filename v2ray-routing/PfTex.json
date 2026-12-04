@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ctan.org","domain:latex-project.org","domain:miktex.org","domain:tug.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

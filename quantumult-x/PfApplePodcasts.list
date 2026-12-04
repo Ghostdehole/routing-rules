@@ -1,0 +1,4 @@
+HOST,amp-api.podcasts.apple.com,proxy
+HOST,podcasts.apple.com,proxy
+HOST-SUFFIX,applepodcasts.com,proxy
+HOST-SUFFIX,podcasts.apple.com,proxy

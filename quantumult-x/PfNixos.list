@@ -1,0 +1,13 @@
+HOST,nix-community.github.io,proxy
+HOST-SUFFIX,builtwithnix.org,proxy
+HOST-SUFFIX,cachix.org,proxy
+HOST-SUFFIX,mynixos.com,proxy
+HOST-SUFFIX,nix-community.org,proxy
+HOST-SUFFIX,nix.dev,proxy
+HOST-SUFFIX,nix.store,proxy
+HOST-SUFFIX,nixcon.org,proxy
+HOST-SUFFIX,nixcon2017.org,proxy
+HOST-SUFFIX,nixlang.com,proxy
+HOST-SUFFIX,nixos.org,proxy
+HOST-SUFFIX,nixos.wiki,proxy
+HOST-SUFFIX,nixpkgs.org,proxy

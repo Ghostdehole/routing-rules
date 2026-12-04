@@ -1,0 +1,8 @@
+HOST,gog-cdn-lumen.secure2.footprint.net,proxy
+HOST,gog-cdn.akamaized.net,proxy
+HOST,gog.qtlglb.com,proxy
+HOST-SUFFIX,gog-services.com,proxy
+HOST-SUFFIX,gog-statics.com,proxy
+HOST-SUFFIX,gog.com,proxy
+HOST-SUFFIX,gogalaxy.com,proxy
+HOST-SUFFIX,insights-collector.gog.com,proxy

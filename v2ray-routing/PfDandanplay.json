@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:dandanplay.com","domain:dandanplay.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

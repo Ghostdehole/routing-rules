@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:myoffice.ru","domain:myoffice.team"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

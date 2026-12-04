@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:exit","domain:onion","domain:tor"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

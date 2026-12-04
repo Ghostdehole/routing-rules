@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:devcon.org","domain:ethereum.foundation","domain:ethereum.org","domain:etherscan.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

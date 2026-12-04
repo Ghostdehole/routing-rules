@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:botstop.com","domain:hcaptcha.com","domain:hcaptchastatus.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

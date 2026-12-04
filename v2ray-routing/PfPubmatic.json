@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pubmatic.co.jp","domain:pubmatic.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pinggy.io","domain:pinggy.link"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

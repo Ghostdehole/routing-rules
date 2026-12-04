@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:deps.dev","domain:deps.info","domain:opensourceinsight.dev","domain:opensourceinsights.dev"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

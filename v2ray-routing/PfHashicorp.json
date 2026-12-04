@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:consul.io","domain:hashicorp.com","domain:nomadproject.io","domain:packer.io","domain:terraform.io","domain:vagrantcloud.com","domain:vagrantup.com","domain:vaultproject.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

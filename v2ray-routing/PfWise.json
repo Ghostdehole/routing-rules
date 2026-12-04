@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:transferwise.com","domain:wise.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:target","domain:target.com","domain:targetimg1.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

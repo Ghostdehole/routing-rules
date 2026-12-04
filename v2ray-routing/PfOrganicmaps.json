@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:omaps.app","domain:organicmaps.app"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

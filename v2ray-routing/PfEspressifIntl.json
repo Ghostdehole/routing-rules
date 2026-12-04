@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:esp32.com","domain:esp8266.com","domain:espressif.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mongodb.com","domain:mongodb.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

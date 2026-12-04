@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:twilio.com","domain:twilio.jp","domain:tytch.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fluxer.app","domain:fluxer.com","domain:fluxer.dev","domain:fluxer.gg","domain:fluxer.gift","domain:fluxer.media","domain:fluxer.tools","domain:fluxerapp.com","domain:fluxerstatic.com","domain:fluxerstatus.com","domain:fluxerusercontent.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

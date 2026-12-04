@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:madshi.net","domain:madvr.com","domain:madvr.net","domain:madvrlabs.llc"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

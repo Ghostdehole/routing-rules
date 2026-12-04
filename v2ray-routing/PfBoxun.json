@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bowenpress.com","domain:boxun.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:more.tv","domain:restream-media.net","domain:restream.ru","domain:wink.am","domain:wink.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

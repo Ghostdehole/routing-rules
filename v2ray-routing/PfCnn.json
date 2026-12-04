@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cnn.com","domain:cnn.io","domain:cnn.it","domain:cnnarabic.com","domain:cnnlabs.com","domain:cnnmoney.ch","domain:cnnmoney.com","domain:cnnmoneystream.com","domain:cnnpolitics.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

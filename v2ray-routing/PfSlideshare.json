@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:slideshare.com","domain:slideshare.net","domain:slidesharecdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

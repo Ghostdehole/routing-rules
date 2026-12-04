@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:chobit.cc","domain:ci-en.jp","domain:ci-en.net","domain:dlaf.jp","domain:dlsite.com","domain:dlsite.com.tw","domain:dlsite.jp","domain:dlsitestudio.com","domain:nijiyome.jp","domain:triokini.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

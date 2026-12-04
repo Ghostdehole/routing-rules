@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:beget.app","domain:beget.cloud","domain:beget.com","domain:beget.de","domain:beget.email","domain:beget.hosting","domain:beget.pro","domain:beget.ru","domain:beget.tech","domain:begetcdn.cloud","domain:beserver.ru","domain:bget.ru","domain:sprut.io","domain:xn--90aefb9d.xn--p1ai"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

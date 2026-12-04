@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:framer.com","domain:framer.website","domain:framercanvas.com","domain:framerstatic.com","domain:framerusercontent.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

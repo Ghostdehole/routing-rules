@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:book.com.tw","domain:books.com.tw"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

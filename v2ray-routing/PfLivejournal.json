@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:livejournal.com","domain:livejournal.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

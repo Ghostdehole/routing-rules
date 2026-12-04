@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bigbuckbunny.org","domain:blender.org","domain:elephantsdream.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

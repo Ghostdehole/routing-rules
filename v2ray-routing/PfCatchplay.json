@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:catchplay.com","domain:tra-ww000-cp.akamaized.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

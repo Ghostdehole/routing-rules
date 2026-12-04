@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:gendai.net","domain:nikkan-gendai.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

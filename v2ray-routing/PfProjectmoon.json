@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:limbuscompany.global","domain:limbuscompanyapi.com","domain:limbuscompanycdn.org","domain:projectmoon.studio"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

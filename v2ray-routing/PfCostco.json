@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:costco-static.com","domain:costco.com","domain:costcobusinessdelivery.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

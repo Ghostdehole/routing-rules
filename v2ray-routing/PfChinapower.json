@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:chinapower.csis.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

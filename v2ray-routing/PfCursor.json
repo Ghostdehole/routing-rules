@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cursor-cdn.com","domain:cursor.com","domain:cursor.sh","domain:cursorapi.com","domain:cursorvm.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

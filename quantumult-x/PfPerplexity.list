@@ -1,0 +1,5 @@
+HOST,ppl-ai-file-upload.s3.amazonaws.com,proxy
+HOST,pplx-res.cloudinary.com,proxy
+HOST-SUFFIX,perplexity.ai,proxy
+HOST-SUFFIX,perplexity.com,proxy
+HOST-SUFFIX,pplx.ai,proxy

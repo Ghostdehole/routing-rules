@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:st.com","domain:stmicroelectronics.com.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

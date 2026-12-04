@@ -1,0 +1,9 @@
+HOST,mdn.mozillademos.org,proxy
+HOST-SUFFIX,developer.allizom.org,proxy
+HOST-SUFFIX,developer.mozilla.org,proxy
+HOST-SUFFIX,mdn.allizom.net,proxy
+HOST-SUFFIX,mdn.dev,proxy
+HOST-SUFFIX,mdn.mozilla.net,proxy
+HOST-SUFFIX,mdn.mozit.cloud,proxy
+HOST-SUFFIX,mdnplay.dev,proxy
+HOST-SUFFIX,mdnyalp.dev,proxy

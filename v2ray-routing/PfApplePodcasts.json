@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:amp-api.podcasts.apple.com","full:podcasts.apple.com","domain:applepodcasts.com","domain:podcasts.apple.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

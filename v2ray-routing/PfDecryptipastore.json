@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:decrypt.day"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

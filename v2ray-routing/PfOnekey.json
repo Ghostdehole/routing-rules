@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:onekey.zendesk.com","domain:onekey-asset.com","domain:onekey.so","domain:onekeycn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

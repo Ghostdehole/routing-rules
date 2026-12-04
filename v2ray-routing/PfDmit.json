@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:dmit.io","domain:dmit.sh"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

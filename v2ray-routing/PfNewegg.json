@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:newegg.com","domain:neweggimages.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

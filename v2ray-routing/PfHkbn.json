@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:csifund.org","domain:hkbn.com.hk","domain:hkbn.net","domain:hkbnes.net","domain:jos.com","domain:speedtest.com.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

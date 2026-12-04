@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:comodo.com","domain:comodo.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

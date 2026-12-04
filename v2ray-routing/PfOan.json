@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:aweencore.com","domain:awetv.com","domain:herringnetwork.com","domain:oanencore.com","domain:oann.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

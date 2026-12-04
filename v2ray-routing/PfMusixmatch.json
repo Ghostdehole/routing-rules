@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:musixmatch.com","domain:mxmcdn.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pugpig-dev.com","domain:pugpig-stage.com","domain:pugpig.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

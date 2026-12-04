@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:k8s.io","domain:kubernetes.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

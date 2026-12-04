@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:codeium.com","domain:codeiumdata.com","domain:windsurf.build","domain:windsurf.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

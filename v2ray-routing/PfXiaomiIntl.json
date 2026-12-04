@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:c.mi.com","domain:global.market.xiaomi.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

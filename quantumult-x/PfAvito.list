@@ -1,0 +1,5 @@
+HOST,stats.avito.ru,proxy
+HOST-SUFFIX,avito.com,proxy
+HOST-SUFFIX,avito.ru,proxy
+HOST-SUFFIX,avito.st,proxy
+HOST-SUFFIX,avito.tech,proxy

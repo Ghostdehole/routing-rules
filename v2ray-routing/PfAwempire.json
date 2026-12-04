@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:awempire.com","domain:dditsadn.com","domain:dditscdn.com","domain:docleradn.com","domain:doclercdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

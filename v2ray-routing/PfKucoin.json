@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:kucoin.com","domain:kucoin.plus"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

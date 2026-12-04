@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:playboy.com","domain:playboy.com.uk","domain:playboyplus.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

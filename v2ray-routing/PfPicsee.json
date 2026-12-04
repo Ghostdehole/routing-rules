@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pics.ee","domain:picsee.co","domain:picsee.pro","domain:pise.pw","domain:pros.ee","domain:pse.is"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

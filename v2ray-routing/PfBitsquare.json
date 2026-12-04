@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bisq.io","domain:bisq.network","domain:bitsquare.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

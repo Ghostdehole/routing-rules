@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ecert.gov.hk","domain:hongkongpost.gov.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:natgeomaps.com","domain:nationalgeographic.com","domain:nationalgeographicpartners.com","domain:ngeo.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

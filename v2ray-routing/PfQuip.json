@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:quip-cdn.com","domain:quip.com","domain:quipelements.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

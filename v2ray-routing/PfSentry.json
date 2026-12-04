@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:getsentry.com","domain:sentry-cdn.com","domain:sentry.dev","domain:sentry.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

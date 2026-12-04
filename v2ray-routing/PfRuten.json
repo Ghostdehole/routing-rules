@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:rimg.com.tw","domain:ruten.com.tw"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

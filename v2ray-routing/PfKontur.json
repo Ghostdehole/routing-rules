@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:metrika.kontur.ru","full:sentry.kontur.host","domain:kontur-inc.com","domain:kontur.host","domain:kontur.ru","domain:ktalk.host","domain:ktalk.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

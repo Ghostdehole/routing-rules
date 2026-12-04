@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:lastfm-img.freetls.fastly.net","full:lastfm.freetls.fastly.net","full:ws.audioscrobbler.com","domain:last.fm"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:lede-project.org","domain:openwrt.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

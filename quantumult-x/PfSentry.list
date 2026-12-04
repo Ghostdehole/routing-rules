@@ -1,0 +1,4 @@
+HOST-SUFFIX,getsentry.com,proxy
+HOST-SUFFIX,sentry-cdn.com,proxy
+HOST-SUFFIX,sentry.dev,proxy
+HOST-SUFFIX,sentry.io,proxy

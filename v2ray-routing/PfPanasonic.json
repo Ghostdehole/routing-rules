@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:panasonic","domain:panasonic.cn","domain:panasonic.com","domain:panasonic.jp","domain:technics.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

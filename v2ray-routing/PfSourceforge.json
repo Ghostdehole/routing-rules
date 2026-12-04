@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fsdn.com","domain:sf.net","domain:sourceforge.com","domain:sourceforge.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

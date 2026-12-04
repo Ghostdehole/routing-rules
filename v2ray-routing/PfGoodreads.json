@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:goodreads.com","domain:gr-assets.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

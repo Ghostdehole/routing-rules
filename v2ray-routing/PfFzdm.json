@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fffdm.com","domain:fzdm.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

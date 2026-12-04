@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ckb.me","domain:dskbank.bg","domain:ipotekabank.uz","domain:mobiasbanca.md","domain:otpbank.al","domain:otpbank.com.ua","domain:otpbank.hu","domain:otpbank.ru","domain:otpbanka.hr","domain:otpbanka.rs","domain:otpbanka.si","domain:otpgroup.info"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

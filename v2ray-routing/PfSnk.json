@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:snk-corp.co.jp","domain:snk-corp.info","domain:snkesports.com","domain:snkplaymore.info"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

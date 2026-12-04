@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:freedomplatform.tv","domain:londonreal.tv"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:arphic.com","domain:arphic.com.cn","domain:arphic.com.tw","domain:ifontcloud.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

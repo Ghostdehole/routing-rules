@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mortein.cn","domain:mortein.co.in","domain:mortein.co.nz","domain:mortein.co.za","domain:mortein.com","domain:mortein.com.au","domain:mortein.com.br","domain:mortein.com.ng","domain:mortein.com.pk","domain:morteincam.com","domain:pifpafarabia.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:postimages.org","domain:postimg.cc"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

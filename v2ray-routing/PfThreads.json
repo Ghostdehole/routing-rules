@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:threads.com","domain:threads.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

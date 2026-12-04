@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fedoraforum.org","domain:fedorainfracloud.org","domain:fedoramagazine.org","domain:fedorapeople.org","domain:fedoraproject.org","domain:getfedora.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

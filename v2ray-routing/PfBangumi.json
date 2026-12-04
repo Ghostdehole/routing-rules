@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bangumi.tv","domain:bgm.tv","domain:chii.in"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

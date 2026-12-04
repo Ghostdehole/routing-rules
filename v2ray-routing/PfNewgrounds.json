@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:newgrounds.com","domain:ngfiles.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

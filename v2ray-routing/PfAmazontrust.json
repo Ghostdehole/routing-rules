@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:amazontrust.com","domain:awstrust.com","domain:ss2.us"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

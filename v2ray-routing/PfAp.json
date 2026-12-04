@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ap.org","domain:apnews.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:nist.gov","domain:time.gov"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

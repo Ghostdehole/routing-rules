@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:xingrz.me"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cnbeta.com","domain:cnbeta.com.tw","domain:cnbetacdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

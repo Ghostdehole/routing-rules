@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:clearasil.cn","domain:clearasil.com.cn","domain:clearasil.us"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

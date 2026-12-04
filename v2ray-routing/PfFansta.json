@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:misa-prod.s3.ap-northeast-1.amazonaws.com","domain:2023aga.oen.tw","domain:aga-expo.com","domain:cosfans-tw.com","domain:fansta.me"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

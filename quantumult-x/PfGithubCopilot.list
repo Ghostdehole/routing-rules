@@ -1,0 +1,7 @@
+HOST,copilot-proxy.githubusercontent.com,proxy
+HOST,copilot-telemetry-service.githubusercontent.com,proxy
+HOST,copilot-telemetry.githubusercontent.com,proxy
+HOST,copilot-workspace.githubnext.com,proxy
+HOST,copilotprodattachments.blob.core.windows.net,proxy
+HOST,production-copilot-host-westus.webpubsub.azure.com,proxy
+HOST-SUFFIX,githubcopilot.com,proxy

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bit.ly","domain:bitly.com","domain:bitly.is"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,11 @@
+payload:
+  - "DOMAIN,maps.google.com"
+  - "DOMAIN,maps.googleapis.com"
+  - "DOMAIN,maps.gstatic.com"
+  - "DOMAIN,mapsmobilesdks-pa.googleapis.com"
+  - "DOMAIN,mapsplatformdatasets.googleapis.com"
+  - "DOMAIN,mapsresources-pa.googleapis.com"
+  - "DOMAIN,places.googleapis.com"
+  - "DOMAIN,roads.googleapis.com"
+  - "DOMAIN,routes.googleapis.com"
+  - "DOMAIN,streetviewpixels-pa.googleapis.com"

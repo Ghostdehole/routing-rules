@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:docs.rw","domain:log.rw","domain:remna.dev","domain:remna.st","domain:try.rw"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

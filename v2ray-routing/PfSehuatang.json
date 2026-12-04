@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:sehuatang.net","domain:sehuatang.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

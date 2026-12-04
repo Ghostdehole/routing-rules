@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:librewolf.dev","domain:librewolf.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

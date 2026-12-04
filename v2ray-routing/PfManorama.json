@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:malayalamanorama.com","domain:manorama.com","domain:manoramanews.com","domain:manoramaonline.com","domain:manoramayearbook.in","domain:onmanorama.com","domain:radiomango.fm","domain:theman.in","domain:theweek.in","domain:vanitaonline.com","domain:vanitha.in","domain:vanithaveedu.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:nypost.com","domain:nypost.help","domain:nypostreprints.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

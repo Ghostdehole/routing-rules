@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ck101.com","domain:ckcdn.com","domain:ckck.fun"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:evernote.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

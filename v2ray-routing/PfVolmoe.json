@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mox.moe","domain:vol.moe"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

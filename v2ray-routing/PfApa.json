@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:apa.org","domain:psyccareers.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

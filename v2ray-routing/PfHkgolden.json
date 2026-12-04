@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:hkgolden.com","domain:hkgolden.media"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

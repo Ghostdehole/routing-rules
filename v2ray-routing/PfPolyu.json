@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cpce-polyu.edu.hk","domain:hkcc-polyu.edu.hk","domain:polyu.edu.hk","domain:polyu.hk","domain:speed-polyu.edu.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

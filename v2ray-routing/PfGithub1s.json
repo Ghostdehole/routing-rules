@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:github1s.com","domain:sourcegraph.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

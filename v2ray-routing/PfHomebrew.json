@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:homebrew.bintray.com","domain:brew.sh"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ao3.org","domain:archiveofourown.com","domain:archiveofourown.net","domain:archiveofourown.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

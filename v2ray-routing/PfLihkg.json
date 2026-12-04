@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:lih.kg","domain:lihkg.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

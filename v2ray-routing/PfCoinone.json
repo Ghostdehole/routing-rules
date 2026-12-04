@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:coinone.co.kr","domain:coinonecore.com","domain:coinonecorp.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

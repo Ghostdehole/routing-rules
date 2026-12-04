@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pca.st","domain:pocketcasts.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

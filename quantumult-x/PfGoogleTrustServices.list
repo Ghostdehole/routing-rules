@@ -1,0 +1,12 @@
+HOST,c.pki.goog,proxy
+HOST,clients1.google.com,proxy
+HOST,crl.pki.goog,proxy
+HOST,crls.pki.goog,proxy
+HOST,i.pki.goog,proxy
+HOST,o.pki.goog,proxy
+HOST,ocsp.pki.goog,proxy
+HOST,pki-goog.l.google.com,proxy
+HOST,pki.google.com,proxy
+HOST,preprod-publicca.googleapis.com,proxy
+HOST,publicca.googleapis.com,proxy
+HOST-SUFFIX,pki.goog,proxy

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:boboporn.com","domain:boboporn.net","domain:bobovip.cc","domain:sesez.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

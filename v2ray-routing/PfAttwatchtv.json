@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:att.tv","domain:atttvnow.com","domain:attwatchtv.com","domain:dtvce.com","domain:nettyinternet.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

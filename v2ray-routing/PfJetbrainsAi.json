@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:grazie.ai","domain:grazie.aws.intellij.net","domain:jetbrains.ai"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

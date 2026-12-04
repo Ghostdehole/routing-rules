@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:masterclass.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

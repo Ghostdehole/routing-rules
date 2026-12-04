@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:imgur.com","domain:imgur.io","domain:imgurinc.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

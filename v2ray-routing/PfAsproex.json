@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:asproex.com","domain:asproexapi.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

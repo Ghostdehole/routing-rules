@@ -1,0 +1,5 @@
+HOST,kp-config-smart-tv.akamaized.net,proxy
+HOST,kp-configs-smart-tv.s3.eu-central-1.amazonaws.com,proxy
+HOST-SUFFIX,kinopoisk-ru.clstorage.net,proxy
+HOST-SUFFIX,kinopoisk.ru,proxy
+HOST-SUFFIX,kp.yandex.net,proxy

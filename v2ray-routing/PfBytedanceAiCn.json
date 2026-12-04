@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cici.com","domain:ciciai.com","domain:ciciaicdn.com","domain:coze.com","domain:dola.com","domain:marscode.com","domain:trae.ai"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

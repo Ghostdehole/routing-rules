@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:internetdownloadmanager.com","domain:registeridm.com","domain:tonec.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

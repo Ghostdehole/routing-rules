@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:sci-hub.ee","domain:sci-hub.it.nf","domain:sci-hub.mksa.top","domain:sci-hub.se","domain:sci-hub.st","domain:sci.hubg.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

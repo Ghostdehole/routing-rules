@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mixi.co.jp","domain:mixi.jp","domain:mixi.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:typekit.com","domain:typekit.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

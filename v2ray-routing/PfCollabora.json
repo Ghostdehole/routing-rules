@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:collabora.co.uk","domain:collabora.com","domain:collabora.org","domain:collaboraoffice.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:csis-prod.s3.amazonaws.com","domain:csis.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

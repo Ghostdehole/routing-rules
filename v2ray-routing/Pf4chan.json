@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:4cdn.org","domain:4chan.org","domain:4channel.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

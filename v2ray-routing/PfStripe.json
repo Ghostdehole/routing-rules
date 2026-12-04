@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:link.com","domain:stripe-terminal-local-reader.net","domain:stripe.com","domain:stripe.dev","domain:stripe.events","domain:stripe.global","domain:stripe.network","domain:stripecdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

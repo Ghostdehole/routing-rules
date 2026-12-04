@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:easy-jtag.com","domain:z3x-team.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

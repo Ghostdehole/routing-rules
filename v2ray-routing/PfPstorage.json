@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pstorage.space"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

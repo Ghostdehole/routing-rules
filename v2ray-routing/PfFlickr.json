@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:flic.kr","domain:flickr","domain:flickr.com","domain:flickr.net","domain:staticflickr.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

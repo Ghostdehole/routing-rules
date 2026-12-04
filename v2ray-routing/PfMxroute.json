@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mxlogin.com","domain:mxroute.com","domain:mxroutedocs.com","domain:mxroutehelp.com","domain:mxrouting.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

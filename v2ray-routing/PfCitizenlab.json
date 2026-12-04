@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:citizenlab.ca","domain:citizenlab.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

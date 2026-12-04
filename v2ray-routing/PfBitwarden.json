@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bitwarden.com","domain:bitwarden.eu","domain:bitwarden.net","domain:btwrdn.co","domain:btwrdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

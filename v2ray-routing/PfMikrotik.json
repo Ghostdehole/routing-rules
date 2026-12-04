@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mikrotik.com","domain:mt.lv","domain:mynetname.net","domain:routerboard.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

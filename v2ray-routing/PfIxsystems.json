@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ixsystems.com","domain:truenas.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

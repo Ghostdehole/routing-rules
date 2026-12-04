@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:sciencedirect.com","domain:sciencedirectassets.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

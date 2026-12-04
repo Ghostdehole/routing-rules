@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cloudinary.com","domain:cloudinary.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

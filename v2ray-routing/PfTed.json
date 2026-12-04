@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ted.com","domain:tedcdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

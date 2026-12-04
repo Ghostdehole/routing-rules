@@ -1,0 +1,11 @@
+HOST,ntdfreemobile-tgc.cdn.hinet.net,proxy
+HOST,ntdfreepc-tgc.cdn.hinet.net,proxy
+HOST,ntdfreetv-tgc.cdn.hinet.net,proxy
+HOST,ntdfreevcpc-tgc.cdn.hinet.net,proxy
+HOST,ntdofifreemobile-tgc.cdn.hinet.net,proxy
+HOST,ntdofifreepc-tgc.cdn.hinet.net,proxy
+HOST,ntdofifreetv-tgc.cdn.hinet.net,proxy
+HOST,ntdofifreevcpc-tgc.cdn.hinet.net,proxy
+HOST-SUFFIX,litv.tv,proxy
+HOST-SUFFIX,litvfreepc.akamaized.net,proxy
+HOST-SUFFIX,ofiii.com,proxy

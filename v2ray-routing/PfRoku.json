@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fandango.com","domain:mgo-images.com","domain:mgo.com","domain:ravm.tv","domain:roku.com","domain:rokutime.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:m365.cloud.microsoft","full:microsoft365.com","full:office.com","full:office.live.com","full:www.microsoft365.com","full:www.office.com","domain:officeapps.live.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

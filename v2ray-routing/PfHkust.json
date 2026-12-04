@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:hkust.edu.hk","domain:hkust.hk","domain:xn--pssu7ci2j23mp9ny48b.hk","domain:xn--pssu7ci2j23mp9ny48b.xn--j6w193g"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

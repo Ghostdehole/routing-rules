@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:scp-wiki.net","domain:scpdb.org","domain:scpwiki.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

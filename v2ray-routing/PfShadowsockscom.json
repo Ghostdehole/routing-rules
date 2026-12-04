@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:shadowsocks.com","domain:shadowsocks.nl"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:nexo.com","domain:nexo.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

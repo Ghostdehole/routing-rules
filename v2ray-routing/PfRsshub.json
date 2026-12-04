@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:rsshub.app"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

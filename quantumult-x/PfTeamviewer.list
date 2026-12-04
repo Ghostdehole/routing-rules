@@ -1,0 +1,5 @@
+HOST,client-teamviewer-com.trafficmanager.net,proxy
+HOST,teamviewer.com.cdn.cloudflare.net,proxy
+HOST-SUFFIX,teamviewer.cn,proxy
+HOST-SUFFIX,teamviewer.com,proxy
+HOST-SUFFIX,teamviewer.us,proxy

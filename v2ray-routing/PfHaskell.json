@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:haskell.org","domain:haskellstack.org","domain:stackage.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fibank.bg","domain:meawallet.app","domain:myfin.bg"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

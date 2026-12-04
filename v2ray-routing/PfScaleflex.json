@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cloudimage.io","domain:cloudimg.io","domain:scaleflex.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

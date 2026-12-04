@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:lastpass.com","domain:lastpass.eu","domain:lputil.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

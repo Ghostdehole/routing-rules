@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pimg.tw","domain:pixanalytics.com","domain:pixfs.net","domain:pixinsight.com.tw","domain:pixnet.cc","domain:pixnet.net","domain:pixnet.pro","domain:pixnet.tw","domain:pixplug.in"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

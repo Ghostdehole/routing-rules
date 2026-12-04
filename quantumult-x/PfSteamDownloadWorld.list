@@ -1,0 +1,8 @@
+HOST,steampipe-kr.akamaized.net,proxy
+HOST,steampipe-partner.akamaized.net,proxy
+HOST,steampipe.akamaized.net,proxy
+HOST-SUFFIX,steam.cdn.on.net,proxy
+HOST-SUFFIX,steam.cdn.orcon.net.nz,proxy
+HOST-SUFFIX,steam.cdn.slingshot.co.nz,proxy
+HOST-SUFFIX,steam.cdn.webra.ru,proxy
+HOST-SUFFIX,steamcontent.com,proxy

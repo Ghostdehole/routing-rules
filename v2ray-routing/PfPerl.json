@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cpan.org","domain:metacpan.org","domain:modperl.pl","domain:perl.apache.org","domain:perl.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

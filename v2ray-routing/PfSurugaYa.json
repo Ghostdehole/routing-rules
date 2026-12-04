@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:suruga-ya.com","domain:suruga-ya.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

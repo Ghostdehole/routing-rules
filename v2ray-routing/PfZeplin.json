@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:zeplin.dev","domain:zeplin.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:debian.map.fastlydns.net","domain:debian.org","domain:dotdeb.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:gmail.googleapis.com","full:mail.google.com","domain:gmail.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

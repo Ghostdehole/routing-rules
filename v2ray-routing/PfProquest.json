@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:proquest.com","domain:serialssolutions.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

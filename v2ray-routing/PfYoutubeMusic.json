@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:music.youtube.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

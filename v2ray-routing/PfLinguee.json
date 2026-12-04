@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:deepl.com","domain:linguee.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

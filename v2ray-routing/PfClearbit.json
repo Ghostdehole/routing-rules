@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:clearbit.com","domain:clearbitjs.com","domain:clearbitscripts.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:localbitcoins.com","domain:localbitcoinschain.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

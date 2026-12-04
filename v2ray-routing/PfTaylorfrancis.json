@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:tandf.co.uk","domain:tandfonline.com","domain:taylorandfrancis.com","domain:taylorfrancis.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

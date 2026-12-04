@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:reabble.cn","domain:reabble.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

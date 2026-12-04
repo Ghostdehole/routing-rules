@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:userdrive.org","domain:usersdrive.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

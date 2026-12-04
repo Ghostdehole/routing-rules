@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:kodi.tv","domain:kodi.wiki"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:realtype.co.jp","domain:realtype.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

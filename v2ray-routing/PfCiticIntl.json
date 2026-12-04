@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:citics.com.hk","domain:cncbinternational.com","domain:csci.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

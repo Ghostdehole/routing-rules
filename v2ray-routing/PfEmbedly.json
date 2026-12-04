@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:embed.ly","domain:embedly.com","domain:playerjs.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

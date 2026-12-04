@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:glitchwave.com","domain:rateyourmusic.com","domain:rym.fm","domain:snmc.io","domain:sonematic.net","domain:sonemic.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:v2fly.org","domain:v2ray.com","domain:v2ray.cool"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

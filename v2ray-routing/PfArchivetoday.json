@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:archive.fo","domain:archive.is","domain:archive.li","domain:archive.md","domain:archive.ph","domain:archive.today","domain:archive.vn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

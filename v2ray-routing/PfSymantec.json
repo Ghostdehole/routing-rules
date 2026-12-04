@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:symantec.com","domain:symantecliveupdate.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

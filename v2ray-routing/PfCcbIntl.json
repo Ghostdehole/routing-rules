@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ccbintl.com.hk","domain:ccbseoul.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

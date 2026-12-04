@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ebuyer.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

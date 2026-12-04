@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:community.oneplus.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

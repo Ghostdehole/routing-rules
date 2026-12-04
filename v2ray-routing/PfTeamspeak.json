@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:myteamspeak.com","domain:teamspeak-services.com","domain:teamspeak.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

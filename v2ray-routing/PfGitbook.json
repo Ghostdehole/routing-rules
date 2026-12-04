@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:gitbook.com","domain:gitbook.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:imagecurl.com","domain:imagecurl.org","domain:imgcrl.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

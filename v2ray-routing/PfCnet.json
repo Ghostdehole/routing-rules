@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cnet.co.kr","domain:cnet.com","domain:cnet.de","domain:cnetfrance.fr","domain:download.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

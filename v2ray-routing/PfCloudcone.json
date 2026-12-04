@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:clco.cc","domain:cloudc.one","domain:cloudcone.com","domain:cloudcone.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:managedpki.ne.jp","domain:secom.co.jp","domain:secomtrust.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

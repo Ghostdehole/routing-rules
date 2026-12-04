@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:liberapay.com","domain:liberapay.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bluearchive-cn.com","domain:bluearchive.jp","domain:bluearchive.nexon.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

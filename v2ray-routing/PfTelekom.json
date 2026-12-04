@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:telekom.com","domain:telekom.de","domain:telesec.de"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

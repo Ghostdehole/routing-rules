@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:chinaunicom.com.hk","domain:chinaunicomglobal.com","domain:cuguplus.com","domain:cuniq.com","domain:cuniq.sg"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,8 @@
+HOST,mozilla-ohttp.fastly-edge.com,proxy
+HOST,mozilla.map.fastly.net,proxy
+HOST-SUFFIX,extendfirefox.com,proxy
+HOST-SUFFIX,firefox-portal-detection.com,proxy
+HOST-SUFFIX,firefox.com,proxy
+HOST-SUFFIX,firefox.hu,proxy
+HOST-SUFFIX,firefoxtweetmachine.com,proxy
+HOST-SUFFIX,firefoxusercontent.com,proxy

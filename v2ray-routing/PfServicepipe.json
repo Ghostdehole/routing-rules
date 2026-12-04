@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:servicepipe.ru","domain:servicepipe.tech"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

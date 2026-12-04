@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pagecdn.com","domain:pagecdn.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

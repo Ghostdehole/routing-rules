@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:flibusta.is","domain:flisland.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

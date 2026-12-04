@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mystrikingly.com","domain:strikingly.com","domain:strikinglycdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

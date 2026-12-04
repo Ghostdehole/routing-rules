@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:booking.cn","domain:booking.com","domain:bstatic.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

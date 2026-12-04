@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cloudns.nz","domain:cloudns.ph"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

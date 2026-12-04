@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:public-us-pingsx.api.clonoth.com","domain:ping.sx"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ptcloud.ru","domain:ptsecurity.com","domain:standoff365.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

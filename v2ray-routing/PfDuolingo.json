@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ads-api.duolingo.com","domain:analytics.vpc.duolingo.com","domain:duolingo.cn","domain:duolingo.com","domain:metrics.duolingo.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

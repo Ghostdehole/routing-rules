@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:airport-gov-cn.com","domain:cnix-gov-cn.com","domain:xn--d4ty0ojsqzfd.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

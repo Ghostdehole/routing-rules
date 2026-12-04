@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:actalis.com","domain:actalis.it"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:manoto1.tv","domain:manototv.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,11 @@
+HOST,espn.api.edge.bamgrid.com,proxy
+HOST,espn.hb.omtrdc.net,proxy
+HOST,espndotcom.tt.omtrdc.net,proxy
+HOST-SUFFIX,dtci.co,proxy
+HOST-SUFFIX,dtci.technology,proxy
+HOST-SUFFIX,espn.co.uk,proxy
+HOST-SUFFIX,espn.com,proxy
+HOST-SUFFIX,espn.net,proxy
+HOST-SUFFIX,espncdn.com,proxy
+HOST-SUFFIX,espnqa.com,proxy
+HOST-SUFFIX,watchespn.com,proxy

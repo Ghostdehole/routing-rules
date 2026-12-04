@@ -1,0 +1,9 @@
+HOST,cloudsync-prod.s3.amazonaws.com,proxy
+HOST,origin-a.akamaihd.net,proxy
+HOST,rtm.tnt-ea.com,proxy
+HOST,ssl-lvlt.cdn.ea.com,proxy
+HOST-SUFFIX,dawngate.com,proxy
+HOST-SUFFIX,eastore.com,proxy
+HOST-SUFFIX,lordofultima.com,proxy
+HOST-SUFFIX,origin.com,proxy
+HOST-SUFFIX,origin.tv,proxy

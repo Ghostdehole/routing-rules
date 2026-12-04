@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:sndcdn.com","domain:soundcloud.cloud","domain:soundcloud.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

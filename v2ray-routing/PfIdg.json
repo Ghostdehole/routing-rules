@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:idg.com","domain:idgcommunications.net","domain:idgconnect-direct.com","domain:idgconnect-resources.com","domain:idgconnect.com","domain:idgesg.net","domain:idginc.com","domain:idginsiderpro.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

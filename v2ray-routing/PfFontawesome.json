@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fontawesome.com","domain:fortawesome.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

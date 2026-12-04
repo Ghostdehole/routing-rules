@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:4pcdn.org","domain:4plebs.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

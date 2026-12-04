@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:avmoo.click","domain:avmoo.com","domain:tellme.pw"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fflogs.com","domain:rpglogs.cn","domain:rpglogs.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

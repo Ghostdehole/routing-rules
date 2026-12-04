@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:zynga.com","domain:zyngaplayersupport.com","domain:zyngapoker.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

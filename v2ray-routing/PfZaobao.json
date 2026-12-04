@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:zaobao.com","domain:zaobao.com.sg","domain:zaobao.sg"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

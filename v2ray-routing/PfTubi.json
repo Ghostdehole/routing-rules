@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:tubi.io","domain:tubi.tv","domain:tubi.video","domain:tubitv.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

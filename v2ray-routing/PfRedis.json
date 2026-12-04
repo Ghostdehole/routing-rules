@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:redis.io","domain:redislabs.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

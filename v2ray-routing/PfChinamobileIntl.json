@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:speedtest.hk.chinamobile.com","domain:speedtestbb.hk.chinamobile.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

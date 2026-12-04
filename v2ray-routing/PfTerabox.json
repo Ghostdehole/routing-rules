@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:1024terabox.com","domain:bestclouddrive.com","domain:freeterabox.com","domain:nephobox.com","domain:terabox.com","domain:terabox1024.com","domain:teraboxcdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

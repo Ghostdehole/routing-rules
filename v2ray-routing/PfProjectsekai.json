@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pjsekai.sega.jp","domain:sekai.colorfulpalette.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

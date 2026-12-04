@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:afp.com","domain:afpforum.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

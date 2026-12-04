@@ -1,0 +1,15 @@
+HOST,sentry.hetzner.company,proxy
+HOST-SUFFIX,first-ns.de,proxy
+HOST-SUFFIX,hetzner-cloud.de,proxy
+HOST-SUFFIX,hetzner.cloud,proxy
+HOST-SUFFIX,hetzner.com,proxy
+HOST-SUFFIX,hetzner.company,proxy
+HOST-SUFFIX,hetzner.de,proxy
+HOST-SUFFIX,hetzner.social,proxy
+HOST-SUFFIX,htznr.li,proxy
+HOST-SUFFIX,second-ns.com,proxy
+HOST-SUFFIX,second-ns.de,proxy
+HOST-SUFFIX,your-objectstorage.com,proxy
+HOST-SUFFIX,your-server.de,proxy
+HOST-SUFFIX,your-storagebox.de,proxy
+HOST-SUFFIX,your-storageshare.de,proxy

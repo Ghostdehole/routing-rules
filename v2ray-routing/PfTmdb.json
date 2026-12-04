@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:tmdb-image-prod.b-cdn.net","full:tmdb-web-image-prod.b-cdn.net","domain:themoviedb.org","domain:tmdb.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

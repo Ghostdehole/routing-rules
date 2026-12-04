@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:upos-hz-mirrorakam.akamaized.net","domain:bilibili.tv","domain:biliintl.com","domain:dreamcast.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

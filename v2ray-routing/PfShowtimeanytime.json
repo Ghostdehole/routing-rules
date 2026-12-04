@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:showtime.com","domain:showtimeanytime.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

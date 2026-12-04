@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mail.com","domain:ui-portal.de","domain:uicdn.com","domain:uimserv.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

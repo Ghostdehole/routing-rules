@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:contentful.com","domain:ctfassets.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

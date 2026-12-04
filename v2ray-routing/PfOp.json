@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:opgg-static.akamaized.net","domain:op.gg"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

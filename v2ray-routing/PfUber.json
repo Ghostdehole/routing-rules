@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:uber-assets.com","domain:uber.com","domain:ubereats.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

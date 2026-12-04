@@ -1,0 +1,4 @@
+HOST,copilot-telemetry-service.githubusercontent.com,proxy
+HOST,copilot-telemetry.githubusercontent.com,proxy
+HOST-SUFFIX,cafe.github.com,proxy
+HOST-SUFFIX,collector.github.com,proxy

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:javcc.cc","domain:javcc.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

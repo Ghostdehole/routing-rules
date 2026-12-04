@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:xv-ru.com","domain:xvideos-ar.com","domain:xvideos-cdn.com","domain:xvideos-india.com","domain:xvideos.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

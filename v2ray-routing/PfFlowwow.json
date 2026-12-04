@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:flowwow-images.com","domain:flowwow.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

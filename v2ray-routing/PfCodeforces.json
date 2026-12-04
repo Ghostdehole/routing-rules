@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:codeforces.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

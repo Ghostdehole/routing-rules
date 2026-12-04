@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:sky.pro","domain:skyeng.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

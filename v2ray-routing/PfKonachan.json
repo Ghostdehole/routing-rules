@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:konachan.com","domain:konachan.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

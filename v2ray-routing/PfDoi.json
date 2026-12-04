@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:doi.info","domain:doi.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

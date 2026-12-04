@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:n26.com","domain:number26.de","domain:tech26.de"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

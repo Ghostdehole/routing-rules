@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:fanfictionero.com","domain:fic.fan","domain:ficador.com","domain:ficbook.net","domain:ficmania.com","domain:teinon.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

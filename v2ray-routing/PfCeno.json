@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ceno.app","domain:censorship.no"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:da-files.com","domain:deviantart.com","domain:deviantart.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

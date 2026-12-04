@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ajplus.net","domain:aljazeera.com","domain:aljazeera.net","domain:palestineremix.com","domain:sarajevopodopsadom.com","domain:srebrenica360.com","domain:syhacked.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

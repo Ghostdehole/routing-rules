@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ibb.co","domain:imgbb.com","domain:simgbb.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

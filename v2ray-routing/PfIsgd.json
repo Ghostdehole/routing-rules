@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:is.gd","domain:v.gd"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

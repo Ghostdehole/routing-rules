@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ligadobra.ru","domain:ligastavok-csr.ru","domain:ligastavok.ru","domain:sozvezdie-dobra.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

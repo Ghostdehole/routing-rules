@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ssacdn.com","domain:supersonic.com","domain:supersonicads-a.akamaihd.net","domain:supersonicads.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

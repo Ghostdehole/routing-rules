@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:artstation.com","domain:artstationmedia.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

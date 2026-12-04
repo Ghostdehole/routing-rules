@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:rtbcdn.ru","domain:rutube.ru","domain:rutube.sport","domain:rutubelist.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

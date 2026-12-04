@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:nic.ru","domain:nichost.ru","domain:r01.ru","domain:sweb.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:gamesplanet.com","domain:gametap.com","domain:gpstatic.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

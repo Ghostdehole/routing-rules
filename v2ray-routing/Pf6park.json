@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:6park.com","domain:6parkbbs.com","domain:6parknews.com","domain:cool18.com","domain:parkvv.com","domain:popo8.com","domain:xwbo.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

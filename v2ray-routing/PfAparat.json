@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:aparat.com","domain:aparatkids.com","domain:aparatsport.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

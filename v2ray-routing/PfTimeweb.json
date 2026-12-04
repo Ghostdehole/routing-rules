@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:timeweb.cloud","domain:timeweb.com","domain:timeweb.tech","domain:timewebcloud.kz","domain:twcstorage.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

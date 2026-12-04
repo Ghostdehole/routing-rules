@@ -1,0 +1,7 @@
+HOST,m365.cloud.microsoft,proxy
+HOST,microsoft365.com,proxy
+HOST,office.com,proxy
+HOST,office.live.com,proxy
+HOST,www.microsoft365.com,proxy
+HOST,www.office.com,proxy
+HOST-SUFFIX,officeapps.live.com,proxy

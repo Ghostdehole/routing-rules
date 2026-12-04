@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:emojipedia.org","domain:worldemojiawards.com","domain:worldemojiday.com","domain:xn--yt8h.la"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

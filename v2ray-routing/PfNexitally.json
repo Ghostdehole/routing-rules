@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:nexitally.com","domain:nexitallysafe.com","domain:nexitcore.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

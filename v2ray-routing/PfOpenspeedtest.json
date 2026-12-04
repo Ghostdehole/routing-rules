@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:open.cachefly.net","domain:openspeedtest.com","domain:openspeedtest.in","domain:openspeedtest.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

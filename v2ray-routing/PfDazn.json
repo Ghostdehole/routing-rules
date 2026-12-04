@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:dazn-api.com","domain:dazn.com","domain:dazndn.com","domain:daznfeeds.com","domain:daznplayer.com","domain:daznservices.com","domain:indazn.com","domain:indaznlab.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:oreil.ly","domain:oreilly.com","domain:oreilly.com.cn","domain:oreilly.review","domain:oreillystatic.com","domain:orl.ly"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

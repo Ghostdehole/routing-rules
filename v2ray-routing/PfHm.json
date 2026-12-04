@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:hm.com","domain:hm.com.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

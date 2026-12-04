@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ccstatic.org","domain:creativecommons.engineering","domain:creativecommons.org","domain:licensebuttons.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

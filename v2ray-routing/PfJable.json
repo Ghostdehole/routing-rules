@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cdnlab.live","domain:jable.tv","domain:mushroomtrack.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

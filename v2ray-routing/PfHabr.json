@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:habr.com","domain:habrastorage.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

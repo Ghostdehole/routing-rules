@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:clubhouse.com","domain:clubhouseapi.com","domain:joinclubhouse.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:svp-team.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

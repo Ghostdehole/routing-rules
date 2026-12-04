@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cabletv.com.hk","domain:fantv.hk","domain:hkopentv.com","domain:hoy.tv","domain:i-cable.com","domain:i-cablecomm.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

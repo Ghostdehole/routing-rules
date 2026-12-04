@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:tailscale.com","domain:tailscale.io","domain:ts.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

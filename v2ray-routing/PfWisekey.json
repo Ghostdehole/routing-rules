@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:wisecoin.com","domain:wiseid.com","domain:wisekey.com","domain:wisekey.com.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

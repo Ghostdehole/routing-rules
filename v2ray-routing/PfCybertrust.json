@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cybertrust.co.jp","domain:cybertrust.ne.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

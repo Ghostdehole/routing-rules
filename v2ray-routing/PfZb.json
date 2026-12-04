@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:zb.app","domain:zb.com","domain:zb.io","domain:zb.live"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:faceit-cdn.net","domain:faceit.com","domain:fce.gg"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

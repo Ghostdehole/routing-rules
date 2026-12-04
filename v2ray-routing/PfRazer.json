@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:razer.com","domain:razerapi.com","domain:razerofficial.com","domain:razersupport.com","domain:razersynapse.com","domain:razerzone.com","domain:razerzone.jp","domain:respawnbyrazer.com","domain:rzr.to"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

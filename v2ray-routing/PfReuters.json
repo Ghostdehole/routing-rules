@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:reut.rs","domain:reuters.com","domain:reuters.tv","domain:reutersmedia.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

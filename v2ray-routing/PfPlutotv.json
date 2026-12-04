@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pluto.tv","domain:plutotv.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

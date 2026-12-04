@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:928.plus","domain:zind.cloud"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

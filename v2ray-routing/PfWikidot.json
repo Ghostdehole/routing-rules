@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:wdfiles.com","domain:wikidot.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

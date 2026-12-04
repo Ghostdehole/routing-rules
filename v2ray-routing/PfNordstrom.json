@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:nordstrom.com","domain:nordstrommedia.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

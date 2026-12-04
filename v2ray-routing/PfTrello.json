@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:trello.com","domain:trellocdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,9 @@
+HOST,impala-media-production.s3.amazonaws.com,proxy
+HOST-SUFFIX,sc-cdn.net,proxy
+HOST-SUFFIX,sc-gw.com,proxy
+HOST-SUFFIX,sc-static.net,proxy
+HOST-SUFFIX,snap-dev.net,proxy
+HOST-SUFFIX,snap.com,proxy
+HOST-SUFFIX,snapads.com,proxy
+HOST-SUFFIX,snapchat.com,proxy
+HOST-SUFFIX,snapkit.co,proxy

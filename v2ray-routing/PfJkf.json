@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:jkf.net","domain:jkface.net","domain:jkforum.net","domain:jr24h.com","domain:jvid.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

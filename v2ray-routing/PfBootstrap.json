@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bootstrapcdn.com","domain:getbootstrap.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

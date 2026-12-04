@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:lisiku.com","domain:lisiku1.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

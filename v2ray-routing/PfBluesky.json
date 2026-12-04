@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bsky.app","domain:bsky.network","domain:bsky.social"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

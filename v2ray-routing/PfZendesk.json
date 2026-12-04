@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:outbound.io","domain:zdassets.com","domain:zdusercontent.com","domain:zendesk.com","domain:zndsk.com","domain:zopim.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

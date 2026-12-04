@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:disq.us","domain:disqus.com","domain:disquscdn.com","domain:disqusservice.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

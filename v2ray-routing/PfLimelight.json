@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:delvenetworks.com","domain:limelight.com","domain:lldns.net","domain:llnw-trials.com","domain:llnw.com","domain:llnw.net","domain:llnwd.net","domain:llnwi.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

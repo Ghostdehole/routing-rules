@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ds-servers.com","domain:dsn.host","domain:dsncdn.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

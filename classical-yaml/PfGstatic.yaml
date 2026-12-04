@@ -1,0 +1,4 @@
+payload:
+  - "DOMAIN-SUFFIX,fonts.gstatic.com"
+  - "DOMAIN-SUFFIX,ssl.gstatic.com"
+  - "DOMAIN-SUFFIX,www.gstatic.com"

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:vrcdn.cloud","domain:vrcdn.live","domain:vrcdn.video"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

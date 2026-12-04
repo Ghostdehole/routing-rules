@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ideco.dev","domain:ideco.ru","domain:idecosoftware.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,6 @@
+HOST,datarouter.apps.netherrealm.com,proxy
+HOST,wb-agora-hydra-file-storage-k1.s3.amazonaws.com,proxy
+HOST-SUFFIX,warnerbrosgames.com,proxy
+HOST-SUFFIX,wbagora.com,proxy
+HOST-SUFFIX,wbgames.com,proxy
+HOST-SUFFIX,wbinsights.com,proxy

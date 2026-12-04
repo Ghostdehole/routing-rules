@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:keemail.me","domain:tuta.com","domain:tuta.io","domain:tutamail.com","domain:tutanota.com","domain:tutanota.de"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

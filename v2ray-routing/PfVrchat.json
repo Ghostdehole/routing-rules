@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:vrchat.cloud","domain:vrchat.com","domain:vrchat.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

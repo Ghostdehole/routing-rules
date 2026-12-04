@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:paofu.cloud","domain:paofuyun.me"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

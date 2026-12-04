@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:tube8.com","domain:tube8.fr"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

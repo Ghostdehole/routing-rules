@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:manhuagui.com","domain:mhgui.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

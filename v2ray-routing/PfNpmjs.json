@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:npm.community","domain:npmjs.com","domain:npmjs.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:addthis.com","domain:addthiscdn.com","domain:addthisedge.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ptt.cc","domain:ptt2.cc","domain:ptt3.cc"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

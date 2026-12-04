@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:rednote.com","domain:rednote.com.my","domain:rednotecdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

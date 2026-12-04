@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:playstation","domain:playstation.com","domain:playstation.net","domain:playstationnetwork.com","domain:sonyentertainmentnetwork.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

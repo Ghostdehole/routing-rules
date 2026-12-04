@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:openx.net","domain:openxadexchange.com","domain:openxcdn.net","domain:openxenterprise.com","domain:openxmarket.asia"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

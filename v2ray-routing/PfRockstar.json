@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:gamedownloads-rockstargames-com.akamaized.net","full:media-rockstargames-com.akamaized.net","full:videos-rockstargames-com.akamaized.net","domain:rockstargames.com","domain:rockstarnorth.com","domain:rsg.ms","domain:rsg.sc"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

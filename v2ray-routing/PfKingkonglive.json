@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:kingkong.com.tw","domain:kingkongapp.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

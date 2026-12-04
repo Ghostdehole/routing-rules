@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:intercom.com","domain:intercom.io","domain:intercomassets.com","domain:intercomcdn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

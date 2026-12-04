@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:tilda.cc","domain:tilda.ru","domain:tilda.ws","domain:tildaapi.com","domain:tildacdn.com","domain:tildacdn.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

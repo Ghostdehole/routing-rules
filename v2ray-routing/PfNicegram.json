@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:adsgram.ai","domain:nicegram.app","domain:nicegram.cloud"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

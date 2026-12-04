@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:opengw.net","domain:vpngate.jp","domain:vpngate.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

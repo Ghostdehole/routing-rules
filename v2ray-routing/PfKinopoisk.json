@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:kp-config-smart-tv.akamaized.net","full:kp-configs-smart-tv.s3.eu-central-1.amazonaws.com","domain:kinopoisk-ru.clstorage.net","domain:kinopoisk.ru","domain:kp.yandex.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

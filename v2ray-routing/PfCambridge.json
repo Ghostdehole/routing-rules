@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cam.ac.uk","domain:cambridge.org","domain:cambridgedigital.net","domain:cambridgemaths.org","domain:cambridgeschoolshakespeare.com","domain:dlib.eastview.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

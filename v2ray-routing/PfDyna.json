@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:dynacw.co.jp","domain:dynacw.com","domain:dynacw.com.cn","domain:dynacw.com.hk","domain:dynacw.com.tw"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

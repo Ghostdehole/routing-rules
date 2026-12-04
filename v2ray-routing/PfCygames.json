@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cygames.co.jp","domain:cygames.com","domain:cygames.jp","domain:umamusume.akamaized.net","domain:worldflipper.akamaized.net","domain:worldflipper.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

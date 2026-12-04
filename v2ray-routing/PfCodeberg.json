@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:codeberg.org","domain:codeberg.page"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

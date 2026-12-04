@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:thetrackernetwork.com","domain:tracker.gg","domain:tracker.network"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

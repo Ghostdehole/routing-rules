@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:content-ause1-ur-discovery1.uplynk.com","domain:disco-api.com","domain:discoveryplus.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

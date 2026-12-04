@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:android.googlesource.com","domain:android","domain:android.com","domain:androidify.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

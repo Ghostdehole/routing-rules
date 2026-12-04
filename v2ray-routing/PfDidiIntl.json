@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:didi-food.com","domain:didiaustralia.blog","domain:didiglobal.com","domain:didimobility.co.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

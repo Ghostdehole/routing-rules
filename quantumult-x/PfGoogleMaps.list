@@ -1,0 +1,10 @@
+HOST,maps.google.com,proxy
+HOST,maps.googleapis.com,proxy
+HOST,maps.gstatic.com,proxy
+HOST,mapsmobilesdks-pa.googleapis.com,proxy
+HOST,mapsplatformdatasets.googleapis.com,proxy
+HOST,mapsresources-pa.googleapis.com,proxy
+HOST,places.googleapis.com,proxy
+HOST,roads.googleapis.com,proxy
+HOST,routes.googleapis.com,proxy
+HOST,streetviewpixels-pa.googleapis.com,proxy

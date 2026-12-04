@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:okko.sport","domain:okko.tv","domain:okkoapi.tv","domain:playfamily.ru"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

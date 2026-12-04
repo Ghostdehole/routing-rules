@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mosmetro.ru","domain:mosmetro.tech"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

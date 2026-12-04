@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:bamgrid.com","domain:bamtech.net","domain:dmed.technology"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}
