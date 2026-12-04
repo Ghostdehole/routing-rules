@@ -4,6 +4,7 @@ import json
 import re
 from sources import CACHE, ROOT
 from geo import domains
+from mainland import service_hosts
 
 def intervals(nets):
     result={4:[],6:[]}
@@ -71,7 +72,7 @@ def supplement(site,cn_prefixes):
             raise ValueError('Invalid public direct suffix')
     names.update(direct)
     extra=extra_prefixes(cn_prefixes)
-    rules=[{'domain_suffix':sorted(names)}]
+    rules=[{'domain_suffix':sorted(names)}, {'domain':service_hosts()}]
     if extra: rules.append({'ip_cidr':extra})
     report={'domain_inputs': {n:len(v) for n,v in pools.items()},'unconfirmed_or_redundant_candidates':sorted(candidates-set(evidence)), 'confirmed_extra_domains': sorted(names),'extra_ipv4':sum(':' not in x for x in extra),'extra_ipv6':sum(':' in x for x in extra)}
     return {'version':3,'rules':rules},report

@@ -8,6 +8,7 @@ import sys
 from adapter import ReleaseCatalog
 from geo import cidrs
 from sources import DIST, ROOT
+from mainland import service_hosts
 
 db=ReleaseCatalog()
 def load(name):
@@ -59,6 +60,12 @@ def choose(host, enabled=None):
     for r in (rows if enabled is None else enabled):
         if any(hit(e,host) for e in r['domains']): return r['id']
     return 'Default'
+
+for host in service_hosts():
+    if choose(host) != 'PfDomesticRegion':
+        raise ValueError(f'Mainland service lost its direct route: {host}')
+    if choose(host + '.example.invalid') != 'Default':
+        raise ValueError(f'Mainland hostname matched outside its DNS boundary: {host}')
 
 # Installing a catalog release must preserve the active parent until a child is
 # selected. With every child enabled, each office, media or API hostname must

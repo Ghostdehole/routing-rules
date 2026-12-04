@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "audience": "Mainland China split routing, with selectable international services",
+  "formats": {
+    "sing-box": {"clients": ["sing-box", "GUI.for.SingBox"], "type": "remote source JSON rule-set", "validation": "compiled with sing-box and semantic checks", "spec": "https://sing-box.sagernet.org/configuration/rule-set/"},
+    "srs": {"clients": ["sing-box", "GUI.for.SingBox"], "type": "binary remote rule-set", "validation": "compiled with pinned sing-box; canonical SRS retained for curated groups", "spec": "https://sing-box.sagernet.org/configuration/rule-set/"},
+    "v2ray-routing": {"clients": ["Xray-core", "V2Ray"], "type": "configuration fragment; replace SELECT_OUTBOUND; domain and IP use separate rules", "validation": "structure checked; frontend import varies", "spec": "https://xtls.github.io/en/config/routing.html"},
+    "mihomo": {"clients": ["Mihomo", "Clash Verge Rev using Mihomo", "Stash supporting classical text"], "type": "classical text; some groups include DOMAIN-REGEX", "validation": "format and membership checked; no app UI claim", "spec": "https://wiki.metacubex.one/en/config/rule-providers/"},
+    "classical-yaml": {"clients": ["Clash Premium with rule-providers", "Mihomo", "Stash"], "type": "classical YAML payload restricted to shared types", "validation": "text round-trip checked", "spec": "https://stash.wiki/en/rules/rule-set"},
+    "classical": {"clients": ["Surge", "Loon", "Mihomo", "Stash"], "type": "policy-free DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, IP-CIDR, IP-CIDR6", "validation": "text round-trip checked, ruleset attached to user-selected policy", "specs": ["https://manual.nssurge.com/rules/ruleset.html", "https://nsloon.app/en/docs/Rule/sub_rule/", "https://stash.wiki/en/rules/rule-set"]},
+    "quantumult-x": {"clients": ["Quantumult X"], "type": "filter_remote with force-policy override", "validation": "text round-trip checked", "spec": "https://github.com/crossutility/Quantumult-X/blob/master/sample.conf"},
+    "adguard-domains": {"clients": ["AdGuard Home"], "type": "advertising DNS filter only", "validation": "exact and suffix DNS rule count checked", "spec": "https://adguard-dns.io/kb/general/dns-filtering-syntax/"}
+  },
+  "conditional": [
+    {"client": "Shadowrocket", "candidate": "classical", "validation": "vendor documents remote rules and these matcher families; verify syntax and sample matches in the installed app", "source": "https://apps.apple.com/us/app/shadowrocket/id932747118"},
+    {"clients": ["v2rayN", "v2rayNG", "PassWall2", "OpenClash", "Clash-compatible GUIs"], "validation": "choose by selected core and frontend import capability; core fragments may require manual integration"},
+    {"clients": ["plain SOCKS/HTTP proxies", "WireGuard configuration"], "validation": "external domain rules require a policy-capable frontend, OS or gateway"}
+  ]
+}

@@ -1,0 +1,69 @@
+name: Publish developer and client feeds
+on:
+  workflow_run:
+    workflows: ["Refresh routing rules"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-developer-feeds
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check exact match semantics and interrupted-publish recovery
+        run: python3 -m unittest discover -s scripts -p 'test_feeds*.py'
+      - name: Pin the canonical release, validate, and export feeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
+          [[ "$tag" =~ ^rules-[0-9]{12}-[0-9a-f]{12}$ ]]
+          gh release download "$tag" --dir canonical
+          name=sing-box-1.14.7-linux-amd64
+          curl -fsSL --retry 3 "https://github.com/SagerNet/sing-box/releases/download/v1.14.7/$name.tar.gz" -o "$RUNNER_TEMP/compiler.tar.gz"
+          echo "f75e976ec0159c7d4734708d66247303a3f5c923614aa37c5764bfd82e57b97a  $RUNNER_TEMP/compiler.tar.gz" | sha256sum --check
+          tar xzf "$RUNNER_TEMP/compiler.tar.gz" -C "$RUNNER_TEMP" "$name/sing-box"
+          python3 scripts/feeds.py canonical export --tag "$tag" --sing-box "$RUNNER_TEMP/$name/sing-box"
+          python3 scripts/feeds_check.py export
+          tar czf "$RUNNER_TEMP/feeds.tar.gz" -C export .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-feeds
+          path: ${{ runner.temp }}/feeds.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: true
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: verified-feeds
+          path: ${{ runner.temp }}
+      - name: Verify published data before switching the stable subscription
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir export
+          tar xzf "$RUNNER_TEMP/feeds.tar.gz" -C export
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 scripts/feeds_publish.py export

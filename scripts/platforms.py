@@ -6,6 +6,7 @@ import re
 
 from adapter import HERE, ReleaseCatalog
 from sources import ROOT, DIST
+from mainland import service_hosts
 
 catalog = ReleaseCatalog()
 source = json.loads((HERE / 'source-tags.json').read_text(encoding='utf8'))['files']
@@ -226,6 +227,7 @@ for expr in DIRECT_TAGS:
         domestic_exceptions -= fingerprint(tag, attr)
 mainland_service_exceptions=['domain:battlenet.com.cn','domain:dungeonkeeper.cn','domain:dungeonkeeper.com.cn',
                              'full:captive.apple.com']
+mainland_service_exceptions.extend('full:' + host for host in service_hosts())
 row('domestic-region','已标注中国服务',['geosite:geolocation-cn']+DIRECT_TAGS+
     mainland_service_exceptions+render(domestic_exceptions),
     'before_directfront','direct')

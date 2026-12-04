@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "match": "exact_hostname",
+  "scope": "Chinese mainland service endpoints. These entries do not imply ownership of any IP or shared CDN.",
+  "services": [
+    {"id": "rail-12306", "category": "transport", "url": "https://www.12306.cn/index/"},
+    {"id": "mohrss-12333", "category": "public-services", "url": "https://www.12333.gov.cn/"},
+    {"id": "state-taxation", "category": "public-services", "url": "https://www.chinatax.gov.cn/"},
+    {"id": "china-meteorological-administration", "category": "weather", "url": "https://www.cma.gov.cn/"},
+    {"id": "chsi", "category": "education", "url": "https://www.chsi.com.cn/"},
+    {"id": "national-college-career-service", "category": "education", "url": "https://www.ncss.cn/"},
+    {"id": "china-mobile", "category": "telecommunications", "url": "https://www.10086.cn/"},
+    {"id": "china-unicom", "category": "telecommunications", "url": "https://www.10010.com/"},
+    {"id": "unionpay-mainland", "category": "payment", "url": "https://cn.unionpay.com/"},
+    {"id": "chongqing-bank", "category": "banking", "url": "https://www.cqcbank.com/"}
+  ]
+}
