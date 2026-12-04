@@ -4,9 +4,11 @@ import gzip
 import json
 import subprocess
 from pathlib import Path
-from feeds import FORMATS, curated_rows, read
+from feeds import FORMATS, SHARED_TYPES, curated_rows, read
 from feeds_publish import verify
 from feeds_egern import FIELDS, egern_regex
+from feeds_mihomo import mihomo_regex
+from feeds_quantumult import qx_context, qx_terms
 
 
 def check(out, compiler):
@@ -20,6 +22,15 @@ def check(out, compiler):
         raise ValueError("Incomplete client catalog")
     if read(bulk / "provenance.json")["canonical_tag"] != index["canonical_tag"]:
         raise ValueError("Incorrect provenance")
+    coverage = read(clients / index["coverage"])
+    if coverage["canonical_tag"] != index["canonical_tag"]:
+        raise ValueError("Format coverage refers to another release")
+    absent = {g["id"]: g for g in coverage["missing_groups"]}
+    for fmt, totals in coverage["formats"].items():
+        missing = {key for key, g in groups.items() if fmt not in g["files"]}
+        reported = {key for key, gap in absent.items() if fmt in gap["absent"]}
+        if missing != reported or totals != {"available": len(groups) - len(missing), "total": len(groups)}:
+            raise ValueError("Format coverage and catalog disagree: " + fmt)
     for key, member in {
         "PfLocalDirect": ("domain_suffix", "doevt.top"),
         "PfEducationBistu": ("ipv4", "211.82.96.101/32"),
@@ -67,20 +78,55 @@ def check(out, compiler):
                     raise ValueError("Malformed Egern group: " + g["id"])
             if imported != egern_rules:
                 raise ValueError("Egern matcher mismatch: " + g["id"])
-        portable = all(kind != "domain_regex" and not any(c in val for c in ",\r\n") for kind, val in rules)
-        if portable != ("classical" in files) or portable != ("quantumult-x" in files):
-            raise ValueError("Partial client rule set: " + g["id"])
-        if portable:
+        target_mihomo, target_qx, target_shared = set(), set(), set()
+        missing_mihomo, missing_qx, missing_shared = False, False, False
+        policy = {"direct": "direct", "reject": "reject"}.get(g["outbound"], "proxy")
+        context = qx_context(rules)
+        blockers = set()
+        for k, v in rules:
+            if k == "domain_regex":
+                encoded = mihomo_regex(v)
+                if encoded is None:
+                    missing_mihomo = True
+                    blockers.add(("mihomo", k, v))
+                else:
+                    target_mihomo.add("DOMAIN-REGEX," + encoded)
+            elif any(c in v for c in ",\r\n"):
+                missing_mihomo = True
+                blockers.add(("mihomo", k, v))
+            else:
+                target_mihomo.add(FORMATS[k][0] + "," + v)
+            parts = qx_terms(k, v, context)
+            if parts is None:
+                missing_qx = True
+                blockers.add(("quantumult-x", k, v))
+            else:
+                target_qx.update(f"{qk},{qv},{policy}" for qk, qv in parts)
+            if k in FORMATS and not any(c in v for c in ",\r\n"):
+                target_shared.add(FORMATS[k][0] + "," + v)
+            elif parts is not None and all(qk in SHARED_TYPES for qk, _ in parts):
+                target_shared.update(SHARED_TYPES[qk] + "," + qv for qk, qv in parts)
+            else:
+                missing_shared = True
+                blockers.add(("classical", k, v))
+        gap = absent.get(g["id"])
+        advertised = {(fmt, b["kind"], b["value"]) for b in gap["blockers"] for fmt in b["formats"]} if gap else set()
+        if blockers != advertised:
+            raise ValueError("Format report does not list the exact blocking matchers: " + g["id"])
+        for fmt, wanted, missing in (("mihomo", target_mihomo, missing_mihomo), ("quantumult-x", target_qx, missing_qx)):
+            if (fmt in files) == missing:
+                raise ValueError(f"Partial {fmt} group: {g['id']}")
+            if not missing and set((clients / files[fmt]).read_text(encoding="utf-8").splitlines()) != wanted:
+                raise ValueError(f"Mismatched {fmt} group: {g['id']}")
+        if ("classical" in files) == missing_shared or ("classical-yaml" in files) == missing_shared:
+            raise ValueError("Partial shared classical group: " + g["id"])
+        if not missing_shared:
             classical = (clients / files["classical"]).read_text(encoding="utf-8").splitlines()
-            if set(classical) != {FORMATS[k][0] + "," + v for k, v in rules}:
+            if set(classical) != target_shared:
                 raise ValueError("Classical text semantic mismatch")
             payload = (clients / files["classical-yaml"]).read_text(encoding="utf-8").splitlines()
             if payload[0] != "payload:" or [json.loads(line.removeprefix("  - ")) for line in payload[1:]] != classical:
                 raise ValueError("YAML payload differs from classical text")
-            policy = {"direct": "direct", "reject": "reject"}.get(g["outbound"], "proxy")
-            qx = (clients / files["quantumult-x"]).read_text(encoding="utf-8").splitlines()
-            if set(qx) != {f"{FORMATS[k][1]},{v},{policy}" for k, v in rules}:
-                raise ValueError("Quantumult X semantic mismatch")
         if "adguard-domains" in files:
             dns = (clients / files["adguard-domains"]).read_text(encoding="utf-8").splitlines()
             if set(dns) != {v if k == "domain" else "||" + v + "^" for k, v in rules if k in ("domain", "domain_suffix")}:

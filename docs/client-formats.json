@@ -9,8 +9,15 @@
     "mihomo": {"clients": ["Mihomo", "Clash Verge Rev using Mihomo", "Stash supporting classical text"], "type": "classical text; some groups include DOMAIN-REGEX", "validation": "format and membership checked; sample_counts below are runtime-verified in Mihomo, not frontend UI tests", "spec": "https://wiki.metacubex.one/en/config/rule-providers/"},
     "classical-yaml": {"clients": ["Clash Premium with rule-providers", "Mihomo", "Stash"], "type": "classical YAML payload restricted to shared types", "validation": "text round-trip checked; sample_counts below include a YAML provider in Mihomo; original Clash Premium and Stash were not run", "specs": ["https://en.clash.wiki/premium/rule-providers.html", "https://stash.wiki/en/rules/rule-set"]},
     "classical": {"clients": ["Surge", "Loon", "Mihomo", "Stash", "Surfboard"], "type": "policy-free DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, IP-CIDR, IP-CIDR6", "validation": "text round-trip checked and referenced by a policy; Surfboard, Surge, Loon, and Stash were checked against documentation rather than tested in app", "specs": ["https://manual.nssurge.com/rules/ruleset.html", "https://nsloon.app/en/docs/Rule/sub_rule/", "https://stash.wiki/en/rules/rule-set", "https://getsurfboard.com/docs/profile-format/rule/ruleset/"]},
-    "quantumult-x": {"clients": ["Quantumult X"], "type": "filter_remote with force-policy override", "validation": "text round-trip checked", "spec": "https://github.com/crossutility/Quantumult-X/blob/master/sample.conf"},
+    "quantumult-x": {"clients": ["Quantumult X"], "type": "filter_remote with force-policy override; finite equivalent native hostname rules or proven redundancy within the same group", "validation": "text output checked by group; nine restored groups independently compared against original sing-box matches on 354 inputs; no iOS app run", "spec": "https://github.com/crossutility/Quantumult-X/blob/master/sample.conf"},
     "adguard-domains": {"clients": ["AdGuard Home"], "type": "advertising DNS filter only", "validation": "exact and suffix DNS rule count checked", "spec": "https://adguard-dns.io/kb/general/dns-filtering-syntax/"}
+  },
+  "format_coverage": "format-coverage.json",
+  "mihomo_counted_regex_sample": {
+    "date": "2026-12-04", "engine": "Mihomo Meta v1.19.33 Windows amd64",
+    "input_tag": "feeds-v1-202612032204-3a3931c7289e-74841513fd9b7d4b",
+    "groups": {"PfSpeedtest":21,"PfDomainsWorld":27444},
+    "method": "Both repaired classical providers loaded in the core. An additional seven-expression provider passed 18 routing decisions on local synthetic hostname requests; all requests were rejected locally."
   },
   "runtime_sample": {
     "date": "2026-12-04", "engine": "Mihomo Meta v1.19.33 Windows amd64",

@@ -16,7 +16,9 @@ class Formats(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
             result = client_group(out, "Regex", {("domain_regex", r"^a[0-9]\.example$"), ("domain", "x.example")}, "inherit")
-            self.assertEqual(set(result), {"sing-box", "mihomo", "v2ray-routing", "egern"})
+            self.assertTrue({"sing-box", "mihomo", "v2ray-routing", "egern"} <= set(result))
+            if "classical" in result:
+                self.assertNotIn("DOMAIN-SUFFIX,", (out / result["classical"]).read_text())
             self.assertIn("DOMAIN-REGEX,", (out / result["mihomo"]).read_text())
             with self.assertRaises(ValueError):
                 curated_rows({"rules": [{"ip_cidr": ["192.0.2.1/32"], "domain": ["x.example"]}]})

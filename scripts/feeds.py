@@ -12,6 +12,8 @@ from pathlib import Path
 
 from geo import cidrs, fields, tags
 from feeds_egern import render_egern
+from feeds_mihomo import mihomo_regex
+from feeds_quantumult import qx_context, qx_gap_reason, qx_terms
 
 REPO = "Ghostdehole/routing-rules"
 KINDS = ("domain_keyword", "domain_regex", "domain_suffix", "domain")
@@ -22,6 +24,7 @@ CANONICAL = {"SHA256SUMS", "manifest.json", "NOTICES.txt", "geosite.dat", "geoip
 FORMATS = {"domain": ("DOMAIN", "HOST"), "domain_suffix": ("DOMAIN-SUFFIX", "HOST-SUFFIX"),
            "domain_keyword": ("DOMAIN-KEYWORD", "HOST-KEYWORD"), "ipv4": ("IP-CIDR", "IP-CIDR"),
            "ipv6": ("IP-CIDR6", "IP6-CIDR")}
+SHARED_TYPES = {qx: classic for classic, qx in FORMATS.values()}
 
 
 def compact(obj):
@@ -150,27 +153,84 @@ def client_group(path, key, entries, disposition):
         xr.append({"type": "field", "ip": grouped["ip_cidr"], "outboundTag": "SELECT_OUTBOUND"})
     result["v2ray-routing"] = f"v2ray-routing/{key}.json"
     write(path / result["v2ray-routing"], compact({"routing": {"rules": xr}}) + "\n")
-    if all(not any(c in val for c in ",\r\n") for _, val in entries) and "domain_regex" in grouped:
-        lines = [("DOMAIN-REGEX" if kind == "domain_regex" else FORMATS[kind][0]) + "," + val
-                 for kind, val in sorted(entries)]
-        result["mihomo"] = f"mihomo/{key}.list"
-        write(path / result["mihomo"], "\n".join(lines) + "\n")
-    # All-or-nothing portability. A domain regex isn't a URL regex or suffix.
-    if any(kind not in FORMATS or any(c in val for c in ",\r\n") for kind, val in entries):
-        return result
-    classic, quantum = [], []
+    classic, mihomo, quantum = [], [], []
+    context = qx_context(entries)
+    unsupported = set()
     action = {"direct": "direct", "reject": "reject"}.get(disposition, "proxy")
     for kind, value in sorted(entries):
-        std, qx = FORMATS[kind]
-        classic.append(f"{std},{value}")
-        quantum.append(f"{qx},{value},{action}")
-    for formatter, values in (("classical", classic), ("quantumult-x", quantum)):
-        result[formatter] = f"{formatter}/{key}.list"
-        write(path / result[formatter], "\n".join(values) + "\n")
-    result["mihomo"] = result["classical"]
-    result["classical-yaml"] = f"classical-yaml/{key}.yaml"
-    write(path / result["classical-yaml"], "payload:\n" + "".join("  - " + json.dumps(rule) + "\n" for rule in classic))
+        simple = kind in FORMATS and not any(c in value for c in ",\r\n")
+        parts = qx_terms(kind, value, context)
+        if simple:
+            classic.append(FORMATS[kind][0] + "," + value)
+            mihomo.append(classic[-1])
+        else:
+            if parts is not None and all(qk in SHARED_TYPES for qk, _ in parts):
+                classic.extend(SHARED_TYPES[qk] + "," + qv for qk, qv in parts)
+            else:
+                unsupported.add("classical")
+            rx = mihomo_regex(value) if kind == "domain_regex" else None
+            if rx is None:
+                unsupported.add("mihomo")
+            else:
+                mihomo.append("DOMAIN-REGEX," + rx)
+        if parts is None:
+            unsupported.add("quantumult-x")
+        else:
+            quantum.extend(f"{qk},{qv},{action}" for qk, qv in parts)
+    if "classical" not in unsupported:
+        classic = list(dict.fromkeys(classic))
+        result["classical"] = f"classical/{key}.list"
+        write(path / result["classical"], "\n".join(classic) + "\n")
+        result["classical-yaml"] = f"classical-yaml/{key}.yaml"
+        write(path / result["classical-yaml"], "payload:\n" + "".join("  - " + json.dumps(rule) + "\n" for rule in classic))
+    if "classical" in result and "domain_regex" not in grouped:
+        result["mihomo"] = result["classical"]
+    elif "mihomo" not in unsupported:
+        result["mihomo"] = f"mihomo/{key}.list"
+        write(path / result["mihomo"], "\n".join(mihomo) + "\n")
+    if "quantumult-x" not in unsupported:
+        result["quantumult-x"] = f"quantumult-x/{key}.list"
+        write(path / result["quantumult-x"], "\n".join(dict.fromkeys(quantum)) + "\n")
     return result
+
+
+def format_coverage(clients, tag, groups):
+    former = read(Path(__file__).resolve().parents[1] / "docs/format-baseline.json")
+    checked = ("mihomo", "quantumult-x", "classical")
+    gaps = []
+    for group in groups:
+        missing = [fmt for fmt in checked if fmt not in group["files"]]
+        if not missing:
+            continue
+        rules = curated_rows(read(clients / group["files"]["sing-box"]))
+        context = qx_context(rules)
+        blockers = []
+        for kind, value in sorted(rules):
+            native = kind in FORMATS and not any(c in value for c in ",\r\n")
+            affected = []
+            parts = qx_terms(kind, value, context)
+            if "classical" in missing and not native and (parts is None or any(qk not in SHARED_TYPES for qk,_ in parts)):
+                affected.append("classical")
+            if "mihomo" in missing and not native and (kind != "domain_regex" or mihomo_regex(value) is None):
+                affected.append("mihomo")
+            if "quantumult-x" in missing and parts is None:
+                affected.append("quantumult-x")
+            if affected:
+                blocker = {"kind": kind, "value": value, "formats": affected}
+                if "quantumult-x" in affected:
+                    blocker["quantumult_x_reason"] = qx_gap_reason(kind, value)
+                blockers.append(blocker)
+        if {f for b in blockers for f in b["formats"]} != set(missing):
+            raise ValueError("Unexplained format gap: " + group["id"])
+        gaps.append({"id": group["id"], "absent": missing, "blockers": blockers,
+                     "complete_alternative": group["files"]["sing-box"]})
+    return {"schema": 1, "canonical_tag": tag, "baseline_tag": former["tag"],
+            "baseline_groups": {f: [g["id"] for g in former["groups"] if f in g["formats_missing"]] for f in checked},
+            "formats": {f: {"available": sum(f in g["files"] for g in groups), "total": len(groups)} for f in checked},
+            "scope": {"mihomo": "A matcher must be expressible in one classical provider field.",
+                      "quantumult-x": "Only proven, size-bounded equivalents in native hostname or IP rules are emitted.",
+                      "classical": "The shared policy-free vocabulary excludes hostname regex. classical-yaml has the same scope."},
+            "missing_groups": gaps}
 
 
 def export(src, out, sing_box, expected_tag=None):
@@ -335,6 +395,7 @@ def export(src, out, sing_box, expected_tag=None):
     counts["formats"] = dict(Counter(k for group in groups for k in group["files"]))
     catalog = {"schema": 1, "canonical_tag": tag, "counts": counts, "groups": groups}
     write(clients / "catalog.json", compact(catalog) + "\n")
+    write(clients / "format-coverage.json", compact(format_coverage(clients, tag, groups)) + "\n")
     shutil.copyfile(Path(__file__).resolve().parents[1] / "docs/client-formats.json", clients / "client-formats.json")
     added_notices = ("\n\nOptional cn-bgp-agreement files and their IP records. Misaka Network, Inc. and "
                      "chnroutes2 contributors (https://github.com/misakaio/chnroutes2), intersected with the "
@@ -354,6 +415,7 @@ def export(src, out, sing_box, expected_tag=None):
     feed_tag = f"feeds-v1-{tag[6:]}-{revision}"
     write(clients / "index.json", compact({"schema": 1, "canonical_tag": tag, "feed_tag": feed_tag,
           "counts": counts, "catalog": "catalog.json", "client_formats": "client-formats.json",
+          "coverage": "format-coverage.json",
           "stable": f"https://raw.githubusercontent.com/{REPO}/feeds/",
           "pinned": f"https://raw.githubusercontent.com/{REPO}/{feed_tag}/",
           "data": f"https://github.com/{REPO}/releases/download/{feed_tag}/",

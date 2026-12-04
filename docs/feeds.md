@@ -33,6 +33,8 @@
 
 部分平台使用域名正则。Mihomo 可接收能在其文本格式中无歧义表达的正则。Surge 和 Quantumult X 目录仅列出整个组都能转换的订阅。组缺少所需格式时，可使用该组的 sing-box SRS。目录中的 `program=advertising` 表示专用过滤组。订阅教育、视频或游戏下载本身不会启用通用广告拦截。
 
+发布索引的 `coverage` 列出每种格式实际可订阅的组数。对于仍有缺项的平台，可查到具体表达式、受影响格式和完整替代文件。历史对照列出原先缺少的 22 个组，方便区分恢复的服务和仍有缺项的服务。[本期逐项差异](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/format-coverage.json) · [原始差异及转换依据](quantumult-compatibility.md)
+
 ### 其他内核和前端
 
 2026 年 12 月 4 日，GL-MT3600BE 上的 Xray 26.11.9 对公开固定版 `feeds-v1-202612032204-3a3931c7289e-caa3cfab8be67e89` 的教育直连、Steam 大陆下载、YouTube、国内补集四个 JSON 片段做了配置校验。下载内容与该版 SHA256SUMS 一致，四份配置均通过 `xray run -test`。这项检查覆盖核心加载，不包含逐站流量回放。[固定版本](https://github.com/Ghostdehole/routing-rules/releases/tag/feeds-v1-202612032204-3a3931c7289e-caa3cfab8be67e89)
