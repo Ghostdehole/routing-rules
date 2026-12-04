@@ -14,6 +14,7 @@ from sources import CACHE, DIST, ROOT, sha
 from supplement import supplement
 from advertising import build_ads
 from platform_ips import provider_services, coverage
+from country_check import verify_countries
 
 def dump(path,data):
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8')
@@ -69,7 +70,8 @@ def main():
     (DIST/'geosite.dat').write_bytes(geo)
     prefix=public_prefixes()
     prefix.update(provider_services())
-    raw,counts,rows=build_ip((CACHE/'country.csv.gz').read_bytes(),prefix)
+    raw,counts,rows,conflicts=build_ip((CACHE/'country.csv.gz').read_bytes(),prefix)
+    verified_countries=verify_countries(CACHE/'country.csv.gz', tags(raw), prefix['cn'], conflicts)
     if not 600000<=rows<=1300000 or len(counts)<259 or min(counts.values())<1:
         raise ValueError('Unexpected GeoIP size or coverage')
     (DIST/'geoip.dat').write_bytes(raw)
@@ -102,6 +104,9 @@ def main():
         notices+='\n\n'+license.name+'\n\n'+license.read_text(encoding='utf8')
     (DIST/'NOTICES.txt').write_text(notices,encoding='utf8')
     manifest={'schema':1,'upstream_geosite':load(CACHE/'geosite-release.json')['tag_name'],'sources':sources,
+        'country_routing':{'overlap_policy':'The canonical CN routes take precedence over every DB-IP country/territory. Provider groups are independent.',
+                           'verified_country_and_territory_groups':verified_countries,
+                           'removed_from_dbip_by_country':conflicts},
         'counts':{'geosite_tags':len(site),'geoip_tags':len(counts),'dbip_located_country_ranges':rows,'active_policy_groups':len(load(DIST/'policy.json')),'catalog_groups':len(load(DIST/'catalog.json'))},
         'geoip_tags':sorted(x.lower() for x in counts),'geosite_tags':sorted(site),'cn_supplement':report,'advertising':ad_stats,
         'provider_prefix_counts':{k:counts[k.upper()] for k in sorted(prefix)},'geosite_changes':{'added':[],'removed':[]},

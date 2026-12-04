@@ -35,7 +35,7 @@ jobs:
           echo "f75e976ec0159c7d4734708d66247303a3f5c923614aa37c5764bfd82e57b97a  $RUNNER_TEMP/compiler.tar.gz" | sha256sum --check
           tar xzf "$RUNNER_TEMP/compiler.tar.gz" -C "$RUNNER_TEMP" "$name/sing-box"
           python3 scripts/feeds.py canonical export --tag "$tag" --sing-box "$RUNNER_TEMP/$name/sing-box"
-          python3 scripts/feeds_check.py export --sing-box "$RUNNER_TEMP/$name/sing-box"
+          python3 scripts/feeds_check.py export --canonical canonical --sing-box "$RUNNER_TEMP/$name/sing-box"
           tar czf "$RUNNER_TEMP/feeds.tar.gz" -C export .
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

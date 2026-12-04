@@ -29,8 +29,12 @@ rel=find_release()
 if rel is not None:
     existing={x['name']:x['digest'] for x in rel['assets']}
     if not rel['draft']:
-        if existing!={k:'sha256:'+v for k,v in files.items()}: raise ValueError('Published tag conflict')
-        print('Identical complete release already available')
+        if rel['prerelease'] or existing!={k:'sha256:'+v for k,v in files.items()}: raise ValueError('Published tag conflict')
+        if gh('api',f'repos/{repo}/releases/latest','--jq','.tag_name') != tag:
+            gh('release','edit',tag,'--latest')
+            if gh('api',f'repos/{repo}/releases/latest','--jq','.tag_name') != tag:
+                raise ValueError('Canonical release was not promoted')
+        print('Complete verified release is Latest:',tag)
         raise SystemExit(0)
 else:
     gh('release','create',tag,'--draft','--target',os.environ['GITHUB_SHA'],'--title',tag,'--notes',
@@ -40,4 +44,6 @@ remote=find_release()
 if not remote['draft'] or {a['name']:a['digest'] for a in remote['assets']}!={k:'sha256:'+v for k,v in files.items()}:
     raise ValueError('Remote draft content failed digest verification')
 gh('release','edit',tag,'--draft=false','--latest')
+if gh('api',f'repos/{repo}/releases/latest','--jq','.tag_name') != tag:
+    raise ValueError('Published release is not Latest')
 print('Published',tag)

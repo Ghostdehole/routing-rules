@@ -98,6 +98,19 @@ class Recovery(unittest.TestCase):
         remote.assert_not_called()
         self.assertEqual(self.current(), "2")
 
+    def test_repromote_existing_tag_preserves_history_and_pinned_files(self):
+        archive = lambda *args: None
+        one, two = self.data(1), self.data(2)
+        for artifact in (one, two, one):
+            publish(artifact, archive, lambda: self.src)
+        self.assertEqual(self.current(), "1")
+        stable = "refs/heads/feeds"
+        history = self.git("--git-dir", self.remote.as_posix(), "rev-list", stable).splitlines()
+        self.assertEqual(len(history), 3)
+        self.assertEqual(self.git("--git-dir", self.remote.as_posix(), "show", history[1] + ":group.txt"), "2")
+        publish(one, archive, lambda: self.src)
+        self.assertEqual(self.git("ls-remote", "origin", stable).split()[0], history[0])
+
 
 if __name__ == "__main__":
     unittest.main()

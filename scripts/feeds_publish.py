@@ -113,9 +113,12 @@ def publish(out, publish_archive=archive, current_source=latest):
     publish_archive(tag, bulk, hashes)
     if current_source() != source:
         raise ValueError("Upstream advanced during publish; retained current feeds")
-    if parent != commit:
-        if parent:
-            subprocess.run(["git", "merge-base", "--is-ancestor", parent, commit], check=True)
+    if not parent or run("git", "rev-parse", parent + "^{tree}") != tree:
+        if parent and tagged:
+            # A previously published pin can be an ancestor or a sibling after
+            # an interrupted update. Append its verified tree to today's head
+            # while preserving the original tag and the full stable history.
+            commit = run("git", "commit-tree", tree, "-p", parent, "-m", "Select verified " + tag)
         run("git", "push", "origin", f"{commit}:{headref}")
     print("Verified developer snapshot and feeds branch:", tag)
 

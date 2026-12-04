@@ -4,14 +4,14 @@ import gzip
 import json
 import subprocess
 from pathlib import Path
-from feeds import FORMATS, SHARED_TYPES, curated_rows, read
+from feeds import FORMATS, SHARED_TYPES, curated_rows, read, verified_release
 from feeds_publish import verify
 from feeds_egern import FIELDS, egern_regex
 from feeds_mihomo import mihomo_regex
 from feeds_quantumult import qx_context, qx_terms
 
 
-def check(out, compiler):
+def check(out, compiler, canonical=None):
     clients, bulk = out / "clients", out / "data"
     verify(clients, ("index.json",))
     verify(bulk)
@@ -20,6 +20,14 @@ def check(out, compiler):
     groups = {g["id"]: g for g in catalog["groups"]}
     if len(groups) != index["counts"]["client_groups"] or catalog["canonical_tag"] != index["canonical_tag"]:
         raise ValueError("Incomplete client catalog")
+    if canonical:
+        if verified_release(canonical)[0] != index["canonical_tag"]:
+            raise ValueError("Requested canonical catalog differs from the exported snapshot")
+        for row in read(canonical / "policy.json") + read(canonical / "catalog.json"):
+            group = groups[row["id"]]
+            for field in ("label", "rank", "position", "outbound", "aliases"):
+                if row[field] != group.get(field):
+                    raise ValueError(f"Client catalog lost {field}: {row['id']}")
     if read(bulk / "provenance.json")["canonical_tag"] != index["canonical_tag"]:
         raise ValueError("Incorrect provenance")
     coverage = read(clients / index["coverage"])
@@ -172,5 +180,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--sing-box", default="sing-box")
+    parser.add_argument("--canonical", type=Path)
     args = parser.parse_args()
-    check(args.output, args.sing_box)
+    check(args.output, args.sing_box, args.canonical)

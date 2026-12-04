@@ -324,7 +324,8 @@ def export(src, out, sing_box, expected_tag=None):
     if set(provider_inputs) != set(manifest["provider_prefix_counts"]):
         raise ValueError("Review provenance for a changed provider")
     evidence = {"geosite.dat": {"source_files": ["geosite.dat"]},
-                "geoip.dat": {"source_files_by_group": provider_inputs, "other_country_groups": ["country.csv.gz"]},
+                "geoip.dat": {"source_files_by_group": provider_inputs, "other_country_groups": ["country.csv.gz", "geoip-only-cn-private.dat"],
+                              "country_routing": manifest.get("country_routing")},
                 "cn-bgp-agreement.json": {"provenance_file": "cn-bgp-provenance.json"},
                 "policy.json": {"description": "Canonical active platform rules; literal matchers"},
                 "catalog.json": {"description": "Canonical optional platform rules; literal matchers"},
@@ -359,7 +360,7 @@ def export(src, out, sing_box, expected_tag=None):
                 entries.update(ip_sets[expr[6:]])
             else:
                 entries.add(ip_key(expr.removeprefix("cidr:")))
-        descriptor = {k: row[k] for k in ("id", "rank", "position", "label", "outbound")}
+        descriptor = {k: row[k] for k in ("id", "rank", "position", "label", "outbound", "aliases")}
         descriptor.update(files=client_group(clients, row["id"], entries, row["outbound"]),
                           matchers=len(entries), program="advertising" if row["id"] == "PfAdsSafe" else "routing")
         groups.append(descriptor)

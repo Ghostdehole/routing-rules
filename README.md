@@ -60,4 +60,6 @@ GitHub Actions 每天 UTC 01:27（北京时间 09:27）运行，也可在 **Acti
 
 ## 数据来源
 
-全球国家数据经转换与区域替换。IP Geolocation by [DB-IP](https://db-ip.com)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。网页应用使用该数据时，应在显示结果的页面链接到 DB-IP。其他输入和条款见 [来源说明](NOTICES.txt)、[许可证原文](licenses/) 和各版本的 manifest。
+全球国家与地区分组按地址互斥。大陆路由采用 `geoip:cn`；同一地址若也出现在 DB-IP 的海外地区，就从该海外分组扣除。未冲突的海外地址完整保留，连续的同地区范围尽量合并。服务商、CDN 和私有地址分组可以与地区范围重叠。每版 `manifest.json` 的 `country_routing` 记录按地区、IPv4 和 IPv6 分开的扣除地址数，采用十进制字符串以保留 IPv6 的精度。这是大陆分流策略对归属争议的处理，物理位置仍可能与路由归属不同。
+
+IP Geolocation by [DB-IP](https://db-ip.com)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。网页应用使用该数据时，应在显示结果的页面链接到 DB-IP。其他输入和条款见 [来源说明](NOTICES.txt)、[许可证原文](licenses/) 和各版本的 manifest。

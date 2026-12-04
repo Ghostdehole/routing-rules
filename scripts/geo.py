@@ -1,5 +1,6 @@
 """Minimal V2Ray GeoSite/GeoIP protobuf codec, restricted to known wire types."""
 from collections import defaultdict
+from bisect import bisect_left
 from functools import cache
 import gzip
 import ipaddress
@@ -79,20 +80,60 @@ def build_ip(csv, extra):
     groups=defaultdict(bytearray)
     counts=defaultdict(int)
     entries=0
+    # Clip DB-IP country rows against the routing policy's authoritative CN
+    # membership. Provider, CDN and private groups remain independent.
+    cn = {}
+    for family in (4, 6):
+        collapsed = ipaddress.collapse_addresses(n for n in extra['cn'] if n.version == family)
+        spans = [(int(n.network_address), int(n.broadcast_address)) for n in collapsed]
+        cn[family] = ([last for _, last in spans], spans)
+    pending = {}
+    last_source = {4: -1, 6: -1}
+    conflicts = defaultdict(lambda: defaultdict(int))
+
+    def flush(family):
+        country, first, last = pending.pop(family)
+        addr = ipaddress.IPv4Address if family == 4 else ipaddress.IPv6Address
+        for net in ipaddress.summarize_address_range(addr(first), addr(last)):
+            groups[country].extend(prefix(net.network_address, net.prefixlen))
+            counts[country] += 1
+
+    def add_country(family, country, first, last):
+        if family in pending:
+            prev_country, prev_first, prev_last = pending[family]
+            if prev_country == country and prev_last + 1 == first:
+                pending[family] = country, prev_first, last
+                return
+            flush(family)
+        pending[family] = country, first, last
+
     for line in gzip.decompress(csv).splitlines():
         low,high,country=line.decode('ascii').split(',')
         if not re.fullmatch('[A-Z]{2}',country):
             raise ValueError(country)
-        # ZZ contains unlocated address space. CN comes from publicly announced
-        # carrier routes, as in the subscribing clients' historical GeoIP feed.
+        low,high=ipaddress.ip_address(low),ipaddress.ip_address(high)
+        family = low.version
+        first, last = int(low), int(high)
+        if high.version != family or first > last or first <= last_source[family]:
+            raise ValueError('Overlapping or out-of-order DB-IP row: ' + line.decode('ascii'))
+        last_source[family] = last
         if country in ('ZZ','CN'):
             continue
-        low,high=ipaddress.ip_address(low),ipaddress.ip_address(high)
-        if high.version!=low.version or int(high)<int(low): raise ValueError(line)
-        for net in ipaddress.summarize_address_range(low,high):
-            groups[country].extend(prefix(net.network_address,net.prefixlen))
-            counts[country]+=1
+        ends, spans = cn[family]
+        pos = bisect_left(ends, first)
+        cursor = first
+        while pos < len(spans) and spans[pos][0] <= last:
+            start, end = spans[pos]
+            if cursor < start:
+                add_country(family, country, cursor, start - 1)
+            conflicts[country][family] += min(end, last) - max(start, first) + 1
+            cursor = end + 1
+            pos += 1
+        if cursor <= last:
+            add_country(family, country, cursor, last)
         entries+=1
+    for family in list(pending):
+        flush(family)
     for tag, nets in extra.items():
         if tag.upper() in groups: raise ValueError('Duplicate category '+tag)
         for family in (4,6):
@@ -102,4 +143,6 @@ def build_ip(csv, extra):
     if any(not x for x in groups.values()):
         raise ValueError('Empty IP tag')
     raw=b''.join(field(1,field(1,tag.encode())+blocks) for tag,blocks in sorted(groups.items()))
-    return raw,dict(counts),entries
+    report = {country: {f'ipv{family}_addresses': str(number) for family, number in values.items()}
+              for country, values in sorted(conflicts.items())}
+    return raw,dict(counts),entries,report

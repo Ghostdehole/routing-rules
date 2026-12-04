@@ -4,7 +4,7 @@
 
 ## 选择服务
 
-在目录中按平台中文名、服务或 `id` 搜索。每个组的 `files` 给出对应客户端的相对路径。将路径接在 `https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/` 后即可订阅。每条订阅都需要在客户端指定出站。使用多个组时，按目录的 `position` 和 `rank` 把子服务和地区例外放在宽泛规则前面。
+在目录中按平台中文名、服务、`id` 或 `aliases` 搜索。例如 `oneplus` 是 `PfOppoIntl` 的别名。别名共用同一个规则 ID 和客户端节点选择。每个组的 `files` 给出对应客户端的相对路径。将路径接在 `https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/` 后即可订阅。每条订阅都需要在客户端指定出站。使用多个组时，按目录的 `position` 和 `rank` 把子服务和地区例外放在宽泛规则前面。
 
 | 用途 | 分组 | sing-box 二进制订阅 |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ CI 实际编译 SRS，对其他导出做规则字段与集合对照。文档标�
 | 数据文件 | 行结构和用途 |
 | --- | --- |
 | `domains.jsonl.gz` | 一行一个组内匹配项，字段包括 `group`、`kind`、`value`、`source`、`attributes`。完整域名、域名后缀、关键字和正则分别保留 |
-| `ips.jsonl.gz` | 一行一个地址前缀的组成员身份，`kind` 为 `ipv4` 或 `ipv6`。同一前缀可能属于国家及运营商多个组 |
+| `ips.jsonl.gz` | 一行一个地址前缀的组成员身份，`kind` 为 `ipv4` 或 `ipv6`。国家和地区之间互斥，CN 与其他地区有争议的地址归入 CN；同一地址仍可能属于某个地区和多个运营商或服务组 |
 | `iana-special.ndjson.gz`、`iana-provenance.json` | IANA 特殊用途地址登记与其来源。解释一条地址时应优先检查最具体前缀及登记的例外属性 |
 | `gitlab-service-scope.ndjson.gz`、`gitlab-provenance.json` | GitLab 官方公布的服务目的地、依赖和源地址用途。Webhooks 发起连接的地址单独标记，不会作为用户访问 GitLab 的目的地址 |
 | `sagernet-official-index.ndjson.gz`、`sagernet-provenance.json` | SagerNet 官方 sing-geosite 和 sing-geoip 发布分支中的 SRS 文件索引，含固定提交、路径与 Git blob。每个来源抽查一个文件的内容与长度；平台订阅目录中的 SRS 则由本项目为每个组编译或从同一正式版复制 |
@@ -80,5 +80,7 @@ CI 实际编译 SRS，对其他导出做规则字段与集合对照。文档标�
 每日上游正式构建成功后，独立的 Actions 从固定正式版重新校验文件，生成全部客户订阅，检查归属、匹配种类和文件摘要。全部数据资产上传并完成远端摘要检查后才推进稳定分支。上游下载失败、校验失败、发布不完整或构建期间正式版向前推进时，稳定订阅继续提供上一成功版本。[工作流记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)
 
 需要在自己的客户端回退时，从之前保存的 `index.json` 取 `pinned`，接上原来的相对路径即可。也可到 `feeds` 分支提交历史，打开以前某个提交中的 `index.json`。同一批规则应全部切换到同一个 `feed_tag`。经确认恢复后改回 `feeds` 稳定地址。[稳定订阅历史](https://github.com/Ghostdehole/routing-rules/commits/feeds/)
+
+维护者重新发布已验证过的同一套资产时，正式版会在比对所有文件摘要后重新选为 GitHub Latest。订阅分支会追加一次历史记录，恢复原固定版的文件及索引；原标签和其后的历史版本都可继续下载。有新的正式版时，订阅发布器会停止推进不同来源的订阅。
 
 GitHub 的 Raw/CDN 会缓存分支地址。刚发布时，某些请求仍可能收到上一版完整索引。程序先读一次索引，再按其中固定标签取所有文件，可避免把不同版本拼在一起。离线设备继续使用已下载的有效规则；全新安装需要至少一次成功下载。
