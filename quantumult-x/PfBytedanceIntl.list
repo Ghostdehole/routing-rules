@@ -5,6 +5,7 @@ HOST,roovza-launches.appsflyersdk.com,proxy
 HOST,roovza.inapps.appsflyersdk.com,proxy
 HOST,roovza.launches.appsflyersdk.com,proxy
 HOST,roovza.skadsdk.appsflyersdk.com,proxy
+HOST-SUFFIX,analytics.tiktok.com,proxy
 HOST-SUFFIX,bytedapm.com,proxy
 HOST-SUFFIX,byteglb.com,proxy
 HOST-SUFFIX,byteoversea.com,proxy
