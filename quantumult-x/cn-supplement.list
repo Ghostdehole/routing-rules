@@ -48,10 +48,13 @@ HOST-SUFFIX,ylike.net,direct
 HOST-SUFFIX,zaifan.com,direct
 HOST-SUFFIX,zaifan.com.cn,direct
 HOST-SUFFIX,zhihang100.com,direct
-IP-CIDR,103.29.29.0/24,direct
-IP-CIDR,165.99.4.0/24,direct
+IP-CIDR,103.142.82.0/24,direct
+IP-CIDR,103.233.136.0/24,direct
+IP-CIDR,103.251.205.0/24,direct
+IP-CIDR,123.49.232.0/24,direct
+IP-CIDR,138.252.118.0/24,direct
 IP-CIDR,211.82.96.101/32,direct
-IP6-CIDR,2001:df1:2b40::/48,direct
+IP6-CIDR,2400:5a60:2::/48,direct
 IP6-CIDR,2408:840d:1c40::/43,direct
 IP6-CIDR,2408:840d:240::/43,direct
 IP6-CIDR,2408:840d:2940::/43,direct
