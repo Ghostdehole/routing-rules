@@ -648,7 +648,6 @@ IP6-CIDR,2a03:2887:ff22::/47,proxy
 IP6-CIDR,2a03:2887:ff27::/48,proxy
 IP6-CIDR,2a03:2887:ff28::/46,proxy
 IP6-CIDR,2a03:2887:ff2e::/47,proxy
-IP6-CIDR,2a03:2887:ff30::/48,proxy
 IP6-CIDR,2a03:2887:ff33::/48,proxy
 IP6-CIDR,2a03:2887:ff37::/48,proxy
 IP6-CIDR,2a03:2887:ff38::/46,proxy
@@ -659,7 +658,7 @@ IP6-CIDR,2a03:2887:ff48::/46,proxy
 IP6-CIDR,2a03:2887:ff4d::/48,proxy
 IP6-CIDR,2a03:2887:ff4e::/47,proxy
 IP6-CIDR,2a03:2887:ff51::/48,proxy
-IP6-CIDR,2a03:2887:ff53::/48,proxy
+IP6-CIDR,2a03:2887:ff52::/47,proxy
 IP6-CIDR,2a03:2887:ff54::/46,proxy
 IP6-CIDR,2a03:2887:ff58::/47,proxy
 IP6-CIDR,2a03:2887:ff5a::/48,proxy
