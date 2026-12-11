@@ -1,0 +1,2294 @@
+{
+  "schema": 1,
+  "schools": {
+    "3632000466": {
+      "official": [
+        {
+          "domain": "www.yyz.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "3632000583": {
+      "official": [
+        {
+          "domain": "www.szys.net",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4111010001": {
+      "official": [
+        {
+          "domain_suffix": "pku.edu.cn",
+          "source": "https://www.pku.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "www.lib.pku.edu.cn",
+          "source": "https://www.lib.pku.edu.cn/portal/cn/jy/gcjs/xiaowaifangwen",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "dean.pku.edu.cn",
+          "source": "https://dean.pku.edu.cn/web/notice_details.php?id=751",
+          "checked": "2026-12-12"
+        },
+        {
+          "domain": "elective.pku.edu.cn",
+          "source": "https://dean.pku.edu.cn/web/notice_details.php?id=751",
+          "checked": "2026-12-12"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "pku.edu.cn",
+          "source": "https://www.lib.pku.edu.cn/portal/cn/jy/gcjs/xiaowaifangwen",
+          "checked": "2026-12-12"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "pku.edu.cn",
+          "source": "https://its.pku.edu.cn/portal_6.jsp",
+          "checked": "2026-12-12"
+        }
+      ],
+      "ipv4": [
+        {
+          "cidr": "162.105.0.0/16",
+          "source": "https://rdap.apnic.net/ip/162.105.0.0",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4111010002": {
+      "library": [
+        {
+          "domain": "lib.ruc.edu.cn",
+          "source": "https://lib.ruc.edu.cn/dhl/index.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4111010003": {
+      "official": [
+        {
+          "domain_suffix": "tsinghua.edu.cn",
+          "source": "https://www.tsinghua.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "lib.tsinghua.edu.cn",
+          "source": "https://lib.tsinghua.edu.cn/newstudents/bks/gzmljs.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "tsinghua.edu.cn",
+          "source": "https://www.itc.tsinghua.edu.cn/vpnhelp/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "tsinghua.edu.cn",
+          "source": "https://its.tsinghua.edu.cn/__local/7/9C/35/5867650D6156C93C37F6C139B11_19811FC6_9C3F7.pdf",
+          "checked": "2026-12-12"
+        }
+      ],
+      "ipv4": [
+        {
+          "cidr": "166.111.0.0/16",
+          "source": "https://rdap.apnic.net/ip/166.111.0.0",
+          "checked": "2026-12-12"
+        }
+      ],
+      "ipv6": [
+        {
+          "cidr": "2402:f000::/32",
+          "source": "https://rdap.apnic.net/ip/2402:f000::",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4111010004": {
+      "official": [
+        {
+          "domain_suffix": "bjtu.edu.cn",
+          "source": "https://www.bjtu.edu.cn/yhtd/xs/index.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "lib.wh.bjtu.edu.cn",
+          "source": "https://wh.bjtu.edu.cn/xqgk/adminservices/library/index.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "bksy.bjtu.edu.cn",
+          "source": "https://bksy.bjtu.edu.cn/jwlogin_index.html",
+          "checked": "2026-12-12"
+        },
+        {
+          "domain": "toc.bjtu.edu.cn",
+          "source": "https://toc.bjtu.edu.cn/informations/639166831640530421.html",
+          "checked": "2026-12-12"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "bjtu.edu.cn",
+          "source": "https://highpc.bjtu.edu.cn/vpn/index.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "bjtu.edu.cn",
+          "source": "https://ic.bjtu.edu.cn/tzgg/24834dae53b8456baf19530d2336ba8c.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4111011232": {
+      "official": [
+        {
+          "domain_suffix": "bistu.edu.cn",
+          "source": "https://www.bistu.edu.cn/xyfw/xxfw/index.html",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "lib.bistu.edu.cn",
+          "source": "https://jxgl.bistu.edu.cn/docs/2024-08/f61ea0c75edb4650a13ab69f809984a1.pdf",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "jxgl.bistu.edu.cn",
+          "source": "https://jxgl.bistu.edu.cn/jwtz/1579afc4e1fc42388d6479e797f4e68e.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "bistu.edu.cn",
+          "source": "https://inc.bistu.edu.cn/docs/2024-03/W020231027633165761508.pdf",
+          "checked": "2026-12-12"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "bistu.edu.cn",
+          "source": "https://inc.bistu.edu.cn/fwzn/fwzn_wljc/379621.html",
+          "checked": "2026-12-12"
+        }
+      ],
+      "ipv4": [
+        {
+          "cidr": "211.82.96.101/32",
+          "source": "https://jxgl.bistu.edu.cn/dblj/kstd/e85e7034701443cdb833d4deb00fef75.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4121014106": {
+      "ipv6": [
+        {
+          "cidr": "2001:250:702c::/48",
+          "source": "https://www.lngc.edu.cn/info/1010/1095.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4131016404": {
+      "official": [
+        {
+          "domain": "shanghai.nyu.edu",
+          "source": "https://shanghai.nyu.edu/cn",
+          "checked": "2026-12-12"
+        },
+        {
+          "domain": "sh.nyu.edu",
+          "source": "https://sh.nyu.edu/cn/page/guan-yu-wo-men",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "library.shanghai.nyu.edu",
+          "source": "https://library.shanghai.nyu.edu/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "shanghai.nyu.edu",
+          "source": "https://shanghai.nyu.edu/academics/registration",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010284": {
+      "official": [
+        {
+          "domain_suffix": "nju.edu.cn",
+          "source": "https://www.nju.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "lib.nju.edu.cn",
+          "source": "https://lib.nju.edu.cn/info/1066/3124.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "jw.nju.edu.cn",
+          "source": "https://jw.nju.edu.cn/d7/c4/c26263a841668/page.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "nju.edu.cn",
+          "source": "https://itsc.nju.edu.cn/ee/60/c21475a585312/page.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "nju.edu.cn",
+          "source": "https://itsc.nju.edu.cn/d7/c3/c41982a513987/page.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010285": {
+      "official": [
+        {
+          "domain": "www.suda.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010286": {
+      "official": [
+        {
+          "domain": "www.seu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010287": {
+      "official": [
+        {
+          "domain": "www.nuaa.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010288": {
+      "official": [
+        {
+          "domain": "www.njust.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010289": {
+      "official": [
+        {
+          "domain": "www.just.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010290": {
+      "official": [
+        {
+          "domain": "www.cumt.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010291": {
+      "official": [
+        {
+          "domain": "www.njtech.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010292": {
+      "official": [
+        {
+          "domain": "www.cczu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010293": {
+      "official": [
+        {
+          "domain": "www.njupt.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010294": {
+      "official": [
+        {
+          "domain": "www.hhu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010295": {
+      "official": [
+        {
+          "domain": "www.jiangnan.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010298": {
+      "official": [
+        {
+          "domain": "www.njfu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010299": {
+      "official": [
+        {
+          "domain": "www.ujs.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010300": {
+      "official": [
+        {
+          "domain": "www.nuist.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010304": {
+      "official": [
+        {
+          "domain": "www.ntu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010305": {
+      "official": [
+        {
+          "domain": "www.ycit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010307": {
+      "official": [
+        {
+          "domain": "www.njau.edu.cn",
+          "source": "https://www.njau.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "liben.njau.edu.cn",
+          "source": "https://liben.njau.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "aao.njau.edu.cn",
+          "source": "https://aao.njau.edu.cn/",
+          "checked": "2026-12-12"
+        },
+        {
+          "domain": "szjw.njau.edu.cn",
+          "source": "https://aao.njau.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "ipv4": [
+        {
+          "cidr": "202.195.240.0/20",
+          "source": "https://net.njau.edu.cn/info/1406/5846.htm",
+          "checked": "2026-12-12"
+        },
+        {
+          "cidr": "211.87.0.0/21",
+          "source": "https://net.njau.edu.cn/info/1406/5846.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "ipv6": [
+        {
+          "cidr": "2001:da8:1005::/48",
+          "source": "https://net.njau.edu.cn/info/1406/5846.htm",
+          "checked": "2026-12-12"
+        },
+        {
+          "cidr": "2001:250:5006::/48",
+          "source": "https://net.njau.edu.cn/info/1406/5846.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010312": {
+      "official": [
+        {
+          "domain": "www.njmu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010313": {
+      "official": [
+        {
+          "domain": "www.xzhmu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010315": {
+      "official": [
+        {
+          "domain": "www.njucm.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010316": {
+      "official": [
+        {
+          "domain": "www.cpu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010319": {
+      "official": [
+        {
+          "domain": "www.njnu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010320": {
+      "official": [
+        {
+          "domain": "www.jsnu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010323": {
+      "official": [
+        {
+          "domain": "www.hytc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010324": {
+      "official": [
+        {
+          "domain": "www.yctu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010327": {
+      "official": [
+        {
+          "domain": "www.nufe.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010329": {
+      "official": [
+        {
+          "domain": "www.jspi.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010331": {
+      "official": [
+        {
+          "domain": "www.nua.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010332": {
+      "official": [
+        {
+          "domain": "www.usts.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010333": {
+      "official": [
+        {
+          "domain": "www.szut.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010826": {
+      "official": [
+        {
+          "domain": "www.mdut.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010848": {
+      "official": [
+        {
+          "domain": "www.wxit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010849": {
+      "official": [
+        {
+          "domain": "www.jsjzi.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010850": {
+      "official": [
+        {
+          "domain": "www.niit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010958": {
+      "official": [
+        {
+          "domain": "jcet.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132010960": {
+      "official": [
+        {
+          "domain": "www.sgmart.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011049": {
+      "official": [
+        {
+          "domain": "www.hau.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011050": {
+      "official": [
+        {
+          "domain": "www.lygtc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011051": {
+      "official": [
+        {
+          "domain": "www.zjc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011052": {
+      "official": [
+        {
+          "domain": "www.ntvu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011054": {
+      "official": [
+        {
+          "domain": "www.jssvc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011055": {
+      "official": [
+        {
+          "domain": "www.czu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011117": {
+      "official": [
+        {
+          "domain": "www.yzu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011122": {
+      "official": [
+        {
+          "domain": "www.sju.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011276": {
+      "official": [
+        {
+          "domain": "www.njit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011287": {
+      "official": [
+        {
+          "domain": "www.nau.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011288": {
+      "official": [
+        {
+          "domain": "www.szit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011460": {
+      "official": [
+        {
+          "domain": "www.njxzc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011462": {
+      "official": [
+        {
+          "domain": "www.yzpc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011463": {
+      "official": [
+        {
+          "domain": "www.jstu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011585": {
+      "official": [
+        {
+          "domain": "lygsf.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011641": {
+      "official": [
+        {
+          "domain": "www.jou.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132011998": {
+      "official": [
+        {
+          "domain": "www.xzit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012047": {
+      "official": [
+        {
+          "domain": "www.jvic.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012048": {
+      "official": [
+        {
+          "domain": "www.njts.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012054": {
+      "official": [
+        {
+          "domain": "www.jzp.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012056": {
+      "official": [
+        {
+          "domain": "www.ntit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012078": {
+      "official": [
+        {
+          "domain": "www.usl.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012106": {
+      "official": [
+        {
+          "domain": "www.tzpc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012213": {
+      "official": [
+        {
+          "domain": "www.njpu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012678": {
+      "official": [
+        {
+          "domain": "www.juti.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012679": {
+      "official": [
+        {
+          "domain": "www.jmi.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012681": {
+      "official": [
+        {
+          "domain": "www.wxstc.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012682": {
+      "official": [
+        {
+          "domain": "www.jsmc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012684": {
+      "official": [
+        {
+          "domain": "www.ntst.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012685": {
+      "official": [
+        {
+          "domain": "www.szjm.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012686": {
+      "official": [
+        {
+          "domain": "www.siit.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012687": {
+      "official": [
+        {
+          "domain": "www.szetop.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012688": {
+      "official": [
+        {
+          "domain": "www.szhct.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012689": {
+      "official": [
+        {
+          "domain": "cxxy.seu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012702": {
+      "official": [
+        {
+          "domain": "www.wxic.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012703": {
+      "official": [
+        {
+          "domain": "www.jssc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012804": {
+      "official": [
+        {
+          "domain": "www.njitt.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012805": {
+      "official": [
+        {
+          "domain": "www.jsei.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012806": {
+      "official": [
+        {
+          "domain": "www.jsahvc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012807": {
+      "official": [
+        {
+          "domain": "www.cztgi.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012808": {
+      "official": [
+        {
+          "domain": "www.szai.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012809": {
+      "official": [
+        {
+          "domain": "www.ivt.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012917": {
+      "official": [
+        {
+          "domain": "www.tzu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012919": {
+      "official": [
+        {
+          "domain": "www.yhjyjt.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012920": {
+      "official": [
+        {
+          "domain": "www.njpi.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012921": {
+      "official": [
+        {
+          "domain": "www.zdxy.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012922": {
+      "official": [
+        {
+          "domain": "www.zscollege.com",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132012923": {
+      "official": [
+        {
+          "domain": "www.wsoc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013017": {
+      "official": [
+        {
+          "domain": "www.jnys.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013100": {
+      "official": [
+        {
+          "domain": "www.njjku.com",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013101": {
+      "official": [
+        {
+          "domain": "www.ciit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013102": {
+      "official": [
+        {
+          "domain": "www.czie.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013103": {
+      "official": [
+        {
+          "domain": "www.jsafc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013104": {
+      "official": [
+        {
+          "domain": "www.jsfpc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013105": {
+      "official": [
+        {
+          "domain": "www.czjdu.com",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013106": {
+      "official": [
+        {
+          "domain": "www.njrts.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013107": {
+      "official": [
+        {
+          "domain": "www.xzcit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013108": {
+      "official": [
+        {
+          "domain": "www.jsit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013110": {
+      "official": [
+        {
+          "domain": "www.sqzyxy.com",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013112": {
+      "official": [
+        {
+          "domain": "www.njcit.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013113": {
+      "official": [
+        {
+          "domain": "www.jhu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013114": {
+      "official": [
+        {
+          "domain": "www.czimt.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013137": {
+      "official": [
+        {
+          "domain": "www.jypc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013571": {
+      "official": [
+        {
+          "domain": "www.wxu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013573": {
+      "official": [
+        {
+          "domain": "www.jit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013579": {
+      "official": [
+        {
+          "domain": "xhxy.cumt.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013646": {
+      "official": [
+        {
+          "domain": "cms.nju.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013654": {
+      "official": [
+        {
+          "domain": "zj.njust.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013655": {
+      "official": [
+        {
+          "domain": "nhjcxy.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013687": {
+      "official": [
+        {
+          "domain": "www.cucn.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013748": {
+      "official": [
+        {
+          "domain": "www.wxcu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013749": {
+      "official": [
+        {
+          "domain": "www.wxgyxy.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013750": {
+      "official": [
+        {
+          "domain": "www.jscu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013751": {
+      "official": [
+        {
+          "domain": "www.csit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013752": {
+      "official": [
+        {
+          "domain": "www.ycpc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013754": {
+      "official": [
+        {
+          "domain": "www.ypi.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013842": {
+      "official": [
+        {
+          "domain": "www.nustti.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013906": {
+      "official": [
+        {
+          "domain": "www.nnudy.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013962": {
+      "official": [
+        {
+          "domain": "www.scc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013963": {
+      "official": [
+        {
+          "domain": "www.dyc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013964": {
+      "official": [
+        {
+          "domain": "www.niva.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013980": {
+      "official": [
+        {
+          "domain": "kdc.njmu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013981": {
+      "official": [
+        {
+          "domain": "www.hlxy.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013982": {
+      "official": [
+        {
+          "domain": "www.cwxu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013983": {
+      "official": [
+        {
+          "domain": "www.szcu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013984": {
+      "official": [
+        {
+          "domain": "tec.suda.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013985": {
+      "official": [
+        {
+          "domain": "tpxy.usts.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013986": {
+      "official": [
+        {
+          "domain": "jjxy.ujs.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013987": {
+      "official": [
+        {
+          "domain": "glxy.yzu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013988": {
+      "official": [
+        {
+          "domain": "kwxy.jsnu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013989": {
+      "official": [
+        {
+          "domain": "www.nytdc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013990": {
+      "official": [
+        {
+          "domain": "hs.nufe.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013991": {
+      "official": [
+        {
+          "domain": "justsit.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013992": {
+      "official": [
+        {
+          "domain": "hdc.cczu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013993": {
+      "official": [
+        {
+          "domain": "xlxy.ntu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132013994": {
+      "official": [
+        {
+          "domain": "www.naujsc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014000": {
+      "official": [
+        {
+          "domain": "www.jscvc.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014001": {
+      "official": [
+        {
+          "domain": "www.ncc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014056": {
+      "official": [
+        {
+          "domain": "www.nimt.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014160": {
+      "official": [
+        {
+          "domain": "www.squ.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014163": {
+      "official": [
+        {
+          "domain": "www.gist.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014180": {
+      "official": [
+        {
+          "domain": "www.nith.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014255": {
+      "official": [
+        {
+          "domain": "www.jshvc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014256": {
+      "official": [
+        {
+          "domain": "www.szitu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014293": {
+      "official": [
+        {
+          "domain": "www.zdct.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014295": {
+      "official": [
+        {
+          "domain": "www.siso.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014329": {
+      "official": [
+        {
+          "domain": "www.xzyz.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014401": {
+      "official": [
+        {
+          "domain": "www.xzsw.net.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014436": {
+      "official": [
+        {
+          "domain": "www.jssnu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014475": {
+      "official": [
+        {
+          "domain": "www.jsbc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014493": {
+      "official": [
+        {
+          "domain": "www.ntnc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014528": {
+      "official": [
+        {
+          "domain": "www.yhvc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014541": {
+      "official": [
+        {
+          "domain": "www.jscn.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014542": {
+      "official": [
+        {
+          "domain": "www.jscfa.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014568": {
+      "official": [
+        {
+          "domain": "www.jatc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014589": {
+      "official": [
+        {
+          "domain": "www.jscst.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014604": {
+      "official": [
+        {
+          "domain": "www.jstc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014773": {
+      "official": [
+        {
+          "domain": "cyzedu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014841": {
+      "official": [
+        {
+          "domain": "www.jssfjy.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014853": {
+      "official": [
+        {
+          "domain": "www.ycnzy.com",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014854": {
+      "official": [
+        {
+          "domain": "www.sqsf.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014855": {
+      "official": [
+        {
+          "domain": "www.wxnc.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014913": {
+      "official": [
+        {
+          "domain": "www.cztdxy.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132014914": {
+      "official": [
+        {
+          "domain": "www.szlyzyxy.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132016403": {
+      "official": [
+        {
+          "domain": "www.xjtlu.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4132016406": {
+      "official": [
+        {
+          "domain": "dukekunshan.edu.cn",
+          "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4134010358": {
+      "official": [
+        {
+          "domain_suffix": "ustc.edu.cn",
+          "source": "https://www.ustc.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "lib.ustc.edu.cn",
+          "source": "https://lib.ustc.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "www.teach.ustc.edu.cn",
+          "source": "https://www.teach.ustc.edu.cn/notice/notice-teaching/19339.html",
+          "checked": "2026-12-12"
+        },
+        {
+          "domain": "jw.ustc.edu.cn",
+          "source": "https://www.teach.ustc.edu.cn/notice/notice-teaching/19339.html",
+          "checked": "2026-12-12"
+        }
+      ],
+      "ipv4": [
+        {
+          "cidr": "202.38.64.0/19",
+          "source": "https://rdap.apnic.net/ip/202.38.64.0",
+          "checked": "2026-12-12"
+        },
+        {
+          "cidr": "202.141.160.0/20",
+          "source": "https://lib.ustc.edu.cn/uncategorized/%E7%A7%91%E5%A4%A7%E6%A0%A1%E5%9B%AD%E7%BD%91ip%E5%9C%B0%E5%9D%80%E8%8C%83%E5%9B%B4/",
+          "checked": "2026-12-12"
+        },
+        {
+          "cidr": "202.141.176.0/20",
+          "source": "https://lib.ustc.edu.cn/uncategorized/%E7%A7%91%E5%A4%A7%E6%A0%A1%E5%9B%AD%E7%BD%91ip%E5%9C%B0%E5%9D%80%E8%8C%83%E5%9B%B4/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "ipv6": [
+        {
+          "cidr": "2001:da8:d800::/48",
+          "source": "https://lib.ustc.edu.cn/uncategorized/%E7%A7%91%E5%A4%A7%E6%A0%A1%E5%9B%AD%E7%BD%91ip%E5%9C%B0%E5%9D%80%E8%8C%83%E5%9B%B4/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "ustc.edu.cn",
+          "source": "https://lib.ustc.edu.cn/%E7%94%B5%E5%AD%90%E8%B5%84%E6%BA%90/%E6%A0%A1%E5%A4%96%E8%AE%BF%E9%97%AE%E7%94%B5%E5%AD%90%E6%95%B0%E6%8D%AE%E5%BA%93%E8%B5%84%E6%BA%90%E6%8C%87%E5%8D%97/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "ustc.edu.cn",
+          "source": "https://lib.ustc.edu.cn/%E7%94%B5%E5%AD%90%E8%B5%84%E6%BA%90/%E6%A0%A1%E5%A4%96%E8%AE%BF%E9%97%AE%E7%94%B5%E5%AD%90%E6%95%B0%E6%8D%AE%E5%BA%93%E8%B5%84%E6%BA%90%E6%8C%87%E5%8D%97/",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4141014383": {
+      "library": [
+        {
+          "domain": "lib.lypt.edu.cn",
+          "source": "https://lib.lypt.edu.cn/2026/0715/c752a65198/page.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "learning": [
+        {
+          "domain": "kczx.lypt.edu.cn",
+          "source": "https://kczx.lypt.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4142010517": {
+      "ipv6": [
+        {
+          "cidr": "2001:da8:3031::/48",
+          "source": "https://www.hbmzu.edu.cn/zcglc/info/1051/16269.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010558": {
+      "library": [
+        {
+          "domain": "library.sysu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010559": {
+      "library": [
+        {
+          "domain": "lib.jnu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010560": {
+      "library": [
+        {
+          "domain": "www.lib.stu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010561": {
+      "library": [
+        {
+          "domain": "www.lib.scut.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010564": {
+      "library": [
+        {
+          "domain": "lib.scau.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010566": {
+      "library": [
+        {
+          "domain": "lib.gdou.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010570": {
+      "library": [
+        {
+          "domain": "lib.gzhmu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010572": {
+      "library": [
+        {
+          "domain": "library.gzucm.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010574": {
+      "library": [
+        {
+          "domain": "lib.scnu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010580": {
+      "library": [
+        {
+          "domain": "lib.zqu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010590": {
+      "library": [
+        {
+          "domain": "www.lib.szu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144010592": {
+      "library": [
+        {
+          "domain": "lib.gdufe.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144011078": {
+      "library": [
+        {
+          "domain": "lib.gzhu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144011113": {
+      "official": [
+        {
+          "domain": "www.szpu.edu.cn",
+          "source": "https://www.szpu.edu.cn/xs.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "library.szpu.edu.cn",
+          "source": "https://library.szpu.edu.cn/home/ServiceDetail/28175",
+          "checked": "2026-12-12"
+        },
+        {
+          "domain": "lib.szpu.edu.cn",
+          "source": "https://www.szpu.edu.cn/xs.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "jiaowc.szpu.edu.cn",
+          "source": "https://jiaowc.szpu.edu.cn/xszq1/bkszq1.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "learning": [
+        {
+          "domain": "istudy.szpu.edu.cn",
+          "source": "https://www.szpu.edu.cn/xs.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144011349": {
+      "library": [
+        {
+          "domain": "lib.wyu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144011656": {
+      "library": [
+        {
+          "domain": "lib.gdupt.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144011819": {
+      "library": [
+        {
+          "domain": "lib.dgut.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144011845": {
+      "library": [
+        {
+          "domain": "library.gdut.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144011846": {
+      "library": [
+        {
+          "domain": "lib.gdufs.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144012121": {
+      "library": [
+        {
+          "domain": "lib.smu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144014325": {
+      "library": [
+        {
+          "domain": "lib.sustech.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144014655": {
+      "library": [
+        {
+          "domain": "lib-en.sztu.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144014851": {
+      "library": [
+        {
+          "domain": "lib.cityu-dg.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144016407": {
+      "library": [
+        {
+          "domain": "library.cuhk.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4144016412": {
+      "library": [
+        {
+          "domain": "library.hkust-gz.edu.cn",
+          "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4146011999": {
+      "official": [
+        {
+          "domain": "www.hcvt.cn",
+          "source": "https://www.hcvt.cn/html/fuwudaohang/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "lib.hcvt.cn",
+          "source": "https://lib.hcvt.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "jwc.hcvt.cn",
+          "source": "https://jwc.hcvt.cn/html/banshizhinan/",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4150013627": {
+      "official": [
+        {
+          "domain": "www.cqytxy.edu.cn",
+          "source": "https://www.cqytxy.edu.cn/info/2211/710521.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "jiaowu.cqytxy.edu.cn",
+          "source": "https://jiaowu.cqytxy.edu.cn/info/1512/28851.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4151010651": {
+      "ipv4": [
+        {
+          "cidr": "202.115.112.0/20",
+          "source": "https://info.swufe.edu.cn/xywfw/xwfw/IPdzfw.htm",
+          "checked": "2026-12-12"
+        },
+        {
+          "cidr": "222.197.0.0/18",
+          "source": "https://info.swufe.edu.cn/xywfw/xwfw/IPdzfw.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "ipv6": [
+        {
+          "cidr": "2001:250:2001::/48",
+          "source": "https://info.swufe.edu.cn/xywfw/xwfw/IPdzfw.htm",
+          "checked": "2026-12-12"
+        },
+        {
+          "cidr": "2001:da8:6003::/48",
+          "source": "https://info.swufe.edu.cn/xywfw/xwfw/IPdzfw.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4154014085": {
+      "official": [
+        {
+          "domain": "www.xzgzy.cn",
+          "source": "https://www.xzgzy.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "www.xzgzy.cn",
+          "source": "https://www.xzgzy.cn/tsg/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "www.xzgzy.cn",
+          "source": "https://www.xzgzy.cn/jwc/",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4211051161": {
+      "official": [
+        {
+          "domain": "www.ouchn.edu.cn",
+          "source": "https://www.ouchn.edu.cn/jgjzn/jxkyglyfwbm/xxhb/xxhjsxxhb/08d4c9c26a434707815db0db2fc54923.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "library.ouchn.edu.cn",
+          "source": "https://library.ouchn.edu.cn/home/newsList",
+          "checked": "2026-12-12"
+        }
+      ],
+      "learning": [
+        {
+          "domain": "one.ouchn.cn",
+          "source": "https://library.ouchn.edu.cn/home/newsList",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4231051252": {
+      "official": [
+        {
+          "domain": "www.sou.edu.cn",
+          "source": "https://www.sou.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "jwzc.sou.edu.cn",
+          "source": "https://jwzc.sou.edu.cn/_upload/article/files/70/85/da3a5a66402ca8860507bfdb60ea/00026494-ba9e-4e63-8321-4121128420aa.pdf",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4232051255": {
+      "official": [
+        {
+          "domain": "www.jsou.edu.cn",
+          "source": "https://www.jsou.edu.cn/",
+          "checked": "2026-12-12"
+        }
+      ],
+      "library": [
+        {
+          "domain": "tsg.jsou.edu.cn",
+          "source": "https://tsg.jsou.edu.cn/xwdt/list.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "teaching": [
+        {
+          "domain": "gkfb.jsou.edu.cn",
+          "source": "https://gkfb.jsou.edu.cn/2026/0911/c1917a231687/page.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4244051315": {
+      "official": [
+        {
+          "domain": "www.gdrtvu.edu.cn",
+          "source": "https://www.gdrtvu.edu.cn/zcfw/yhxxdh.htm",
+          "checked": "2026-12-12"
+        }
+      ],
+      "learning": [
+        {
+          "domain": "course.ougd.cn",
+          "source": "https://www.gdrtvu.edu.cn/zcfw/yhxxdh.htm",
+          "checked": "2026-12-12"
+        }
+      ]
+    }
+  }
+}

@@ -15,6 +15,8 @@ from supplement import supplement
 from advertising import build_ads
 from platform_ips import provider_services, coverage
 from country_check import verify_countries
+from education_assets import UNIVERSITY_REPORTS, merge_direct_rules
+from university_rules import build_universities
 
 def dump(path,data):
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8')
@@ -100,7 +102,9 @@ def main():
             for kind,val in domains(site[name]): terms[kinds[kind]].add(val)
         education.extend({key:sorted(vals)} for key,vals in terms.items() if vals)
         if group['ip_cidr']: education.append({'ip_cidr':sorted(set(group['ip_cidr']))})
-    rule['rules']+=education
+    university_rules, university_stats = build_universities(ROOT, DIST)
+    education = merge_direct_rules(education + university_rules)
+    rule['rules'] = merge_direct_rules(rule['rules'] + education)
     ads,ad_stats=build_ads(site,education)
     if not 10000<=ad_stats['confirmed_suffixes']<=180000: raise ValueError('Ad intersection unexpectedly sized')
     dump(DIST/'ads.json',ads)
@@ -115,6 +119,7 @@ def main():
     from adapter import ReleaseCatalog
     dump(DIST/'platform-coverage.json',coverage(load(DIST/'policy.json'),load(DIST/'catalog.json'),ReleaseCatalog(),ad_stats))
     assets=['geosite.dat','geoip.dat','cn-supplement.srs','cn-supplement.json','education-direct.srs','education-direct.json','ads.json','ads.srs','platform-coverage.json','policy.json','catalog.json','tag-index.json','NOTICES.txt']
+    assets.extend(sorted(UNIVERSITY_REPORTS))
     notices=(ROOT/'NOTICES.txt').read_text(encoding='utf8')
     for license in sorted((ROOT/'licenses').glob('*.txt')):
         notices+='\n\n'+license.name+'\n\n'+license.read_text(encoding='utf8')
@@ -123,12 +128,21 @@ def main():
         'country_routing':{'overlap_policy':'The canonical CN routes take precedence over every DB-IP country/territory. Provider groups are independent.',
                            'verified_country_and_territory_groups':verified_countries,
                            'removed_from_dbip_by_country':conflicts},
+        'universities':university_stats,
         'counts':{'geosite_tags':len(site),'geoip_tags':len(counts),'dbip_located_country_ranges':rows,'active_policy_groups':len(load(DIST/'policy.json')),'catalog_groups':len(load(DIST/'catalog.json'))},
         'geoip_tags':sorted(x.lower() for x in counts),'geosite_tags':sorted(site),'cn_supplement':report,'advertising':ad_stats,
         'provider_prefix_counts':{k:counts[k.upper()] for k in sorted(prefix)},'geosite_changes':{'added':[],'removed':[]},
         'assets':{name:{'sha256':sha((DIST/name).read_bytes()),'size':(DIST/name).stat().st_size} for name in assets}}
     if args.previous:
         old=load(args.previous)
+        if 'universities' in old:
+            for key in ('schools','official','authentication','teaching','library','vpn','ipv4','ipv6'):
+                if university_stats[key] < old['universities'][key] * 0.85:
+                    raise ValueError('University evidence coverage dropped; keeping previous release: '+key)
+            def routed_homepages(counts):
+                return counts['official'] + counts.get('corroborated_only', 0)
+            if routed_homepages(university_stats) < 0.85 * routed_homepages(old['universities']):
+                raise ValueError('Unexpected drop in schools with sourced homepage routes')
         for k,n in manifest['counts'].items():
             prior=old['counts'][k]
             if not prior*0.85<=n<=prior*1.25: raise ValueError('Unexpected size change: '+k)

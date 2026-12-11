@@ -152,9 +152,9 @@ for label,value in [('telegram','149.154.167.51'),('telegram','2001:67c:4e8:f004
 def srs_match(host, name='cn-supplement.srs'):
     result=subprocess.run([sys.argv[1],'--disable-color','rule-set','match','-f','binary',str(DIST/name),host],text=True,capture_output=True)
     msg=(result.stdout+result.stderr).lower()
+    if 'not match' in msg or 'no rule matched' in msg: return False
     if result.returncode==0 and 'match rules.' in msg: return True
     if result.returncode==0 and not msg.strip(): return False
-    if 'not match' in msg or 'no rule matched' in msg: return False
     raise ValueError(f'Unexpected sing-box match response: {msg}')
 for name in direct_terms:
     if not srs_match(name) or not srs_match('www.'+name) or srs_match('fake'+name) or srs_match(name+'.example.invalid'):
@@ -165,6 +165,12 @@ for host in ['bistu.edu.cn','vpn.bistu.edu.cn','chaoxing.com','www.cldisk.com','
     if not srs_match(host,'education-direct.srs') or not srs_match(host): raise ValueError('Education rules missing')
 for host in ['fakebistu.edu.cn','xuexitong.com.example.invalid']:
     if srs_match(host,'education-direct.srs'): raise ValueError('Education suffix boundary regression')
+for host in ('shanghai.nyu.edu','www.nyu.edu','shanghai.nyu.edu.example.invalid'):
+    expected = host == 'shanghai.nyu.edu'
+    if srs_match(host,'education-direct.srs') != expected or srs_match(host) != expected:
+        raise ValueError('University hostname boundary regression: '+host)
+    if expected and choose(host) != 'PfDomesticRegion':
+        raise ValueError('University hostname missing from active direct policy: '+host)
 for host in ('googleads.g.doubleclick.net','pagead2.googlesyndication.com','adnxs.com','abc.adnxs.com','analytics.tiktok.com','hm.baidu.com'):
     if not srs_match(host,'ads.srs'): raise ValueError('Advertising coverage missing: '+host)
 for host in ('adnxs.com.example.invalid','www.chaoxing.com','vpn.bistu.edu.cn','www.youtube.com','i.ytimg.com',

@@ -14,13 +14,14 @@ from geo import cidrs, fields, tags
 from feeds_egern import render_egern
 from feeds_mihomo import mihomo_regex
 from feeds_quantumult import qx_context, qx_gap_reason, qx_terms
+from education_assets import UNIVERSITY_REPORTS
 
 REPO = "Ghostdehole/routing-rules"
 KINDS = ("domain_keyword", "domain_regex", "domain_suffix", "domain")
 CURATED = ("education-direct", "cn-supplement", "ads")
 CANONICAL = {"SHA256SUMS", "manifest.json", "NOTICES.txt", "geosite.dat", "geoip.dat",
              "catalog.json", "policy.json", "tag-index.json", "platform-coverage.json",
-             *(group + ext for group in CURATED for ext in (".json", ".srs"))}
+             *(group + ext for group in CURATED for ext in (".json", ".srs"))} | UNIVERSITY_REPORTS
 FORMATS = {"domain": ("DOMAIN", "HOST"), "domain_suffix": ("DOMAIN-SUFFIX", "HOST-SUFFIX"),
            "domain_keyword": ("DOMAIN-KEYWORD", "HOST-KEYWORD"), "ipv4": ("IP-CIDR", "IP-CIDR"),
            "ipv6": ("IP-CIDR6", "IP6-CIDR")}
@@ -53,9 +54,10 @@ def verified_release(src):
         if name in found or name not in CANONICAL - {"SHA256SUMS"} or digest(src / name) != value:
             raise ValueError("Unexpected file or hash: " + name)
         found.add(name)
-    if found | {"SHA256SUMS"} != CANONICAL:
-        raise ValueError("Incomplete canonical release")
     manifest = read(src / "manifest.json")
+    expected = CANONICAL if "universities" in manifest else CANONICAL - UNIVERSITY_REPORTS
+    if found | {"SHA256SUMS"} != expected:
+        raise ValueError("Incomplete canonical release")
     tag = "rules-" + manifest["upstream_geosite"] + "-" + digest(checks)[:12]
     if not re.fullmatch(r"rules-[0-9]{12}-[0-9a-f]{12}", tag):
         raise ValueError("Unexpected canonical tag")
@@ -335,6 +337,13 @@ def export(src, out, sing_box, expected_tag=None):
                     "accelerated-domains.china.conf", "geoip-only-cn-private.dat"],
                     "also_includes": "education-direct.json", "local_paths": ["domains/direct.txt",
                     "domains/independent-evidence.json", "policies/mainland-services.json"]}}
+    if "universities" in manifest:
+        evidence["education-direct.json"].update(coverage_report="universities-coverage.json")
+        evidence["education-direct.json"]["local_paths"].extend([
+            "universities/roster-source.json", "universities/evidence.json",
+            "universities/public-directories.json", "universities/provincial-websites.json"])
+        for name in UNIVERSITY_REPORTS:
+            shutil.copyfile(src / name, bulk / name)
     write(bulk / "provenance.json", compact({"schema": 1, "canonical_tag": tag, "inputs": evidence,
           "source_index": "canonical-manifest.json", "source_tree": f"https://github.com/{REPO}/tree/{tag}/",
           "scope": "Source chains describe datasets and groups; cross-source overlap is not independent confirmation of every record."}) + "\n")

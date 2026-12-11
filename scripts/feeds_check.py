@@ -153,6 +153,11 @@ def check(out, compiler, canonical=None):
                 actual += 1
         if actual != index["counts"][count] or len(unique) != index["counts"][unique_key]:
             raise ValueError("Normalized data count mismatch: " + data)
+    university_cases = ()
+    if "universities" in read(bulk / "canonical-manifest.json"):
+        university_cases = (("education-direct","shanghai.nyu.edu",True),
+                            ("education-direct","www.nyu.edu",False),
+                            ("PfDomesticRegion","shanghai.nyu.edu",True))
     for group, value, expected in (
         ("PfSteamDownloadCn", "alibaba.cdn.steampipe.steamcontent.com", True),
         ("PfSteamDownloadCn", "x.alibaba.cdn.steampipe.steamcontent.com", False),
@@ -160,7 +165,7 @@ def check(out, compiler, canonical=None):
         ("PfYoutube", "www.youtube.com", True), ("PfYoutube", "youtube.com.example.invalid", False),
         ("education-direct", "211.82.96.101", True), ("education-direct", "211.82.96.102", False),
         ("education-direct", "api.chaoxing.com", True), ("ads", "inc.bistu.edu.cn", False),
-        ("cn-ip", "223.5.5.5", True), ("cn-ip", "2400:3200::1", True)):
+        ("cn-ip", "223.5.5.5", True), ("cn-ip", "2400:3200::1", True), *university_cases):
         target = clients / groups[group]["files"]["srs"]
         result = subprocess.run([compiler, "--disable-color", "rule-set", "match", "-f", "binary", target, value],
                                 capture_output=True, text=True)

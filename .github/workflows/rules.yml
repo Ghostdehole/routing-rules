@@ -16,8 +16,18 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Install the checksum-pinned university workbook reader
+        run: |
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes \
+            --target "$RUNNER_TEMP/university-python" -r universities/requirements.txt
+          echo "PYTHONPATH=$RUNNER_TEMP/university-python" >> "$GITHUB_ENV"
       - name: Verify source authentication, country routing and release recovery
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Verify the university roster and refresh published homepage evidence
+        run: |
+          set -euo pipefail
+          python3 scripts/university_roster.py --check-source
+          python3 scripts/university_directory.py --refresh
       - name: Fetch pinned sing-box compiler
         run: |
           set -euo pipefail
@@ -34,7 +44,20 @@ jobs:
           tag=$(python3 scripts/canonical_latest.py)
           if [[ -n "$tag" ]]; then
             gh release download "$tag" --pattern manifest.json --output previous-manifest.json
+            digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+              --jq '.assets[] | select(.name == "manifest.json") | .digest')
+            [[ "$digest" =~ ^sha256:([0-9a-f]{64})$ ]]
+            echo "${BASH_REMATCH[1]}  previous-manifest.json" | sha256sum --check
+            if jq -e 'has("universities") or (.assets | has("universities-coverage.json"))' previous-manifest.json >/dev/null; then
+              hash=$(jq -er '.assets["universities-coverage.json"].sha256 | select(test("^[0-9a-f]{64}$"))' previous-manifest.json)
+              gh release download "$tag" --pattern universities-coverage.json --output previous-universities.json
+              echo "$hash  previous-universities.json" | sha256sum --check
+            fi
           fi
+      - name: Refresh official public university directories using the verified previous snapshot
+        run: python3 scripts/university_public_directories.py --refresh
+      - name: Cross-check domestic university homepages against the published ROR registry
+        run: python3 scripts/university_ror.py --refresh
       - name: Download, compile and check complete release
         env:
           GITHUB_API_READ_TOKEN: ${{ github.token }}

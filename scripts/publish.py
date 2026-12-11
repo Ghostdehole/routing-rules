@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 from sources import DIST
+from education_assets import UNIVERSITY_REPORTS
 
 def gh(*args):
     return subprocess.check_output(['gh',*args],text=True).strip()
@@ -15,7 +16,7 @@ repo=os.environ['GITHUB_REPOSITORY']
 files={line.split('  ')[1]:line.split('  ')[0] for line in checks.decode().splitlines()}
 required={'ads.json','ads.srs','catalog.json','cn-supplement.json','cn-supplement.srs',
           'education-direct.json','education-direct.srs','geoip.dat','geosite.dat','manifest.json',
-          'NOTICES.txt','platform-coverage.json','policy.json','tag-index.json'}
+          'NOTICES.txt','platform-coverage.json','policy.json','tag-index.json'} | UNIVERSITY_REPORTS
 if set(files)!=required or len(files)!=len(checks.splitlines()):
     raise ValueError('Checksum list is incomplete or contains unexpected files')
 files['SHA256SUMS']=full_digest

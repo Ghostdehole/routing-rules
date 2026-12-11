@@ -1,0 +1,65 @@
+"""Regression tests for publication changes and fallback to the reviewed snapshot."""
+import io
+import json
+import unittest
+from contextlib import redirect_stdout
+from hashlib import sha256
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
+
+import university_roster as roster
+
+
+class RosterTests(unittest.TestCase):
+    def setUp(self):
+        self.source = json.loads((roster.ROOT / "roster-source.json").read_text(encoding="utf-8"))
+        self.rows = json.loads((roster.ROOT / "roster.json").read_text(encoding="utf-8"))
+        self.page = '<a href="./202606/t20260618_1441074.html"><b>全国高等学校名单</b></a>'.encode()
+
+    def test_verified_snapshot_fails_closed_on_replacement(self):
+        roster.validate(self.rows, self.source)
+        self.rows[0]["name"] += "changed"
+        with self.assertRaisesRegex(ValueError, "digest"):
+            roster.validate(self.rows, self.source)
+
+    def test_new_issue_and_stale_index_require_review(self):
+        roster.check_index(self.page, self.source)
+        for year in (b"2027", b"2025"):
+            with self.assertRaisesRegex(ValueError, "index differs"):
+                roster.check_index(self.page.replace(b"20260618", year + b"0618"), self.source)
+
+    def test_transport_failure_reuses_snapshot_but_does_not_mask_bad_data(self):
+        def unavailable(url):
+            raise URLError("temporary")
+
+        report = io.StringIO()
+        with redirect_stdout(report):
+            roster.verify_remote(self.source, fetch=unavailable)
+        self.assertIn("::warning::", report.getvalue())
+        with self.assertRaises(RuntimeError):
+            roster.verify_remote(self.source, strict=True, fetch=unavailable)
+
+        def missing(url):
+            if url == self.source["documents"]["adult"]["url"]:
+                raise HTTPError(url, 404, "Gone", None, None)
+            return unavailable(url)
+
+        with self.assertRaisesRegex(ValueError, "404"):
+            roster.verify_remote(self.source, fetch=missing)
+
+    def test_container_bytes_can_change_without_logical_change(self):
+        documents = self.source["documents"]
+        adult_records = [row for row in self.rows if row["type"] == "adult"]
+        documents["regular"]["checked_copies"] = [{"sha256": sha256(b"known").hexdigest()}]
+        responses = {
+            self.source["index"]: self.page, documents["adult"]["url"]: b"newly packaged",
+            documents["regular"]["url"]: b"known",
+        }
+        with patch.object(roster, "parse_xls", return_value=adult_records), redirect_stdout(io.StringIO()):
+            roster.verify_remote(self.source, fetch=responses.__getitem__)
+        with patch.object(roster, "parse_xls", return_value=adult_records[:-1]), self.assertRaisesRegex(ValueError, "rows differ"):
+            roster.verify_remote(self.source, fetch=responses.__getitem__)
+
+
+if __name__ == "__main__":
+    unittest.main()

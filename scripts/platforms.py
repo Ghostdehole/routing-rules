@@ -228,9 +228,30 @@ for expr in DIRECT_TAGS:
 mainland_service_exceptions=['domain:battlenet.com.cn','domain:dungeonkeeper.cn','domain:dungeonkeeper.com.cn',
                              'full:captive.apple.com']
 mainland_service_exceptions.extend('full:' + host for host in service_hosts())
-row('domestic-region','已标注中国服务',['geosite:geolocation-cn']+DIRECT_TAGS+
-    mainland_service_exceptions+render(domestic_exceptions),
-    'before_directfront','direct')
+# The existing BISTU and Chaoxing selectors keep their independent identities.
+# Mirror the remaining education entries in the portable direct policy for
+# consumers that do not attach the router's first-priority education SRS.
+education_source = json.loads((DIST/'education-direct.json').read_bytes())
+legacy_terms = set()
+legacy_networks = set()
+for group in education.values():
+    legacy_terms.update((2, h) for h in group['domain_suffix'])
+    legacy_terms.update((3, h) for h in group['domain'])
+    for tag in group['geosite']:
+        legacy_terms.update(fingerprint(tag))
+    legacy_networks.update(group['ip_cidr'])
+national_terms, national_networks = set(), set()
+domain_kinds = ('domain_keyword', 'domain_regex', 'domain_suffix', 'domain')
+for matcher in education_source['rules']:
+    [(kind, values)] = matcher.items()
+    if kind == 'ip_cidr':
+        national_networks.update(values)
+    else:
+        national_terms.update((domain_kinds.index(kind), value) for value in values)
+regional_domains = ['geosite:geolocation-cn'] + DIRECT_TAGS + mainland_service_exceptions + render(domestic_exceptions)
+regional_domains.extend(render(national_terms - legacy_terms))
+row('domestic-region','已标注中国服务',list(dict.fromkeys(regional_domains)),
+    'before_directfront','direct',sorted(national_networks - legacy_networks))
 
 # For very broad affiliate collections, narrower services must precede parents. The
 # count of upstream filters also orders independent children with no include edge.

@@ -1,4 +1,5 @@
 /.cache/
 /dist/
 /previous-manifest.json
+/previous-universities.json
 __pycache__/

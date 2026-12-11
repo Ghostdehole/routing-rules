@@ -40,4 +40,14 @@ observations. google-service subtracts Google Cloud customer prefixes from
 Google's published ranges. These are provider-level ranges with residual overlap
 between products. GitHub's meta API list is non-exhaustive.
 https://api.github.com/meta  https://www.gstatic.com/ipranges/goog.json
+
+The university directory uses the Ministry of Education mainland institution
+roster and linked institutional sources cited in universities-coverage.json.
+Secondary homepage leads credit XUEHANGAI/GlobalUniversityHomePages,
+Copyright (c) 2026 XUEHANG AI, MIT. The report identifies the source revision
+and SHA-256. These leads are informational and do not grant a routing override.
+https://huggingface.co/datasets/XUEHANGAI/GlobalUniversityHomePages
+The Research Organization Registry (ROR) publishes its organization data under
+CC0. The coverage report identifies the dataset and the ROR record for each
+corroborated homepage. https://ror.org/ and https://ror.org/about/policies/
 https://www.gstatic.com/ipranges/cloud.json

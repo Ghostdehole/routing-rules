@@ -12,7 +12,8 @@
 | --- | --- |
 | [geosite.dat](https://github.com/Ghostdehole/routing-rules/releases/latest/download/geosite.dat) | 完整的 Loyalsoldier 域名库，字节与该版本上游相同，包含服务、企业、地域和带属性的子集 |
 | [geoip.dat](https://github.com/Ghostdehole/routing-rules/releases/latest/download/geoip.dat) | V2Ray 格式全球国家、地区、服务商和私有地址；国家数据来自 DB-IP Lite，中国大陆采用运营商公布路由 |
-| [education-direct.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/education-direct.srs) | 北京信息科技大学、超星学习通独立直连规则，可设置高于共享 CDN 的优先级 |
+| [education-direct.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/education-direct.srs) | 高校有来源的域名和公网地址、北信科与超星学习通，按匹配范围去重 |
+| [高校覆盖报告](https://github.com/Ghostdehole/routing-rules/releases/latest/download/universities-coverage.md) · [逐校 JSON](https://github.com/Ghostdehole/routing-rules/releases/latest/download/universities-coverage.json) | 教育部名单的 3,196 所高校，可按学校标识码查询官网、统一认证、教务、图书馆、VPN、IPv4、IPv6 和在线学习的证据与缺口 |
 | [cn-supplement.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/cn-supplement.srs) | 自定义、教育域名及多源核对后补入的国内域名和 IP 段 |
 | [ads.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/ads.srs) · [可读源数据](https://github.com/Ghostdehole/routing-rules/releases/latest/download/ads.json) | 双清单交叉核验的广告与跟踪域名，可绑定独立拒绝出站 |
 | [platform-coverage.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/platform-coverage.json) | 每个分流选项对应的域名条目数、已应用的 IPv4 与 IPv6 前缀数、归属证据，以及仅供参考的共享网段 |
@@ -24,6 +25,8 @@
 点击文件名可下载最新版。需要可重复的安装或回滚时，请在 [Releases](https://github.com/Ghostdehole/routing-rules/releases) 选定一个标签，从同一版本下载全部所需文件和 `SHA256SUMS`。在该目录运行 `sha256sum -c SHA256SUMS` 前应下齐清单中的文件。SHA-256 检查传输完整性，来源以本仓库和上游发布账户为准。
 
 ## 如何分流
+
+高校名单、各服务的核验标准和按学校标识码查询的例子见[高校目录说明](universities/README.md)。
 
 1. 对自定义及教育服务设置前置直连。独立教育集收录经过核对的域名和公开主机地址，以及 GeoSite 的整组超星规则。域名后缀按完整标签匹配。
 2. 优先处理已明确区分国内、国际的服务分支。TikTok、哔哩哔哩国际版、国内外 Steam 下载分别匹配。Steam 全球商店、登录及社区继续采用各自的平台策略。共享 CDN 的同一主机可能同时承载多类内容。
