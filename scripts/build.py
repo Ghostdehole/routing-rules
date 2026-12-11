@@ -8,7 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
-from geo import build_ip, cidrs, domains, tags
+from geo import build_ip, cidrs, domains, fields, tags
 from inputs import ASN, derive_labels, fetch
 from sources import CACHE, DIST, ROOT, sha
 from supplement import supplement
@@ -22,15 +22,31 @@ def dump(path,data):
 def load(path):
     return json.loads(path.read_text(encoding='utf8'))
 
+def country_baselines(raw):
+    records = tags(raw)
+    selected = {}
+    for name in ('cn', 'private'):
+        if name not in records:
+            raise ValueError(f'Missing required GeoIP group: {name}')
+        record = records[name]
+        # GeoIP.reverse_match would invert every CIDR in this group.
+        if any(value != 0 for key, value in fields(record) if key == 3):
+            raise ValueError(f'Inverted GeoIP group cannot be used as a baseline: {name}')
+        networks = list(cidrs(record))
+        if not networks:
+            raise ValueError(f'Empty required GeoIP group: {name}')
+        selected[name] = networks
+    extra = sorted(records.keys() - selected.keys())
+    if extra:
+        print(f'GeoIP input groups outside the CN/private policy: {", ".join(extra)}')
+    return selected
+
 def public_prefixes():
     ip=ipaddress.ip_network
-    pool={}
     raw=(CACHE/'geoip-only-cn-private.dat').read_bytes()
     if sha(raw)!=(CACHE/'geoip-only-cn-private.dat.sha256sum').read_text().split()[0]:
         raise ValueError('CN/private SHA-256 mismatch')
-    bases=tags(raw)
-    if set(bases)!={'cn','private'}: raise ValueError('Unexpected country input')
-    for n,r in bases.items(): pool[n]=list(cidrs(r))
+    pool=country_baselines(raw)
     for n,members in ASN.items():
         nets=set()
         for asn in members:
