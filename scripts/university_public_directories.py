@@ -10,9 +10,9 @@ import re
 import unicodedata
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
 
 from university_directory import valid_host, write_snapshot
+from university_http import open_publisher
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = {"official": "教育部直属高等学校", "library": "国内在线图书馆"}
@@ -136,7 +136,7 @@ def extract(data, kind, names, known, old):
 
 
 def fetch(url):
-    with urlopen(Request(url, headers={"User-Agent": "routing-rules/1 university-directory"}), timeout=20) as response:
+    with open_publisher(url) as response:
         source, final = urlsplit(url), urlsplit(response.geturl())
         allowed = {source.hostname}
         if source.hostname == "hudong.moe.gov.cn":

@@ -8,9 +8,19 @@ from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
 import university_roster as roster
+from university_http import PublisherRedirects
+from urllib.request import Request
 
 
 class RosterTests(unittest.TestCase):
+    def test_publisher_http_downgrade_is_refused_before_contact(self):
+        url = "https://www.moe.gov.cn/roster/"
+        handler = PublisherRedirects({"www.moe.gov.cn"})
+        with self.assertRaises(URLError):
+            handler.redirect_request(Request(url), None, 302, "", {}, url.replace("https:", "http:"))
+        with self.assertRaises(ValueError):
+            handler.redirect_request(Request(url), None, 302, "", {}, "https://other.example/roster/")
+
     def setUp(self):
         self.source = json.loads((roster.ROOT / "roster-source.json").read_text(encoding="utf-8"))
         self.rows = json.loads((roster.ROOT / "roster.json").read_text(encoding="utf-8"))

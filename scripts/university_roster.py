@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from university_http import open_publisher
 
 ROOT = Path(__file__).resolve().parents[1] / "universities"
 TITLES = {"regular": "全国普通高等学校名单", "adult": "全国成人高等学校名单"}
@@ -117,10 +117,7 @@ class Announcements(HTMLParser):
 
 
 def read_remote(url):
-    request = Request(url, headers={"User-Agent": "routing-rules/1 (MOE roster verification)"})
-    with urlopen(request, timeout=20) as response:
-        if not response.geturl().startswith("https://"):
-            raise ValueError("Roster source redirected off HTTPS")
+    with open_publisher(url) as response:
         data = response.read(LIMIT + 1)
     if len(data) > LIMIT:
         raise ValueError("Roster source exceeds size limit")
