@@ -1,0 +1,4 @@
+HOST,dns.alidns.com,reject
+HOST,doh.pub,reject
+HOST,dot.pub,reject
+HOST,sm2.doh.pub,reject

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:aliexpress.com","domain:amazon.com","domain:ebay.com","domain:shopify.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

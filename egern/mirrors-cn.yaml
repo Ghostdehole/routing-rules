@@ -1,0 +1,11 @@
+domain_set:
+  - "mirrors.aliyun.com"
+  - "mirrors.bfsu.edu.cn"
+  - "mirrors.cloud.tencent.com"
+  - "mirrors.huaweicloud.com"
+  - "mirrors.nju.edu.cn"
+  - "mirrors.sjtug.sjtu.edu.cn"
+  - "mirrors.tuna.tsinghua.edu.cn"
+  - "mirrors.ustc.edu.cn"
+  - "pypi.tuna.tsinghua.edu.cn"
+  - "registry.npmmirror.com"

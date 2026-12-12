@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:captive.apple.com","full:connect.rom.miui.com","full:connectivitycheck.platform.hicloud.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

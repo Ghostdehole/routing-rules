@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:quickconnect.cn","domain:quickconnect.to","domain:tailscale.com","domain:tailscale.io","domain:ts.net","domain:zerotier.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

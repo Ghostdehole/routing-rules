@@ -1,0 +1,13 @@
+HOST,cloudflare-dns.com,reject
+HOST,dns.adguard-dns.com,reject
+HOST,dns.google,reject
+HOST,dns.google.com,reject
+HOST,dns.quad9.net,reject
+HOST,dns10.quad9.net,reject
+HOST,dns11.quad9.net,reject
+HOST,family.adguard-dns.com,reject
+HOST,family.cloudflare-dns.com,reject
+HOST,mozilla.cloudflare-dns.com,reject
+HOST,one.one.one.one,reject
+HOST,security.cloudflare-dns.com,reject
+HOST,unfiltered.adguard-dns.com,reject

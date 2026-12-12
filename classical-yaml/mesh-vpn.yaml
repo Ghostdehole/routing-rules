@@ -1,0 +1,7 @@
+payload:
+  - "DOMAIN-SUFFIX,quickconnect.cn"
+  - "DOMAIN-SUFFIX,quickconnect.to"
+  - "DOMAIN-SUFFIX,tailscale.com"
+  - "DOMAIN-SUFFIX,tailscale.io"
+  - "DOMAIN-SUFFIX,ts.net"
+  - "DOMAIN-SUFFIX,zerotier.com"

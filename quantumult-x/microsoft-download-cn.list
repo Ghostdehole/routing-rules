@@ -1,0 +1,6 @@
+HOST,dl.delivery.mp.microsoft.com,direct
+HOST,download.microsoft.com,direct
+HOST,officecdn-microsoft-com.akamaized.net,direct
+HOST,officecdn.microsoft.com,direct
+HOST-SUFFIX,windowsupdate.com,direct
+HOST-SUFFIX,windowsupdate.microsoft.com,direct

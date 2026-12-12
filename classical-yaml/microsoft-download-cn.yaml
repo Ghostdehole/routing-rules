@@ -1,0 +1,7 @@
+payload:
+  - "DOMAIN,dl.delivery.mp.microsoft.com"
+  - "DOMAIN,download.microsoft.com"
+  - "DOMAIN,officecdn-microsoft-com.akamaized.net"
+  - "DOMAIN,officecdn.microsoft.com"
+  - "DOMAIN-SUFFIX,windowsupdate.com"
+  - "DOMAIN-SUFFIX,windowsupdate.microsoft.com"

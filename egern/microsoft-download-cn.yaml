@@ -1,0 +1,8 @@
+domain_set:
+  - "dl.delivery.mp.microsoft.com"
+  - "download.microsoft.com"
+  - "officecdn-microsoft-com.akamaized.net"
+  - "officecdn.microsoft.com"
+domain_suffix_set:
+  - "windowsupdate.com"
+  - "windowsupdate.microsoft.com"

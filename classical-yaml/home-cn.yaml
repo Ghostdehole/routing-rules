@@ -1,0 +1,10 @@
+payload:
+  - "DOMAIN,consumer.huawei.com.cn"
+  - "DOMAIN,home.mi.com"
+  - "DOMAIN,iot.mi.com"
+  - "DOMAIN,www.aqara.cn"
+  - "DOMAIN,www.tuya.com.cn"
+  - "DOMAIN-SUFFIX,account.xiaomi.com"
+  - "DOMAIN-SUFFIX,cn-ha.mqtt.io.mi.com"
+  - "DOMAIN-SUFFIX,ha.api.io.mi.com"
+  - "DOMAIN-SUFFIX,miot-spec.org"

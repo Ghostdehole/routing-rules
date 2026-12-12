@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:ace.qq.com","full:gameace.qq.com","full:gamesafe.qq.com","full:tp.qq.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

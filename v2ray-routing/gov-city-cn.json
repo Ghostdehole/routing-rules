@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:jtgl.beijing.gov.cn","full:map.beijing.gov.cn","full:wsbs.sz.gov.cn","full:www.suzhou.gov.cn","full:www.tjnk.gov.cn","full:www.wuhan.gov.cn","full:www.yzcity.gov.cn","full:ybj.beijing.gov.cn","full:ybj.sh.gov.cn","full:zsj.gz.gov.cn","full:zwdt.sh.gov.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

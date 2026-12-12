@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:consumer.huawei.com.cn","full:home.mi.com","full:iot.mi.com","full:www.aqara.cn","full:www.tuya.com.cn","domain:account.xiaomi.com","domain:cn-ha.mqtt.io.mi.com","domain:ha.api.io.mi.com","domain:miot-spec.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}
