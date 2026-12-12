@@ -16,6 +16,13 @@ from university_http import open_publisher
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = {"official": "教育部直属高等学校", "library": "国内在线图书馆"}
+# Only fetch the reviewed HTTPS targets. The old PKU path now redirects to
+# plaintext on a private address, so it is accepted solely as past evidence.
+SOURCES = {
+    "official": "https://hudong.moe.gov.cn/jyb_zzjg/moe_347/",
+    "library": "https://www.lib.pku.edu.cn/lffw/jzg/gyfw/74b8e6e7d6c74e2780c4eb7c8a79fb4a.htm",
+}
+LEGACY_LIBRARY = "https://www.lib.pku.edu.cn/portal/cn/changyonglianjie"
 END_SECTIONS = {"国外在线图书馆", "台港澳地区图书馆", "国外大学", "图书馆相关协会"}
 LIMIT = 2_000_000
 
@@ -136,6 +143,8 @@ def extract(data, kind, names, known, old):
 
 
 def fetch(url):
+    if url not in SOURCES.values():
+        raise ValueError("Unreviewed public directory URL")
     with open_publisher(url) as response:
         source, final = urlsplit(url), urlsplit(response.geturl())
         allowed = {source.hostname}
@@ -157,7 +166,10 @@ def refresh(seed, previous, roster, today, getter=fetch):
     known = defaultdict(set)
     for kind in SECTIONS:
         old = previous[kind]
-        if old["source"] != seed[kind]["source"] or date.fromisoformat(old["checked"]) > today:
+        legacy = kind == "library" and old["source"] == LEGACY_LIBRARY
+        if (seed[kind]["source"] != SOURCES[kind]
+                or (old["source"] != SOURCES[kind] and not legacy)
+                or date.fromisoformat(old["checked"]) > today):
             raise ValueError("Invalid previous public directory provenance")
         if not isinstance(old["entries"], dict) or not old["entries"]:
             raise ValueError("Empty previous public directory")
@@ -168,7 +180,7 @@ def refresh(seed, previous, roster, today, getter=fetch):
             known[name].add(campus(host))
     result = {}
     with ThreadPoolExecutor(max_workers=2) as pool:
-        downloads = {kind: pool.submit(getter, baseline[kind]["source"]) for kind in SECTIONS}
+        downloads = {kind: pool.submit(getter, SOURCES[kind]) for kind in SECTIONS}
         for kind, download in downloads.items():
             old = baseline[kind]
             try:
@@ -183,7 +195,7 @@ def refresh(seed, previous, roster, today, getter=fetch):
                 print(f"::warning::{kind} directory unavailable ({type(error).__name__}); retaining snapshot checked {old['checked']}")
                 result[kind] = old
                 continue
-            result[kind] = {"source": old["source"], "checked": today.isoformat(), "entries": entries}
+            result[kind] = {"source": SOURCES[kind], "checked": today.isoformat(), "entries": entries}
             for name, host in entries.items():
                 known[name].add(campus(host))
     return result

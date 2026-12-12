@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from university_http import open_publisher
 
 ROOT = Path(__file__).resolve().parents[1] / "universities"
@@ -98,6 +99,7 @@ class Announcements(HTMLParser):
         self.href = None
         self.label = []
         self.dates = []
+        self.pages = set()
 
     def handle_starttag(self, tag, attrs):
         if tag == "a":
@@ -113,6 +115,7 @@ class Announcements(HTMLParser):
             match = re.search(r"(?:^|/)t(\d{8})_\d+\.html(?:[#?].*)?$", self.href)
             if match and "全国高等学校名单" in "".join(self.label):
                 self.dates.append(match[1])
+                self.pages.add(urlsplit(self.href).path.rsplit("/", 1)[-1])
             self.href = None
 
 
@@ -131,36 +134,55 @@ def check_index(data, source):
         page = data.decode("gb18030")
     links = Announcements()
     links.feed(page)
-    if not links.dates or max(links.dates) != source["published"].replace("-", ""):
+    if (not links.dates or max(links.dates) != source["published"].replace("-", "")
+            or source["announcement"].rsplit("/", 1)[-1] not in links.pages):
         raise ValueError("Ministry roster index differs from the reviewed edition; inspect before publishing")
+
+
+def official_download(key, urls, fetch):
+    """Retry an approved ministry route on transport errors only. Never substitute bad data."""
+    base = "/jyb_xxgk/s5743/s5744/"
+    for url in urls:
+        address = urlsplit(url)
+        if (address.scheme != "https" or address.netloc not in {"www.moe.gov.cn", "hudong.moe.gov.cn"}
+                or address.query or address.fragment or not address.path.startswith(base)
+                or (key == "index" and address.path not in {base, base + "A03/"})
+                or (key != "index" and (address.path != urlsplit(urls[0]).path
+                                       or not re.fullmatch(base + r"[0-9]{6}/W[0-9]+\.xls", address.path)))):
+            raise ValueError("Unexpected ministry URL for " + key)
+    for url in urls:
+        try:
+            return url, fetch(url)
+        except HTTPError as error:
+            if error.code not in (403, 408, 429) and error.code < 500:
+                raise ValueError(f"Ministry {key} endpoint returned HTTP {error.code}; review source") from error
+        except (URLError, OSError):
+            pass
+    return None, None
 
 
 def verify_remote(source, strict=False, fetch=read_remote):
     # Independently check each official file even if the announcement site is down.
-    urls = {"index": source["index"]}
-    urls.update({kind: doc["url"] for kind, doc in source["documents"].items()})
+    urls = {"index": (source["index"], source["index_alternate"])}
+    urls.update({kind: (doc["url"], doc["alternate"]) for kind, doc in source["documents"].items()})
     missing = []
     with ThreadPoolExecutor(max_workers=len(urls)) as pool:
-        futures = {key: pool.submit(fetch, url) for key, url in urls.items()}
+        futures = {key: pool.submit(official_download, key, paths, fetch) for key, paths in urls.items()}
         for key, future in futures.items():
-            try:
-                data = future.result()
-            except HTTPError as error:
-                if error.code not in (403, 408, 429) and error.code < 500:
-                    raise ValueError(f"Ministry {key} endpoint returned HTTP {error.code}; review source") from error
-                missing.append(key)
-                continue
-            except (URLError, TimeoutError, OSError):
+            url, data = future.result()
+            if url is None:
                 missing.append(key)
                 continue
             if key == "index":
                 check_index(data, source)
+                print(f"Verified ministry announcement index at {url}")
                 continue
             doc = source["documents"][key]
             if sha256(data).hexdigest() not in {x["sha256"] for x in doc["checked_copies"]}:
                 records = parse_xls(data, key, source["as_of"])
                 if sha256(encode(records)).hexdigest() != doc["records_sha256"]:
                     raise ValueError(f"Official {key} school rows differ from reviewed roster")
+            print(f"Verified ministry {key} workbook at {url} ({doc['count']} records)")
     if missing:
         message = "Ministry source unavailable (" + ", ".join(missing) + "); using the verified roster dated " + source["as_of"]
         if strict:

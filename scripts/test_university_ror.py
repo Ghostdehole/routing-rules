@@ -1,3 +1,5 @@
+from contextlib import redirect_stdout
+import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -40,6 +42,11 @@ class UniversityRor(unittest.TestCase):
             old = {"version":"v2.16", "schools":{self.school["code"]:{"name":"甲大学","host":"other.edu.cn"}}}
             write_snapshot(root/"previous-universities.json", {"ror_directory": old})
             dst = root/".cache/out.json"
-            with patch("university_ror.fetch", side_effect=TimeoutError("temporary")):
-                refresh(root,dst)
+            report = io.StringIO()
+            with patch("university_ror.fetch", side_effect=TimeoutError("temporary")), redirect_stdout(report):
+                refresh(root, dst)
+            warnings = [line for line in report.getvalue().splitlines() if line.startswith("::warning::")]
+            self.assertEqual(warnings, [
+                "::warning::ROR unavailable; using the last verified ROR snapshot with current matching leads."
+            ])
             self.assertEqual(json.loads(dst.read_bytes())["schools"], {})

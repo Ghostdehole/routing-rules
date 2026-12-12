@@ -34,9 +34,50 @@ class RosterTests(unittest.TestCase):
 
     def test_new_issue_and_stale_index_require_review(self):
         roster.check_index(self.page, self.source)
+        with self.assertRaisesRegex(ValueError, "index differs"):
+            roster.check_index(self.page.replace(b"_1441074", b"_9999999"), self.source)
         for year in (b"2027", b"2025"):
             with self.assertRaisesRegex(ValueError, "index differs"):
                 roster.check_index(self.page.replace(b"20260618", year + b"0618"), self.source)
+
+    def test_official_https_alternate_handles_downgrade_and_temporary_denial(self):
+        documents = self.source["documents"]
+        success = {self.source["index_alternate"]: self.page}
+        for doc in documents.values():
+            doc["checked_copies"] = [{"sha256": sha256(b"known").hexdigest()}]
+            success[doc["alternate"]] = b"known"
+        calls = []
+
+        def recover(url):
+            calls.append(url)
+            if url in success:
+                return success[url]
+            if url == self.source["index"]:
+                raise URLError("plaintext redirect refused")
+            raise HTTPError(url, 403, "denied", None, None)
+
+        report = io.StringIO()
+        with redirect_stdout(report):
+            roster.verify_remote(self.source, strict=True, fetch=recover)
+        self.assertNotIn("::warning::", report.getvalue())
+        self.assertEqual(len(calls), 6)
+        self.assertTrue(all(url.startswith("https://") for url in calls))
+        self.assertTrue(all(url in report.getvalue() for url in success))
+
+    def test_refuse_unapproved_paths_and_mismatching_alternate(self):
+        first = self.source["documents"]["adult"]["url"]
+        for url in ("https://example.org/records.xls", first.replace("https:", "http:"),
+                    self.source["documents"]["regular"]["alternate"], first + "?copy=1"):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, "Unexpected ministry URL"):
+                roster.official_download("adult", (first, url), lambda endpoint: self.fail("unexpected request"))
+        def stale(url):
+            if url == self.source["index"]:
+                return self.page.replace(b"20260618", b"20270618")
+            if url == self.source["index_alternate"]:
+                self.fail("must not hide a changed index")
+            raise URLError("down")
+        with self.assertRaisesRegex(ValueError, "index differs"):
+            roster.verify_remote(self.source, fetch=stale)
 
     def test_transport_failure_reuses_snapshot_but_does_not_mask_bad_data(self):
         def unavailable(url):
@@ -67,7 +108,8 @@ class RosterTests(unittest.TestCase):
         }
         with patch.object(roster, "parse_xls", return_value=adult_records), redirect_stdout(io.StringIO()):
             roster.verify_remote(self.source, fetch=responses.__getitem__)
-        with patch.object(roster, "parse_xls", return_value=adult_records[:-1]), self.assertRaisesRegex(ValueError, "rows differ"):
+        with (patch.object(roster, "parse_xls", return_value=adult_records[:-1]),
+              redirect_stdout(io.StringIO()), self.assertRaisesRegex(ValueError, "rows differ")):
             roster.verify_remote(self.source, fetch=responses.__getitem__)
 
 

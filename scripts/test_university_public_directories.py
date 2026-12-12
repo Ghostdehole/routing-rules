@@ -3,6 +3,8 @@ import json
 import unittest
 from contextlib import redirect_stdout
 from datetime import date
+from unittest.mock import patch
+from urllib.error import URLError
 
 import university_public_directories as directory
 
@@ -28,6 +30,51 @@ class PublicDirectoryTests(unittest.TestCase):
         for kind in self.seed:
             self.assertEqual(result[kind]["entries"], self.seed[kind]["entries"])
             self.assertEqual(result[kind]["checked"], self.today.isoformat())
+
+    def test_library_migrates_from_previous_release_without_fetching_old_url(self):
+        old = {**self.seed["library"], "source": directory.LEGACY_LIBRARY, "checked": "2026-12-10"}
+        previous = {**self.seed, "library": old}
+        requests = []
+
+        def get(url):
+            requests.append(url)
+            return self.pages[url]
+
+        result = directory.refresh(self.seed, previous, self.roster, self.today, get)
+        self.assertCountEqual(requests, directory.SOURCES.values())
+        self.assertEqual(result["library"], {**self.seed["library"], "checked": self.today.isoformat()})
+        self.assertEqual(old["source"], directory.LEGACY_LIBRARY)
+        with self.assertRaisesRegex(ValueError, "provenance"):
+            directory.refresh(previous, result, self.roster, self.today, get)
+
+    def test_library_migration_keeps_old_provenance_on_outage_then_retries(self):
+        old = {**self.seed["library"], "source": directory.LEGACY_LIBRARY, "checked": "2026-12-10"}
+        previous = {**self.seed, "library": old}
+
+        def outage(url):
+            if url == directory.SOURCES["library"]:
+                raise URLError("publisher unavailable")
+            return self.pages[url]
+
+        with redirect_stdout(io.StringIO()):
+            fallback = directory.refresh(self.seed, previous, self.roster, self.today, outage)
+        self.assertEqual(fallback["library"], old)
+        retried = directory.refresh(self.seed, fallback, self.roster, self.today, self.pages.__getitem__)
+        self.assertEqual(retried["library"], {**self.seed["library"], "checked": self.today.isoformat()})
+
+    def test_library_rejects_unreviewed_sources_before_network_access(self):
+        with patch.object(directory, "open_publisher") as opened:
+            for url in (directory.LEGACY_LIBRARY, "https://192.168.1.1/", "http://www.lib.pku.edu.cn/",
+                        "https://www.lib.pku.edu.cn/unreviewed"):
+                with self.subTest(url=url), self.assertRaises(ValueError):
+                    directory.fetch(url)
+                invalid = {**self.seed, "library": {**self.seed["library"], "source": url}}
+                with self.subTest(seed=url), self.assertRaisesRegex(ValueError, "provenance"):
+                    directory.refresh(invalid, invalid, self.roster, self.today)
+                if url != directory.LEGACY_LIBRARY:
+                    with self.subTest(previous=url), self.assertRaisesRegex(ValueError, "provenance"):
+                        directory.refresh(self.seed, invalid, self.roster, self.today)
+            opened.assert_not_called()
 
     def test_waf_and_outage_preserve_previous_success(self):
         previous = {k: {**v, "checked": "2026-12-11"} for k, v in self.seed.items()}

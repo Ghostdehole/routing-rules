@@ -8,6 +8,8 @@ on:
     paths:
       - 'policies/**'
       - 'government/*.json'
+      - 'universities/*.json'
+      - 'scripts/university_*.py'
       - 'scripts/mainland*.py'
       - 'scripts/feeds*.py'
       - '.github/workflows/rules.yml'
