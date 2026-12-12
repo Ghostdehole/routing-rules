@@ -37,6 +37,32 @@ jobs:
           python3 scripts/feeds.py canonical export --tag "$tag" --sing-box "$RUNNER_TEMP/$name/sing-box"
           python3 scripts/feeds_check.py export --canonical canonical --sing-box "$RUNNER_TEMP/$name/sing-box"
           tar czf "$RUNNER_TEMP/feeds.tar.gz" -C export .
+      - name: Compare the staged client data with the exact release and pinned SagerNet archives
+        env:
+          GITHUB_API_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          inputs=.cache/mainland/inputs
+          mkdir -p "$inputs"
+          cp -r canonical "$inputs/canonical"
+          cp -r export/data "$inputs/bulk"
+          cp export/clients/index.json "$inputs/index.json"
+          python3 scripts/mainland_audit.py --staged --refresh-directory --sing-box "$RUNNER_TEMP/sing-box-1.14.7-linux-amd64/sing-box"
+      - name: Verify the mainland report and show the comparison
+        if: always() && hashFiles('.cache/mainland/report/SHA256SUMS') != ''
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/mainland-report"
+          cp .cache/mainland/report/{gov-coverage.json,gov-coverage.md,source-lock.json,source-diff.json,SHA256SUMS} "$RUNNER_TEMP/mainland-report/"
+          (cd "$RUNNER_TEMP/mainland-report" && sha256sum --check SHA256SUMS)
+          cat "$RUNNER_TEMP/mainland-report/gov-coverage.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always() && hashFiles('.cache/mainland/report/SHA256SUMS') != ''
+        with:
+          name: mainland-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mainland-report/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: verified-feeds

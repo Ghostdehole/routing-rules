@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "purpose": "Offline counterfactual tests only. Never loaded by the release builder.",
+  "purpose": "Regression fixtures only. Production exceptions are maintained in policies/mainland-services.json.",
   "cases": [
     {
       "id": "ciic-careers",
       "host": "www.ciiczhaopin.com",
       "evidence": ["svc-moe-employment", "svc-tlu-employment"],
       "proposed_scope": "exact",
-      "note": "两份公开就业目录指向同一主机。仅模拟精确主机直连，不对上级域名、子域或 IP 作推断。"
+      "note": "两份公开就业目录指向同一主机。检查精确匹配边界，记录当前规则的实际动作，不推断上级域名、子域或 IP。"
     }
   ]
 }

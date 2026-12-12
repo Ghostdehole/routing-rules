@@ -26,11 +26,13 @@
 - `host` 只保留精确主机。部分原始链接使用 HTTP，摘取主机名不保证支持 HTTPS，也不建议通过明文连接提交信息。没有可靠入口依据时，使用 `host: null` 和 `scope: unknown`。
 - 样本不包含个人办事记录、内部地址及推测的专属 IP。未核实的 IPv4 和 IPv6 不能从门户域名或单次 DNS 结果推断。名单变动和规则变化应分别报告，样本不直接写入直连策略。
 
-## 每日观察
+## 发布前验证
 
-[打开 GitHub Actions](https://github.com/Ghostdehole/routing-rules/actions/workflows/mainland-audit.yml)，进入一次成功运行即可查看摘要。登录 GitHub 后可下载相应的 `mainland-observation` 附件，默认保留 30 天。定时任务计划在北京时间 16:13 运行，另支持手动触发。主分支更新相关脚本或数据时会额外自检。只有主分支连续成功的定时运行计入 7 天观察期，按北京时间统计截至昨天的完整自然日。重跑不能凑天数。达到 7 天只提示复核，不自动合并或部署。
+[主规则构建](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)对默认策略执行离线回放。政务、公共服务与行业已知样本必须在开启和关闭广告过滤时都直连。另检查有依据的高校官网和易混淆的平台边界。随后运行的[订阅构建](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)逐一核对同版主规则、订阅与官方来源。进入该次构建即可查看摘要，登录 GitHub 后可下载 `mainland-report` 附件，保留 30 天。所有检查随规则发布执行。
 
-[services.json](services.json) 将常用的办事、教育、就业、医疗等公开服务与窗口分开登记。首批共 45 个公开样本，覆盖 22 类。引用按原始发布者和业务语境审查。同一公告的转发、多条链接或不同镜像不能证明数据相互独立。[hypotheses.json](hypotheses.json) 仅用于模拟有引证的精确主机补充，默认只对尚未命中的主机试算，检查上级域、子域、相似主机和伪后缀。禁止从该文件生成正式出站。
+可单独订阅 [gov-direct.srs](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/gov-direct.srs)。只导出官方导航明确列出且两种广告模式下都命中通用国内直连规则的服务窗口。主规则已覆盖这些地址，无需在路由器重复添加。
+
+[services.json](services.json) 将常用的办事、教育、就业、医疗等公开服务与窗口分开登记。首批共 45 个公开样本，覆盖 22 类。引用按原始发布者和业务语境审查。同一公告的转发、多条链接或不同镜像不能证明数据相互独立。[hypotheses.json](hypotheses.json) 仅用于回归测试，检查上级域、子域、相似主机和伪后缀。已复核的 `www.ciiczhaopin.com` 精确例外及两份出处单独写入[正式规则](../policies/mainland-services.json)。
 
 | 附件 | 内容 |
 |---|---|
@@ -50,7 +52,7 @@
 2. 比较同名标签和同名属性，`@!cn` 与 `@cn` 分开。域名比较保留匹配类型与前导点，正则和关键词只按表达式比较。IPv4、IPv6 分开按地址集合比较，计数用十进制字符串保存以免丢失精度。`unmapped` 指没有准确的对应组，`unsupported` 表示比较器未能解释该数据，后者会使任务失败。
 3. [Misaka chnroutes2](https://github.com/misakaio/chnroutes2) 的 IPv4 观测与 [felixonmars](https://github.com/felixonmars/dnsmasq-china-list) 的三张域名表均按已发布版本取数。上游重合见[规划的来源分析](../docs/mainland-upgrade-plan.md)。不能把交集直接认定为真实出口或 IP 归属。不同源之间不采用多数投票。
 4. 每日只对照两个公开导航页面，不访问台账中每个服务。发现变化列出差异，目录不可用时保留已审样本并标记不可用。不会把一次网络错误当成入口撤销。其他公开引证保留人工核验日期。当前只比较域名阶段的默认策略，设备上的自选节点、解析器、浏览器、仅有 IP 的连接与业务全程需要另验。
-5. 核心来源下载失败、版本混用、完整性错误或关键回归失败会中断本次有效观察。另核实最近 48 小时内主规则和订阅两条流水线各有成功运行，允许跨日和手动恢复，避免长期只看旧版。这个条件只衡量构建健康度，不代表每个上游每天都有新数据。该任务只有只读权限，失败不影响正式发布和路由器。观察期继续由现有正式发布流程独立更新，路由器不读取观察报告。不得仅因一次观察成功就扩张直连范围。
+5. 主规则回归失败会保留上一正式版。主规则发布成功后才构建订阅，订阅阶段若遇到核心来源下载失败、版本混用、完整性错误或关键回归失败，稳定订阅仍指向上一份成功结果。这时两者可能暂时不同版，离线复核须选择匹配的快照。路由器只消费正式成品，不读取比对报告或抓取上游。报告的 `source-diff.json` 提供未映射分组的固定提交链接和 SHA-256，供复核，不自动合并或拦截。
 
 ## 本地复核
 
@@ -58,6 +60,7 @@
 
 ```sh
 python -m unittest discover -s scripts -p 'audit_test_mainland_*.py'
+python scripts/mainland_audit.py --check-candidate dist
 python scripts/mainland_audit.py --sing-box /path/to/sing-box --refresh-directory
 python scripts/mainland_audit.py --sing-box /path/to/sing-box --offline
 ```

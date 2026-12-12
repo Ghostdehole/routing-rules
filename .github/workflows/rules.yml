@@ -3,6 +3,15 @@ on:
   schedule:
     - cron: '27 1 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'policies/**'
+      - 'government/*.json'
+      - 'scripts/mainland*.py'
+      - 'scripts/feeds*.py'
+      - '.github/workflows/rules.yml'
+      - '.github/workflows/feeds.yml'
 permissions:
   contents: read
 concurrency:
@@ -22,7 +31,10 @@ jobs:
             --target "$RUNNER_TEMP/university-python" -r universities/requirements.txt
           echo "PYTHONPATH=$RUNNER_TEMP/university-python" >> "$GITHUB_ENV"
       - name: Verify source authentication, country routing and release recovery
-        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          python3 -m unittest discover -s scripts -p 'audit_test_mainland_*.py'
       - name: Verify the university roster and refresh published homepage evidence
         run: |
           set -euo pipefail
@@ -66,6 +78,8 @@ jobs:
           compare=()
           if [[ -f previous-manifest.json ]]; then compare=(--previous previous-manifest.json); fi
           python3 scripts/build.py --sing-box "$RUNNER_TEMP/sing-box-1.14.7-linux-amd64/sing-box" "${compare[@]}"
+      - name: Reject regressions in mainland services, university homepages and platform choices
+        run: python3 scripts/mainland_audit.py --check-candidate dist
       - name: Transfer verified data and checksums
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:

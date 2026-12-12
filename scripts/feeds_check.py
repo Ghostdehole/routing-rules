@@ -6,9 +6,35 @@ import subprocess
 from pathlib import Path
 from feeds import FORMATS, SHARED_TYPES, curated_rows, read, verified_release
 from feeds_publish import verify
+from feeds_gov import snapshot
+from mainland_policy import Replay
 from feeds_egern import FIELDS, egern_regex
 from feeds_mihomo import mihomo_regex
 from feeds_quantumult import qx_context, qx_terms
+
+
+def check_gov(bulk, clients, group, index, canonical=None):
+    ledger = read(bulk / "gov-direct-provenance.json")
+    if canonical:
+        choose = Replay(canonical).choose
+    else:
+        # Offline inspection without canonical binaries can still check the
+        # reviewed directory, exact host boundaries and recorded decisions.
+        recorded = {row["host"]: row for row in ledger["records"] + ledger["excluded"]}
+
+        def choose(host, ads):
+            return recorded[host]["with_ads" if ads else "without_ads"]
+
+    rules, expected = snapshot(index["canonical_tag"], choose)
+    if (ledger != expected or group["outbound"] != "direct" or group["program"] != "routing"
+            or "rank" in group or "position" in group
+            or index["counts"]["gov_direct_hosts"] != len(expected["records"])
+            or read(bulk / "provenance.json")["inputs"]["gov-direct.json"] !=
+                {"provenance_file": "gov-direct-provenance.json"}
+            or read(bulk / "gov-direct.json") != rules
+            or read(clients / group["files"]["sing-box"]) != rules):
+        raise ValueError("Public service feed differs from reviewed direct windows")
+    return rules["rules"][0]["domain"]
 
 
 def check(out, compiler, canonical=None):
@@ -30,6 +56,7 @@ def check(out, compiler, canonical=None):
                     raise ValueError(f"Client catalog lost {field}: {row['id']}")
     if read(bulk / "provenance.json")["canonical_tag"] != index["canonical_tag"]:
         raise ValueError("Incorrect provenance")
+    gov_hosts = check_gov(bulk, clients, groups["gov-direct"], index, canonical)
     coverage = read(clients / index["coverage"])
     if coverage["canonical_tag"] != index["canonical_tag"]:
         raise ValueError("Format coverage refers to another release")
@@ -141,6 +168,7 @@ def check(out, compiler, canonical=None):
                 raise ValueError("AdGuard DNS filter mismatch")
         if g["program"] == "advertising" and g["outbound"] != "reject":
             raise ValueError("Advertising program mixed with routing")
+    normalized_gov = []
     for data, count, unique_key in (("domains.jsonl.gz", "domain_records", "unique_domain_matchers"),
                                     ("ips.jsonl.gz", "ip_records", "unique_ip_prefixes")):
         unique, actual = set(), 0
@@ -149,10 +177,17 @@ def check(out, compiler, canonical=None):
                 row = json.loads(line)
                 if not row["source"] or not row["group"]:
                     raise ValueError("Missing provenance or category")
+                if row["group"] == "gov-direct" or row["source"] == "gov-direct.json":
+                    if (data != "domains.jsonl.gz" or row["source"] != "gov-direct.json"
+                            or row["group"] != "gov-direct" or row["kind"] != "domain"):
+                        raise ValueError("Unexpected public service matcher")
+                    normalized_gov.append(row["value"])
                 unique.add((row["kind"], row["value"]))
                 actual += 1
         if actual != index["counts"][count] or len(unique) != index["counts"][unique_key]:
             raise ValueError("Normalized data count mismatch: " + data)
+    if normalized_gov != gov_hosts:
+        raise ValueError("Normalized public service records differ from the feed")
     university_cases = ()
     if "universities" in read(bulk / "canonical-manifest.json"):
         university_cases = (("education-direct","shanghai.nyu.edu",True),
@@ -162,6 +197,9 @@ def check(out, compiler, canonical=None):
         ("PfSteamDownloadCn", "alibaba.cdn.steampipe.steamcontent.com", True),
         ("PfSteamDownloadCn", "x.alibaba.cdn.steampipe.steamcontent.com", False),
         ("PfSteamDownloadWorld", "cache.steamcontent.com", True),
+        ("gov-direct", gov_hosts[0], True), ("gov-direct", gov_hosts[-1], True),
+        ("gov-direct", "child." + gov_hosts[0], False), ("gov-direct", "gjzwfw.gov.cn", False),
+        ("gov-direct", gov_hosts[0] + ".example.invalid", False), ("gov-direct", "www.nca.gov.cn", False),
         ("PfYoutube", "www.youtube.com", True), ("PfYoutube", "youtube.com.example.invalid", False),
         ("education-direct", "211.82.96.101", True), ("education-direct", "211.82.96.102", False),
         ("education-direct", "api.chaoxing.com", True), ("ads", "inc.bistu.edu.cn", False),

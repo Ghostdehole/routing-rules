@@ -268,6 +268,15 @@ def export(src, out, sing_box, expected_tag=None):
     if not all((bulk / name).is_file() for name in required_extra):
         raise ValueError("Missing operator records or provenance")
     curated["cn-bgp-agreement"] = curated_rows(read(bulk / "cn-bgp-agreement.json"))
+    # The optional public service feed belongs to this export only. It never
+    # modifies the canonical policy, its ordering or the router asset set.
+    from feeds_gov import snapshot
+    from mainland_policy import Replay
+    government, ledger = snapshot(tag, Replay(src).choose)
+    write(bulk / "gov-direct.json", compact(government) + "\n")
+    write(bulk / "gov-direct-provenance.json", compact(ledger) + "\n")
+    curated["gov-direct"] = curated_rows(government)
+    counts["gov_direct_hosts"] = len(curated["gov-direct"])
 
     def domain_rows():
         for name, body in sorted(site.items()):
@@ -329,6 +338,7 @@ def export(src, out, sing_box, expected_tag=None):
                 "geoip.dat": {"source_files_by_group": provider_inputs, "other_country_groups": ["country.csv.gz", "geoip-only-cn-private.dat"],
                               "country_routing": manifest.get("country_routing")},
                 "cn-bgp-agreement.json": {"provenance_file": "cn-bgp-provenance.json"},
+                "gov-direct.json": {"provenance_file": "gov-direct-provenance.json"},
                 "policy.json": {"description": "Canonical active platform rules; literal matchers"},
                 "catalog.json": {"description": "Canonical optional platform rules; literal matchers"},
                 "ads.json": {"source_files": ["geosite.dat", "ads-light.txt"], "local_paths": ["policies/ads.json"]},

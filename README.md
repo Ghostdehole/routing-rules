@@ -2,9 +2,11 @@
 
 为 PassWall2、sing-box 和其他兼容客户端提供可订阅的全球域名、IP 地址库及直连补集。每个版本附带可选平台目录、数据来源和 SHA-256 校验值。[查看最新版本](https://github.com/Ghostdehole/routing-rules/releases/latest)
 
-## 中国大陆分流观察
+## 中国大陆分流验证
 
-查看[每日比对报告](https://github.com/Ghostdehole/routing-rules/actions/workflows/mainland-audit.yml)或[政务与公共服务样本](government/README.md)。观察任务检查一对同版本的正式规则与订阅，逐份校验 SagerNet 官方 SRS，分别比较域名、IPv4 和 IPv6。报告区分来源一致、规则命中和仍待核实的业务，观察期内不会修改正式规则。详见[升级规划](docs/mainland-upgrade-plan.md)。
+主规则发布前检查[政务及公共服务样本](government/README.md)、高校官网和平台选择。客户端订阅切换前校验同版数据、逐份比对 SagerNet 官方 SRS，分别统计域名、IPv4 和 IPv6。打开[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)查看摘要或下载 `mainland-report`。详见[升级规划](docs/mainland-upgrade-plan.md)。
+
+[政务直连订阅 gov-direct](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/gov-direct.srs) 只列国家政务服务平台公开导航中的精确主机，供单独订阅。已有主规则的路由器无需重复加载。
 
 ## 订阅文件
 

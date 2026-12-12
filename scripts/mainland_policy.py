@@ -8,7 +8,7 @@ import re
 import subprocess
 from urllib.parse import urlsplit
 
-from feeds import curated_rows, domain_tag, read
+from feeds import KINDS, curated_rows, domain_tag, read
 from geo import tags
 
 
@@ -95,7 +95,8 @@ class Replay:
             return DomainSet(pair for pair, attrs in entries.items()
                              if not attr or any(json.loads(a)["key"].lower() == attr for a in attrs))
 
-        ads = DomainSet(curated_rows(read(canonical / "ads.json")))
+        ads = DomainSet((kind, value) for kind, value in curated_rows(read(canonical / "ads.json"))
+                        if kind in KINDS)
         self.rows = []
         self.country = group("cn")
         for row in read(canonical / "policy.json"):
@@ -168,7 +169,7 @@ def expected_action(rule):
     return {"PfYoutube": "hy2", "PfAdsSafe": "reject"}.get(rule, "default")
 
 
-def replay(engine, subjects, official_srs, binary, extra):
+def business_checks(engine):
     checks = []
     for name, expected in CASES.items():
         host = hostname(name)
@@ -176,6 +177,11 @@ def replay(engine, subjects, official_srs, binary, extra):
         checks.append({"host": host, "expected": expected, "rule": rule,
                        "expected_action": expected_action(expected), "action": action,
                        "ok": action == expected_action(expected) and (expected == "direct" or rule == expected)})
+    return checks
+
+
+def replay(engine, subjects, official_srs, binary, extra):
+    checks = business_checks(engine)
     hosts = sorted({s["host"] for s in subjects if s["host"]} | {r["host"] for r in checks})
     with ThreadPoolExecutor(4) as pool:
         official = dict(zip(hosts, pool.map(lambda h: srs_match(binary, official_srs, h), hosts)))
@@ -191,7 +197,7 @@ def replay(engine, subjects, official_srs, binary, extra):
             no_ad_rule, no_ad_action = engine.choose(h, ads=False)
             row.update(rule=rule, action=action, without_ads={"rule": no_ad_rule, "action": no_ad_action},
                        canonical_cn=engine.country.matches(h, suffixes(h)), official_cn=official[h],
-                       felixonmars=extra[h], status="covered" if action == "direct" else "review")
+                       felixonmars=extra[h], status="covered" if action == no_ad_action == "direct" else "review")
         else:
             row.update(status="unknown", rule=None, action=None)
         rows.append(row)
@@ -202,7 +208,7 @@ def summarize(rows):
     def count(part):
         items = list(part)
         return {"records": len(items), "distinct_hosts": len({r["host"] for r in items if r["host"]}),
-                "direct": sum(r["action"] == "direct" for r in items),
+                "direct": sum(r["status"] == "covered" for r in items),
                 "review": sum(r["status"] == "review" for r in items),
                 "unknown": sum(r["status"] == "unknown" for r in items),
                 "scope": dict(Counter(r["scope"] for r in items))}
@@ -234,5 +240,5 @@ def test_proposals(rows, proposals):
             raise ValueError("Hypothesis escaped DNS boundaries")
         outcomes.append({"host": host, "source_id": case["id"], "baseline": row["action"],
                          "hypothetical": "direct" if row["rule"] == "Default" else row["action"],
-                         "negative_tests": len(negatives), "published": False})
+                         "negative_tests": len(negatives), "rule": row["rule"]})
     return outcomes

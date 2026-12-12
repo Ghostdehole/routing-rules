@@ -9,6 +9,16 @@
     {"id": "china-meteorological-administration", "category": "weather", "url": "https://www.cma.gov.cn/"},
     {"id": "chsi", "category": "education", "url": "https://www.chsi.com.cn/"},
     {"id": "national-college-career-service", "category": "education", "url": "https://www.ncss.cn/"},
+    {
+      "id": "ciic-careers",
+      "category": "employment",
+      "url": "https://www.ciiczhaopin.com/",
+      "reviewed_on": "2026-12-12",
+      "sources": [
+        "https://www.moe.gov.cn/srcsite/A15/s3265/202605/W020260522390267060481.pdf",
+        "https://jyb.tlu.edu.cn/2026/0719/c2644a131312/page.htm"
+      ]
+    },
     {"id": "china-mobile", "category": "telecommunications", "url": "https://www.10086.cn/"},
     {"id": "china-unicom", "category": "telecommunications", "url": "https://www.10010.com/"},
     {"id": "unionpay-mainland", "category": "payment", "url": "https://cn.unionpay.com/"},

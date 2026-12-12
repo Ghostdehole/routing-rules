@@ -9,7 +9,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from feeds import read
-from mainland_audit import DATA, group_stats
+from mainland_audit import DATA, group_stats, references, validate_candidate
 from mainland_policy import DomainSet, Replay, hostname, samples, suffixes, test_proposals as simulate
 from mainland_sources import (SecureRedirect, checksums, load_release, validate_index, verify_archive)
 from sources import sha
@@ -78,8 +78,8 @@ class AuditGuardrails(TestCase):
         proposals = read(DATA / "hypotheses.json")
         observed = [{**s, "rule": "Default", "action": "default"} for s in subjects]
         case = simulate(observed, proposals)[0]
-        self.assertEqual((case["hypothetical"], case["negative_tests"], case["published"]),
-                         ("direct", 4, False))
+        self.assertEqual((case["hypothetical"], case["negative_tests"], case["rule"]),
+                         ("direct", 4, "Default"))
         for row in observed:
             row.update(rule="PfSomething", action="default")
         self.assertEqual(simulate(observed, proposals)[0]["hypothetical"], "default")
@@ -104,6 +104,39 @@ class AuditGuardrails(TestCase):
         self.assertEqual(engine.choose("abc.gov.cn"), ("PfAdsSafe", "reject"))
         self.assertEqual(engine.choose("abc.gov.cn", False), ("Domestic", "direct"))
         self.assertEqual(engine.choose("notgov.cn"), ("Default", "default"))
+
+    def test_release_rejects_either_ad_mode_or_homepage_regression(self):
+        uni = {"schools": 1, "homepages": {"distinct_hosts": 1, "review": 0, "direct": 1, "schools_checked": 1}}
+        with (patch("mainland_audit.Replay") as replay,
+              patch("mainland_audit.business_checks", return_value=[{"ok": True}]),
+              patch("mainland_audit.overview", return_value=uni)):
+            for affected in (True, False):
+                def choose(host, ads):
+                    if host == "www.ciiczhaopin.com" and ads == affected:
+                        return "Default", "default"
+                    return "PfDomesticRegion", "direct"
+                replay.return_value.choose.side_effect = choose
+                with self.assertRaisesRegex(ValueError, "ciiczhaopin"):
+                    validate_candidate(Path("."))
+            replay.return_value.choose.side_effect = None
+            replay.return_value.choose.return_value = ("PfDomesticRegion", "direct")
+            uni["homepages"]["review"] = 1
+            with self.assertRaisesRegex(ValueError, "university"):
+                validate_candidate(Path("."))
+
+    def test_references_reject_unpinned_links_or_missing_names(self):
+        repo, name, rev = "SagerNet/sing-geosite", "geosite-cn@ads.srs", "a"*40
+        row = {"commit": rev, "git_blob_sha1": "b"*40, "size": 42}
+        items = {repo: {name: row}}
+        locks = {repo: {"commit": rev, "selected_sha256": {name: "f"*64}}}
+        ref = references(items, locks, [name])[name]
+        self.assertEqual(ref["url"], f"https://raw.githubusercontent.com/{repo}/{rev}/{name}")
+        self.assertEqual(ref["sha256"], "f"*64)
+        with self.assertRaises(ValueError):
+            references(items, locks, ["missing.srs"])
+        row["url"] = "https://example.invalid/latest.srs"
+        with self.assertRaises(ValueError):
+            references(items, locks, [name])
 
     def test_unmapped_not_equal_to_unsupported(self):
         rows = {"one": {"status": "unmapped"}, "two": {"status": "unsupported"},

@@ -1,4 +1,4 @@
-"""Scheduled, read-only audit. Intentionally separate from rules and feed publication."""
+"""Validate candidate policies or compare a pinned release and its matching client feeds."""
 import argparse
 from collections import Counter
 from pathlib import Path
@@ -11,7 +11,7 @@ from mainland_compare import compare, compare_groups
 from mainland_directory import observe
 from mainland_education import overview
 from mainland_evidence import corroborate
-from mainland_policy import Replay, samples, replay, summarize, test_proposals
+from mainland_policy import Replay, business_checks, samples, replay, summarize, test_proposals
 from mainland_sources import decompile_all, inventory, load_release, official
 from mainland_unmapped import breakdown, replay_literals
 from sources import ROOT
@@ -40,15 +40,56 @@ def group_stats(groups):
             "unsupported": sorted(k for k, s in groups.items() if s["status"] == "unsupported")}
 
 
+def validate_candidate(canonical):
+    """Block a bad candidate without downloading data or querying any sample hosts."""
+    engine = Replay(canonical)
+    windows, services, _, industry = (read(DATA / filename) for filename in FILES)
+    hosts = {s["host"] for s in samples(windows, services, industry) if s["host"]}
+    failures = []
+    for host in sorted(hosts):
+        for ads in (True, False):
+            rule, action = engine.choose(host, ads=ads)
+            if action != "direct":
+                failures.append(f"{host} (ads={ads}, {rule}/{action})")
+    checks = business_checks(engine)
+    failures.extend(f"{r['host']} ({r['rule']}/{r['action']})" for r in checks if not r["ok"])
+    uni = overview(canonical, engine)
+    home = uni["homepages"]
+    if not home["distinct_hosts"] or home["review"]:
+        failures.append(f"university homepages: {home['direct']}/{home['distinct_hosts']}")
+    if failures or not hosts or not checks:
+        raise ValueError("Mainland candidate regression: " + ", ".join(failures[:20]))
+    print(f"Verified {len(hosts)} public hosts with ads on and off, {len(checks)} routing cases, "
+          f"{home['direct']} homepage hosts across {home['schools_checked']}/{uni['schools']} schools")
+
+
+def references(items, locks, names):
+    """Use only archive-verified hashes and links to the exact commit in the inventory."""
+    result = {}
+    for repo, group in items.items():
+        for name in sorted(group.keys() & set(names)):
+            row = group[name]
+            rev = locks[repo]["commit"]
+            url = f"https://raw.githubusercontent.com/{repo}/{rev}/{name}"
+            if row["commit"] != rev or row.get("url", url) != url or name in result:
+                raise ValueError("Ambiguous or mismatched SRS link")
+            result[name] = {"source": repo, "commit": rev, "path": name, "url": url,
+                            "git_blob_sha1": row["git_blob_sha1"], "size": row["size"],
+                            "sha256": locks[repo]["selected_sha256"][name]}
+    if set(result) != set(names):
+        raise ValueError("Incomplete official SRS references")
+    return result
+
+
 def summary(lock, report, coverage):
     groups, cn = report["counts"], report["cn"]
     sections = coverage["summary"]
     window = sections["department"]["scope"]
     checks = coverage["checks"]
     evidence = report["corroboration"]
-    lines = ["# 中国大陆分流每日观察", "",
+    lines = ["# 中国大陆分流验证报告", "",
              f"正式版 `{lock['canonical_tag']}` · 订阅 `{lock['feed_tag']}`", "",
-             "**仅离线观察。** 不更新规则，不切换节点，不探测办事系统。默认出口仍可能被后续 IP 规则改变。", "",
+             "通过域名回放核对默认策略，直连计数要求广告过滤开启和关闭时均直连。后续 IP 匹配和设备自选节点仍可能改变出口。", "",
              "## 政务、公共服务与行业样本", "",
              "| 样本 | 记录 | 域名直连 | 待复核 | 主机未知 |", "|---|---:|---:|---:|---:|"]
     for label, key in (("地方窗口", "region"), ("部门窗口及候选", "department"),
@@ -71,8 +112,8 @@ def summary(lock, report, coverage):
         if row["status"] != "covered":
             lines.append(f"- 待复核　`{row['host']}`　首个匹配 `{row['rule']}`，引用 {len(row['citations'])} 条")
     for case in coverage["hypotheses"]:
-        lines.append(f"- 仅模拟 `{case['host']}`　{case['baseline']} → {case['hypothetical']}，"
-                     f"{case['negative_tests']} 项边界反例通过，未发布")
+        lines.append(f"- 精确主机回归　`{case['host']}`　首个匹配 `{case['rule']}`，动作 `{case['baseline']}`，"
+                     f"{case['negative_tests']} 项精确匹配边界反例通过")
     lines += ["", f"业务回归用例通过 {sum(c['ok'] for c in checks)}/{len(checks)}。"
               f"felixonmars 三表去重后命中 {evidence['matched_hosts']}/{evidence['hosts']} 个主机。"]
     for check in checks:
@@ -99,10 +140,13 @@ def summary(lock, report, coverage):
         lines += ["", "| 未映射属性组 | 表达式 | 父组已覆盖 | 广告组已覆盖 | 两者均覆盖 | 未能证明 |",
                   "|---|---:|---:|---:|---:|---:|"]
         for name, item in list(gaps.items())[:30]:
-            lines.append(f"| `{name}` | {item['total']} | {item['parent_proven']} | {item['ads_proven']} "
+            ref = report["official_references"][name]
+            lines.append(f"| [`{name}`]({ref['url']}) | {item['total']} | {item['parent_proven']} | {item['ads_proven']} "
                          f"| {item['both_proven']} | {item['inconclusive']} |")
         witnesses = report["unmapped_replay"]
-        lines += ["", "每组内去重，各组之间可能重复。父组与广告组按字面与域名后缀分别比对。"
+        files = {r["sha256"] for r in report["official_references"].values()}
+        lines += ["", f"未映射组按 SHA-256 去重后共有 {len(files)} 份官方文件。组名链接指向核对过的提交。"
+                  "每组内去重，各组之间可能重复。父组与广告组按字面与域名后缀分别比对。"
                   "父组覆盖不代表广告拦截，未能证明的项也不能直接判为漏分。", "",
                   f"跨组去重得到 {witnesses['distinct_witnesses']} 个域名代表样本。"
                   f"打开广告规则后，{witnesses['ads_on'].get('reject', 0)} 个样本命中拒绝出站；"
@@ -121,7 +165,7 @@ def summary(lock, report, coverage):
     return "\n".join(lines)
 
 
-def run(base, binary, offline=False, refresh=False):
+def run(base, binary, offline=False, refresh=False, staged=False):
     if offline and refresh:
         raise ValueError("Offline mode prohibits directory refresh")
     binary = Path(binary).resolve(strict=True)
@@ -129,7 +173,8 @@ def run(base, binary, offline=False, refresh=False):
     if not re.fullmatch(r"sing-box version 1\.14\.7", version.strip()):
         raise ValueError("Expected pinned sing-box 1.14.7")
     inputs, output = base / "inputs", base / "report"
-    index, manifest = load_release(inputs, offline)
+    # A staged build has not switched the stable branch. Never mix it with 'latest'.
+    index, manifest = load_release(inputs, offline or staged)
     _, items = inventory(inputs, index)
     names = {n for group in items.values() for n in group}
     locks, binaries = official(inputs, index, offline, names)
@@ -160,9 +205,11 @@ def run(base, binary, offline=False, refresh=False):
             "government": {f: digest(DATA / f) for f in FILES},
             "corroboration": evidence["sources"]}
     gaps = breakdown(canonical, docs, groups)
-    report = {"schema": 1, "mode": "observation", "canonical_tag": index["canonical_tag"],
+    counts = group_stats(groups)
+    report = {"schema": 1, "mode": "staged" if staged else "observation", "canonical_tag": index["canonical_tag"],
               "feed_tag": index["feed_tag"], "cn": cn, "groups": groups,
-              "counts": group_stats(groups), "corroboration": evidence,
+              "counts": counts, "corroboration": evidence,
+              "official_references": references(items, locks, counts["unmapped"]),
               "unmapped_coverage": gaps, "unmapped_replay": replay_literals(docs, gaps, engine)}
     coverage = {"schema": 1, "canonical_tag": index["canonical_tag"], "feed_tag": index["feed_tag"],
                 "scope": "Domain-only default policy replay. No observed egress, login or service IP claims.",
@@ -174,14 +221,23 @@ def run(base, binary, offline=False, refresh=False):
     names = ["source-lock.json", "source-diff.json", "gov-coverage.json", "gov-coverage.md"]
     write(output / "SHA256SUMS", "".join(f"{digest(output/name)}  {name}\n" for name in names))
     print("Verified:", index["canonical_tag"], report["counts"], coverage["summary"]["all"])
-    if report["counts"]["unsupported"] or not all(c["ok"] for c in checks):
+    if (report["counts"]["unsupported"] or not all(c["ok"] for c in checks)
+            or (staged and (coverage["summary"]["all"]["review"] or universities["homepages"]["review"]))):
         raise ValueError("Unsupported group or changed business invariant. Inspect the diagnostic report.")
 
 
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument("--sing-box", required=True)
+    mode = args.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--sing-box")
+    mode.add_argument("--check-candidate", type=Path)
+    args.add_argument("--staged", action="store_true")
     args.add_argument("--offline", action="store_true")
     args.add_argument("--refresh-directory", action="store_true")
     options = args.parse_args()
-    run(ROOT / ".cache/mainland", options.sing_box, options.offline, options.refresh_directory)
+    if options.check_candidate:
+        if options.offline or options.staged or options.refresh_directory:
+            args.error("--check-candidate is a standalone offline check")
+        validate_candidate(options.check_candidate)
+    else:
+        run(ROOT / ".cache/mainland", options.sing_box, options.offline, options.refresh_directory, options.staged)
