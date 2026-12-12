@@ -1,10 +1,10 @@
 from contextlib import redirect_stdout
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from io import BytesIO, StringIO
 from unittest import TestCase
 from unittest.mock import patch
 
-from mainland_streak import history, main, streak
+from mainland_streak import history, main, recent_success, streak
 
 
 TODAY = date(2027, 1, 3)
@@ -18,6 +18,13 @@ def run(days, **overrides):
 
 
 class ObservationDays(TestCase):
+    def test_recovery_and_freshness_across_midnight(self):
+        now = datetime(2027, 1, 3, 0, 0, tzinfo=timezone.utc)
+        self.assertTrue(recent_success([run(1, event="workflow_dispatch")], now))
+        self.assertTrue(recent_success([run(1, event="workflow_run")], now))
+        self.assertFalse(recent_success([run(3), run(1, conclusion="failure")], now))
+        self.assertFalse(recent_success([run(1, head_branch="another"), run(-1)], now))
+
     def test_calendar_boundaries_pending_and_cap(self):
         self.assertEqual(streak([], TODAY), 0)
         self.assertEqual(streak([run(0), run(2)], TODAY), 0)

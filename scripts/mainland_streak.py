@@ -4,6 +4,7 @@ from http.client import HTTPException
 import json
 import os
 import re
+import sys
 from urllib.request import urlopen
 
 from sources import source_request
@@ -43,13 +44,25 @@ def streak(runs, today):
     return WINDOW
 
 
-def history(repo):
+def history(repo, workflow="mainland-audit.yml"):
     if not re.fullmatch(r"[a-zA-Z0-9_-]+/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*", repo):
         raise ValueError("Invalid repository")
-    url = (f"https://api.github.com/repos/{repo}/actions/workflows/mainland-audit.yml/runs"
-           "?branch=main&event=schedule&per_page=100")
+    if workflow not in {"mainland-audit.yml", "rules.yml", "feeds.yml"}:
+        raise ValueError("Unknown job")
+    scheduled = "&event=schedule" if workflow == "mainland-audit.yml" else ""
+    url = (f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs"
+           f"?branch=main{scheduled}&per_page=100")
     with urlopen(source_request(url), timeout=15) as response:
         return json.load(response)["workflow_runs"]
+
+
+def recent_success(runs, now):
+    # Publication can cross midnight or recover via a manual build. Never
+    # count an unsuccessful build or a newly retried ancient release as fresh.
+    return any(r.get("head_branch") == "main" and r.get("status") == "completed"
+               and r.get("conclusion") == "success"
+               and timedelta(0) <= now - datetime.fromisoformat(r["created_at"]) <= timedelta(hours=48)
+               for r in runs)
 
 
 def main():
@@ -68,4 +81,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--require-daily-build"]:
+        # Check independent workflow health in addition to tag/digest alignment.
+        for workflow in ("rules.yml", "feeds.yml"):
+            runs = history(os.environ["GITHUB_REPOSITORY"], workflow)
+            if not recent_success(runs, datetime.now(BEIJING)):
+                raise SystemExit(f"No successful {workflow} build in 48 hours. Observation cannot count.")
+            print(f"Verified recent build of {workflow}")
+    else:
+        main()

@@ -1,0 +1,504 @@
+{
+  "as_of": "2026-12-12",
+  "sources": {
+    "ind-icbc-1": "https://www.icbc.com.cn/page/1072554042402217984.html",
+    "ind-icbc-2": "https://fec.mofcom.gov.cn/article/wzcs/jnxgwz/gnjrjgwz/202512/2460.html",
+    "ind-ccb-1": "https://www.ccb.com/cn/html1/office/grb/22/khtscllc.pdf",
+    "ind-ccb-2": "https://haikou.pbc.gov.cn/haikou/132978/5920287/2025120310074017360.pdf",
+    "ind-boc-1": "https://www.boc.cn/",
+    "ind-abc-1": "https://www.abchina.com/",
+    "ind-cmb-1": "https://www.cmbchina.com/",
+    "ind-cmb-2": "https://jtw.sh.gov.cn/cmsres/34/34d55146910947f18325e639dc5f6983/c871c46d1b1bf87ddac4d8c6be94accf.pdf",
+    "ind-unionpay-1": "https://www.unionpay.com/",
+    "ind-alipay-1": "https://www.alipay.com/",
+    "ind-wechat-pay-1": "https://aqsx.jlcity.gov.cn/policy.html",
+    "ind-sf-1": "https://www.sf-express.com/",
+    "ind-sf-2": "https://english.shanghai.gov.cn/en-Individuals-DailyLife-Homeliving/20260813/cbbbbc32668144818eb7b4a6cf39716c.html",
+    "ind-ems-2": "https://sd.spb.gov.cn/sdsyzglj/c100057/c100058/202506/51b5426d5d914b89b65c510137b33b25.shtml",
+    "ind-jdl-1": "https://www.jdl.com/",
+    "ind-jdl-2": "https://english.shanghai.gov.cn/en-Individuals-DailyLife-HomeServices/20260813/cbbbbc32668144818eb7b4a6cf39716c.html",
+    "ind-shmetro-1": "https://www.shanghai.gov.cn/nw12344/20200813/0001-12344_58406.html",
+    "ind-shmetro-2": "https://jtw.sh.gov.cn/cmsres/d8/d841be54df0943dcb5d95cd0a53dc17c/31b96c54adc9ebcbff107f22ce6fa4e9.pdf",
+    "ind-bjsubway-1": "https://www.bjsubway.com/",
+    "ind-bjsubway-2": "https://kfqgw.beijing.gov.cn/zwgkkfq/ztzl/fkyqbjjkqzxdkfq/fkjckfq/202104/t20210408_2347668.html",
+    "ind-mobile-1": "https://www.10086.cn/support/service/channel/online/sd/",
+    "ind-mobile-2": "https://fgw.fujian.gov.cn/ztzl/fjys/yszc/sjzc/202407/t20240730_6492051.htm",
+    "ind-unicom-1": "https://www.10010.com/",
+    "ind-unicom-2": "https://www.miit.gov.cn/zwgk/zcwj/wjfb/tg/art/2020/art_99032f02345e496d91e91a8d00c32534.html",
+    "ind-telecom-1": "https://www.chinatelecom.com.cn/about/03/index.html",
+    "ind-telecom-2": "https://www.luoshan.gov.cn/2024/08-27/329991.html",
+    "ind-broadnet-1": "https://www.gcable.com.cn/attachment/0/0/712/77009.pdf",
+    "ind-broadnet-2": "https://www.jiangyong.gov.cn/jiangyong/tzgg/202302/b66ea72151514724ac20401f102feb3a.shtml",
+    "ind-taobao-1": "https://english.nanjing.gov.cn/LINKS/ServiceGuideforForeigners/202405/P020241213555830235764.pdf",
+    "ind-taobao-2": "https://www.beijing.gov.cn/fuwu/lqfw/ztzl/yshj/202609/P020260929601772694307.pdf",
+    "ind-jd-1": "https://www.miit.gov.cn/datainfo/gbptsj/index.html",
+    "ind-amap-1": "https://www.amap.com/",
+    "ind-amap-2": "https://www.cqspb.gov.cn/bm/qjjxxw/zwgk_63194/fdzdgknr_63196/jgjj_473299/jgzn_59976/202509/t20250928_15048759.html",
+    "ind-baidu-map-1": "https://map.baidu.com/",
+    "ind-baidu-map-2": "https://data.beijing.gov.cn/kfxy/index.htm",
+    "ind-bilibili-1": "https://www.bilibili.com/",
+    "ind-tencent-video-1": "https://v.qq.com/",
+    "ind-tencent-video-2": "https://www.ncac.gov.cn/xxfb/tzgg/202508/t20250808_925964.html",
+    "ind-douyin-1": "https://www.douyin.com/",
+    "ind-douyin-2": "https://www.cac.gov.cn/rootimages/uploadimg/1771157771779573/1771157771779573.pdf",
+    "ind-wechat-1": "https://www.qiannan.gov.cn/zwfw/bmfw/jyfwv2/zpxx/202206/P020220612425453874176.pdf",
+    "ind-wechat-2": "https://fx.xwapp.moe.gov.cn/agreement/privacyAgreement.html",
+    "ind-weibo-1": "https://www.nsfc.gov.cn/csc/20345/20348/pdf/2019/201903-253.pdf",
+    "ind-weibo-2": "https://www.chinatax.gov.cn/chinatax/n810356/n810951/index.html",
+    "ind-wps-1": "https://www.wps.cn/article/ban-gong-ruan-jian-wps-office-2026-KuaptUKv.html",
+    "ind-wps-2": "https://www.beijing.gov.cn/zhengce/gfxwj/202002/W020200219390122952274.pdf",
+    "ind-feishu-1": "https://ylbzj.cq.gov.cn/zwgk_535/gstz/202108/P020210804410662250393.pdf",
+    "ind-feishu-2": "https://gdii.gd.gov.cn/attachment/0/496/496857/2891458.pdf",
+    "ind-dingtalk-1": "https://www.dingtalk.com/",
+    "ind-dingtalk-2": "https://www.nhc.gov.cn/cms-search/downFiles/1736373f0ff94c5dacceddd8cf4920c3.pdf",
+    "ind-deepseek-1": "https://www.deepseek.com/",
+    "ind-deepseek-2": "https://www.lyg.gov.cn/zglygzfmhwz/rdhy/content/2cb9b8e9-16ae-44f0-848c-0a71b6fe88f6.shtml",
+    "ind-doubao-1": "https://www.doubao.com/",
+    "ind-doubao-2": "https://jyj.gz.gov.cn/attachment/7/7949/7949471/10608660.pdf",
+    "ind-yuanbao-1": "https://yuanbao.tencent.com/",
+    "ind-yuanbao-2": "https://inc.hunau.edu.cn/wlaq/202611/t20261127_535041.html",
+    "ind-tuna-1": "https://mirrors.tuna.tsinghua.edu.cn/",
+    "ind-tuna-2": "https://it.ruc.edu.cn/xzzq/ef97584eaa7e4627a78377e37f769902.htm",
+    "ind-ustc-1": "https://mirrors.ustc.edu.cn/",
+    "ind-ustc-2": "https://mirrors.cernet.edu.cn/site/USTC",
+    "ind-aliyun-1": "https://mirrors.aliyun.com/",
+    "ind-aliyun-2": "https://ioda.lntu.edu.cn/info/1147/1329.htm",
+    "ind-tencent-mirror-1": "https://mirrors.cloud.tencent.com/",
+    "ind-tencent-mirror-2": "https://mirror.nju.edu.cn/loongson/mirrors.html",
+    "ind-rednote-1": "https://www.beijing.gov.cn/gate/big5/www.beijing.gov.cn/ywdt/zwzt/ipv6/zyxz/202408/P020240822386296420947.pdf",
+    "ind-rednote-2": "https://www.fmprc.gov.cn/wjbzwfwpt/kzx/tzgg/202207/t20220729_10729771.html",
+    "ind-meituan-2": "https://www.sheyang.gov.cn/art/2020/8/7/art_30973_3718826.html",
+    "ind-szmetro-1": "https://www.szmc.net/",
+    "ind-szmetro-2": "https://www.szlh.gov.cn/English/Luohu-International-Block/Luohu-Services-Center/Resident/content/post_9623907.html"
+  },
+  "services": [
+    {
+      "id": "ind-icbc",
+      "name": "中国工商银行",
+      "sector": "银行",
+      "host": "www.icbc.com.cn",
+      "sources": [
+        "ind-icbc-1",
+        "ind-icbc-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-ccb",
+      "name": "中国建设银行",
+      "sector": "银行",
+      "host": "www.ccb.com",
+      "sources": [
+        "ind-ccb-1",
+        "ind-ccb-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-boc",
+      "name": "中国银行",
+      "sector": "银行",
+      "host": "www.boc.cn",
+      "sources": [
+        "ind-boc-1",
+        "ind-icbc-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-abc",
+      "name": "中国农业银行",
+      "sector": "银行",
+      "host": "www.abchina.com",
+      "sources": [
+        "ind-abc-1",
+        "ind-icbc-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-cmb",
+      "name": "招商银行",
+      "sector": "银行",
+      "host": "www.cmbchina.com",
+      "sources": [
+        "ind-cmb-1",
+        "ind-cmb-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-unionpay",
+      "name": "中国银联",
+      "sector": "支付",
+      "host": "www.unionpay.com",
+      "sources": [
+        "ind-unionpay-1",
+        "ind-cmb-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-alipay",
+      "name": "支付宝",
+      "sector": "支付",
+      "host": "www.alipay.com",
+      "sources": [
+        "ind-alipay-1",
+        "ind-cmb-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-wechat-pay",
+      "name": "微信支付",
+      "sector": "支付",
+      "host": "pay.weixin.qq.com",
+      "sources": [
+        "ind-wechat-pay-1"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-sf",
+      "name": "顺丰速运",
+      "sector": "物流",
+      "host": "www.sf-express.com",
+      "sources": [
+        "ind-sf-1",
+        "ind-sf-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-ems",
+      "name": "中国邮政速递物流",
+      "sector": "物流",
+      "host": "www.ems.com.cn",
+      "sources": [
+        "ind-sf-2",
+        "ind-ems-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-jdl",
+      "name": "京东物流",
+      "sector": "物流",
+      "host": "www.jdl.com",
+      "sources": [
+        "ind-jdl-1",
+        "ind-jdl-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-shmetro",
+      "name": "上海地铁",
+      "sector": "公共交通",
+      "host": "www.shmetro.com",
+      "sources": [
+        "ind-shmetro-1",
+        "ind-shmetro-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-bjsubway",
+      "name": "北京地铁",
+      "sector": "公共交通",
+      "host": "www.bjsubway.com",
+      "sources": [
+        "ind-bjsubway-1",
+        "ind-bjsubway-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-mobile",
+      "name": "中国移动网上营业厅",
+      "sector": "通信",
+      "host": "www.10086.cn",
+      "sources": [
+        "ind-mobile-1",
+        "ind-mobile-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-unicom",
+      "name": "中国联通网上营业厅",
+      "sector": "通信",
+      "host": "www.10010.com",
+      "sources": [
+        "ind-unicom-1",
+        "ind-unicom-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-telecom",
+      "name": "中国电信网上营业厅",
+      "sector": "通信",
+      "host": "www.189.cn",
+      "sources": [
+        "ind-telecom-1",
+        "ind-telecom-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-broadnet",
+      "name": "中国广电网上营业厅",
+      "sector": "通信",
+      "host": "www.10099.com.cn",
+      "sources": [
+        "ind-broadnet-1",
+        "ind-broadnet-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-taobao",
+      "name": "淘宝",
+      "sector": "电商",
+      "host": "www.taobao.com",
+      "sources": [
+        "ind-taobao-1",
+        "ind-taobao-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-jd",
+      "name": "京东",
+      "sector": "电商",
+      "host": "www.jd.com",
+      "sources": [
+        "ind-jd-1",
+        "ind-taobao-1"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-amap",
+      "name": "高德地图",
+      "sector": "地图",
+      "host": "www.amap.com",
+      "sources": [
+        "ind-amap-1",
+        "ind-amap-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-baidu-map",
+      "name": "百度地图",
+      "sector": "地图",
+      "host": "map.baidu.com",
+      "sources": [
+        "ind-baidu-map-1",
+        "ind-baidu-map-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-bilibili",
+      "name": "哔哩哔哩",
+      "sector": "视频",
+      "host": "www.bilibili.com",
+      "sources": [
+        "ind-bilibili-1",
+        "ind-shmetro-1"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-tencent-video",
+      "name": "腾讯视频",
+      "sector": "视频",
+      "host": "v.qq.com",
+      "sources": [
+        "ind-tencent-video-1",
+        "ind-tencent-video-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-douyin",
+      "name": "抖音",
+      "sector": "视频",
+      "host": "www.douyin.com",
+      "sources": [
+        "ind-douyin-1",
+        "ind-douyin-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-wechat",
+      "name": "微信",
+      "sector": "社交",
+      "host": "weixin.qq.com",
+      "sources": [
+        "ind-wechat-1",
+        "ind-wechat-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-weibo",
+      "name": "微博",
+      "sector": "社交",
+      "host": "weibo.com",
+      "sources": [
+        "ind-weibo-1",
+        "ind-weibo-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-wps",
+      "name": "WPS 办公",
+      "sector": "办公",
+      "host": "www.wps.cn",
+      "sources": [
+        "ind-wps-1",
+        "ind-wps-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-feishu",
+      "name": "飞书",
+      "sector": "办公",
+      "host": "www.feishu.cn",
+      "sources": [
+        "ind-feishu-1",
+        "ind-feishu-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-dingtalk",
+      "name": "钉钉",
+      "sector": "办公",
+      "host": "www.dingtalk.com",
+      "sources": [
+        "ind-dingtalk-1",
+        "ind-dingtalk-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-deepseek",
+      "name": "深度求索",
+      "sector": "人工智能",
+      "host": "www.deepseek.com",
+      "sources": [
+        "ind-deepseek-1",
+        "ind-deepseek-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-doubao",
+      "name": "豆包",
+      "sector": "人工智能",
+      "host": "www.doubao.com",
+      "sources": [
+        "ind-doubao-1",
+        "ind-doubao-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-yuanbao",
+      "name": "腾讯元宝",
+      "sector": "人工智能",
+      "host": "yuanbao.tencent.com",
+      "sources": [
+        "ind-yuanbao-1",
+        "ind-yuanbao-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-tuna",
+      "name": "清华大学开源软件镜像站",
+      "sector": "软件镜像",
+      "host": "mirrors.tuna.tsinghua.edu.cn",
+      "sources": [
+        "ind-tuna-1",
+        "ind-tuna-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-ustc",
+      "name": "中国科学技术大学开源软件镜像站",
+      "sector": "软件镜像",
+      "host": "mirrors.ustc.edu.cn",
+      "sources": [
+        "ind-ustc-1",
+        "ind-ustc-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-aliyun",
+      "name": "阿里云开源镜像站",
+      "sector": "软件镜像",
+      "host": "mirrors.aliyun.com",
+      "sources": [
+        "ind-aliyun-1",
+        "ind-aliyun-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-tencent-mirror",
+      "name": "腾讯云软件源",
+      "sector": "软件镜像",
+      "host": "mirrors.cloud.tencent.com",
+      "sources": [
+        "ind-tencent-mirror-1",
+        "ind-tencent-mirror-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ind-rednote",
+      "name": "小红书",
+      "sector": "社交",
+      "host": "www.xiaohongshu.com",
+      "sources": [
+        "ind-rednote-1",
+        "ind-rednote-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-meituan",
+      "name": "美团",
+      "sector": "本地生活",
+      "host": "www.meituan.com",
+      "sources": [
+        "ind-rednote-1",
+        "ind-meituan-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "ind-szmetro",
+      "name": "深圳地铁",
+      "sector": "公共交通",
+      "host": "www.szmc.net",
+      "sources": [
+        "ind-szmetro-1",
+        "ind-szmetro-2"
+      ],
+      "scope": "portal"
+    }
+  ]
+}

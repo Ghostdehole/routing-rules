@@ -9,13 +9,15 @@ import tempfile
 from feeds import compact, digest, read, write
 from mainland_compare import compare, compare_groups
 from mainland_directory import observe
+from mainland_education import overview
 from mainland_evidence import corroborate
-from mainland_policy import samples, replay, summarize, test_proposals
+from mainland_policy import Replay, samples, replay, summarize, test_proposals
 from mainland_sources import decompile_all, inventory, load_release, official
+from mainland_unmapped import breakdown, replay_literals
 from sources import ROOT
 
 DATA = ROOT / "government"
-FILES = ("windows.json", "services.json", "hypotheses.json")
+FILES = ("windows.json", "services.json", "hypotheses.json", "industry.json")
 LINEAGE = {
     "domain": {
         "v2fly/dlc": ["SagerNet/sing-geosite", "Loyalsoldier/v2ray-rules-dat (shared portion)"],
@@ -47,14 +49,14 @@ def summary(lock, report, coverage):
     lines = ["# 中国大陆分流每日观察", "",
              f"正式版 `{lock['canonical_tag']}` · 订阅 `{lock['feed_tag']}`", "",
              "**仅离线观察。** 不更新规则，不切换节点，不探测办事系统。默认出口仍可能被后续 IP 规则改变。", "",
-             "## 政务与公共服务", "",
+             "## 政务、公共服务与行业样本", "",
              "| 样本 | 记录 | 域名直连 | 待复核 | 主机未知 |", "|---|---:|---:|---:|---:|"]
     for label, key in (("地方窗口", "region"), ("部门窗口及候选", "department"),
-                       ("公共服务", "services"), ("合计", "all")):
+                       ("公共服务", "services"), ("国内行业", "industry"), ("合计", "all")):
         item = sections[key]
         lines.append(f"| {label} | {item['records']} | {item['direct']} | {item['review']} | {item['unknown']} |")
     lines.extend(["", f"部门台账含 {window.get('service', 0)} 个服务入口及 {window.get('portal', 0)} 个门户候选。"
-                  f"另按 {len(sections['sectors'])} 个行业统计公共服务。"
+                  f"公共服务及行业样本合计涉及 {len(sections['sectors'])} 类。"
                   f"独立去重后共有 {sections['all']['distinct_hosts']} 个主机。", "",
                   f"地方及部门导航复核状态为 `{coverage['navigation']['status']}`。"
                   "目录不可用时保留原始样本，不推断撤站。机关名单和业务办理覆盖分开统计。", "",
@@ -77,12 +79,36 @@ def summary(lock, report, coverage):
         if not check["ok"]:
             lines.append(f"- 需调查　`{check['host']}`　预期 {check['expected']}/{check['expected_action']}，"
                          f"实际 {check['rule']}/{check['action']}")
+    uni = coverage["universities"]
+    home, counts = uni["homepages"], uni["services"]["official"]
+    lines += ["", "## 高校官网", "",
+              f"名册共 {uni['schools']} 所。公开资料明确列出 {counts['documented']} 所的官网，"
+              f"另有 {counts['corroborated']} 所经目录交叉佐证，{counts['candidate_only']} 所只有候选，"
+              f"{counts['unverified']} 所尚未核实。", "",
+              f"可复核官网的学校共 {home['schools_checked']} 所，其中 {home['schools_all_direct']} 所的受测官网全部命中直连。"
+              f"共 {home['distinct_hosts']} 个去重主机（含 {home['suffix_apexes']} 个声明后缀的根域），"
+              f"直连 {home['direct']} 个。未测试登录或校内业务。"]
     lines += ["", "## SagerNet 双向比对", "",
               f"校验并解码 {groups['total']} 份 SRS，{groups['compared']} 份有对应项，可作结构比较。"
               "格式不同、正则和共享上游都会影响解释，不能将差异数量视为错分数量。", ""]
     for label, key in (("缺少对应标签或属性", "unmapped"), ("暂不支持", "unsupported")):
         missing = groups[key]
         lines.append((f"- {label} {len(missing)} 份 " + "、".join(f"`{x}`" for x in missing[:30])).rstrip())
+    gaps = report["unmapped_coverage"]
+    if gaps:
+        lines += ["", "| 未映射属性组 | 表达式 | 父组已覆盖 | 广告组已覆盖 | 两者均覆盖 | 未能证明 |",
+                  "|---|---:|---:|---:|---:|---:|"]
+        for name, item in list(gaps.items())[:30]:
+            lines.append(f"| `{name}` | {item['total']} | {item['parent_proven']} | {item['ads_proven']} "
+                         f"| {item['both_proven']} | {item['inconclusive']} |")
+        witnesses = report["unmapped_replay"]
+        lines += ["", "每组内去重，各组之间可能重复。父组与广告组按字面与域名后缀分别比对。"
+                  "父组覆盖不代表广告拦截，未能证明的项也不能直接判为漏分。", "",
+                  f"跨组去重得到 {witnesses['distinct_witnesses']} 个域名代表样本。"
+                  f"打开广告规则后，{witnesses['ads_on'].get('reject', 0)} 个样本命中拒绝出站；"
+                  f"切换广告开关后，{witnesses['first_match_changed']} 个样本的首条匹配或动作发生变化。"
+                  f"{witnesses['opaque_expressions']} 条非字面表达式不生成样本。"
+                  "每个后缀仅取一个例子，未验证应用内实际拦截。"]
     lines += ["", "| CN 比较维度 | 交集 | 仅本仓库 | 仅 SagerNet |", "|---|---:|---:|---:|"]
     for label, key in (("域名表达式", "domains"), ("IPv4 地址", "ipv4"), ("IPv6 地址", "ipv6")):
         fmt = [f"{int(cn[key][k]):,}" for k in ("common", "canonical_only", "official_only")]
@@ -115,14 +141,16 @@ def run(base, binary, offline=False, refresh=False):
     groups["geoip-cn.srs"] = {"status": "compared", "ipv4": cn["ipv4"], "ipv6": cn["ipv6"]}
     if set(groups) != names or len(groups) != sum(r["verified_files"] for r in locks.values()):
         raise ValueError("Incomplete official group comparison")
-    windows, services, hypotheses = (read(DATA / filename) for filename in FILES)
-    subjects = list(samples(windows, services))
+    windows, services, hypotheses, industry = (read(DATA / filename) for filename in FILES)
+    subjects = list(samples(windows, services, industry))
     hosts = sorted({s["host"] for s in subjects if s["host"]})
     evidence, hits = corroborate(inputs, docs, hosts, offline)
+    engine = Replay(canonical)
+    universities = overview(canonical, engine)
     with tempfile.TemporaryDirectory() as scratch:
         path = Path(scratch) / "cn.srs"
         path.write_bytes(binaries["geosite-cn.srs"])
-        records, checks = replay(canonical, subjects, path, binary, hits)
+        records, checks = replay(engine, subjects, path, binary, hits)
     navigation = observe(windows) if refresh else {"status": "not_requested"}
     lock = {"schema": 1, "canonical_tag": index["canonical_tag"], "feed_tag": index["feed_tag"],
             "compiler": version, "compiler_sha256": digest(binary),
@@ -131,12 +159,14 @@ def run(base, binary, offline=False, refresh=False):
             "inputs": manifest["sources"], "official": locks, "lineage": LINEAGE,
             "government": {f: digest(DATA / f) for f in FILES},
             "corroboration": evidence["sources"]}
+    gaps = breakdown(canonical, docs, groups)
     report = {"schema": 1, "mode": "observation", "canonical_tag": index["canonical_tag"],
               "feed_tag": index["feed_tag"], "cn": cn, "groups": groups,
-              "counts": group_stats(groups), "corroboration": evidence}
+              "counts": group_stats(groups), "corroboration": evidence,
+              "unmapped_coverage": gaps, "unmapped_replay": replay_literals(docs, gaps, engine)}
     coverage = {"schema": 1, "canonical_tag": index["canonical_tag"], "feed_tag": index["feed_tag"],
                 "scope": "Domain-only default policy replay. No observed egress, login or service IP claims.",
-                "summary": summarize(records), "navigation": navigation,
+                "summary": summarize(records), "navigation": navigation, "universities": universities,
                 "records": records, "checks": checks, "hypotheses": test_proposals(records, hypotheses)}
     for name, obj in (("source-lock.json", lock), ("source-diff.json", report), ("gov-coverage.json", coverage)):
         write(output / name, compact(obj) + "\n")

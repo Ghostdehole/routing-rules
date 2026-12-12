@@ -3,7 +3,6 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from functools import lru_cache
-from pathlib import Path
 import json
 import re
 import subprocess
@@ -24,13 +23,17 @@ def hostname(value):
     return ascii_name
 
 
-def samples(windows, services):
+def samples(windows, services, industry=None):
     ids = set()
-    for data, name in ((windows, "windows"), (services, "services")):
+    datasets = [(windows, "windows"), (services, "services")]
+    if industry is not None:
+        datasets.append((industry, "industry"))
+    for data, name in datasets:
         date.fromisoformat(data["as_of"])
-        if not data[name]:
+        items = data["services" if name == "industry" else name]
+        if not items:
             raise ValueError("Empty evidence directory")
-        for row in data[name]:
+        for row in items:
             if (not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", row["id"]) or row["id"] in ids
                     or not row["name"] or row["scope"] not in ("service", "portal", "unknown")
                     or not row["sources"] or len(row["sources"]) != len(set(row["sources"]))):
@@ -38,7 +41,7 @@ def samples(windows, services):
             ids.add(row["id"])
             if name == "windows" and row["kind"] not in ("department", "region"):
                 raise ValueError("Unknown window category")
-            if name == "services" and not row["sector"]:
+            if name != "windows" and not row["sector"]:
                 raise ValueError("Missing service sector")
             urls = [data["sources"][key] for key in row["sources"]]
             for url in urls:
@@ -165,8 +168,7 @@ def expected_action(rule):
     return {"PfYoutube": "hy2", "PfAdsSafe": "reject"}.get(rule, "default")
 
 
-def replay(canonical: Path, subjects, official_srs, binary, extra):
-    engine = Replay(canonical)
+def replay(engine, subjects, official_srs, binary, extra):
     checks = []
     for name, expected in CASES.items():
         host = hostname(name)
@@ -205,8 +207,8 @@ def summarize(rows):
                 "unknown": sum(r["status"] == "unknown" for r in items),
                 "scope": dict(Counter(r["scope"] for r in items))}
     result = {"all": count(rows)}
-    for group in ("department", "region", "services"):
-        result[group] = count(r for r in rows if r.get("kind", "services") == group)
+    for group in ("department", "region", "services", "industry"):
+        result[group] = count(r for r in rows if r.get("kind", r["directory"]) == group)
     result["sectors"] = {s: count(r for r in rows if r.get("sector") == s)
                          for s in sorted({r["sector"] for r in rows if "sector" in r})}
     return result

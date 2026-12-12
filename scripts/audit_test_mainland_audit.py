@@ -70,8 +70,9 @@ class AuditGuardrails(TestCase):
 
     def test_service_ids_urls_and_exact_hypothesis(self):
         windows, services = [read(DATA / file) for file in ("windows.json", "services.json")]
-        subjects = list(samples(windows, services))
-        self.assertGreaterEqual(len({s["host"] for s in subjects if s["host"]}), 125)
+        subjects = list(samples(windows, services, read(DATA / "industry.json")))
+        self.assertGreaterEqual(len({s["host"] for s in subjects if s["host"]}), 164)
+        self.assertGreaterEqual(sum(s["directory"] == "industry" for s in subjects), 39)
         self.assertEqual(sum(s.get("kind") == "region" for s in subjects), 32)
         self.assertTrue(any(s["host"] == "cet.neea.edu.cn" for s in subjects))
         proposals = read(DATA / "hypotheses.json")
