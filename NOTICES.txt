@@ -49,5 +49,12 @@ and SHA-256. These leads are informational and do not grant a routing override.
 https://huggingface.co/datasets/XUEHANGAI/GlobalUniversityHomePages
 The Research Organization Registry (ROR) publishes its organization data under
 CC0. The coverage report identifies the dataset and the ROR record for each
-corroborated homepage. https://ror.org/ and https://ror.org/about/policies/
+homepage corroborated by ROR. https://ror.org/ and https://ror.org/about/policies/
+Reviewed school and public academic website facts cite institutional and
+education authority links, the GX211 school directory https://www.gx211.cn/
+and the Henan college directory https://www.gaokao.haedu.cn/ where used.
+Wikidata school identifiers (P10472) and websites (P856), CC0, Wikidata
+contributors. https://www.wikidata.org/wiki/Wikidata:Licensing
+CARSI membership dates from https://www.carsi.edu.cn/IdPlist.html are
+included for comparison only. They do not select routes or imply connectivity.
 https://www.gstatic.com/ipranges/cloud.json

@@ -1,6 +1,7 @@
 """Refresh passive homepage leads. Directory claims alone never change routing."""
 import argparse
 import hashlib
+from http.client import HTTPException
 import ipaddress
 import json
 import os
@@ -8,8 +9,11 @@ from pathlib import Path
 import re
 import tempfile
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+
+from university_http import retryable
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = "XUEHANGAI/GlobalUniversityHomePages"
@@ -50,8 +54,8 @@ def fetch(url, limit):
             if len(data) > limit:
                 raise ValueError("Unexpected directory size")
             return data
-        except OSError:
-            if attempt == 2:
+        except (OSError, HTTPException) as error:
+            if attempt == 2 or not retryable(error):
                 raise
             time.sleep(2 ** attempt)
 
@@ -80,6 +84,36 @@ def refresh():
             "credit": "Copyright (c) 2026 XUEHANG AI", "schools": schools}
 
 
+def refresh_or_retain(root):
+    """Only replay the pinned leads if they reproduce the verified release's evidence."""
+    from university_public_directories import key
+    try:
+        return refresh()
+    except (OSError, HTTPException) as error:
+        previous = root / "previous-universities.json"
+        if not previous.is_file() or (isinstance(error, HTTPError) and not retryable(error) and error.code != 429):
+            raise
+        report = json.loads(previous.read_bytes())
+        base = root / "universities"
+        pinned = json.loads((base / "homepage-leads.json").read_bytes())
+        if {k: v for k, v in pinned.items() if k != "schools"} != report["homepage_directory"]:
+            raise ValueError("Homepage lead snapshot differs from the verified release") from error
+        roster = json.loads((base / "roster.json").read_bytes())
+        old = {s["code"]: s for s in report["schools"]}
+        if len(roster) != len(old) or len(old) != len(report["schools"]):
+            raise ValueError("Different roster in previous homepage report") from error
+        for row in roster:
+            code, name = row["code"], key(row["name"])
+            lead = pinned["schools"].get(code, {})
+            expected = lead["hosts"] if key(lead.get("name", "")) == name else []
+            if (code not in old or key(old[code]["name"]) != name
+                    or sorted(expected) != sorted(old[code].get("homepage_leads", []))):
+                raise ValueError(f"Cannot reproduce verified homepage leads for {code}") from error
+        print(f"::notice::Homepage directory unavailable ({type(error).__name__}). "
+              "Reusing the same revision and candidates as the verified previous release.")
+        return pinned
+
+
 def write_snapshot(path, snapshot):
     path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", encoding="utf8", newline="\n", dir=path.parent, delete=False) as tmp:
@@ -96,6 +130,6 @@ if __name__ == "__main__":
     parser.add_argument("--refresh", action="store_true", required=True)
     parser.add_argument("--output", type=Path, default=ROOT / ".cache/university-directory.json")
     args = parser.parse_args()
-    data = refresh()
+    data = refresh_or_retain(ROOT)
     write_snapshot(args.output, data)
     print(f"Homepage directory: {len(data['schools'])} schools with leads; {data['sha256']}")

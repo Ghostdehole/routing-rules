@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>高校分流核验簿 · routing-rules</title>
+<style>
+:root{color-scheme:light;--navy:#142f3b;--ink:#163441;--muted:#536b76;--border:#dce5e8;--bg:#f3f6f6;--paper:white;--teal:#00675c;--mint:#e3f5ef;--blue:#2257a2;--amber:#975117;--warm:#fff0d8}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;margin:0;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button,a,select{cursor:pointer}button,select,input{border-radius:9px;background:white;border:1px solid #cfdcde;padding:9px 12px;min-height:40px}button:hover,a:hover{color:var(--teal);background:#edf8f4}button:disabled{opacity:.46;cursor:default}a{color:#145a88;overflow-wrap:anywhere}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #12a080;outline-offset:2px}
+.wrap{width:min(1376px,94%);margin:auto}header{background:var(--navy);color:white;padding:30px 0 52px}.head,.foot,.row,.tools,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font:600 12px/1.4 ui-monospace,Consolas,monospace;display:flex;align-items:center;gap:10px;letter-spacing:1.8px;color:#9cead7}.brand svg{width:28px;height:28px}
+h1{font-size:clamp(25px,3.5vw,34px);letter-spacing:1.3px;margin:14px 0 4px}h2{font-size:19px;margin:0}p{margin:6px 0}header p{color:#d1e0e4}header a{color:white}#version{font:13px Consolas,monospace;letter-spacing:.1px;color:#b1cbd3}.head .stamp{text-align:right}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-28px}.card,.paper{background:var(--paper);border-radius:15px;border:1px solid var(--border);box-shadow:0 3px 8px #0b2d3405}
+.card{padding:18px 22px;min-width:0}.card strong{font-size:31px;line-height:1.5;letter-spacing:-.4px}.card small{color:var(--muted);font-size:13px}.card span{display:block;font-weight:600}.card:nth-child(2) strong{color:var(--teal)}
+#bars{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 30px}.metric{text-align:left;border:1px solid transparent;border-radius:10px;min-width:0;padding:7px 10px;color:var(--ink)}.metric[aria-pressed="true"]{background:var(--mint);border-color:var(--teal)}.metric span{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px}.metric small{font-size:13px;color:var(--muted)}.metric b{color:var(--teal);font-weight:600}.track{position:relative;height:7px;background:#e6efee;border-radius:7px;margin-top:9px}.track i{height:100%;display:block;background:#198e7a;min-width:0;border-radius:7px}
+main{padding-bottom:24px}.paper{margin-top:17px;padding:20px 22px}.section{margin-bottom:16px}.sub,.note,.hint{color:var(--muted);font-size:13px}.tools{gap:10px;justify-content:flex-start;margin:16px 0}.tools input{flex:1 0 250px;min-width:0}.tools select{max-width:100%;padding-right:6px}.quiet{color:var(--teal);border-color:transparent;background:var(--mint);font-weight:600}.active{background:var(--teal);color:white;border-color:var(--teal)}.active:hover{background:#005b50;color:white}.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px}.pill{display:inline-block;border-radius:6px;line-height:1.5;padding:3px 7px;font-size:12px;font-weight:600;white-space:nowrap}.documented{background:var(--mint);color:var(--teal)}.corroborated{color:var(--blue);background:#e8f1fe}.candidate_only{color:var(--amber);background:var(--warm)}.unverified{color:#667b84;background:#f1f4f5}.grid{overflow-x:auto;border:1px solid var(--border);border-radius:12px;margin:12px 0;max-height:64vh}table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;text-align:center;white-space:nowrap}th{position:sticky;top:0;z-index:2;background:#f0f5f6;color:#415b66;font-weight:600}td,th{padding:11px 9px;border-bottom:1px solid var(--border)}tr:last-child td{border:0}tr{background:white}tbody tr:hover{background:#f0f9f6}td:first-child,th:first-child{text-align:left;position:sticky;left:0;z-index:1;min-width:216px;box-shadow:1px 0 var(--border)}td:first-child{background:inherit}th:first-child{z-index:3}.school{display:block;max-width:292px;background:none;border:0;min-height:auto;text-align:left;padding:1px 2px;line-height:1.45;color:#134c67;font-size:14px;font-weight:600;white-space:normal}.code{font:12px/1.6 Consolas,monospace;color:#587581;display:block}.numpage{min-width:76px;text-align:center}.foot{font-size:13px;color:var(--muted);margin:16px 0 0;align-items:flex-start}.foot a{margin-left:12px}.count{font:600 13px Consolas,monospace;color:var(--ink)}
+dialog{padding:0;border:0;border-radius:18px;width:min(640px,96%);color:var(--ink);max-height:91dvh;box-shadow:0 25px 80px #071c2750}dialog::backdrop{background:#0a22368a}dialog .row{position:sticky;top:0;padding:19px 24px;background:white;border-bottom:1px solid var(--border);flex-wrap:nowrap}
+#detail{padding:6px 24px 22px}#detail section{padding:14px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}#detail h3{font-size:15px;margin:0 0 6px;display:flex;align-items:center;justify-content:space-between}#detail p{font-size:13px}#detail .value{font:14px/1.6 Consolas,monospace;color:#005649}#detail a{margin-right:9px}#detail section:last-child{border:none}.empty{padding:30px 0;text-align:center;color:var(--muted)}#close{flex:none}
+@media(max-width:930px){.cards,#bars{grid-template-columns:repeat(2,1fr)}.head .stamp{text-align:left}.head{align-items:flex-start;flex-direction:column}.card{padding:14px 15px}header{padding-top:22px}.grid{max-height:73vh}}
+@media(max-width:620px){.wrap{width:94%}.card{padding:12px}.card strong{font-size:25px}.card small{display:block;font-size:12px}.cards{gap:8px}.paper{padding:15px 12px}.tools{display:grid;grid-template-columns:1fr 1fr}.tools input,.tools #scope{grid-column:span 2}.tools input,.tools select{width:100%;min-width:0;font-size:14px}.tools select{padding-left:7px}#bars{gap:8px}.metric{padding:6px}.metric span{gap:4px}.row,nav{gap:7px}#version{font-size:11px;overflow-wrap:anywhere}.foot{display:block}.foot a{margin:0 10px 0 0}td:first-child,th:first-child{min-width:127px;max-width:145px;white-space:normal}.school{font-size:13px}.legend{gap:6px}.card span{font-size:13px}dialog .row{padding:16px}#detail{padding:5px 16px 18px}.code{font-size:11px}nav button{padding:8px 10px}.numpage{min-width:48px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+ <div><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 12 16 5l13 7-13 7zM7 15v8q9 6 18 0v-8M29 12v11"/></svg>ROUTING-RULES / EDUCATION</div>
+ <h1>高校分流核验簿</h1><p id="lead"></p></div>
+ <div class="stamp"><div id="version"></div><p>离线查阅 · 点击校名查看来源</p></div>
+</div></header>
+<main class="wrap">
+<div class="cards" id="cards"></div>
+<section class="paper">
+ <div class="row section"><h2>全国覆盖</h2><span class="sub">点击项目筛选尚缺依据的学校</span></div>
+ <div id="bars"></div>
+ <p class="hint" id="check"></p>
+</section>
+<section class="paper">
+ <div class="row"><h2>逐校记录</h2><div class="legend" id="legend"></div></div>
+ <div class="tools">
+  <input id="search" type="search" placeholder="校名、代码、地区或域名" aria-label="搜索学校、代码、地区或域名">
+  <select id="province" aria-label="地区"><option value="">全国</option></select>
+  <select id="type" aria-label="学校类别"><option value="">所有高校</option><option value="regular">普通高校</option><option value="本科">普通本科</option><option value="专科">普通专科</option><option value="adult">成人高校</option></select>
+  <select id="scope" aria-label="筛选项目"><option value="">全部记录</option><option value="complete">七项均有依据</option><option value="gap">七项中仍有缺口</option><option value="only">官网仅有候选</option><option value="none">官网暂无候选</option><option value="carsi">CARSI 已列名</option></select>
+  <button class="quiet" id="reset">重置</button><button class="active" id="export">导出筛选结果</button>
+ </div>
+ <div class="row"><span id="matches" aria-live="polite"></span><span class="hint">归属证据与网络可达性分别核验</span></div>
+ <div class="grid" id="grid"><table aria-label="学校与各项证据"><thead><tr id="labels"></tr></thead><tbody id="rows"></tbody></table><p id="empty" class="empty" hidden>没有符合条件的学校，请换个关键词或重置筛选。</p></div>
+ <div class="row"><span class="sub" id="explain"></span>
+ <nav aria-label="翻页"><button id="prev">上一页</button><span class="numpage" id="page"></span><button id="next">下一页</button></nav></div>
+</section>
+<div class="foot"><div>七项包括官网、统一认证、教务、图书馆、校园 VPN、IPv4 和 IPv6。在线学习与 CARSI 单列。<br>仅有候选时沿用通用分流。公开主机按域名离线回放，未进行账号登录或实机出口测试。</div><div id="links"></div></div>
+</main>
+<dialog id="drawer" aria-labelledby="schoolTitle"><div class="row"><div><h2 id="schoolTitle"></h2><p id="schoolSub" class="sub"></p></div><button id="close">关闭</button></div><div id="detail"></div></dialog>
+<script type="application/json" id="dataset">__UNIVERSITIES__</script>
+<script>
+'use strict';
+const by=id=>document.getElementById(id), data=JSON.parse(by('dataset').textContent);
+const {schools,counts,labels,required,audit}=data, n=x=>x.toLocaleString('zh-CN');
+const statuses={documented:'有依据',corroborated:'目录印证',candidate_only:'仅候选',unverified:'待核实'};
+const keys=Object.keys(labels), supported=(s,k)=>['documented','corroborated'].includes(s.services[k].status);
+const total=schools.length, home=counts.official+(counts.corroborated_only||0), size=25;
+const val=f=>f.domain||f.domain_suffix||f.cidr||f.covered_by||'';
+const other=new Set(audit.candidate_other_hosts||[]);
+const claimants=new Map();
+for(const s of schools)for(const h of s.homepage_leads||[]){
+ if(!claimants.has(h))claimants.set(h,[]);
+ claimants.get(h).push(s);
+}
+const shared=s=>(s.homepage_leads||[]).filter(h=>claimants.get(h).length>1);
+const sharedNames=s=>shared(s).map(h=>h+' · 另见 '+claimants.get(h).filter(x=>x.code!==s.code).map(x=>x.name).join('、')).join(' / ');
+const offRoute=s=>s.services.official.status==='candidate_only'&&(s.homepage_leads||[]).some(h=>other.has(h));
+const candidateResult=s=>s.services.official.status!=='candidate_only'?'':offRoute(s)?'部分或全部未命中直连':'两种模式均命中直连';
+by('scope').add(new Option('优先核对 · 候选未直连','priority'));
+by('scope').add(new Option('不同学校共用候选地址','shared'));
+by('scope').add(new Option('校名不一致','mismatch'));
+const elem=(tag,t='',cls='')=>{const x=document.createElement(tag);x.textContent=t;if(cls)x.className=cls;return x};
+function link(box,text,url) {
+ try {const u=new URL(url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)return;
+ const a=elem('a',text);a.href=u.href;a.rel='noopener noreferrer';a.target='_blank';box.append(a)} catch{}
+}
+const badge=state=>elem('span',statuses[state], 'pill '+state);
+const fmt=s=>s.type==='adult'?'成人高校':'普通'+(s.level||'高校');
+const locationOf=s=>[s.province,s.location!==s.province?s.location:''].filter(Boolean).join(' · ');
+const hosts=s=>Array.from(new Set([...(s.homepage_leads||[]),s.services.official.corroboration?.domain||'',...keys.flatMap(k=>(s.services[k].evidence||[]).map(val))]));
+function addMetric(title,amount,subtitle){
+ const p=elem('div','','card');p.append(elem('span',title),elem('strong',n(amount)),elem('small',' '+subtitle));by('cards').append(p);
+}
+by('lead').textContent='教育部 '+data.asOf+' 名册 · '+n(schools.filter(s=>s.type==='regular').length)+' 所普通高校 · '+n(schools.filter(s=>s.type==='adult').length)+' 所成人高校';
+by('version').textContent=data.release;
+addMetric('名册学校',total,'所 · '+new Set(schools.map(s=>s.province)).size+' 个省级地区');
+addMetric('官网有依据',home,'所 · '+(home/total*100).toFixed(1)+'%');
+addMetric('七项均有依据',audit.all_required,'所 · 按学校去重');
+addMetric('CARSI 已列名',counts.carsi_members||0,'所 · 单独统计');
+by('check').textContent='已离线核验 '+n(audit.public_hosts)+' 个公开主机，广告过滤开启、关闭均命中直连。核对 '+audit.ipv4_cidrs+' 项 IPv4、'+audit.ipv6_cidrs+' 项 IPv6 的完整地址范围。';
+by('explain').textContent='官网一手依据 '+n(counts.official)+' 所，另有目录印证 '+n(counts.corroborated_only||0)+' 所。';
+link(by('links'),'教育部名册',data.roster);if(data.federation.source)link(by('links'),'CARSI 名单',data.federation.source);
+link(by('links'),'对应发行版','https://github.com/Ghostdehole/routing-rules/releases/tag/'+encodeURIComponent(data.release));
+for(const st of Object.keys(statuses))by('legend').append(badge(st));
+for(const label of ['学校 / 标识码','地区',...Object.values(labels),'CARSI']){const cell=elem('th',label);cell.scope='col';by('labels').append(cell)}
+for(const p of [...new Set(schools.map(s=>s.province))].sort((a,b)=>a.localeCompare(b,'zh-CN')))by('province').add(new Option(p,p));
+for(const k of keys){
+ const value=k==='official'?home:counts[k], b=elem('button','','metric');
+ const part=elem('span');part.append(elem('b',labels[k]),elem('small',n(value)+' 所 · '+(100*value/total).toFixed(1)+'%'));
+ const track=elem('div','','track'),fill=elem('i');fill.style.width=100*value/total+'%';track.append(fill);b.append(part,track);
+ b.dataset.key=k;b.title='查看 '+n(total-value)+' 所缺少'+labels[k]+'依据的学校';
+ by('bars').append(b);by('scope').add(new Option('缺少'+labels[k]+'依据',k));
+ b.onclick=()=>{by('scope').value=by('scope').value===k?'':k;filter()};
+}
+const index=schools.map(s=>({s,match:[s.name,s.code,locationOf(s),...hosts(s),s.name==='北京信息科技大学'?'北信科 BISTU':''].join(' ').normalize('NFKC').toLowerCase(),
+  complete:required.every(k=>supported(s,k))}));
+let filtered=index,page=0;
+function details(s) {
+ by('schoolTitle').textContent=s.name;
+ by('schoolSub').textContent=[s.code,locationOf(s),fmt(s)].join('  ·  ');
+ const panel=by('detail');panel.replaceChildren();
+ for(const k of keys){
+   const x=s.services[k], area=elem('section'), h=elem('h3',labels[k]);h.append(badge(x.status));area.append(h);
+   if(x.status==='unverified')area.append(elem('p','尚无足够公开资料确认归属。','sub'));
+   if(x.status==='candidate_only'){
+     area.append(elem('p','以下仅为目录线索，未据此下发规则。','sub'));
+     for(const host of s.homepage_leads||[]){
+       area.append(elem('p',host,'value'),elem('p',other.has(host)?'至少一种广告过滤设置下未命中直连，优先核对。':'两种广告过滤设置下均已命中直连，学校归属待核实。','sub'));
+     }
+     link(area,'查看候选目录',data.directory);
+   }
+   for(const f of x.evidence||[]){
+     const label=f.covered_by?'校域覆盖':f.domain_suffix?'学校域名范围':f.cidr?'公网地址范围':'精确主机';
+     area.append(elem('p',label+'  '+val(f),'value'));
+     const p=elem('p','','sub');link(p,'公开依据',f.source);p.append(document.createTextNode((f.published?'发布于 '+f.published+' · ':'')+'核验于 '+f.checked));area.append(p);
+   }
+   if(x.corroboration){
+     const ref=x.corroboration;
+     area.append(elem('p','精确主机  '+ref.domain,'value'));
+     if(ref.kind==='combined'){
+       const names={gx211:'中国高校之窗',haedu:'河南阳光高考',wikidata:'Wikidata'};
+       for(const vote of ref.references)link(area,names[vote.publisher]+' · '+vote.checked,vote.source);
+     }else link(area,ref.kind==='secondary'?'中国高校之窗':'ROR 记录',ref.record);
+     if(ref.directory)link(area,'官网候选目录',ref.directory);
+     if(ref.checked)area.append(elem('p','目录核验于 '+ref.checked,'sub'));
+   }
+   if(k==='official'&&s.homepage_review){
+     const reasons={withheld:'目录记录变更或不再一致，已暂缓采用。',name_mismatch:'候选名单中的校名与教育部名单不符。',insufficient_evidence:'没有足够的一致来源，保留为候选。',no_matching_lead:'暂无按学校标识码和校名匹配的地址。'};
+     area.append(elem('p',reasons[s.homepage_review]||'待核验','sub'));
+   }
+   if(k==='official'&&shared(s).length){
+     area.append(elem('h3','多校共用候选地址'),elem('p',sharedNames(s),'value'),
+       elem('p','同一候选地址涉及多所学校。每校分别核对来源，不能据此推断地址归属。','sub'));
+   }
+   if(k==='authentication'||k==='vpn'){
+     if(x.status==='documented')area.append(elem('p','依据学校公开说明或校内服务导航，按已确认的校域覆盖。未测试实际登录。','sub'));
+   }
+   panel.append(area);
+ }
+ const carsi=elem('section');carsi.append(elem('h3','CARSI 联邦认证'));
+ carsi.append(elem('p',s.carsi_since?'名单列明上线日期 '+s.carsi_since:'本期名单未按校名唯一匹配。'));
+ carsi.append(elem('p','成员身份与学校统一认证、校园 VPN 的具体覆盖分别核验。','sub'));
+ if(data.federation.source)link(carsi,'查看名单 · '+data.federation.checked,data.federation.source);panel.append(carsi);
+ by('drawer').showModal();by('drawer').scrollTop=0;
+}
+function show() {
+ const container=by('rows'),pages=Math.ceil(filtered.length/size);container.replaceChildren();
+ by('grid').scrollTop=0;by('grid').scrollLeft=0;
+ for(const {s} of filtered.slice(page*size,(page+1)*size)){
+  const tr=elem('tr'),first=elem('td'),open=elem('button',s.name,'school');
+  open.onclick=()=>details(s);first.append(open,elem('span',s.code+' · '+fmt(s),'code'));tr.append(first,elem('td',s.province));
+  for(const k of keys){const c=elem('td');c.append(badge(s.services[k].status));tr.append(c)}
+  tr.append(elem('td',s.carsi_since?'已列名':'—'));container.append(tr)
+ }
+ by('matches').textContent='匹配 '+n(filtered.length)+' 所 / '+n(total)+' 所';
+ by('empty').hidden=filtered.length!==0;by('page').textContent=(pages?page+1:0)+' / '+pages;
+ by('prev').disabled=page<=0;by('next').disabled=page+1>=pages;by('export').disabled=!filtered.length;
+}
+function filter(){
+ const q=by('search').value.trim().normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+ const region=by('province').value,type=by('type').value,scope=by('scope').value;
+ filtered=index.filter(({s,match,complete})=>{
+   if(region&&s.province!==region||type&&s.type!==type&&s.level!==type||!q.every(t=>match.includes(t)))return false;
+   if(scope==='complete')return complete;
+   if(scope==='gap')return !complete;
+   if(scope==='carsi')return !!s.carsi_since;
+   if(scope==='only')return s.services.official.status==='candidate_only';
+   if(scope==='priority')return offRoute(s);
+   if(scope==='shared')return shared(s).length>0;
+   if(scope==='mismatch')return s.homepage_review==='name_mismatch';
+   if(scope==='none')return s.services.official.status==='unverified';
+   return !scope||!supported(s,scope)
+ });
+ document.querySelectorAll('.metric').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===scope)));
+ page=0;show()
+}
+by('search').oninput=filter; for(const k of ['province','type','scope'])by(k).onchange=filter;
+by('reset').onclick=()=>{for(const k of ['search','province','type','scope'])by(k).value='';filter()};
+by('prev').onclick=()=>{if(page>0){page--;show()}};
+by('next').onclick=()=>{if((page+1)*size<filtered.length){page++;show()}};
+by('close').onclick=()=>by('drawer').close();
+by('export').onclick=()=>{
+ const csv=v=>{let s=String(v||'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const out=[['学校','学校标识码','省份','地区','类别',...Object.values(labels),'CARSI 上线日期','七项齐备','缺少依据','候选官网离线回放','多校共用候选地址','发布版本'],
+  ...filtered.map(({s,complete})=>[s.name,s.code,s.province,s.location,fmt(s),...keys.map(k=>statuses[s.services[k].status]),s.carsi_since,complete?'是':'否',required.filter(k=>!supported(s,k)).map(k=>labels[k]).join('、'),candidateResult(s),sharedNames(s),data.release])];
+ const address=URL.createObjectURL(new Blob(['\ufeff',out.map(r=>r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const download=elem('a');download.href=address;download.download='高校分流核验-'+filtered.length+'所.csv';download.click();setTimeout(()=>URL.revokeObjectURL(address),5000)
+};
+filter();
+</script>
+</body>
+</html>

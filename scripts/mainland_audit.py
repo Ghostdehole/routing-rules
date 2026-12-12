@@ -10,6 +10,8 @@ from feeds import compact, digest, read, write
 from mainland_compare import compare, compare_groups
 from mainland_directory import observe
 from mainland_education import overview
+from university_report import render as render_universities
+from university_verify import audit_routes
 from mainland_evidence import corroborate
 from mainland_policy import Replay, business_checks, samples, replay, summarize, test_proposals
 from mainland_sources import decompile_all, inventory, load_release, official
@@ -40,7 +42,7 @@ def group_stats(groups):
             "unsupported": sorted(k for k, s in groups.items() if s["status"] == "unsupported")}
 
 
-def validate_candidate(canonical):
+def validate_candidate(canonical, compiler=None):
     """Block a bad candidate without downloading data or querying any sample hosts."""
     engine = Replay(canonical)
     windows, services, _, industry = (read(DATA / filename) for filename in FILES)
@@ -59,8 +61,12 @@ def validate_candidate(canonical):
         failures.append(f"university homepages: {home['direct']}/{home['distinct_hosts']}")
     if failures or not hosts or not checks:
         raise ValueError("Mainland candidate regression: " + ", ".join(failures[:20]))
+    routes = audit_routes(canonical, engine, compiler)
     print(f"Verified {len(hosts)} public hosts with ads on and off, {len(checks)} routing cases, "
           f"{home['direct']} homepage hosts across {home['schools_checked']}/{uni['schools']} schools")
+    print(f"Verified {routes['public_hosts']} distinct education hosts under both ad modes, "
+          f"{routes['scoped_references']} scoped service references, {routes['ipv4_cidrs']} IPv4 and "
+          f"{routes['ipv6_cidrs']} IPv6 prefixes, {routes['compiled_assets']} compiled assets")
 
 
 def references(items, locks, names):
@@ -122,13 +128,22 @@ def summary(lock, report, coverage):
                          f"实际 {check['rule']}/{check['action']}")
     uni = coverage["universities"]
     home, counts = uni["homepages"], uni["services"]["official"]
-    lines += ["", "## 高校官网", "",
+    lines += ["", "## 高校官网与校园服务", "",
               f"名册共 {uni['schools']} 所。公开资料明确列出 {counts['documented']} 所的官网，"
               f"另有 {counts['corroborated']} 所经目录交叉佐证，{counts['candidate_only']} 所只有候选，"
               f"{counts['unverified']} 所尚未核实。", "",
               f"可复核官网的学校共 {home['schools_checked']} 所，其中 {home['schools_all_direct']} 所的受测官网全部命中直连。"
               f"共 {home['distinct_hosts']} 个去重主机（含 {home['suffix_apexes']} 个声明后缀的根域），"
               f"直连 {home['direct']} 个。未测试登录或校内业务。"]
+    if "routes" in uni:
+        audit = uni["routes"]
+        lines += ["", f"官网、图书馆、教务和在线学习合计 {audit['public_hosts']} 个去重主机。"
+                  f"两种广告设置共通过 {audit['with_and_without_ads']} 次策略回放。"
+                  f"校域覆盖依据 {audit['scoped_references']} 条，七项都有证据的学校共 {audit['all_required']} 所。", "",
+                  f"已比对 {audit['compiled_assets']} 份编译成品。{audit['ipv4_cidrs']} 项 IPv4 和 "
+                  f"{audit['ipv6_cidrs']} 项 IPv6 的全部地址均被直连范围覆盖，未与美区范围重叠。", "",
+                  f"仅作线索的 {audit['candidate_hosts']} 个主机中，{audit['candidate_already_direct']} 个已按通用规则直连，"
+                  f"{audit['candidate_other']} 个需继续核对。命中通用规则不计入学校归属证据。"]
     lines += ["", "## SagerNet 双向比对", "",
               f"校验并解码 {groups['total']} 份 SRS，{groups['compared']} 份有对应项，可作结构比较。"
               "格式不同、正则和共享上游都会影响解释，不能将差异数量视为错分数量。", ""]
@@ -192,6 +207,7 @@ def run(base, binary, offline=False, refresh=False, staged=False):
     evidence, hits = corroborate(inputs, docs, hosts, offline)
     engine = Replay(canonical)
     universities = overview(canonical, engine)
+    universities["routes"] = audit_routes(canonical, engine, binary)
     with tempfile.TemporaryDirectory() as scratch:
         path = Path(scratch) / "cn.srs"
         path.write_bytes(binaries["geosite-cn.srs"])
@@ -212,13 +228,15 @@ def run(base, binary, offline=False, refresh=False, staged=False):
               "official_references": references(items, locks, counts["unmapped"]),
               "unmapped_coverage": gaps, "unmapped_replay": replay_literals(docs, gaps, engine)}
     coverage = {"schema": 1, "canonical_tag": index["canonical_tag"], "feed_tag": index["feed_tag"],
-                "scope": "Domain-only default policy replay. No observed egress, login or service IP claims.",
+                "scope": "Offline domain replay plus range checks for explicitly sourced university IPs. No observed egress or login.",
                 "summary": summarize(records), "navigation": navigation, "universities": universities,
                 "records": records, "checks": checks, "hypotheses": test_proposals(records, hypotheses)}
     for name, obj in (("source-lock.json", lock), ("source-diff.json", report), ("gov-coverage.json", coverage)):
         write(output / name, compact(obj) + "\n")
     write(output / "gov-coverage.md", summary(lock, report, coverage))
-    names = ["source-lock.json", "source-diff.json", "gov-coverage.json", "gov-coverage.md"]
+    write(output / "universities-coverage.html", render_universities(
+        read(canonical / "universities-coverage.json"), universities["routes"], index["canonical_tag"]))
+    names = ["source-lock.json", "source-diff.json", "gov-coverage.json", "gov-coverage.md", "universities-coverage.html"]
     write(output / "SHA256SUMS", "".join(f"{digest(output/name)}  {name}\n" for name in names))
     print("Verified:", index["canonical_tag"], report["counts"], coverage["summary"]["all"])
     if (report["counts"]["unsupported"] or not all(c["ok"] for c in checks)
@@ -231,6 +249,7 @@ if __name__ == "__main__":
     mode = args.add_mutually_exclusive_group(required=True)
     mode.add_argument("--sing-box")
     mode.add_argument("--check-candidate", type=Path)
+    args.add_argument("--candidate-compiler", type=Path)
     args.add_argument("--staged", action="store_true")
     args.add_argument("--offline", action="store_true")
     args.add_argument("--refresh-directory", action="store_true")
@@ -238,6 +257,8 @@ if __name__ == "__main__":
     if options.check_candidate:
         if options.offline or options.staged or options.refresh_directory:
             args.error("--check-candidate is a standalone offline check")
-        validate_candidate(options.check_candidate)
+        validate_candidate(options.check_candidate, options.candidate_compiler)
     else:
+        if options.candidate_compiler:
+            args.error("--candidate-compiler requires --check-candidate")
         run(ROOT / ".cache/mainland", options.sing_box, options.offline, options.refresh_directory, options.staged)

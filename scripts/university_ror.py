@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 import csv
 from datetime import date
 import hashlib
+from http.client import HTTPException
 import io
 import json
 from pathlib import Path
@@ -118,7 +119,7 @@ def refresh(root, output):
         _, _, _, entry = archive_description(meta)
         url = f"{ZENODO}/api/records/{meta['id']}/files/{entry['key']}/content"
         archive = fetch(url, entry["size"])
-    except OSError:
+    except (OSError, HTTPException):
         if not previous:
             raise
         # The dated ROR claim still needs a current, exact school/name/host

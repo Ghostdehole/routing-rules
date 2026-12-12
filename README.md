@@ -4,7 +4,7 @@
 
 ## 中国大陆分流验证
 
-主规则发布前检查[政务及公共服务样本](government/README.md)、高校官网和平台选择。客户端订阅切换前校验同版数据、逐份比对 SagerNet 官方 SRS，分别统计域名、IPv4 和 IPv6。打开[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)查看摘要或下载 `mainland-report`。详见[升级规划](docs/mainland-upgrade-plan.md)。
+主规则发布前检查[政务及公共服务样本](government/README.md)、高校公开主机、已确认的完整校园网段和平台选择。客户端订阅切换前校验同版数据、逐份比对 SagerNet 官方 SRS，分别统计域名、IPv4 和 IPv6。打开[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)查看摘要或下载 `mainland-report`。详见[升级规划](docs/mainland-upgrade-plan.md)。
 
 [政务直连订阅 gov-direct](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/gov-direct.srs) 只列国家政务服务平台公开导航中的精确主机，供单独订阅。已有主规则的路由器无需重复加载。
 
@@ -32,7 +32,7 @@
 
 ## 如何分流
 
-高校名单、各服务的核验标准和按学校标识码查询的例子见[高校目录说明](universities/README.md)。
+高校名单、各服务的核验标准和按学校标识码查询的例子见[高校目录说明](universities/README.md)。在[开发者发行版](https://github.com/Ghostdehole/routing-rules/releases)中找到 `feeds-v1-` 开头的版本，下载 `universities-coverage.html` 后可离线按学校、地区、缺失项目或候选未直连筛选，点校名查看证据，也可导出 CSV。名册收录、服务归属、离线规则命中与网络实际可达性分别统计。
 
 1. 对自定义及教育服务设置前置直连。独立教育集收录经过核对的域名和公开主机地址，以及 GeoSite 的整组超星规则。域名后缀按完整标签匹配。
 2. 优先处理已明确区分国内、国际的服务分支。TikTok、哔哩哔哩国际版、国内外 Steam 下载分别匹配。Steam 全球商店、登录及社区继续采用各自的平台策略。共享 CDN 的同一主机可能同时承载多类内容。

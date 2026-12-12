@@ -4,7 +4,9 @@ from pathlib import Path
 import re
 
 from university_directory import valid_host
+from university_crosscheck import check_cross_reference
 from university_rules import LABELS, validate_fact
+from university_supplements import check_secondary
 
 
 STATES = ("documented", "corroborated", "candidate_only", "unverified")
@@ -28,11 +30,18 @@ def _homepages(school, apexes):
     if state == "corroborated" or "corroboration" in official:
         ref = official.get("corroboration", {})
         host = ref.get("domain")
-        if (not valid_host(host) or not host.endswith(".edu.cn")
-                or not re.fullmatch(r"https://ror\.org/[a-z0-9]{9}", ref.get("record", ""))
-                or host not in school.get("homepage_leads", [])
-                or not ref.get("directory") or not ref.get("dataset")):
+        if ref.get("kind") == "combined":
+            check_cross_reference(school, ref)
+            hosts.add(host)
+            return hosts
+        if not valid_host(host) or host not in school.get("homepage_leads", []) or not ref.get("directory"):
             raise ValueError("Invalid homepage corroboration")
+        if ref.get("kind") == "secondary":
+            check_secondary(ref)
+        elif (ref.get("kind", "ror") != "ror" or not host.endswith(".edu.cn")
+              or not re.fullmatch(r"https://ror\.org/[a-z0-9]{9}", ref.get("record", ""))
+              or not ref.get("dataset")):
+            raise ValueError("Invalid ROR homepage corroboration")
         hosts.add(host)
     return hosts
 

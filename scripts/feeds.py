@@ -272,7 +272,8 @@ def export(src, out, sing_box, expected_tag=None):
     # modifies the canonical policy, its ordering or the router asset set.
     from feeds_gov import snapshot
     from mainland_policy import Replay
-    government, ledger = snapshot(tag, Replay(src).choose)
+    replay = Replay(src)
+    government, ledger = snapshot(tag, replay.choose)
     write(bulk / "gov-direct.json", compact(government) + "\n")
     write(bulk / "gov-direct-provenance.json", compact(ledger) + "\n")
     curated["gov-direct"] = curated_rows(government)
@@ -351,9 +352,20 @@ def export(src, out, sing_box, expected_tag=None):
         evidence["education-direct.json"].update(coverage_report="universities-coverage.json")
         evidence["education-direct.json"]["local_paths"].extend([
             "universities/roster-source.json", "universities/evidence.json",
-            "universities/public-directories.json", "universities/provincial-websites.json"])
+            "universities/public-directories.json", "universities/provincial-websites.json",
+            "universities/homepage-leads.json", "universities/ror-websites.json"])
+        if "routed_homepages" in manifest["universities"]:
+            evidence["education-direct.json"]["local_paths"].extend([
+                "universities/reviewed-directories.json", "universities/campus-references.json"])
+        if "combined_matches" in manifest["universities"]:
+            evidence["education-direct.json"]["local_paths"].append("universities/website-crosschecks.json")
         for name in UNIVERSITY_REPORTS:
             shutil.copyfile(src / name, bulk / name)
+        # The public offline viewer travels with developer data, never the router release.
+        from university_report import render
+        from university_verify import audit_routes
+        audit = audit_routes(src, replay, sing_box)
+        write(bulk / "universities-coverage.html", render(read(src / "universities-coverage.json"), audit, tag))
     write(bulk / "provenance.json", compact({"schema": 1, "canonical_tag": tag, "inputs": evidence,
           "source_index": "canonical-manifest.json", "source_tree": f"https://github.com/{REPO}/tree/{tag}/",
           "scope": "Source chains describe datasets and groups; cross-source overlap is not independent confirmation of every record."}) + "\n")
@@ -436,6 +448,8 @@ def export(src, out, sing_box, expected_tag=None):
     write(clients / "index.json", compact({"schema": 1, "canonical_tag": tag, "feed_tag": feed_tag,
           "counts": counts, "catalog": "catalog.json", "client_formats": "client-formats.json",
           "coverage": "format-coverage.json",
+          **({"university_viewer": f"https://github.com/{REPO}/releases/download/{feed_tag}/universities-coverage.html"}
+             if "universities" in manifest else {}),
           "stable": f"https://raw.githubusercontent.com/{REPO}/feeds/",
           "pinned": f"https://raw.githubusercontent.com/{REPO}/{feed_tag}/",
           "data": f"https://github.com/{REPO}/releases/download/{feed_tag}/",

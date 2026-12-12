@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
+from http.client import HTTPException
 import json
 from pathlib import Path
 import re
@@ -191,7 +192,7 @@ def refresh(seed, previous, roster, today, getter=fetch):
                 print(f"::warning::{kind} directory HTTP {error.code}; retaining snapshot checked {old['checked']}")
                 result[kind] = old
                 continue
-            except (URLError, OSError) as error:
+            except (URLError, OSError, HTTPException) as error:
                 print(f"::warning::{kind} directory unavailable ({type(error).__name__}); retaining snapshot checked {old['checked']}")
                 result[kind] = old
                 continue

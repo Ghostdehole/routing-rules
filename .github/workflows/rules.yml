@@ -9,6 +9,7 @@ on:
       - 'policies/**'
       - 'government/*.json'
       - 'universities/*.json'
+      - 'universities/coverage.html'
       - 'scripts/university_*.py'
       - 'scripts/mainland*.py'
       - 'scripts/feeds*.py'
@@ -37,11 +38,8 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s scripts -p 'test_*.py'
           python3 -m unittest discover -s scripts -p 'audit_test_mainland_*.py'
-      - name: Verify the university roster and refresh published homepage evidence
-        run: |
-          set -euo pipefail
-          python3 scripts/university_roster.py --check-source
-          python3 scripts/university_directory.py --refresh
+      - name: Verify the university roster
+        run: python3 scripts/university_roster.py --check-source
       - name: Fetch pinned sing-box compiler
         run: |
           set -euo pipefail
@@ -68,10 +66,16 @@ jobs:
               echo "$hash  previous-universities.json" | sha256sum --check
             fi
           fi
+      - name: Refresh homepage candidates with an exact replay check on outages
+        run: python3 scripts/university_directory.py --refresh
       - name: Refresh official public university directories using the verified previous snapshot
         run: python3 scripts/university_public_directories.py --refresh
       - name: Cross-check domestic university homepages against the published ROR registry
         run: python3 scripts/university_ror.py --refresh
+      - name: Refresh the report-only CARSI membership list with verified fallback
+        run: python3 scripts/university_federation.py
+      - name: Recheck the reviewed Wikidata school IDs and public websites
+        run: python3 scripts/university_crosscheck.py
       - name: Download, compile and check complete release
         env:
           GITHUB_API_READ_TOKEN: ${{ github.token }}
@@ -80,8 +84,10 @@ jobs:
           compare=()
           if [[ -f previous-manifest.json ]]; then compare=(--previous previous-manifest.json); fi
           python3 scripts/build.py --sing-box "$RUNNER_TEMP/sing-box-1.14.7-linux-amd64/sing-box" "${compare[@]}"
-      - name: Reject regressions in mainland services, university homepages and platform choices
-        run: python3 scripts/mainland_audit.py --check-candidate dist
+      - name: Verify mainland services, every sourced university route and compiled education assets
+        run: |
+          python3 scripts/mainland_audit.py --check-candidate dist \
+            --candidate-compiler "$RUNNER_TEMP/sing-box-1.14.7-linux-amd64/sing-box"
       - name: Transfer verified data and checksums
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:

@@ -4,7 +4,7 @@ import gzip
 import json
 import subprocess
 from pathlib import Path
-from feeds import FORMATS, SHARED_TYPES, curated_rows, read, verified_release
+from feeds import FORMATS, SHARED_TYPES, UNIVERSITY_REPORTS, curated_rows, read, verified_release
 from feeds_publish import verify
 from feeds_gov import snapshot
 from mainland_policy import Replay
@@ -35,6 +35,24 @@ def check_gov(bulk, clients, group, index, canonical=None):
             or read(clients / group["files"]["sing-box"]) != rules):
         raise ValueError("Public service feed differs from reviewed direct windows")
     return rules["rules"][0]["domain"]
+
+
+def check_education(clients, bulk, groups, records, canonical=None):
+    """Tie all exported education matchers back to both the release and bulk data."""
+    if canonical:
+        for report in UNIVERSITY_REPORTS:
+            if (bulk / report).read_bytes() != (canonical / report).read_bytes():
+                raise ValueError("Export changed the university report: " + report)
+    for name, pairs in records.items():
+        group = groups[name]
+        files = group["files"]
+        expected = curated_rows(read(clients / files["sing-box"]))
+        if (group["outbound"] != "direct" or group["program"] != "routing"
+                or not expected or len(pairs) != len(expected) or set(pairs) != expected):
+            raise ValueError("Incomplete or duplicated education export: " + name)
+        if canonical and (curated_rows(read(canonical / (name + ".json"))) != expected or
+                          (clients / files["srs"]).read_bytes() != (canonical / (name + ".srs")).read_bytes()):
+            raise ValueError("Education export differs from the canonical release: " + name)
 
 
 def check(out, compiler, canonical=None):
@@ -169,6 +187,7 @@ def check(out, compiler, canonical=None):
         if g["program"] == "advertising" and g["outbound"] != "reject":
             raise ValueError("Advertising program mixed with routing")
     normalized_gov = []
+    education = {"education-direct": [], "cn-supplement": []}
     for data, count, unique_key in (("domains.jsonl.gz", "domain_records", "unique_domain_matchers"),
                                     ("ips.jsonl.gz", "ip_records", "unique_ip_prefixes")):
         unique, actual = set(), 0
@@ -182,6 +201,11 @@ def check(out, compiler, canonical=None):
                             or row["group"] != "gov-direct" or row["kind"] != "domain"):
                         raise ValueError("Unexpected public service matcher")
                     normalized_gov.append(row["value"])
+                if row["group"] in education or row["source"] in ("education-direct.json", "cn-supplement.json"):
+                    if (row["group"] not in education or row["source"] != row["group"] + ".json"
+                            or (data == "ips.jsonl.gz") != (row["kind"] in ("ipv4", "ipv6"))):
+                        raise ValueError("Misattributed education record")
+                    education[row["group"]].append((row["kind"], row["value"]))
                 unique.add((row["kind"], row["value"]))
                 actual += 1
         if actual != index["counts"][count] or len(unique) != index["counts"][unique_key]:
@@ -190,6 +214,10 @@ def check(out, compiler, canonical=None):
         raise ValueError("Normalized public service records differ from the feed")
     university_cases = ()
     if "universities" in read(bulk / "canonical-manifest.json"):
+        if (index.get("university_viewer") != index["data"] + "universities-coverage.html"
+                or not (bulk / "universities-coverage.html").is_file()):
+            raise ValueError("Missing university viewer or invalid release link")
+        check_education(clients, bulk, groups, education, canonical)
         university_cases = (("education-direct","shanghai.nyu.edu",True),
                             ("education-direct","www.nyu.edu",False),
                             ("PfDomesticRegion","shanghai.nyu.edu",True))

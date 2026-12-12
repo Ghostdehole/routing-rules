@@ -119,6 +119,14 @@
           "source": "https://rdap.apnic.net/ip/2402:f000::",
           "checked": "2026-12-12"
         }
+      ],
+      "teaching": [
+        {
+          "domain": "www.tsinghua.edu.cn",
+          "source": "https://www.tsinghua.edu.cn/jwc/",
+          "checked": "2026-12-12",
+          "sha256": "cf08ab03ff71688b50a60ae120fb8451877f68e0f352aeea2cb02ecb894263d6"
+        }
       ]
     },
     "4111010004": {
@@ -160,6 +168,34 @@
           "covered_by": "bjtu.edu.cn",
           "source": "https://ic.bjtu.edu.cn/tzgg/24834dae53b8456baf19530d2336ba8c.htm",
           "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4111010013": {
+      "official": [
+        {
+          "domain_suffix": "bupt.edu.cn",
+          "source": "https://libportal.bupt.edu.cn/a/zuixingonggao/2019/1227/3556.html",
+          "checked": "2026-12-12",
+          "sha256": "843a15b6ad4e5d78e925dbc35ce7f8cee316b547bee0f6fd0dc7ca3a2473154a"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "bupt.edu.cn",
+          "source": "https://libportal.bupt.edu.cn/a/zuixingonggao/2019/1227/3556.html",
+          "checked": "2026-12-12",
+          "sha256": "843a15b6ad4e5d78e925dbc35ce7f8cee316b547bee0f6fd0dc7ca3a2473154a"
+        }
+      ]
+    },
+    "4111010025": {
+      "ipv6": [
+        {
+          "cidr": "2001:da8:24e::/48",
+          "source": "https://icc.ccmu.edu.cn/xywsysm_13782/77032.htm",
+          "checked": "2026-12-12",
+          "sha256": "c5e8681497d709cda90d0b77193a9450cc3685b66b25910de07f98700f53ba18"
         }
       ]
     },
@@ -207,12 +243,92 @@
         }
       ]
     },
+    "4121010165": {
+      "ipv6": [
+        {
+          "cidr": "2001:da8:a806::/48",
+          "source": "https://nic.lnnu.edu.cn/webroot/nic/xywfwzn/20150514/24211.html",
+          "checked": "2026-12-12",
+          "sha256": "dcb0cd7bb2ea22d21b99425e5cf88f03cb7d8c323f6a69c45865bb7a6a3f3bc8"
+        }
+      ]
+    },
     "4121014106": {
       "ipv6": [
         {
           "cidr": "2001:250:702c::/48",
           "source": "https://www.lngc.edu.cn/info/1010/1095.htm",
           "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4122010183": {
+      "official": [
+        {
+          "domain_suffix": "jlu.edu.cn",
+          "source": "https://nic.jlu.edu.cn/info/1025/2147.htm",
+          "checked": "2026-12-12",
+          "sha256": "fbbe383b20ca35e7e6ad7cf6cdc8b20d9d232297339b1487f5ca30e6be250708"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "jlu.edu.cn",
+          "source": "https://nic.jlu.edu.cn/info/1025/2147.htm",
+          "checked": "2026-12-12",
+          "sha256": "fbbe383b20ca35e7e6ad7cf6cdc8b20d9d232297339b1487f5ca30e6be250708"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "jlu.edu.cn",
+          "source": "https://nic.jlu.edu.cn/info/1025/2147.htm",
+          "checked": "2026-12-12",
+          "sha256": "fbbe383b20ca35e7e6ad7cf6cdc8b20d9d232297339b1487f5ca30e6be250708"
+        }
+      ]
+    },
+    "4131010246": {
+      "official": [
+        {
+          "domain_suffix": "fudan.edu.cn",
+          "source": "https://library.fudan.edu.cn/118/list.htm",
+          "checked": "2026-12-12",
+          "sha256": "72a48a22e10a42dd2ba41144efba909dd06d00cccd530f7fb6fe0c361f517e67"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "fudan.edu.cn",
+          "source": "https://library.fudan.edu.cn/118/list.htm",
+          "checked": "2026-12-12",
+          "sha256": "72a48a22e10a42dd2ba41144efba909dd06d00cccd530f7fb6fe0c361f517e67"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "fudan.edu.cn",
+          "source": "https://library.fudan.edu.cn/118/list.htm",
+          "checked": "2026-12-12",
+          "sha256": "72a48a22e10a42dd2ba41144efba909dd06d00cccd530f7fb6fe0c361f517e67"
+        }
+      ]
+    },
+    "4131010280": {
+      "official": [
+        {
+          "domain_suffix": "shu.edu.cn",
+          "source": "https://lib.shu.edu.cn/zy/dzzy/xwfw.htm",
+          "checked": "2026-12-12",
+          "sha256": "9df95cf7a9997237d434aa24511f11b0cb865739641364182b002b17bc5c7cb9"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "shu.edu.cn",
+          "source": "https://lib.shu.edu.cn/zy/dzzy/xwfw.htm",
+          "checked": "2026-12-12",
+          "sha256": "9df95cf7a9997237d434aa24511f11b0cb865739641364182b002b17bc5c7cb9"
         }
       ]
     },
@@ -377,6 +493,20 @@
           "domain": "www.jiangnan.edu.cn",
           "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
           "checked": "2026-12-12"
+        },
+        {
+          "domain_suffix": "jiangnan.edu.cn",
+          "source": "https://lib.jiangnan.edu.cn/dzzn/sjkwtfkjsysm.htm",
+          "checked": "2026-12-12",
+          "sha256": "06273a8a92a8f9039f9df9e78791f0f876607234c6b78d0219c9412d21eca426"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "jiangnan.edu.cn",
+          "source": "https://lib.jiangnan.edu.cn/dzzn/sjkwtfkjsysm.htm",
+          "checked": "2026-12-12",
+          "sha256": "06273a8a92a8f9039f9df9e78791f0f876607234c6b78d0219c9412d21eca426"
         }
       ]
     },
@@ -404,6 +534,28 @@
           "domain": "www.nuist.edu.cn",
           "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
           "checked": "2026-12-12"
+        },
+        {
+          "domain_suffix": "nuist.edu.cn",
+          "source": "https://nic.nuist.edu.cn/IPv6fw/listm.htm",
+          "checked": "2026-12-12",
+          "sha256": "d2e9a68331a3ee8f55b28dea60b8d2f13cc27f5532ba5796eb0420e1c53ec8f7"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "nuist.edu.cn",
+          "source": "https://nic.nuist.edu.cn/IPv6fw/listm.htm",
+          "checked": "2026-12-12",
+          "sha256": "d2e9a68331a3ee8f55b28dea60b8d2f13cc27f5532ba5796eb0420e1c53ec8f7"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "nuist.edu.cn",
+          "source": "https://nic.nuist.edu.cn/IPv6fw/listm.htm",
+          "checked": "2026-12-12",
+          "sha256": "d2e9a68331a3ee8f55b28dea60b8d2f13cc27f5532ba5796eb0420e1c53ec8f7"
         }
       ]
     },
@@ -431,6 +583,12 @@
           "domain": "www.njau.edu.cn",
           "source": "https://www.njau.edu.cn/",
           "checked": "2026-12-12"
+        },
+        {
+          "domain_suffix": "njau.edu.cn",
+          "source": "https://net.njau.edu.cn/xsfw/VPNxwjr.htm",
+          "checked": "2026-12-12",
+          "sha256": "0487fadbb90f46739db7dfab03bde38752159bbf41fb3afa7ebc0f8e3a4321d7"
         }
       ],
       "library": [
@@ -474,6 +632,22 @@
           "cidr": "2001:250:5006::/48",
           "source": "https://net.njau.edu.cn/info/1406/5846.htm",
           "checked": "2026-12-12"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "njau.edu.cn",
+          "source": "https://net.njau.edu.cn/xsfw/VPNxwjr.htm",
+          "checked": "2026-12-12",
+          "sha256": "0487fadbb90f46739db7dfab03bde38752159bbf41fb3afa7ebc0f8e3a4321d7"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "njau.edu.cn",
+          "source": "https://net.njau.edu.cn/xsfw/VPNxwjr.htm",
+          "checked": "2026-12-12",
+          "sha256": "0487fadbb90f46739db7dfab03bde38752159bbf41fb3afa7ebc0f8e3a4321d7"
         }
       ]
     },
@@ -789,6 +963,20 @@
           "domain": "www.jou.edu.cn",
           "source": "https://jyt.jiangsu.gov.cn/art/2026/3/5/art_77627_10220590.html",
           "checked": "2026-12-12"
+        },
+        {
+          "domain_suffix": "jou.edu.cn",
+          "source": "https://lib.jou.edu.cn/fwzn/cjwtjd.htm",
+          "checked": "2026-12-12",
+          "sha256": "96731874ef18046dc15fe7ad0e37bd1e133e56bf57062a95a98a4c16ce02f5fc"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "jou.edu.cn",
+          "source": "https://lib.jou.edu.cn/fwzn/cjwtjd.htm",
+          "checked": "2026-12-12",
+          "sha256": "96731874ef18046dc15fe7ad0e37bd1e133e56bf57062a95a98a4c16ce02f5fc"
         }
       ]
     },
@@ -1782,6 +1970,68 @@
         }
       ]
     },
+    "4133010335": {
+      "official": [
+        {
+          "domain_suffix": "zju.edu.cn",
+          "source": "https://libweb.zju.edu.cn/56334/list.htm",
+          "checked": "2026-12-12",
+          "sha256": "8ea5481cfdf1a8bbc65145f8bbb12a01956731258ae9979d01fbff6974497c12"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "zju.edu.cn",
+          "source": "https://libweb.zju.edu.cn/56334/list.htm",
+          "checked": "2026-12-12",
+          "sha256": "8ea5481cfdf1a8bbc65145f8bbb12a01956731258ae9979d01fbff6974497c12"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "zju.edu.cn",
+          "source": "https://libweb.zju.edu.cn/56334/list.htm",
+          "checked": "2026-12-12",
+          "sha256": "8ea5481cfdf1a8bbc65145f8bbb12a01956731258ae9979d01fbff6974497c12"
+        }
+      ]
+    },
+    "4133010351": {
+      "official": [
+        {
+          "domain_suffix": "wzu.edu.cn",
+          "source": "https://lib.wzu.edu.cn/info/1622/7959.htm",
+          "checked": "2026-12-12",
+          "sha256": "aecd65585f74505c30ee50f4edb870bbd71d56c85c566677e8d437192ae47d63"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "wzu.edu.cn",
+          "source": "https://lib.wzu.edu.cn/info/1622/7959.htm",
+          "checked": "2026-12-12",
+          "sha256": "aecd65585f74505c30ee50f4edb870bbd71d56c85c566677e8d437192ae47d63"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "wzu.edu.cn",
+          "source": "https://lib.wzu.edu.cn/info/1622/7959.htm",
+          "checked": "2026-12-12",
+          "sha256": "aecd65585f74505c30ee50f4edb870bbd71d56c85c566677e8d437192ae47d63"
+        }
+      ]
+    },
+    "4133013001": {
+      "ipv6": [
+        {
+          "cidr": "2001:da8:e008::/64",
+          "source": "https://www.nbufe.edu.cn/nc/show.htm?id=14078",
+          "checked": "2026-12-12",
+          "sha256": "85e12a7f44719fb2d10a92bbf62bdc620936b69ae4d686e6229ee41177ac1ecb"
+        }
+      ]
+    },
     "4134010358": {
       "official": [
         {
@@ -1848,6 +2098,43 @@
         }
       ]
     },
+    "4134010359": {
+      "ipv6": [
+        {
+          "cidr": "2001:da8:d805::/48",
+          "source": "https://it.hfut.edu.cn/info/1043/1927.htm",
+          "checked": "2026-12-12",
+          "sha256": "0114755e0b4b7356c03c0899766bcd758e718d4ffbaeb58b16042e25b452a80a"
+        }
+      ]
+    },
+    "4134013845": {
+      "ipv6": [
+        {
+          "cidr": "2001:da8:d822::/48",
+          "source": "https://www.afc.edu.cn/xdjyjszx/info/1064/2500.htm",
+          "checked": "2026-12-12",
+          "sha256": "a57f9c0d2f96a8889de01b8c132079a714d29b511df6b1ad524fce0afa469a91"
+        },
+        {
+          "cidr": "2001:da8:d822::/48",
+          "source": "https://www.afc.edu.cn/zcglc/info/1155/4312.htm",
+          "checked": "2026-12-12",
+          "sha256": "1bb39ae965212149e41c47b2e4d135aac052f87040f68429e16e3e954c5f89f6"
+        }
+      ]
+    },
+    "4136010406": {
+      "ipv6": [
+        {
+          "cidr": "2001:250:6c0c::/48",
+          "source": "https://nic.nchu.edu.cn/fwzn/content_113232",
+          "published": "2021-11-07",
+          "checked": "2026-12-12",
+          "sha256": "4e0c1ec808b36d171dd396f782cd9e368972304a0d1305f8c60cf36b653b66e5"
+        }
+      ]
+    },
     "4141014383": {
       "library": [
         {
@@ -1861,6 +2148,42 @@
           "domain": "kczx.lypt.edu.cn",
           "source": "https://kczx.lypt.edu.cn/",
           "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4142010487": {
+      "official": [
+        {
+          "domain_suffix": "hust.edu.cn",
+          "source": "https://imo.hust.edu.cn/wlyjsfw/fwlb/xywVPN.htm",
+          "checked": "2026-12-12",
+          "sha256": "110a244415b3d0985ed82f19166a4211758daf75a54199e05c8ef97a7bcbc1b4"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "hust.edu.cn",
+          "source": "https://imo.hust.edu.cn/wlyjsfw/fwlb/xywVPN.htm",
+          "checked": "2026-12-12",
+          "sha256": "110a244415b3d0985ed82f19166a4211758daf75a54199e05c8ef97a7bcbc1b4"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "hust.edu.cn",
+          "source": "https://imo.hust.edu.cn/wlyjsfw/fwlb/xywVPN.htm",
+          "checked": "2026-12-12",
+          "sha256": "110a244415b3d0985ed82f19166a4211758daf75a54199e05c8ef97a7bcbc1b4"
+        }
+      ]
+    },
+    "4142010495": {
+      "ipv6": [
+        {
+          "cidr": "2001:da8:3004::/48",
+          "source": "https://etc.wtu.edu.cn/fw/wlfw1/IPv6.htm",
+          "checked": "2026-12-12",
+          "sha256": "5c378c20eb7630b23e165305d3977cbae7d75e69769e121901df14f8228103b2"
         }
       ]
     },
@@ -1916,6 +2239,30 @@
           "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
           "checked": "2026-12-12"
         }
+      ],
+      "official": [
+        {
+          "domain_suffix": "scau.edu.cn",
+          "source": "https://lib.scau.edu.cn/2021/0415/c14674a298762/page.htm",
+          "checked": "2026-12-12",
+          "sha256": "c6580ed6cf5659347b5279fecef351650af4c63a3f207b579d3b91101ed3e289"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "scau.edu.cn",
+          "source": "https://lib.scau.edu.cn/2021/0415/c14674a298762/page.htm",
+          "checked": "2026-12-12",
+          "sha256": "c6580ed6cf5659347b5279fecef351650af4c63a3f207b579d3b91101ed3e289"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "scau.edu.cn",
+          "source": "https://lib.scau.edu.cn/2021/0415/c14674a298762/page.htm",
+          "checked": "2026-12-12",
+          "sha256": "c6580ed6cf5659347b5279fecef351650af4c63a3f207b579d3b91101ed3e289"
+        }
       ]
     },
     "4144010566": {
@@ -1951,6 +2298,30 @@
           "domain": "lib.scnu.edu.cn",
           "source": "https://library.um.edu.mo/ghmula/member_libraries_s.html",
           "checked": "2026-12-12"
+        }
+      ],
+      "official": [
+        {
+          "domain_suffix": "scnu.edu.cn",
+          "source": "https://lib.scnu.edu.cn/resource/entrance/",
+          "checked": "2026-12-12",
+          "sha256": "ee3aaef6a328c554a9235909ce35d739e6a154ed7328a8084112d38ab2a1ec5e"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "scnu.edu.cn",
+          "source": "https://lib.scnu.edu.cn/resource/entrance/",
+          "checked": "2026-12-12",
+          "sha256": "ee3aaef6a328c554a9235909ce35d739e6a154ed7328a8084112d38ab2a1ec5e"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "scnu.edu.cn",
+          "source": "https://lib.scnu.edu.cn/resource/entrance/",
+          "checked": "2026-12-12",
+          "sha256": "ee3aaef6a328c554a9235909ce35d739e6a154ed7328a8084112d38ab2a1ec5e"
         }
       ]
     },
@@ -2163,6 +2534,24 @@
         }
       ]
     },
+    "4151010613": {
+      "official": [
+        {
+          "domain_suffix": "swjtu.edu.cn",
+          "source": "https://inc.swjtu.edu.cn/wlfw/IPV6.htm",
+          "checked": "2026-12-12",
+          "sha256": "4cfe4b85147b9eae2e344102769f9a6d4a52e09e51fc6f2dd7f8b0f0b9012ee8"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "swjtu.edu.cn",
+          "source": "https://inc.swjtu.edu.cn/wlfw/IPV6.htm",
+          "checked": "2026-12-12",
+          "sha256": "4cfe4b85147b9eae2e344102769f9a6d4a52e09e51fc6f2dd7f8b0f0b9012ee8"
+        }
+      ]
+    },
     "4151010651": {
       "ipv4": [
         {
@@ -2189,6 +2578,42 @@
         }
       ]
     },
+    "4151013705": {
+      "official": [
+        {
+          "domain_suffix": "cmc.edu.cn",
+          "source": "https://lib.cmc.edu.cn/info/1007/1086.htm",
+          "checked": "2026-12-12",
+          "sha256": "dbd9b67b4fc380a04842049324fb51bbd403d0707925dda63929159d69e60c8b"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "cmc.edu.cn",
+          "source": "https://lib.cmc.edu.cn/info/1007/1086.htm",
+          "checked": "2026-12-12",
+          "sha256": "dbd9b67b4fc380a04842049324fb51bbd403d0707925dda63929159d69e60c8b"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "cmc.edu.cn",
+          "source": "https://lib.cmc.edu.cn/info/1007/1086.htm",
+          "checked": "2026-12-12",
+          "sha256": "dbd9b67b4fc380a04842049324fb51bbd403d0707925dda63929159d69e60c8b"
+        }
+      ]
+    },
+    "4153010674": {
+      "ipv6": [
+        {
+          "cidr": "2001:250:2805::/48",
+          "source": "https://www.kmust.edu.cn/info/1119/43426.htm",
+          "checked": "2026-12-12",
+          "sha256": "0e84f1c0739a04df58a6379e2308f0659226f14c547d0c64a7e444bf529bd21e"
+        }
+      ]
+    },
     "4154014085": {
       "official": [
         {
@@ -2209,6 +2634,32 @@
           "domain": "www.xzgzy.cn",
           "source": "https://www.xzgzy.cn/jwc/",
           "checked": "2026-12-12"
+        }
+      ]
+    },
+    "4161010700": {
+      "official": [
+        {
+          "domain_suffix": "xaut.edu.cn",
+          "source": "https://nic.xaut.edu.cn/info/11913/332155.htm",
+          "checked": "2026-12-12",
+          "sha256": "df3d7ab47f9cf8adff1ca69cd4ccacbfced13a078aa37e5b332416c8743696d1"
+        }
+      ],
+      "authentication": [
+        {
+          "covered_by": "xaut.edu.cn",
+          "source": "https://nic.xaut.edu.cn/info/11913/332155.htm",
+          "checked": "2026-12-12",
+          "sha256": "df3d7ab47f9cf8adff1ca69cd4ccacbfced13a078aa37e5b332416c8743696d1"
+        }
+      ],
+      "vpn": [
+        {
+          "covered_by": "xaut.edu.cn",
+          "source": "https://nic.xaut.edu.cn/info/11913/332155.htm",
+          "checked": "2026-12-12",
+          "sha256": "df3d7ab47f9cf8adff1ca69cd4ccacbfced13a078aa37e5b332416c8743696d1"
         }
       ]
     },

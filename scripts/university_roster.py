@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from hashlib import sha256
 from html.parser import HTMLParser
+from http.client import HTTPException
 import json
 from pathlib import Path
 import re
@@ -156,7 +157,7 @@ def official_download(key, urls, fetch):
         except HTTPError as error:
             if error.code not in (403, 408, 429) and error.code < 500:
                 raise ValueError(f"Ministry {key} endpoint returned HTTP {error.code}; review source") from error
-        except (URLError, OSError):
+        except (URLError, OSError, HTTPException):
             pass
     return None, None
 

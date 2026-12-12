@@ -48,12 +48,13 @@ jobs:
           cp -r export/data "$inputs/bulk"
           cp export/clients/index.json "$inputs/index.json"
           python3 scripts/mainland_audit.py --staged --refresh-directory --sing-box "$RUNNER_TEMP/sing-box-1.14.7-linux-amd64/sing-box"
+          cmp export/data/universities-coverage.html .cache/mainland/report/universities-coverage.html
       - name: Verify the mainland report and show the comparison
         if: always() && hashFiles('.cache/mainland/report/SHA256SUMS') != ''
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/mainland-report"
-          cp .cache/mainland/report/{gov-coverage.json,gov-coverage.md,source-lock.json,source-diff.json,SHA256SUMS} "$RUNNER_TEMP/mainland-report/"
+          cp .cache/mainland/report/{gov-coverage.json,gov-coverage.md,source-lock.json,source-diff.json,universities-coverage.html,SHA256SUMS} "$RUNNER_TEMP/mainland-report/"
           (cd "$RUNNER_TEMP/mainland-report" && sha256sum --check SHA256SUMS)
           cat "$RUNNER_TEMP/mainland-report/gov-coverage.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
