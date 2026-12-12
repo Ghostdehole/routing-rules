@@ -2,6 +2,9 @@
   "schema": 1,
   "audience": "Mainland China split routing, with selectable international services",
   "formats": {
+    "mrs": {"clients": ["Mihomo"], "type": "native domain and ipcidr providers plus residual classical rules", "validation": "compiled with mihomo convert-ruleset and loaded with mihomo -t", "spec": "https://wiki.metacubex.one/en/config/rule-providers/"},
+    "pac": {"clients": ["PAC-capable browsers"], "type": "exact and suffix domains only, no IP or DNS lookups", "validation": "node --check and offline VM replay", "path": "pac/proxy.pac"},
+    "v2": {"clients": ["sing-box", "PassWall2 with a matching adapter"], "type": "ordered policy, local SRS, route and DNS fragments", "validation": "sing-box check on 1.14.9 and 1.14.7 with local resolver probes, no automatic router installation", "path": "v2/manifest.json"},
     "egern": {"clients": ["Egern"], "type": "native remote rule-set YAML, match sets combined with OR; policy chosen in client", "validation": "schema and membership checks; no app UI test", "spec": "https://egernapp.com/docs/configuration/rules"},
     "sing-box": {"clients": ["sing-box", "GUI.for.SingBox"], "type": "remote source JSON rule-set", "validation": "compiled with sing-box and semantic checks", "spec": "https://sing-box.sagernet.org/configuration/rule-set/"},
     "srs": {"clients": ["sing-box", "GUI.for.SingBox"], "type": "binary remote rule-set", "validation": "compiled with pinned sing-box; canonical SRS retained for curated groups", "spec": "https://sing-box.sagernet.org/configuration/rule-set/"},

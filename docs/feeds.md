@@ -1,6 +1,6 @@
 # 按平台订阅规则与读取公开数据
 
-日常订阅使用 `feeds` 分支。它保存从同一份正式路由器规则导出的客户端文件。路由器原有更新地址继续读取正式版的 15 项资产。[订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [服务目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/catalog.json) · [路由器正式版](https://github.com/Ghostdehole/routing-rules/releases/latest)
+日常订阅使用 `feeds` 分支。它保存从同一份正式路由器规则导出的客户端文件。路由器继续从 17 个正式版附件中取原有 7 项。新格式及部署边界见 [V2 指南](v2.md)。[订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [服务目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/catalog.json) · [路由器正式版](https://github.com/Ghostdehole/routing-rules/releases/latest)
 
 ## 选择服务
 
@@ -26,7 +26,7 @@
 
 面向中国大陆网络，先处理局域网、校园认证、明示直连的域名和教育业务，再安排独立海外平台和中外子服务，最后才用境内域名、境内 IP 和默认海外出站兜底。不可根据同一 CDN 的一个地址推断整个平台或所有租户的出口。YouTube 可绑 HY2；Steam 大陆及全球下载可以各自选择。按域名分流时，客户端需要实际获得域名，裸 IP 请求只能依据已有地址证据处理。
 
-- **sing-box / GUI.for.SingBox** 选择远程规则集，格式选 `binary`，粘贴目录 `files.srs` 的完整地址，再将规则集绑定到所需出站。源码对应 `files.sing-box`。本库使用 sing-box 1.14.7 编译。[官方规则集文档](https://sing-box.sagernet.org/configuration/rule-set/)
+- **sing-box / GUI.for.SingBox** 选择远程规则集，格式选 `binary`，粘贴目录 `files.srs` 的完整地址，再将规则集绑定到所需出站。源码对应 `files.sing-box`。本库使用 sing-box 1.14.9 编译，并使用 1.14.7 检查兼容性。[官方规则集文档](https://sing-box.sagernet.org/configuration/rule-set/)
 - **Mihomo** 在 `rule-providers` 中用 `type: http`、`behavior: classical`、`format: text` 和 `interval: 86400`。URL 使用 `files.mihomo`，路由中用 `RULE-SET,提供者名称,策略组`。[官方提供者文档](https://wiki.metacubex.one/en/config/rule-providers/)
 - **Surge** 在 `[Rule]` 中填写 `RULE-SET,订阅地址,策略组`，URL 使用 `files.classical`。需要仅对已有目标 IP 进行匹配时，可在对应规则上添加 `no-resolve`。[官方规则集手册](https://manual.nssurge.com/rules/ruleset.html)
 - **Quantumult X** 在 `[filter_remote]` 中使用 `files.quantumult-x`，附上 `tag=服务名, force-policy=已有策略组, update-interval=86400, enabled=true`。组内的标准占位出站为 `proxy`、`direct` 或 `reject`。子服务要继承平台自选节点时，把两者指向同一客户端策略组。[官方配置样例](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf)
@@ -49,7 +49,7 @@
 | Stash | `files.classical` 的文本或 `files.classical-yaml` 的 YAML | 在 `rule-providers` 配置 URL 和独立缓存 `path`，行为选 `classical`。支持 `DOMAIN-REGEX` 的新版还可使用相应的 `files.mihomo`。[规则集](https://stash.wiki/en/rules/rule-set) · [规则类型](https://stash.wiki/en/rules/rule-types) |
 | Loon | `files.classical` | 在 `[Remote Rule]` 添加“订阅地址,策略名”。文件只含匹配条件。域名优先、解析后匹配 IP 等细节由 Loon 控制。[订阅](https://nsloon.app/en/docs/Rule/sub_rule/) · [优先级](https://nsloon.app/docs/Rule/) |
 | Shadowrocket | 可用 `files.classical` 在配置中尝试远程规则集 | 开发者明确记录远程规则、域名/后缀/关键词/CIDR 和 IPv6 功能。本库检验了这些数据类型与文本，未在 Shadowrocket 真机逐项验证。先测试一组已知域名和 IP 并检查请求记录。[开发者产品说明](https://apps.apple.com/us/app/shadowrocket/id932747118) |
-| PassWall2 | 已部署更新器可沿用正式版的 15 项资产 | 不同版本的 PassWall2 使用不同核心与适配方式。仅订阅数据不会自动添加分流节点。[正式资产](https://github.com/Ghostdehole/routing-rules/releases/latest) |
+| PassWall2 | 原更新器沿用 7 项核心文件 | 不同版本的 PassWall2 使用不同核心与适配方式。仅订阅数据不会自动添加分流节点。[正式资产](https://github.com/Ghostdehole/routing-rules/releases/latest) |
 | 其他只有节点订阅的程序、普通 HTTP/SOCKS 或 WireGuard 配置 | 使用上层支持规则的客户端、系统网关，或以规范数据编写适配器 | 节点列表与域名路由规则用途不同。仅支持 IP 路由的客户端需单独处理域名策略 |
 
 CI 实际编译 SRS，对其他导出做规则字段与集合对照。文档标注的客户端兼容范围按其原生格式核对。需要具体 app 版本的真机证据时，应记录导入结果和实际请求命中。
@@ -79,7 +79,7 @@ CI 实际编译 SRS，对其他导出做规则字段与集合对照。文档标�
 
 ## 更新失败与回退
 
-每日上游正式构建成功后，独立的 Actions 从固定正式版重新校验文件，生成全部客户订阅，检查归属、匹配种类和文件摘要。全部数据资产上传并完成远端摘要检查后才推进稳定分支。上游下载失败、校验失败、发布不完整或构建期间正式版向前推进时，稳定订阅继续提供上一成功版本。[工作流记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)
+每日主工作流在发布前将同一份候选核心交给可复用的订阅构建任务，检查归属、匹配种类和文件摘要，再执行微信回归。全部数据资产上传并完成远端摘要检查后才推进稳定分支。上游下载失败、校验失败、发布不完整或构建期间正式版向前推进时，稳定订阅继续提供上一成功版本。[工作流记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)
 
 需要在自己的客户端回退时，从之前保存的 `index.json` 取 `pinned`，接上原来的相对路径即可。也可到 `feeds` 分支提交历史，打开以前某个提交中的 `index.json`。同一批规则应全部切换到同一个 `feed_tag`。经确认恢复后改回 `feeds` 稳定地址。[稳定订阅历史](https://github.com/Ghostdehole/routing-rules/commits/feeds/)
 

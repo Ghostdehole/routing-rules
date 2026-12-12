@@ -1,10 +1,12 @@
 # Routing Rules
 
+[V2 订阅与构建](docs/v2.md) · [设备验收与恢复](docs/phase3-validation.md) · [本次差异](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2/diff-v2.md) · [覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2/coverage-v2.md)
+
 为 PassWall2、sing-box 和其他兼容客户端提供可订阅的全球域名、IP 地址库及直连补集。每个版本附带可选平台目录、数据来源和 SHA-256 校验值。[查看最新版本](https://github.com/Ghostdehole/routing-rules/releases/latest)
 
 ## 中国大陆分流验证
 
-主规则发布前检查[政务及公共服务样本](government/README.md)、高校公开主机、已确认的完整校园网段和平台选择。客户端订阅切换前校验同版数据、逐份比对 SagerNet 官方 SRS，分别统计域名、IPv4 和 IPv6。打开[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)查看摘要或下载 `mainland-report`。详见[升级规划](docs/mainland-upgrade-plan.md)。
+主规则发布前检查[政务及公共服务样本](government/README.md)、高校公开主机、已确认的完整校园网段和平台选择。客户端订阅切换前校验同版数据、逐份比对 SagerNet 官方 SRS，分别统计域名、IPv4 和 IPv6。打开[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)查看摘要或下载 `mainland-report`。详见[升级规划](docs/mainland-upgrade-plan.md)。
 
 [政务直连订阅 gov-direct](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/gov-direct.srs) 只列国家政务服务平台公开导航中的精确主机，供单独订阅。已有主规则的路由器无需重复加载。
 
@@ -65,7 +67,7 @@ GitHub Actions 每天 UTC 01:27（北京时间 09:27）运行，也可在 **Acti
 
 工作流固定 sing-box 编译器版本与校验值，校验上游发布摘要、类别数量、样例、所有可选平台的匹配优先级及上一版规模。全部检查通过后上传草稿，逐个比对 GitHub 端 SHA-256，再发布整版。失败时原有最新版仍可使用。
 
-本地需 Python 3.11+ 和 sing-box 1.14.7。运行 `python scripts/build.py --sing-box /path/to/sing-box`。再次构建同一输入可用 `--cached`，并以 `--previous previous-manifest.json` 对比前一版。`.cache/` 保留各次输入的本地快照，`dist/` 为本次产物。
+本地使用 Python 3.11+、锁定版本的 Go 和官方工具链。用 sing-box 1.14.9 编译，另用 1.14.7 校验兼容性。首次构建请按 [V2 构建步骤](docs/v2.md) 准备基线与依赖。再次构建同一输入可用 `--cached`，并以 `--previous previous-manifest.json` 对比前一版。`.cache/` 保留各次输入的本地快照，`dist/` 为本次产物。
 
 ## 数据来源
 
