@@ -1,0 +1,236 @@
+"""Replay public domain samples offline. No DNS resolution or router access."""
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from functools import lru_cache
+from pathlib import Path
+import json
+import re
+import subprocess
+from urllib.parse import urlsplit
+
+from feeds import curated_rows, domain_tag, read
+from geo import tags
+
+
+def hostname(value):
+    if not isinstance(value, str) or not value:
+        raise ValueError("Missing host")
+    ascii_name = value.removesuffix(".").encode("idna").decode("ascii").lower()
+    if (len(ascii_name) > 253 or "." not in ascii_name
+            or any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                   for label in ascii_name.split(".")) or ascii_name.split(".")[-1].isdigit()):
+        raise ValueError("Expected DNS name")
+    return ascii_name
+
+
+def samples(windows, services):
+    ids = set()
+    for data, name in ((windows, "windows"), (services, "services")):
+        date.fromisoformat(data["as_of"])
+        if not data[name]:
+            raise ValueError("Empty evidence directory")
+        for row in data[name]:
+            if (not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", row["id"]) or row["id"] in ids
+                    or not row["name"] or row["scope"] not in ("service", "portal", "unknown")
+                    or not row["sources"] or len(row["sources"]) != len(set(row["sources"]))):
+                raise ValueError("Invalid record in " + name)
+            ids.add(row["id"])
+            if name == "windows" and row["kind"] not in ("department", "region"):
+                raise ValueError("Unknown window category")
+            if name == "services" and not row["sector"]:
+                raise ValueError("Missing service sector")
+            urls = [data["sources"][key] for key in row["sources"]]
+            for url in urls:
+                parsed = urlsplit(url)
+                if parsed.scheme != "https" or not parsed.hostname or parsed.netloc != parsed.hostname:
+                    raise ValueError("Invalid evidence URL")
+            host = row["host"]
+            if host is None:
+                if row["scope"] != "unknown":
+                    raise ValueError("Missing known host")
+            elif hostname(host) != host:
+                raise ValueError("Host must be canonical ASCII")
+            yield {**row, "directory": name, "as_of": data["as_of"], "citations": urls}
+
+
+class DomainSet:
+    """Match canonical GeoSite terms in the same order-independent way as check.py."""
+    def __init__(self, entries):
+        self.exact, self.suffix, self.patterns, self.keywords = set(), set(), [], []
+        for kind, val in entries:
+            if kind == "domain":
+                self.exact.add(val.lower())
+            elif kind == "domain_suffix":
+                self.suffix.add(val.lower())
+            elif kind == "domain_regex":
+                self.patterns.append(re.compile(val, re.I))
+            elif kind == "domain_keyword":
+                self.keywords.append(val.lower())
+            else:
+                raise ValueError("Unsupported expression: " + kind)
+
+    def matches(self, host, suffixes):
+        return (host in self.exact or not self.suffix.isdisjoint(suffixes)
+                or any(term in host for term in self.keywords)
+                or any(regex.search(host) for regex in self.patterns))
+
+
+def suffixes(host):
+    parts = host.split(".")
+    return {".".join(parts[i:]) for i in range(len(parts))}
+
+
+class Replay:
+    def __init__(self, canonical):
+        data = tags((canonical / "geosite.dat").read_bytes())
+
+        @lru_cache(None)
+        def group(spec):
+            tag, _, attr = spec.partition("@")
+            entries = domain_tag(data[tag])
+            return DomainSet(pair for pair, attrs in entries.items()
+                             if not attr or any(json.loads(a)["key"].lower() == attr for a in attrs))
+
+        ads = DomainSet(curated_rows(read(canonical / "ads.json")))
+        self.rows = []
+        self.country = group("cn")
+        for row in read(canonical / "policy.json"):
+            terms, groups = set(), []
+            for expr in row["domains"]:
+                kind, value = expr.split(":", 1)
+                if kind == "geosite":
+                    groups.append(group(value))
+                elif expr == "rule-set:local:/usr/share/routing-rules/current/ads.srs":
+                    groups.append(ads)
+                else:
+                    terms.add(({"domain": "domain_suffix", "full": "domain", "regexp": "domain_regex"}[kind], value))
+            if terms:
+                groups.append(DomainSet(terms))
+            self.rows.append((row["id"], row["outbound"], groups))
+
+    def choose(self, host, ads=True):
+        labels = suffixes(host)
+        for rid, outbound, groups in self.rows:
+            if not ads and rid == "PfAdsSafe":
+                continue
+            if any(g.matches(host, labels) for g in groups):
+                return rid, outbound
+        return "Default", "default"
+
+
+def srs_match(binary, rule, host):
+    p = subprocess.run([str(binary), "--disable-color", "rule-set", "match", "-f", "binary",
+                        str(rule), host], capture_output=True, timeout=15)
+    msg = (p.stdout + p.stderr).decode("utf8", "replace").lower()
+    if "not match" in msg or "no rule matched" in msg or (p.returncode == 0 and not msg.strip()):
+        return False
+    if p.returncode == 0 and "match rules." in msg:
+        return True
+    raise ValueError("Unexpected result from sing-box")
+
+
+# Check against fixed user-facing business distinctions. Default is selectable;
+# an unmatched domain remains subject to subsequent IP rules on the device.
+CASES = {
+    "www.gov.cn.example.invalid": "Default",
+    "www.12306.cn.example.invalid": "Default",
+    "sample.政务": "direct",
+    "www.nyu.edu": "Default",
+    "shanghai.nyu.edu": "PfDomesticRegion",
+    "shanghai.nyu.edu.example.invalid": "Default",
+    "www.chaoxing.com": "PfEducationChaoxing",
+    "www.taobao.com": "direct",
+    "www.deepseek.com": "PfDomesticRegion",
+    "login.partner.microsoftonline.cn": "PfDomesticRegion",
+    "www.google.cn": "PfDomesticRegion",
+    "WX.QQ.COM.": "PfDomesticRegion",
+    "www.tiktok.com": "PfTiktok",
+    "avatars.githubusercontent.com": "PfGithub",
+    "chatgpt.com": "PfOpenai",
+    "youtube.com": "PfYoutube",
+    "cdn-ali.content.steamchina.com": "PfSteamDownloadCn",
+    "cache1-lax1.steamcontent.com": "PfSteamDownloadWorld",
+    "store.steampowered.com": "PfSteam",
+    "adnxs.com": "PfAdsSafe",
+    "adnxs.com.example.invalid": "Default",
+    "doevt.top": "PfLocalDirect",
+    "mrkllm.top": "PfLocalDirect",
+}
+
+
+def expected_action(rule):
+    if rule in {"direct", "PfDomesticRegion", "PfLocalDirect", "PfSteamDownloadCn", "PfEducationChaoxing"}:
+        return "direct"
+    return {"PfYoutube": "hy2", "PfAdsSafe": "reject"}.get(rule, "default")
+
+
+def replay(canonical: Path, subjects, official_srs, binary, extra):
+    engine = Replay(canonical)
+    checks = []
+    for name, expected in CASES.items():
+        host = hostname(name)
+        rule, action = engine.choose(host)
+        checks.append({"host": host, "expected": expected, "rule": rule,
+                       "expected_action": expected_action(expected), "action": action,
+                       "ok": action == expected_action(expected) and (expected == "direct" or rule == expected)})
+    hosts = sorted({s["host"] for s in subjects if s["host"]} | {r["host"] for r in checks})
+    with ThreadPoolExecutor(4) as pool:
+        official = dict(zip(hosts, pool.map(lambda h: srs_match(binary, official_srs, h), hosts)))
+    for row in checks:
+        row["official_cn"] = official[row["host"]]
+    rows = []
+    for source in subjects:
+        h = source["host"]
+        row = {**source, "dedicated_ipv4": "unverified", "dedicated_ipv6": "unverified",
+               "end_to_end": "untested"}
+        if h:
+            rule, action = engine.choose(h)
+            no_ad_rule, no_ad_action = engine.choose(h, ads=False)
+            row.update(rule=rule, action=action, without_ads={"rule": no_ad_rule, "action": no_ad_action},
+                       canonical_cn=engine.country.matches(h, suffixes(h)), official_cn=official[h],
+                       felixonmars=extra[h], status="covered" if action == "direct" else "review")
+        else:
+            row.update(status="unknown", rule=None, action=None)
+        rows.append(row)
+    return rows, checks
+
+
+def summarize(rows):
+    def count(part):
+        items = list(part)
+        return {"records": len(items), "distinct_hosts": len({r["host"] for r in items if r["host"]}),
+                "direct": sum(r["action"] == "direct" for r in items),
+                "review": sum(r["status"] == "review" for r in items),
+                "unknown": sum(r["status"] == "unknown" for r in items),
+                "scope": dict(Counter(r["scope"] for r in items))}
+    result = {"all": count(rows)}
+    for group in ("department", "region", "services"):
+        result[group] = count(r for r in rows if r.get("kind", "services") == group)
+    result["sectors"] = {s: count(r for r in rows if r.get("sector") == s)
+                         for s in sorted({r["sector"] for r in rows if "sector" in r})}
+    return result
+
+
+def test_proposals(rows, proposals):
+    """Simulate only an otherwise-unmatched domain. Never override existing choices."""
+    by_id = {r["id"]: r for r in rows}
+    outcomes = []
+    if proposals["schema"] != 1:
+        raise ValueError("Unknown hypothesis schema")
+    for case in proposals["cases"]:
+        row = by_id[case["id"]]
+        host = hostname(case["host"])
+        if (host != row["host"] or case["proposed_scope"] != "exact"
+                or not set(case["evidence"]).issubset(row["sources"])
+                or len(set(case["evidence"])) < 2):
+            raise ValueError("Hypothesis lacks reviewed host-specific citations")
+        exact = DomainSet([("domain", host)])
+        negatives = ["child." + host, host.partition(".")[2], host + ".example.invalid", "fake" + host]
+        if (not exact.matches(host, suffixes(host)) or
+                any(exact.matches(h, suffixes(h)) for h in negatives)):
+            raise ValueError("Hypothesis escaped DNS boundaries")
+        outcomes.append({"host": host, "source_id": case["id"], "baseline": row["action"],
+                         "hypothetical": "direct" if row["rule"] == "Default" else row["action"],
+                         "negative_tests": len(negatives), "published": False})
+    return outcomes

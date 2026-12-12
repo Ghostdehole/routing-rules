@@ -1,0 +1,862 @@
+{
+  "as_of": "2026-12-12",
+  "sources": {
+    "national": "https://gjzwfw.www.gov.cn/",
+    "department-nav": "https://gjzwfw.www.gov.cn/col/col610/index.html",
+    "region-nav": "https://gjzwfw.www.gov.cn/col/col611/index.html",
+    "department-list": "https://gjzwfw.www.gov.cn/fwmh/item/index.do",
+    "state-council": "https://www.gov.cn/home/2023-03/29/content_5748953.htm",
+    "nca": "https://www.nca.gov.cn/",
+    "gjsy-sz": "https://www.szsbb.gov.cn/sydwdjgl/tzgg/content/mpost_1576277.html",
+    "gjsy-hs": "https://www.hbsbb.gov.cn/hsbb/col138/10835.html"
+  },
+  "windows": [
+    {
+      "id": "region-bj",
+      "name": "北京市",
+      "kind": "region",
+      "host": "beijing.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-tj",
+      "name": "天津市",
+      "kind": "region",
+      "host": "tj.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-he",
+      "name": "河北省",
+      "kind": "region",
+      "host": "hbzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-sx",
+      "name": "山西省",
+      "kind": "region",
+      "host": "sxzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-nm",
+      "name": "内蒙古自治区",
+      "kind": "region",
+      "host": "nmg.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-ln",
+      "name": "辽宁省",
+      "kind": "region",
+      "host": "lnzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-jl",
+      "name": "吉林省",
+      "kind": "region",
+      "host": "jlzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-hl",
+      "name": "黑龙江省",
+      "kind": "region",
+      "host": "hljzwzx.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-sh",
+      "name": "上海市",
+      "kind": "region",
+      "host": "sh.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-js",
+      "name": "江苏省",
+      "kind": "region",
+      "host": "jszwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-zj",
+      "name": "浙江省",
+      "kind": "region",
+      "host": "zjzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-ah",
+      "name": "安徽省",
+      "kind": "region",
+      "host": "ahzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-fj",
+      "name": "福建省",
+      "kind": "region",
+      "host": "fjbs.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-jx",
+      "name": "江西省",
+      "kind": "region",
+      "host": "jxzwfww.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-sd",
+      "name": "山东省",
+      "kind": "region",
+      "host": "sd.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-ha",
+      "name": "河南省",
+      "kind": "region",
+      "host": "hnzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-hb",
+      "name": "湖北省",
+      "kind": "region",
+      "host": "hubei.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-hn",
+      "name": "湖南省",
+      "kind": "region",
+      "host": "hunan.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-gd",
+      "name": "广东省",
+      "kind": "region",
+      "host": "gdzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-gx",
+      "name": "广西壮族自治区",
+      "kind": "region",
+      "host": "gxzf.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-hi",
+      "name": "海南省",
+      "kind": "region",
+      "host": "hainan.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-cq",
+      "name": "重庆市",
+      "kind": "region",
+      "host": "cq.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-sc",
+      "name": "四川省",
+      "kind": "region",
+      "host": "sczwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-gz",
+      "name": "贵州省",
+      "kind": "region",
+      "host": "gzegn.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-yn",
+      "name": "云南省",
+      "kind": "region",
+      "host": "yn.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-xz",
+      "name": "西藏自治区",
+      "kind": "region",
+      "host": "xzzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-sn",
+      "name": "陕西省",
+      "kind": "region",
+      "host": "shaanxi.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-gs",
+      "name": "甘肃省",
+      "kind": "region",
+      "host": "gszwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-qh",
+      "name": "青海省",
+      "kind": "region",
+      "host": "qhzwfw.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-nx",
+      "name": "宁夏回族自治区",
+      "kind": "region",
+      "host": "nx.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-xj",
+      "name": "新疆维吾尔自治区",
+      "kind": "region",
+      "host": "xinjiang.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "region-xpcc",
+      "name": "新疆生产建设兵团",
+      "kind": "region",
+      "host": "xjbt.gjzwfw.gov.cn",
+      "sources": [
+        "region-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mfa",
+      "name": "外交部",
+      "kind": "department",
+      "host": "mfa.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-ndrc",
+      "name": "国家发展和改革委员会",
+      "kind": "department",
+      "host": "ndrc.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-moe",
+      "name": "教育部",
+      "kind": "department",
+      "host": "moe.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-most",
+      "name": "科学技术部",
+      "kind": "department",
+      "host": "most.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-miit",
+      "name": "工业和信息化部",
+      "kind": "department",
+      "host": "miit.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mps",
+      "name": "公安部",
+      "kind": "department",
+      "host": "mps.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mca",
+      "name": "民政部",
+      "kind": "department",
+      "host": "mca.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-moj",
+      "name": "司法部",
+      "kind": "department",
+      "host": "moj.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mof",
+      "name": "财政部",
+      "kind": "department",
+      "host": "mof.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mohrss",
+      "name": "人力资源和社会保障部",
+      "kind": "department",
+      "host": "mohrss.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mnr",
+      "name": "自然资源部",
+      "kind": "department",
+      "host": "mnr.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mee",
+      "name": "生态环境部",
+      "kind": "department",
+      "host": "mee.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mohurd",
+      "name": "住房和城乡建设部",
+      "kind": "department",
+      "host": "mohurd.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mot",
+      "name": "交通运输部",
+      "kind": "department",
+      "host": "mot.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mwr",
+      "name": "水利部",
+      "kind": "department",
+      "host": "mwr.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mara",
+      "name": "农业农村部",
+      "kind": "department",
+      "host": "mara.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mofcom",
+      "name": "商务部",
+      "kind": "department",
+      "host": "mofcom.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mct",
+      "name": "文化和旅游部",
+      "kind": "department",
+      "host": "mct.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-nhc",
+      "name": "国家卫生健康委员会",
+      "kind": "department",
+      "host": "nhc.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-mva",
+      "name": "退役军人事务部",
+      "kind": "department",
+      "host": "mva.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-chinasafety",
+      "name": "应急管理部",
+      "kind": "department",
+      "host": "chinasafety.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-pbc",
+      "name": "中国人民银行",
+      "kind": "department",
+      "host": "pbc.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-customs",
+      "name": "海关总署",
+      "kind": "department",
+      "host": "customs.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-chinatax",
+      "name": "国家税务总局",
+      "kind": "department",
+      "host": "chinatax.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-saic",
+      "name": "国家市场监督管理总局",
+      "kind": "department",
+      "host": "saic.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-nfra",
+      "name": "国家金融监督管理总局",
+      "kind": "department",
+      "host": "nfra.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-csrc",
+      "name": "中国证券监督管理委员会",
+      "kind": "department",
+      "host": "csrc.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-nrta",
+      "name": "国家广播电视总局",
+      "kind": "department",
+      "host": "nrta.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-sport",
+      "name": "国家体育总局",
+      "kind": "department",
+      "host": "sport.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-stats",
+      "name": "国家统计局",
+      "kind": "department",
+      "host": "stats.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-cnipa",
+      "name": "国家知识产权局",
+      "kind": "department",
+      "host": "cnipa.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-nhsa",
+      "name": "国家医疗保障局",
+      "kind": "department",
+      "host": "nhsa.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-ggj",
+      "name": "国家机关事务管理局",
+      "kind": "department",
+      "host": "ggj.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-cma",
+      "name": "中国气象局",
+      "kind": "department",
+      "host": "cma.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-lswz",
+      "name": "国家粮食和物资储备局",
+      "kind": "department",
+      "host": "lswz.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-nea",
+      "name": "国家能源局",
+      "kind": "department",
+      "host": "nea.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-ycj",
+      "name": "国家烟草专卖局",
+      "kind": "department",
+      "host": "ycj.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-nia",
+      "name": "国家移民管理局",
+      "kind": "department",
+      "host": "nia.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-forestry",
+      "name": "国家林业和草原局",
+      "kind": "department",
+      "host": "forestry.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-nra",
+      "name": "国家铁路局",
+      "kind": "department",
+      "host": "nra.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-caac",
+      "name": "中国民用航空局",
+      "kind": "department",
+      "host": "caac.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-spb",
+      "name": "国家邮政局",
+      "kind": "department",
+      "host": "spb.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-ncha",
+      "name": "国家文物局",
+      "kind": "department",
+      "host": "ncha.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-nmpa",
+      "name": "国家药品监督管理局",
+      "kind": "department",
+      "host": "nmpa.gjzwfw.gov.cn",
+      "sources": [
+        "department-nav",
+        "department-list"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "dept-sastind",
+      "name": "国家国防科技工业局",
+      "kind": "department",
+      "host": "www.sastind.gov.cn",
+      "sources": [
+        "state-council",
+        "department-list"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "dept-chinamine-safety",
+      "name": "国家矿山安全监察局",
+      "kind": "department",
+      "host": "www.chinamine-safety.gov.cn",
+      "sources": [
+        "state-council",
+        "department-list"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "dept-nca",
+      "name": "国家密码管理局",
+      "kind": "department",
+      "host": "www.nca.gov.cn",
+      "sources": [
+        "nca",
+        "department-list"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "dept-gjsy",
+      "name": "国家事业单位登记管理局",
+      "kind": "department",
+      "host": "www.gjsy.gov.cn",
+      "sources": [
+        "gjsy-sz",
+        "gjsy-hs",
+        "department-list"
+      ],
+      "scope": "portal"
+    }
+  ]
+}

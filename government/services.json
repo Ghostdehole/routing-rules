@@ -1,0 +1,562 @@
+{
+  "as_of": "2026-12-12",
+  "sources": {
+    "svc-national": "https://gjzwfw.www.gov.cn/",
+    "svc-electronic-social-card-2": "https://dgstb.dg.gov.cn/zwfw/rcfw/content/post_4220372.html",
+    "svc-vehicle-renewal-2": "https://www.mofcom.gov.cn/dl/yjhx-static/file/pc_caozuoshouce2601.pdf",
+    "svc-public-archives-2": "https://www.gzdaj.gov.cn/cdfw/content/post_267578.html",
+    "svc-teacher-exam-2": "https://www.xjzk.gov.cn/upload/resources/file/2026/10/26/30568.pdf",
+    "svc-smart-education-2": "https://www.cq.gov.cn/zwgk/zfxxgkml/zdlyxxgk/jy1/jy/202211/t20221102_11256092.html",
+    "svc-health-insurance-2": "https://ybj.ln.gov.cn/ybj/ztzl/yyjzcg/2024082615080687774/2024082615080610650.pdf",
+    "svc-social-insurance-2": "https://chinajob.mohrss.gov.cn/h5/c/2019-09-16/128253.shtml",
+    "svc-state-assets-2": "https://wap.sasac.gov.cn/n2588020/n2588072/n2591020/n2591022/c31535170/content.html",
+    "svc-civil-affairs-2": "https://app.www.gov.cn/govdata/gov/202101/04/466648/article.html",
+    "svc-road-transport-2": "https://www.mot.gov.cn/zhuanti/congyezgzywblzy/index.html",
+    "svc-public-map-2": "https://zrzyt.xinjiang.gov.cn/xjgtzy/mtxc/202404/42cc4c1e45d443949b897c097bf74d05.shtml",
+    "svc-national-standards-2": "https://www.sac.gov.cn/bsfw/bszn/art/2020/art_1e4f77014ddc4c3ebc522881a0fcbf43.html",
+    "svc-small-business-2": "https://www.samr.gov.cn/xw/zj/art/2023/art_f964107efd32411a8882567ec3dbe74b.html",
+    "svc-overseas-diploma-2": "https://sfj.nanjing.gov.cn/njssfj/202611/t20261127_6050489.html",
+    "svc-consumer-rights-2": "https://www.samr.gov.cn/xw/zj/art/2026/art_1cec66e5a262467b8204601429f874b2.html",
+    "svc-state-service-topics-2": "https://www.mem.gov.cn/fw/dzzz/202112/P020211207804926924746.pdf",
+    "svc-moe-employment": "https://www.moe.gov.cn/srcsite/A15/s3265/202605/W020260522390267060481.pdf",
+    "svc-tlu-employment": "https://jyb.tlu.edu.cn/2026/0719/c2644a131312/page.htm",
+    "svc-rail-tickets-1": "https://english.shanghai.gov.cn/en-Transportation/20240110/f69efb3643094385a0efeb62f594200f.html",
+    "svc-rail-tickets-2": "https://www.cq.gov.cn/zwgk/zfxxgkml/hygq/202607/t20260714_15822093.html",
+    "svc-degree-verification-1": "https://www.moe.gov.cn/jyb_xxgk/moe_2764/201404/t20140402_166603.html",
+    "svc-degree-verification-2": "https://rsj.beijing.gov.cn/ywsite/jflh/wxts/jybj/202007/t20200716_1950523.html",
+    "svc-english-exams-1": "https://www.hlj.gov.cn/hlj/c107857/202611/c00_31994562.shtml",
+    "svc-english-exams-2": "https://www.fuzhou.gov.cn/zgfzzt/jy/ksxx/zxksdh/202112/t20211209_4265443.htm",
+    "svc-credit-bureau-1": "https://www.pbc.gov.cn/zhengwugongkai/4081330/4081344/4081419/4081727/2025080819055533702/2017122909015542810.pdf",
+    "svc-credit-bureau-2": "https://www.beijing.gov.cn/fuwu/lqfw/ztzl/jrfw/shrl/202506/t20250630_4134882.html",
+    "svc-personnel-exams-1": "https://rsj.ordos.gov.cn/rskszx/zyxz_146794/202608/t20260812_1864240.html",
+    "svc-personnel-exams-2": "https://rsj.sh.gov.cn/tksxm_17825/20260313/t0035_1439035.html",
+    "svc-enterprise-register-1": "https://dj.samr.gov.cn/djfww/zczl/index.html",
+    "svc-enterprise-register-2": "https://scjgj.beijing.gov.cn/zwxx/scjgdt/202503/t20250324_4041940.html",
+    "svc-public-procurement-1": "https://www.mof.gov.cn/gkml/caizhengwengao/caizhengbuwengao2001/caizhengbuwengao20014/200805/t20080519_21321.htm",
+    "svc-public-procurement-2": "https://www.ccgp.gov.cn/cggg/zygg/gkzb/202605/t20260514_26569743.htm",
+    "svc-credit-china-1": "https://www.ndrc.gov.cn/xwdt/xwfb/201506/t20150601_955622.html",
+    "svc-credit-china-2": "https://meeb.sz.gov.cn/attachment/1/1594/1594142/12230293.pdf",
+    "svc-public-tax-1": "https://www.chinatax.gov.cn/chinatax/c101263/c61304/content.html",
+    "svc-public-tax-2": "https://www.mohrss.gov.cn/SYrlzyhshbzb/rencairenshi/zcwj/wzgz/202503/P020250306593455583375.pdf",
+    "svc-supreme-court-1": "https://www.court.gov.cn/guanyu.html",
+    "svc-supreme-court-2": "https://saintpetersburg.china-consulate.gov.cn/lsyw/lsbh/flfg/202607/P020260707831790220668.pdf",
+    "svc-meteorological-office-1": "https://www.cma.gov.cn/zfxxgk/gknr/qtxx/202501/W020250120721725755786.pdf",
+    "svc-internet-report-1": "https://www.cac.gov.cn/2026-06/12/c_1782660002371256.htm",
+    "svc-internet-report-2": "https://www.csrc.gov.cn/fujian/c105585/c7612208/content.shtml",
+    "svc-electricity-1": "https://www.xjqmx.gov.cn/xjqmx/ggqsydw/202411/d3b70c727fcb42aebd25b5c20f435e2a.shtml",
+    "svc-electricity-2": "https://www.ahyeji.gov.cn/public/6599921/16116001.html",
+    "svc-legal-services-1": "https://www.moj.gov.cn/pub/sfbgwapp/zwgk/qtxx/202601/t20260105_530149.html",
+    "svc-legal-services-2": "https://www.huichang.gov.cn/hcxxxgk/ggfv/202510/5414adb665bb456091ea343f7fa708af.shtml",
+    "svc-drug-information-1": "https://yjj.beijing.gov.cn/yjj/xxcx/kpxc/yp92/21220222/",
+    "svc-drug-information-2": "https://wsjkw.cq.gov.cn/ztzl_242/jkkp/202401/t20240118_12833560.html",
+    "svc-central-gov-1": "https://english.www.gov.cn/archive/202303/28/content_WS64227cbfc6d0f528699dc56b.html",
+    "svc-central-gov-2": "https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/201706/t20170609_306674.html",
+    "svc-university-jobs-2": "https://www.miit.gov.cn/cms_files/filemanager/1226211233/attach/20243/e3d578a4384d4196b73034c4ce4691de.pdf",
+    "svc-beijing-housing-1": "https://gjj.beijing.gov.cn/web/zwgk61/jgjj41/1734528/1734555/index.html",
+    "svc-beijing-housing-2": "https://english.beijing.gov.cn/government/departments/202006/t20200625_1932659.html",
+    "svc-public-health-1": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202610/t20261012_4898648.html",
+    "svc-public-health-2": "https://wsjkw.cq.gov.cn/ztzl_242/jkkp/202508/t20250804_14871416.html",
+    "svc-weather-1": "https://www.chengde.gov.cn/art/2022/7/4/art_3248_861822.html",
+    "svc-weather-2": "https://www.hbxl.gov.cn/attach/0/41303b9d847d45ffa5996657a35b9f9a.pdf",
+    "svc-cet-application-1": "https://www.shanghai.gov.cn/nw17239/20261203/446f14c7005e4efdadc6ffb26610c766.html",
+    "svc-cet-application-2": "https://www.hlj.gov.cn/hljapp/c116058/202609/c00_31975850.shtml",
+    "svc-education-results-1": "https://www.hlj.gov.cn/hlj/c107857/202603/c00_31926033.shtml",
+    "svc-education-results-2": "https://dxs.moe.gov.cn/zx/a/kskt_kz/210428/1692824.shtml",
+    "svc-postgraduate-1": "https://qspfw.moe.gov.cn/html/hotnews/20260302/23874.html",
+    "svc-postgraduate-2": "https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202410/t20241031_3931725.html",
+    "svc-college-entrance-1": "https://www.moe.gov.cn/jyb_xwfb/xw_zt/moe_357/2026/2026_zt08/mtbd/202606/t20260626_1441697.html",
+    "svc-flight-service-1": "https://www.caac.gov.cn/INDEX/HLFW/HKLXCS/202303/t20230316_217603.html"
+  },
+  "services": [
+    {
+      "id": "electronic-social-card",
+      "name": "电子社保卡申领",
+      "sector": "社保",
+      "host": "www.12333.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-electronic-social-card-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "state-services",
+      "name": "国家政务在线办事应用",
+      "sector": "综合政务",
+      "host": "app.gjzwfw.gov.cn",
+      "sources": [
+        "svc-national"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "vehicle-renewal",
+      "name": "汽车换新补贴办理",
+      "sector": "消费",
+      "host": "qclt.mofcom.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-vehicle-renewal-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "public-archives",
+      "name": "全国档案查询",
+      "sector": "档案",
+      "host": "cxly.saac.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-public-archives-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "teacher-exam",
+      "name": "教师资格考试",
+      "sector": "教育",
+      "host": "ntce.neea.edu.cn",
+      "sources": [
+        "svc-national",
+        "svc-teacher-exam-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "smart-education",
+      "name": "智慧教育资源",
+      "sector": "教育",
+      "host": "www.smartedu.cn",
+      "sources": [
+        "svc-national",
+        "svc-smart-education-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "health-insurance",
+      "name": "医保电子凭证办理",
+      "sector": "医保",
+      "host": "fuwu.nhsa.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-health-insurance-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "social-insurance",
+      "name": "社会保险与退休查询",
+      "sector": "社保",
+      "host": "si.12333.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-social-insurance-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "state-assets",
+      "name": "央企产权查询与举报",
+      "sector": "企业",
+      "host": "opweb.sasac.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-state-assets-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "civil-affairs",
+      "name": "民政补贴申办",
+      "sector": "民政",
+      "host": "zwfw.mca.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-civil-affairs-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "road-transport",
+      "name": "道路运输从业资格查询",
+      "sector": "交通",
+      "host": "ysfw.mot.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-road-transport-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "public-map",
+      "name": "天地图公共地图",
+      "sector": "地理信息",
+      "host": "www.tianditu.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-public-map-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "national-standards",
+      "name": "国家标准查询",
+      "sector": "企业",
+      "host": "std.samr.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-national-standards-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "small-business",
+      "name": "个体与民营经济服务",
+      "sector": "企业",
+      "host": "xwqy.gsxt.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-small-business-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "overseas-diploma",
+      "name": "境外学历认证查询",
+      "sector": "教育",
+      "host": "zwfwbl.cscse.edu.cn",
+      "sources": [
+        "svc-national",
+        "svc-overseas-diploma-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "consumer-rights",
+      "name": "12315 消费者维权",
+      "sector": "消费",
+      "host": "www.12315.cn",
+      "sources": [
+        "svc-national",
+        "svc-consumer-rights-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "sim-card-check",
+      "name": "移动电话卡查验",
+      "sector": "通信",
+      "host": "getsimnum.caict.ac.cn",
+      "sources": [
+        "svc-national"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "state-service-topics",
+      "name": "跨省通办与政务专题",
+      "sector": "综合政务",
+      "host": "www.gjzwfw.gov.cn",
+      "sources": [
+        "svc-national",
+        "svc-state-service-topics-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "ciic-careers",
+      "name": "中智招聘（国聘行动）",
+      "sector": "就业",
+      "host": "www.ciiczhaopin.com",
+      "sources": [
+        "svc-moe-employment",
+        "svc-tlu-employment"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "guopin-careers",
+      "name": "国聘招聘（国聘行动）",
+      "sector": "就业",
+      "host": "www.iguopin.com",
+      "sources": [
+        "svc-moe-employment",
+        "svc-tlu-employment"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "rail-tickets",
+      "name": "铁路 12306 购票",
+      "sector": "交通",
+      "host": "www.12306.cn",
+      "sources": [
+        "svc-rail-tickets-1",
+        "svc-rail-tickets-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "degree-verification",
+      "name": "学信网学历查询",
+      "sector": "教育",
+      "host": "www.chsi.com.cn",
+      "sources": [
+        "svc-degree-verification-1",
+        "svc-degree-verification-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "english-exams",
+      "name": "全国大学英语四、六级考试",
+      "sector": "教育",
+      "host": "cet.neea.edu.cn",
+      "sources": [
+        "svc-english-exams-1",
+        "svc-english-exams-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "credit-bureau",
+      "name": "中国人民银行征信中心",
+      "sector": "金融",
+      "host": "www.pbccrc.org.cn",
+      "sources": [
+        "svc-credit-bureau-1",
+        "svc-credit-bureau-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "personnel-exams",
+      "name": "中国人事考试网",
+      "sector": "教育",
+      "host": "www.cpta.com.cn",
+      "sources": [
+        "svc-personnel-exams-1",
+        "svc-personnel-exams-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "enterprise-register",
+      "name": "国家企业信用公示",
+      "sector": "企业",
+      "host": "www.gsxt.gov.cn",
+      "sources": [
+        "svc-enterprise-register-1",
+        "svc-enterprise-register-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "public-procurement",
+      "name": "中国政府采购网",
+      "sector": "采购",
+      "host": "www.ccgp.gov.cn",
+      "sources": [
+        "svc-public-procurement-1",
+        "svc-public-procurement-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "credit-china",
+      "name": "信用中国",
+      "sector": "企业",
+      "host": "www.creditchina.gov.cn",
+      "sources": [
+        "svc-credit-china-1",
+        "svc-credit-china-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "public-tax",
+      "name": "国家税务总局门户",
+      "sector": "税务",
+      "host": "www.chinatax.gov.cn",
+      "sources": [
+        "svc-public-tax-1",
+        "svc-public-tax-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "supreme-court",
+      "name": "最高人民法院门户",
+      "sector": "司法",
+      "host": "www.court.gov.cn",
+      "sources": [
+        "svc-supreme-court-1",
+        "svc-supreme-court-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "meteorological-office",
+      "name": "中国气象局门户",
+      "sector": "气象",
+      "host": "www.cma.gov.cn",
+      "sources": [
+        "svc-meteorological-office-1"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "internet-report",
+      "name": "12377 网络举报",
+      "sector": "网络服务",
+      "host": "www.12377.cn",
+      "sources": [
+        "svc-internet-report-1",
+        "svc-internet-report-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "electricity",
+      "name": "国家电网 95598",
+      "sector": "生活缴费",
+      "host": "www.95598.cn",
+      "sources": [
+        "svc-electricity-1",
+        "svc-electricity-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "legal-services",
+      "name": "中国法律服务网",
+      "sector": "司法",
+      "host": "www.12348.gov.cn",
+      "sources": [
+        "svc-legal-services-1",
+        "svc-legal-services-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "drug-information",
+      "name": "药品信息查询",
+      "sector": "医疗",
+      "host": "www.nmpa.gov.cn",
+      "sources": [
+        "svc-drug-information-1",
+        "svc-drug-information-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "central-gov",
+      "name": "中国政府网",
+      "sector": "综合政务",
+      "host": "www.gov.cn",
+      "sources": [
+        "svc-central-gov-1",
+        "svc-central-gov-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "university-jobs",
+      "name": "大学生就业服务",
+      "sector": "就业",
+      "host": "www.ncss.cn",
+      "sources": [
+        "svc-moe-employment",
+        "svc-university-jobs-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "beijing-housing",
+      "name": "北京住房公积金",
+      "sector": "公积金",
+      "host": "gjj.beijing.gov.cn",
+      "sources": [
+        "svc-beijing-housing-1",
+        "svc-beijing-housing-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "public-health",
+      "name": "中国疾控中心门户",
+      "sector": "公共卫生",
+      "host": "www.chinacdc.cn",
+      "sources": [
+        "svc-public-health-1",
+        "svc-public-health-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "weather",
+      "name": "中国天气网",
+      "sector": "气象",
+      "host": "www.weather.com.cn",
+      "sources": [
+        "svc-weather-1",
+        "svc-weather-2"
+      ],
+      "scope": "portal"
+    },
+    {
+      "id": "cet-application",
+      "name": "英语四、六级报名和准考证",
+      "sector": "教育",
+      "host": "cet-bm.neea.edu.cn",
+      "sources": [
+        "svc-cet-application-1",
+        "svc-cet-application-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "education-results",
+      "name": "中国教育考试网成绩查询",
+      "sector": "教育",
+      "host": "cjcx.neea.edu.cn",
+      "sources": [
+        "svc-education-results-1",
+        "svc-education-results-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "postgraduate",
+      "name": "研招网",
+      "sector": "教育",
+      "host": "yz.chsi.com.cn",
+      "sources": [
+        "svc-postgraduate-1",
+        "svc-postgraduate-2"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "college-entrance",
+      "name": "阳光高考",
+      "sector": "教育",
+      "host": "gaokao.chsi.com.cn",
+      "sources": [
+        "svc-college-entrance-1"
+      ],
+      "scope": "service"
+    },
+    {
+      "id": "flight-service",
+      "name": "民航服务质量监督",
+      "sector": "交通",
+      "host": "www.12326.cn",
+      "sources": [
+        "svc-flight-service-1"
+      ],
+      "scope": "service"
+    }
+  ]
+}

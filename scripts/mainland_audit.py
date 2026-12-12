@@ -1,0 +1,157 @@
+"""Scheduled, read-only audit. Intentionally separate from rules and feed publication."""
+import argparse
+from collections import Counter
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+from feeds import compact, digest, read, write
+from mainland_compare import compare, compare_groups
+from mainland_directory import observe
+from mainland_evidence import corroborate
+from mainland_policy import samples, replay, summarize, test_proposals
+from mainland_sources import decompile_all, inventory, load_release, official
+from sources import ROOT
+
+DATA = ROOT / "government"
+FILES = ("windows.json", "services.json", "hypotheses.json")
+LINEAGE = {
+    "domain": {
+        "v2fly/dlc": ["SagerNet/sing-geosite", "Loyalsoldier/v2ray-rules-dat (shared portion)"],
+        "felixonmars/dnsmasq-china-list": ["accelerated-domains.china.conf", "apple.china.conf",
+                                          "google.china.conf"],
+    },
+    "ip": {
+        "gaoyifan/china-operator-ip": ["china.txt", "china6.txt", "Loyalsoldier/geoip (CN BGP)"],
+        "MaxMind via Dreamacro": ["SagerNet/sing-geoip"],
+        "misakaio/chnroutes2": ["chnroutes.txt"],
+    },
+    "policy": "No voting. Shared ancestry and unknown provenance cannot establish independence.",
+}
+
+
+def group_stats(groups):
+    counts = Counter(s["status"] for s in groups.values())
+    return {"total": len(groups), "compared": counts["compared"],
+            "unmapped": sorted(k for k, s in groups.items() if s["status"] == "unmapped"),
+            "unsupported": sorted(k for k, s in groups.items() if s["status"] == "unsupported")}
+
+
+def summary(lock, report, coverage):
+    groups, cn = report["counts"], report["cn"]
+    sections = coverage["summary"]
+    window = sections["department"]["scope"]
+    checks = coverage["checks"]
+    evidence = report["corroboration"]
+    lines = ["# 中国大陆分流每日观察", "",
+             f"正式版 `{lock['canonical_tag']}` · 订阅 `{lock['feed_tag']}`", "",
+             "**仅离线观察。** 不更新规则，不切换节点，不探测办事系统。默认出口仍可能被后续 IP 规则改变。", "",
+             "## 政务与公共服务", "",
+             "| 样本 | 记录 | 域名直连 | 待复核 | 主机未知 |", "|---|---:|---:|---:|---:|"]
+    for label, key in (("地方窗口", "region"), ("部门窗口及候选", "department"),
+                       ("公共服务", "services"), ("合计", "all")):
+        item = sections[key]
+        lines.append(f"| {label} | {item['records']} | {item['direct']} | {item['review']} | {item['unknown']} |")
+    lines.extend(["", f"部门台账含 {window.get('service', 0)} 个服务入口及 {window.get('portal', 0)} 个门户候选。"
+                  f"另按 {len(sections['sectors'])} 个行业统计公共服务。"
+                  f"独立去重后共有 {sections['all']['distinct_hosts']} 个主机。", "",
+                  f"地方及部门导航复核状态为 `{coverage['navigation']['status']}`。"
+                  "目录不可用时保留原始样本，不推断撤站。机关名单和业务办理覆盖分开统计。", "",
+                  "本次不验证登录、支付、应用内请求或专属 IPv4、IPv6 归属。"])
+    lines.append("")
+    for source, state in coverage["navigation"].get("sources", {}).items():
+        changes = sum(len(state[k]) for k in ("added", "removed", "changed"))
+        note = "本次未获取" if state["observed"] is None else f"观察到 {state['observed']} 项，差异 {changes} 项"
+        label = {"region-nav": "地方导航", "department-nav": "部门导航"}[source]
+        lines.append(f"- {label}　{state['status']}，{note}")
+    for row in coverage["records"]:
+        if row["status"] != "covered":
+            lines.append(f"- 待复核　`{row['host']}`　首个匹配 `{row['rule']}`，引用 {len(row['citations'])} 条")
+    for case in coverage["hypotheses"]:
+        lines.append(f"- 仅模拟 `{case['host']}`　{case['baseline']} → {case['hypothetical']}，"
+                     f"{case['negative_tests']} 项边界反例通过，未发布")
+    lines += ["", f"业务回归用例通过 {sum(c['ok'] for c in checks)}/{len(checks)}。"
+              f"felixonmars 三表去重后命中 {evidence['matched_hosts']}/{evidence['hosts']} 个主机。"]
+    for check in checks:
+        if not check["ok"]:
+            lines.append(f"- 需调查　`{check['host']}`　预期 {check['expected']}/{check['expected_action']}，"
+                         f"实际 {check['rule']}/{check['action']}")
+    lines += ["", "## SagerNet 双向比对", "",
+              f"校验并解码 {groups['total']} 份 SRS，{groups['compared']} 份有对应项，可作结构比较。"
+              "格式不同、正则和共享上游都会影响解释，不能将差异数量视为错分数量。", ""]
+    for label, key in (("缺少对应标签或属性", "unmapped"), ("暂不支持", "unsupported")):
+        missing = groups[key]
+        lines.append((f"- {label} {len(missing)} 份 " + "、".join(f"`{x}`" for x in missing[:30])).rstrip())
+    lines += ["", "| CN 比较维度 | 交集 | 仅本仓库 | 仅 SagerNet |", "|---|---:|---:|---:|"]
+    for label, key in (("域名表达式", "domains"), ("IPv4 地址", "ipv4"), ("IPv6 地址", "ipv6")):
+        fmt = [f"{int(cn[key][k]):,}" for k in ("common", "canonical_only", "official_only")]
+        lines.append(f"| {label} | " + " | ".join(fmt) + " |")
+    bgp = evidence["ipv4"]
+    lines += ["", f"Misaka IPv4 观测同时收录的本仓库独有地址为 {bgp['canonical_only_in_misaka']:,} 个，"
+              f"SagerNet 独有地址为 {bgp['official_only_in_misaka']:,} 个。"
+              "该项只反映路由观测重合，不外推至 IPv6。", "",
+              "逐组结果、公开证据链接与版本锁定记录见本次运行的附件。原始差集只在本地生成。", ""]
+    return "\n".join(lines)
+
+
+def run(base, binary, offline=False, refresh=False):
+    if offline and refresh:
+        raise ValueError("Offline mode prohibits directory refresh")
+    binary = Path(binary).resolve(strict=True)
+    version = subprocess.check_output([str(binary), "version"], timeout=12).decode().splitlines()[0]
+    if not re.fullmatch(r"sing-box version 1\.14\.7", version.strip()):
+        raise ValueError("Expected pinned sing-box 1.14.7")
+    inputs, output = base / "inputs", base / "report"
+    index, manifest = load_release(inputs, offline)
+    _, items = inventory(inputs, index)
+    names = {n for group in items.values() for n in group}
+    locks, binaries = official(inputs, index, offline, names)
+    docs = decompile_all(inputs, binaries, binary)
+    canonical = inputs / "canonical"
+    cn = compare(canonical, docs["geosite-cn.srs"], docs["geoip-cn.srs"], base / "local-only")
+    groups = compare_groups(canonical, docs)
+    groups["geosite-cn.srs"] = {"status": "compared", **cn["domains"]}
+    groups["geoip-cn.srs"] = {"status": "compared", "ipv4": cn["ipv4"], "ipv6": cn["ipv6"]}
+    if set(groups) != names or len(groups) != sum(r["verified_files"] for r in locks.values()):
+        raise ValueError("Incomplete official group comparison")
+    windows, services, hypotheses = (read(DATA / filename) for filename in FILES)
+    subjects = list(samples(windows, services))
+    hosts = sorted({s["host"] for s in subjects if s["host"]})
+    evidence, hits = corroborate(inputs, docs, hosts, offline)
+    with tempfile.TemporaryDirectory() as scratch:
+        path = Path(scratch) / "cn.srs"
+        path.write_bytes(binaries["geosite-cn.srs"])
+        records, checks = replay(canonical, subjects, path, binary, hits)
+    navigation = observe(windows) if refresh else {"status": "not_requested"}
+    lock = {"schema": 1, "canonical_tag": index["canonical_tag"], "feed_tag": index["feed_tag"],
+            "compiler": version, "compiler_sha256": digest(binary),
+            "canonical_checksums_sha256": digest(canonical / "SHA256SUMS"),
+            "feed_checksums_sha256": index["data_checksums_sha256"],
+            "inputs": manifest["sources"], "official": locks, "lineage": LINEAGE,
+            "government": {f: digest(DATA / f) for f in FILES},
+            "corroboration": evidence["sources"]}
+    report = {"schema": 1, "mode": "observation", "canonical_tag": index["canonical_tag"],
+              "feed_tag": index["feed_tag"], "cn": cn, "groups": groups,
+              "counts": group_stats(groups), "corroboration": evidence}
+    coverage = {"schema": 1, "canonical_tag": index["canonical_tag"], "feed_tag": index["feed_tag"],
+                "scope": "Domain-only default policy replay. No observed egress, login or service IP claims.",
+                "summary": summarize(records), "navigation": navigation,
+                "records": records, "checks": checks, "hypotheses": test_proposals(records, hypotheses)}
+    for name, obj in (("source-lock.json", lock), ("source-diff.json", report), ("gov-coverage.json", coverage)):
+        write(output / name, compact(obj) + "\n")
+    write(output / "gov-coverage.md", summary(lock, report, coverage))
+    names = ["source-lock.json", "source-diff.json", "gov-coverage.json", "gov-coverage.md"]
+    write(output / "SHA256SUMS", "".join(f"{digest(output/name)}  {name}\n" for name in names))
+    print("Verified:", index["canonical_tag"], report["counts"], coverage["summary"]["all"])
+    if report["counts"]["unsupported"] or not all(c["ok"] for c in checks):
+        raise ValueError("Unsupported group or changed business invariant. Inspect the diagnostic report.")
+
+
+if __name__ == "__main__":
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument("--sing-box", required=True)
+    args.add_argument("--offline", action="store_true")
+    args.add_argument("--refresh-directory", action="store_true")
+    options = args.parse_args()
+    run(ROOT / ".cache/mainland", options.sing_box, options.offline, options.refresh_directory)

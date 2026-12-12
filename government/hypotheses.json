@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "purpose": "Offline counterfactual tests only. Never loaded by the release builder.",
+  "cases": [
+    {
+      "id": "ciic-careers",
+      "host": "www.ciiczhaopin.com",
+      "evidence": ["svc-moe-employment", "svc-tlu-employment"],
+      "proposed_scope": "exact",
+      "note": "两份公开就业目录指向同一主机。仅模拟精确主机直连，不对上级域名、子域或 IP 作推断。"
+    }
+  ]
+}
