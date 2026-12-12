@@ -8,8 +8,6 @@ import re
 from pathlib import Path
 from xml.etree import ElementTree
 
-from urllib.request import urlopen
-from sources import source_request
 from geo import cidrs, tags
 from supplement import intervals, intersection
 
@@ -22,11 +20,8 @@ GITLAB_API = ("https://gitlab.com/api/v4/projects/278964/repository/files/"
 
 
 def read_input(url):
-    with urlopen(source_request(url), timeout=35) as response:
-        data = response.read(2_000_001)
-    if len(data) > 2_000_000:
-        raise ValueError("Upstream operator record exceeds expected size")
-    return data
+    from mainland_sources import fetch
+    return fetch(url, 2_000_000)
 
 
 def checksum(data):

@@ -91,7 +91,10 @@ protected = ['accounts.google.com','www.googleapis.com','lh3.googleusercontent.c
              'fonts.googleapis.com','bistu.edu.cn','www.chaoxing.com','www.taobao.com']
 for host in protected:
     assert choose(host,enabled)==choose(host), (host, 'existing policy shadowed by subservice')
-for host in ('wx.qq.com','weixin.qq.com','open.weixin.qq.com','wechat.com','www.deepseek.com',
+for host in ('wx.qq.com','weixin.qq.com','open.weixin.qq.com','wechat.com','stun.weixin.qq.com',
+             'servicewechat.com','api.mch.weixin.qq.com','dns.weixin.qq.com'):
+    assert choose(host,enabled)=='PfWechat', (host, 'WeChat exemption')
+for host in ('www.deepseek.com',
              'game.bilibili.com','www.4399.com','map.baidu.com'):
     assert choose(host,enabled)=='PfDomesticRegion', (host, 'mainland service')
 for host in ('x.com','api.x.com'):

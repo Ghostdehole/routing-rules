@@ -2,4 +2,7 @@
 /dist/
 /previous-manifest.json
 /previous-universities.json
+/previous-coverage-v2.json
+/previous-release/
+/export/
 __pycache__/

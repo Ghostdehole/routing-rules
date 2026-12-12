@@ -1,0 +1,21 @@
+// A host-only projection. Replace PROXY_ROUTE with a local proxy URL in PAC syntax.
+// No DNS queries, no IP classification and no DIRECT fallback on proxy failures.
+var PROXY_ROUTE = "PROXY 127.0.0.1:7890";
+var REJECT_ROUTE = "PROXY 127.0.0.1:9";
+var EXACT = @@EXACT@@;
+var SUFFIX = @@SUFFIX@@;
+function FindProxyForURL(url, host) {
+    var key = String(host).toLowerCase().replace(/\.$/, "");
+    var best = EXACT["#" + key], next, dot;
+    while (key) {
+        next = SUFFIX["#" + key];
+        if (next !== undefined && (best === undefined || next < best)) best = next;
+        dot = key.indexOf(".");
+        if (dot < 0) break;
+        key = key.substring(dot + 1);
+    }
+    if (best === undefined) return PROXY_ROUTE;
+    if (best % 4 === 1) return "DIRECT";
+    if (best % 4 === 2) return REJECT_ROUTE;
+    return PROXY_ROUTE;
+}

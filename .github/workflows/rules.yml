@@ -4,21 +4,25 @@ on:
     - cron: '27 1 * * *'
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'phase2/**']
     paths:
       - 'policies/**'
       - 'government/*.json'
       - 'universities/*.json'
       - 'universities/coverage.html'
-      - 'scripts/university_*.py'
-      - 'scripts/mainland*.py'
-      - 'scripts/feeds*.py'
+      - 'scripts/**'
+      - 'domains/**'
+      - 'sources/**'
+      - 'licenses/**'
+      - 'templates/**'
+      - 'NOTICES.txt'
+      - 'docs/**.json'
       - '.github/workflows/rules.yml'
       - '.github/workflows/feeds.yml'
 permissions:
   contents: read
 concurrency:
-  group: publish-rules
+  group: publish-rules-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
@@ -33,6 +37,13 @@ jobs:
           python3 -m pip install --no-deps --only-binary=:all: --require-hashes \
             --target "$RUNNER_TEMP/university-python" -r universities/requirements.txt
           echo "PYTHONPATH=$RUNNER_TEMP/university-python" >> "$GITHUB_ENV"
+      - name: Install pinned official compilers
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --max-time 120 https://go.dev/dl/go1.26.12.linux-amd64.tar.gz -o "$RUNNER_TEMP/go.tar.gz"
+          echo "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f  $RUNNER_TEMP/go.tar.gz" | sha256sum --check
+          tar xzf "$RUNNER_TEMP/go.tar.gz" -C "$RUNNER_TEMP"
+          PATH="$RUNNER_TEMP/go/bin:$PATH" python3 scripts/toolchain.py
       - name: Verify source authentication, country routing and release recovery
         run: |
           set -euo pipefail
@@ -40,32 +51,16 @@ jobs:
           python3 -m unittest discover -s scripts -p 'audit_test_mainland_*.py'
       - name: Verify the university roster
         run: python3 scripts/university_roster.py --check-source
-      - name: Fetch pinned sing-box compiler
-        run: |
-          set -euo pipefail
-          name=sing-box-1.14.7-linux-amd64
-          curl --fail --show-error --silent --location --retry 3 "https://github.com/SagerNet/sing-box/releases/download/v1.14.7/$name.tar.gz" -o "$RUNNER_TEMP/compiler.tar.gz"
-          echo "f75e976ec0159c7d4734708d66247303a3f5c923614aa37c5764bfd82e57b97a  $RUNNER_TEMP/compiler.tar.gz" | sha256sum --check
-          tar xzf "$RUNNER_TEMP/compiler.tar.gz" -C "$RUNNER_TEMP" "$name/sing-box"
-      - name: Load previous release for comparison
+      - name: Verify all previous assets and pin the coverage baseline
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_API_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           tag=$(python3 scripts/canonical_latest.py)
-          if [[ -n "$tag" ]]; then
-            gh release download "$tag" --pattern manifest.json --output previous-manifest.json
-            digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
-              --jq '.assets[] | select(.name == "manifest.json") | .digest')
-            [[ "$digest" =~ ^sha256:([0-9a-f]{64})$ ]]
-            echo "${BASH_REMATCH[1]}  previous-manifest.json" | sha256sum --check
-            if jq -e 'has("universities") or (.assets | has("universities-coverage.json"))' previous-manifest.json >/dev/null; then
-              hash=$(jq -er '.assets["universities-coverage.json"].sha256 | select(test("^[0-9a-f]{64}$"))' previous-manifest.json)
-              gh release download "$tag" --pattern universities-coverage.json --output previous-universities.json
-              echo "$hash  previous-universities.json" | sha256sum --check
-            fi
-          fi
+          [[ "$tag" =~ ^rules-[0-9]{12}-[0-9a-f]{12}$ ]]
+          gh release download "$tag" --dir previous-release
+          python3 scripts/baseline.py "$tag"
       - name: Refresh homepage candidates with an exact replay check on outages
         run: python3 scripts/university_directory.py --refresh
       - name: Refresh official public university directories using the verified previous snapshot
@@ -83,34 +78,65 @@ jobs:
           set -euo pipefail
           compare=()
           if [[ -f previous-manifest.json ]]; then compare=(--previous previous-manifest.json); fi
-          python3 scripts/build.py --sing-box "$RUNNER_TEMP/sing-box-1.14.7-linux-amd64/sing-box" "${compare[@]}"
+          python3 scripts/build.py --sing-box "$PWD/.cache/p2tools/sing-box" "${compare[@]}"
       - name: Verify mainland services, every sourced university route and compiled education assets
         run: |
           python3 scripts/mainland_audit.py --check-candidate dist \
-            --candidate-compiler "$RUNNER_TEMP/sing-box-1.14.7-linux-amd64/sing-box"
-      - name: Transfer verified data and checksums
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+            --candidate-compiler "$PWD/.cache/p2tools/sing-box"
+      - name: Bundle only the verified canonical release and required public evidence
+        run: |
+          set -euo pipefail
+          files=(dist previous-release .cache/ads-cn.txt .cache/ads-light.txt .cache/anti-ad-license.txt .cache/accelerated-domains.china.conf)
+          if [[ -f previous-coverage-v2.json ]]; then files+=(previous-coverage-v2.json); fi
+          tar cf "$RUNNER_TEMP/inputs.tar" "${files[@]}"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: release-data
-          path: dist/
+          name: candidate-inputs
+          path: ${{ runner.temp }}/inputs.tar
           if-no-files-found: error
           retention-days: 1
-          compression-level: 0
-  release:
+          compression-level: 1
+  feeds:
     needs: build
+    uses: ./.github/workflows/feeds.yml
+  wechat:
+    name: WeChat policy and native SRS
+    needs: feeds
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: write
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: release-data
-          path: dist/
-      - name: Verify GitHub asset digests and publish
+          name: verified-feeds
+          path: ${{ runner.temp }}
+      - name: Verify WeChat independently on both profiles
+        run: |
+          set -euo pipefail
+          tar xzf "$RUNNER_TEMP/feeds.tar.gz"
+          python3 scripts/toolchain.py --only sing-box
+          python3 scripts/check_wechat.py export
+  release:
+    needs: [build, feeds, wechat]
+    if: github.ref == 'refs/heads/main' && github.repository == 'Ghostdehole/routing-rules'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: verified-feeds
+          path: ${{ runner.temp }}
+      - name: Stage immutable feeds, verify both releases and advance stable pointers
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/publish.py
+        run: |
+          set -euo pipefail
+          tar xzf "$RUNNER_TEMP/feeds.tar.gz"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 scripts/promote.py

@@ -58,3 +58,11 @@ contributors. https://www.wikidata.org/wiki/Wikidata:Licensing
 CARSI membership dates from https://www.carsi.edu.cn/IdPlist.html are
 included for comparison only. They do not select routes or imply connectivity.
 https://www.gstatic.com/ipranges/cloud.json
+
+Optional China ad corroboration
+anti-AD (privacy-protection-tools), MIT. See licenses/anti-AD-MIT.txt.
+https://github.com/privacy-protection-tools/anti-AD
+The additional list only uses overlapping, protected-name filtered indicators.
+It is disabled by default. The original ads policy retains its two inputs.
+Service endpoint references and qualification notes are distributed in the
+versioned policy and source reports. No user-specific endpoint is included.

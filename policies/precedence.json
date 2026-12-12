@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "order": [
+    "local",
+    "protect",
+    "education",
+    "ads",
+    "exceptions",
+    "international",
+    "mainland",
+    "service",
+    "domestic-domain",
+    "foreign-domain",
+    "cn-supplement",
+    "cn-ip",
+    "regional-ip",
+    "other-ip",
+    "fallback"
+  ],
+  "dns": {
+    "direct": "adg",
+    "default": "remote",
+    "hy2": "remote",
+    "reject": "reject",
+    "inherit": "selected"
+  },
+  "legacy": [
+    {
+      "key": "google-connectivity",
+      "label": "Google 联网检测",
+      "outbound": "default",
+      "host": [
+        "connectivitycheck.gstatic.com",
+        "connectivitycheck.android.com",
+        "connectivitycheck.googleapis.com",
+        "clients3.google.com"
+      ],
+      "source": "https://github.com/v2fly/domain-list-community/blob/master/data/connectivity-check"
+    },
+    {
+      "key": "microsoft-copilot",
+      "label": "Microsoft Copilot",
+      "outbound": "default",
+      "suffix": [
+        "copilot.microsoft.com",
+        "copilot.cloud.microsoft",
+        "copilot.com"
+      ],
+      "source": "https://learn.microsoft.com/en-us/copilot/microsoft-365/microsoft-365-copilot-requirements"
+    }
+  ],
+  "limits": {
+    "max_release_files": 64,
+    "max_file_bytes": 268435456,
+    "max_router_bytes": 100000000,
+    "minimum_group_ratio": 0.85,
+    "minimum_source_ratio": 0.75,
+    "max_growth_ratio": 1.6,
+    "minimum_srs_groups": 1100
+  }
+}

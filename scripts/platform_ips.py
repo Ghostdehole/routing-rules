@@ -49,6 +49,7 @@ def coverage(policy,choices,db,ad_stats):
     # Availability records apply to the named selector, never all clients of a shared CDN.
     status={
         'PfGithub':('provider-aggregate',['github-meta.json','as36459.json']),
+        'PfWechat':('published-service-subset',['policies/wechat.json']),
         'PfTelegram':('published-service-subset',['telegram.txt']),
         'PfGoogle':('provider-aggregate',['google.json','google-cloud.json']),
         'PfMeta':('provider-aggregate',['as32934.json','as63293.json']),

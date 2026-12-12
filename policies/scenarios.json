@@ -1,0 +1,683 @@
+{
+  "schema": 2,
+  "reviewed": "2026-12-12",
+  "qualifier": "Suffixes include the apex. Service URLs identify the owner, not a probe. Public cloud labels apply only to the listed regional endpoints. Unconfirmed addresses stay absent.",
+  "groups": [
+    {
+      "id": "net-check-cn",
+      "label": "终端联网检测",
+      "action": "direct",
+      "from": [],
+      "host": [
+        "captive.apple.com",
+        "connect.rom.miui.com",
+        "connectivitycheck.platform.hicloud.com"
+      ],
+      "refs": [
+        "https://github.com/v2fly/domain-list-community/blob/master/data/connectivity-check"
+      ]
+    },
+    {
+      "id": "ntp-cn",
+      "label": "境内校时",
+      "action": "direct",
+      "from": [
+        "category-ntp-cn"
+      ],
+      "host": [
+        "ntp.ntsc.ac.cn"
+      ]
+    },
+    {
+      "id": "mesh-vpn",
+      "label": "Tailscale、ZeroTier 与 QuickConnect",
+      "action": "optional",
+      "from": [
+        "tailscale"
+      ],
+      "suffix": [
+        "zerotier.com",
+        "quickconnect.cn",
+        "quickconnect.to"
+      ],
+      "refs": [
+        "https://www.zerotier.com/",
+        "https://kb.synology.com/en-global/DSM/help/DSM/AdminCenter/connection_quickconnect"
+      ]
+    },
+    {
+      "id": "dynamic-dns",
+      "label": "动态域名及 DDNS",
+      "action": "optional",
+      "from": [
+        "category-ddns"
+      ]
+    },
+    {
+      "id": "pt-trackers",
+      "label": "PT 站点",
+      "action": "optional",
+      "from": [
+        "category-pt"
+      ]
+    },
+    {
+      "id": "public-trackers",
+      "label": "BT 公共 Tracker",
+      "action": "optional",
+      "from": [
+        "category-public-tracker"
+      ]
+    },
+    {
+      "id": "pcdn-cn",
+      "label": "国内 PCDN 服务域",
+      "action": "optional",
+      "from": [],
+      "suffix": [
+        "mcdn.bilivideo.cn",
+        "dyp2p-ali.douyucdn.cn"
+      ],
+      "refs": [
+        "https://github.com/uselibrary/PCDN/blob/main/pcdn.list",
+        "https://github.com/answerzx/bilibili-pcdn-rules"
+      ]
+    },
+    {
+      "id": "httpdns-cn",
+      "label": "大陆 App HTTPDNS",
+      "action": "direct",
+      "from": [
+        "category-httpdns-cn"
+      ],
+      "host": [
+        "dns.weixin.qq.com"
+      ]
+    },
+    {
+      "id": "gov-provinces-cn",
+      "label": "省级政务窗口",
+      "action": "direct",
+      "from": [
+        "#regions"
+      ]
+    },
+    {
+      "id": "gov-city-cn",
+      "label": "市级办事与医疗交管",
+      "action": "direct",
+      "from": [
+        "#cities"
+      ]
+    },
+    {
+      "id": "gov-social-cn",
+      "label": "社保、医保与交通管理",
+      "action": "direct",
+      "from": [
+        "#services"
+      ],
+      "host": [
+        "fuwu.nhsa.gov.cn",
+        "www.12333.gov.cn",
+        "www.122.gov.cn",
+        "bj.122.gov.cn",
+        "sh.122.gov.cn"
+      ]
+    },
+    {
+      "id": "hospitals-cn",
+      "label": "公立医院与健康服务",
+      "action": "direct",
+      "from": [
+        "category-hospital-cn"
+      ],
+      "host": [
+        "www.pumch.cn",
+        "www.bjtrh.org",
+        "www.zs-hospital.sh.cn"
+      ]
+    },
+    {
+      "id": "bank-cn",
+      "label": "银行与城商行",
+      "action": "direct",
+      "from": [
+        "category-bank-cn"
+      ],
+      "host": [
+        "www.bankofbeijing.com.cn",
+        "www.bankofshanghai.com",
+        "www.hzbank.com.cn",
+        "www.bankofningbo.com.cn"
+      ]
+    },
+    {
+      "id": "securities-cn",
+      "label": "证券交易",
+      "action": "direct",
+      "from": [
+        "category-securities-cn"
+      ],
+      "host": [
+        "www.sse.com.cn",
+        "www.szse.cn",
+        "www.bse.cn"
+      ]
+    },
+    {
+      "id": "campus-cn",
+      "label": "高校与在线学习",
+      "action": "direct",
+      "from": [
+        "category-education-cn",
+        "category-mooc-cn",
+        "chaoxing"
+      ]
+    },
+    {
+      "id": "academic-cn",
+      "label": "大陆学术数据库及知网",
+      "action": "direct",
+      "from": [
+        "category-scholar-cn",
+        "cnki"
+      ],
+      "suffix": [
+        "cqvip.com",
+        "wanfangdata.com.cn"
+      ]
+    },
+    {
+      "id": "academic-ieee",
+      "label": "IEEE Xplore",
+      "action": "proxy",
+      "from": [
+        "ieee"
+      ]
+    },
+    {
+      "id": "academic-global",
+      "label": "国际学术数据库",
+      "action": "proxy",
+      "from": [
+        "elsevier",
+        "springer"
+      ]
+    },
+    {
+      "id": "academic-license",
+      "label": "国际出版物校内授权",
+      "action": "optional",
+      "from": [
+        "category-scholar-!cn"
+      ]
+    },
+    {
+      "id": "rail-cn",
+      "label": "铁路与出行",
+      "action": "direct",
+      "from": [
+        "amap",
+        "didi"
+      ],
+      "suffix": [
+        "12306.cn"
+      ],
+      "host": [
+        "www.12306.cn",
+        "kyfw.12306.cn"
+      ]
+    },
+    {
+      "id": "air-cn",
+      "label": "国内航司",
+      "action": "direct",
+      "from": [
+        "airchina",
+        "hainanairlines"
+      ],
+      "host": [
+        "www.ceair.com",
+        "www.csair.com",
+        "www.xiamenair.com"
+      ]
+    },
+    {
+      "id": "logistics-cn",
+      "label": "快递与物流",
+      "action": "direct",
+      "from": [
+        "category-logistics-cn"
+      ]
+    },
+    {
+      "id": "oss-cn",
+      "label": "阿里云国内 OSS",
+      "action": "direct",
+      "from": [],
+      "suffix": [
+        "oss-cn-beijing.aliyuncs.com",
+        "oss-cn-hangzhou.aliyuncs.com",
+        "oss-cn-shanghai.aliyuncs.com",
+        "oss-cn-shenzhen.aliyuncs.com",
+        "oss-cn-guangzhou.aliyuncs.com",
+        "oss-cn-chengdu.aliyuncs.com"
+      ],
+      "refs": [
+        "https://help.aliyun.com/zh/oss/user-guide/regions-and-endpoints"
+      ]
+    },
+    {
+      "id": "cos-cn",
+      "label": "腾讯云国内 COS",
+      "action": "direct",
+      "from": [],
+      "suffix": [
+        "cos.ap-beijing.myqcloud.com",
+        "cos.ap-guangzhou.myqcloud.com",
+        "cos.ap-shanghai.myqcloud.com",
+        "cos.ap-chengdu.myqcloud.com",
+        "cos.ap-nanjing.myqcloud.com",
+        "cos.ap-chongqing.myqcloud.com"
+      ],
+      "refs": [
+        "https://cloud.tencent.com/document/product/436/6224"
+      ]
+    },
+    {
+      "id": "cdn-cn",
+      "label": "七牛、网宿与大陆 CDN",
+      "action": "direct",
+      "from": [
+        "category-cdn-cn",
+        "qiniu"
+      ],
+      "suffix": [
+        "wangsu.com",
+        "qiniucdn.com"
+      ],
+      "host": [
+        "www.volcengine.com"
+      ]
+    },
+    {
+      "id": "cloud-cn",
+      "label": "大陆云服务",
+      "action": "direct",
+      "from": [],
+      "host": [
+        "www.aliyun.com",
+        "cloud.tencent.com",
+        "console.cloud.tencent.com",
+        "console.volcengine.com",
+        "www.huaweicloud.com"
+      ]
+    },
+    {
+      "id": "storage-cn",
+      "label": "国内个人云盘",
+      "action": "direct",
+      "from": [
+        "category-netdisk-cn",
+        "aliyun-drive"
+      ],
+      "host": [
+        "pan.baidu.com",
+        "pan.quark.cn",
+        "www.123pan.com"
+      ]
+    },
+    {
+      "id": "mirrors-cn",
+      "label": "高校镜像与软件源",
+      "action": "direct",
+      "from": [],
+      "host": [
+        "mirrors.tuna.tsinghua.edu.cn",
+        "mirrors.ustc.edu.cn",
+        "mirrors.sjtug.sjtu.edu.cn",
+        "mirrors.nju.edu.cn",
+        "mirrors.bfsu.edu.cn",
+        "mirrors.aliyun.com",
+        "mirrors.cloud.tencent.com",
+        "mirrors.huaweicloud.com",
+        "pypi.tuna.tsinghua.edu.cn",
+        "registry.npmmirror.com"
+      ]
+    },
+    {
+      "id": "ai-cn",
+      "label": "国产 AI",
+      "action": "direct",
+      "from": [
+        "category-ai-cn",
+        "deepseek",
+        "doubao",
+        "xiaomi-ai"
+      ],
+      "host": [
+        "chat.deepseek.com",
+        "www.kimi.com",
+        "www.doubao.com",
+        "yuanbao.tencent.com",
+        "chatglm.cn",
+        "tongyi.aliyun.com"
+      ]
+    },
+    {
+      "id": "video-cn",
+      "label": "大陆音视频版权",
+      "action": "direct",
+      "from": [
+        "category-media-cn",
+        "bilibili",
+        "bilibili-cdn",
+        "iqiyi",
+        "douyin",
+        "kuaishou",
+        "tencent-tme"
+      ]
+    },
+    {
+      "id": "sport-cn",
+      "label": "体育版权与直播",
+      "action": "direct",
+      "from": [],
+      "host": [
+        "sports.qq.com",
+        "sports.cctv.com",
+        "sports.sina.com.cn",
+        "www.miguvideo.com",
+        "www.ppsport.com",
+        "sports.youku.com"
+      ]
+    },
+    {
+      "id": "shopping-cn",
+      "label": "国内电商",
+      "action": "direct",
+      "from": [
+        "category-ecommerce@cn"
+      ],
+      "suffix": [
+        "taobao.com",
+        "tmall.com",
+        "jd.com",
+        "pinduoduo.com",
+        "meituan.com"
+      ]
+    },
+    {
+      "id": "payment-cn",
+      "label": "大陆支付",
+      "action": "direct",
+      "from": [
+        "unionpay"
+      ],
+      "suffix": [
+        "alipay.com",
+        "alipay.com.cn",
+        "95516.com"
+      ],
+      "host": [
+        "pay.weixin.qq.com"
+      ]
+    },
+    {
+      "id": "home-cn",
+      "label": "智能家居",
+      "action": "direct",
+      "from": [
+        "xiaomi-iot"
+      ],
+      "host": [
+        "iot.mi.com",
+        "home.mi.com",
+        "consumer.huawei.com.cn",
+        "www.aqara.cn",
+        "www.tuya.com.cn"
+      ]
+    },
+    {
+      "id": "auto-cn",
+      "label": "车机与汽车服务",
+      "action": "direct",
+      "from": [
+        "category-automobile-cn"
+      ],
+      "host": [
+        "www.byd.com",
+        "www.nio.cn",
+        "www.xiaopeng.com",
+        "www.lixiang.com"
+      ]
+    },
+    {
+      "id": "tesla-cn",
+      "label": "Tesla 中国",
+      "action": "direct",
+      "from": [
+        "tesla@cn"
+      ]
+    },
+    {
+      "id": "game-launch-cn",
+      "label": "国服平台与主机下载",
+      "action": "direct",
+      "from": [
+        "category-game-platforms-download@cn",
+        "xbox@cn",
+        "nintendo@cn"
+      ],
+      "host": [
+        "www.playstation.com.cn"
+      ]
+    },
+    {
+      "id": "game-tencent-cn",
+      "label": "腾讯国服与下载",
+      "action": "direct",
+      "from": [
+        "tencent-games"
+      ],
+      "host": [
+        "game.qq.com",
+        "dldir1.qq.com",
+        "down.qq.com",
+        "game.gtimg.cn",
+        "wegame.com.cn"
+      ]
+    },
+    {
+      "id": "game-netease-cn",
+      "label": "网易国服与下载",
+      "action": "direct",
+      "from": [],
+      "suffix": [
+        "game.163.com",
+        "nie.163.com"
+      ],
+      "host": [
+        "g.126.net",
+        "xyq.163.com",
+        "yys.163.com",
+        "mc.163.com",
+        "nie.nosdn.127.net"
+      ]
+    },
+    {
+      "id": "game-mihoyo-cn",
+      "label": "米哈游国服",
+      "action": "direct",
+      "from": [
+        "mihoyo-cn"
+      ],
+      "host": [
+        "ys.mihoyo.com",
+        "autopatchcn.yuanshen.com"
+      ]
+    },
+    {
+      "id": "anticheat-cn",
+      "label": "游戏安全与反作弊",
+      "action": "direct",
+      "from": [],
+      "host": [
+        "gamesafe.qq.com",
+        "tp.qq.com",
+        "ace.qq.com",
+        "gameace.qq.com"
+      ],
+      "refs": [
+        "https://gamesafe.qq.com/",
+        "https://cloud.tencent.com/document/product/654/30293"
+      ]
+    },
+    {
+      "id": "games-cn",
+      "label": "大陆游戏",
+      "action": "direct",
+      "from": [
+        "category-games-cn",
+        "bilibili-game",
+        "aligames"
+      ]
+    },
+    {
+      "id": "apple-cn",
+      "label": "Apple 中国",
+      "action": "direct",
+      "from": [
+        "apple-cn",
+        "apple@cn"
+      ]
+    },
+    {
+      "id": "microsoft-download-cn",
+      "label": "微软下载及更新",
+      "action": "direct",
+      "from": [],
+      "suffix": [
+        "windowsupdate.com",
+        "windowsupdate.microsoft.com"
+      ],
+      "host": [
+        "download.microsoft.com",
+        "dl.delivery.mp.microsoft.com",
+        "officecdn.microsoft.com",
+        "officecdn-microsoft-com.akamaized.net"
+      ],
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/privacy/manage-windows-11-endpoints",
+        "https://github.com/v2fly/domain-list-community/blob/master/data/microsoft"
+      ]
+    },
+    {
+      "id": "feishu-cn",
+      "label": "飞书国内版",
+      "action": "direct",
+      "from": [
+        "feishu"
+      ]
+    },
+    {
+      "id": "shopping-global",
+      "label": "全球电商",
+      "action": "proxy",
+      "from": [],
+      "suffix": [
+        "ebay.com",
+        "amazon.com",
+        "aliexpress.com",
+        "shopify.com"
+      ]
+    },
+    {
+      "id": "payments-global",
+      "label": "国际支付",
+      "action": "proxy",
+      "from": [
+        "paypal"
+      ],
+      "suffix": [
+        "stripe.com",
+        "wise.com"
+      ]
+    },
+    {
+      "id": "ai-global",
+      "label": "海外 AI 服务",
+      "action": "proxy",
+      "from": [
+        "category-ai-!cn"
+      ]
+    },
+    {
+      "id": "hong-kong",
+      "label": "中国香港",
+      "action": "proxy",
+      "from": [
+        "%hk"
+      ],
+      "suffix": [
+        "hk"
+      ]
+    },
+    {
+      "id": "macao",
+      "label": "中国澳门",
+      "action": "proxy",
+      "from": [
+        "%mo"
+      ],
+      "suffix": [
+        "mo"
+      ]
+    },
+    {
+      "id": "taiwan",
+      "label": "中国台湾",
+      "action": "proxy",
+      "from": [
+        "%tw"
+      ],
+      "suffix": [
+        "tw"
+      ]
+    },
+    {
+      "id": "non-mainland",
+      "label": "非大陆域名与归属地址",
+      "action": "proxy",
+      "from": [
+        "geolocation-!cn",
+        "%world"
+      ]
+    },
+    {
+      "id": "local-net",
+      "label": "本地网络与组网",
+      "action": "direct",
+      "from": [],
+      "host": [
+        "localhost.localdomain"
+      ],
+      "ip": [
+        "10.0.0.0/8",
+        "172.16.0.0/12",
+        "192.168.0.0/16",
+        "100.64.0.0/10",
+        "127.0.0.0/8",
+        "169.254.0.0/16",
+        "fc00::/7",
+        "fe80::/10",
+        "::1/128"
+      ],
+      "refs": [
+        "https://www.rfc-editor.org/rfc/rfc6598",
+        "https://www.iana.org/assignments/iana-ipv4-special-registry/"
+      ]
+    }
+  ]
+}

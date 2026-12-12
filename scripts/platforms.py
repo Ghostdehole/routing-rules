@@ -145,6 +145,14 @@ for key,group in education.items():
     domain_list+=['geosite:'+v for v in group['geosite']]
     row('education-'+key,{'bistu':'BISTU','chaoxing':'超星学习通'}[key],
         domain_list,'before_world','direct',group['ip_cidr'],rank=-99990)['locked']=True
+from protected_services import PRECEDENCE, as_legacy, wechat, terms as protected_terms
+wx_domains, wx_ips = as_legacy(wechat())
+row('wechat', '微信 · 消息、支付与通话', wx_domains, 'before_world',
+    'direct', wx_ips, rank=-99995)['locked'] = True
+for offset, service in enumerate(PRECEDENCE['legacy']):
+    names, addresses = as_legacy(protected_terms(service))
+    row(service['key'], service['label'], names, 'before_world',
+        service['outbound'], addresses, rank=-500 + offset)
 row('ads-safe','广告与跟踪', ['rule-set:local:/usr/share/routing-rules/current/ads.srs'],
     'before_world','reject',rank=-99000)
 

@@ -148,7 +148,11 @@ CASES = {
     "www.deepseek.com": "PfDomesticRegion",
     "login.partner.microsoftonline.cn": "PfDomesticRegion",
     "www.google.cn": "PfDomesticRegion",
-    "WX.QQ.COM.": "PfDomesticRegion",
+    "WX.QQ.COM.": "PfWechat",
+    "stun.weixin.qq.com": "PfWechat",
+    "connectivitycheck.gstatic.com": "PfGoogleConnectivity",
+    "connectivitycheck.android.com": "PfGoogleConnectivity",
+    "copilot.microsoft.com": "PfMicrosoftCopilot",
     "www.tiktok.com": "PfTiktok",
     "avatars.githubusercontent.com": "PfGithub",
     "chatgpt.com": "PfOpenai",
@@ -164,7 +168,7 @@ CASES = {
 
 
 def expected_action(rule):
-    if rule in {"direct", "PfDomesticRegion", "PfLocalDirect", "PfSteamDownloadCn", "PfEducationChaoxing"}:
+    if rule in {"direct", "PfDomesticRegion", "PfLocalDirect", "PfSteamDownloadCn", "PfEducationChaoxing", "PfWechat"}:
         return "direct"
     return {"PfYoutube": "hy2", "PfAdsSafe": "reject"}.get(rule, "default")
 

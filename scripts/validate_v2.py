@@ -1,0 +1,170 @@
+"""Read-only candidate checks with pinned engines and synthetic loopback traffic."""
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+from bundle_v2 import budget
+from dns_lab import probe
+from feeds import compact, read, write, digest
+from feeds_publish import verify
+from native import ENV, run
+from protected_services import PRECEDENCE
+from router_package import verify_combined
+from routing_v2 import policy, render, fixture
+from scenarios import ROOT
+from toolchain import tool, VERSIONS
+
+
+def process(cmd, raw, cwd, env=None):
+    result=subprocess.run(cmd,input=raw,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+                          env=env or ENV,timeout=180)
+    text=result.stdout.decode('utf-8','replace')
+    if result.returncode or 'FATAL[' in text:
+        raise ValueError(Path(cmd[0]).name+' check failed: '+text[-600:])
+    return text
+
+
+def check_policy(clients, groups, scenes):
+    base = read(clients/'v2/policy.json')
+    for name,doc,opts in (('policy','sing-box',{}),
+            ('strict-policy','strict',{'block_foreign_quic':True,'reject_foreign_stun':True})):
+        stored=read(clients/('v2/'+name+'.json'))
+        expected=policy(groups,scenes,base['transports'],opts)
+        if stored!=expected or read(clients/f'v2/{doc}.json')!=render(expected):
+            raise ValueError('Activation policy differs from the published selections')
+    contents=render(base)
+    if (contents['dns']!=read(clients/'v2/dns.json') or contents['dns']['final']!='remote'
+            or contents['route']['final']!='proxy' or contents['route']['default_domain_resolver']!='remote'
+            or any(x.get('part')!='names' and x.get('dns') for x in base['order'])):
+        raise ValueError('Unsafe DNS handling')
+    for rule in contents['dns']['rules']:
+        if rule.get('server')=='adg' and (not rule.get('rule_set') or not all(
+                k.endswith('-names') for k in rule['rule_set'])):
+            raise ValueError('Direct DNS requires an explicit domain whitelist')
+    for item in contents['route']['rule_set']:
+        if not (clients/item['path']).is_file():
+            raise ValueError('Broken native ruleset link')
+    if base['router']['ipv6']!='preserve' or base['router']['local_proxy'] or base['router']['adg_filters']!='untouched':
+        raise ValueError('This release cannot change device toggles')
+    return base
+
+
+def check_boxes(clients, base, groups, scenes):
+    audited=[]
+    profiles=[base,read(clients/'v2/strict-policy.json'),
+              policy(groups,scenes,base['transports'],{'block_encrypted_dns':False,
+                    'firefox_canary':False,'extra_ads':True})]
+    for name in ('sing-box','sing-box-compat'):
+        for index,profile in enumerate(profiles):
+            config=fixture(render(profile))
+            if index==0:
+                # Check *every* compiled set, including inactive choices. Their
+                # registration must not create a routing rule by itself.
+                linked={r['path'] for r in config['route']['rule_set']}
+                for i,path in enumerate(sorted(clients.rglob('*.srs'))):
+                    relative=path.relative_to(clients).as_posix()
+                    if relative not in linked:
+                        config['route']['rule_set'].append({'tag':f'registered-{i}','type':'local',
+                                              'format':'binary','path':relative})
+            result=process([tool(name),'--disable-color','check','-c','stdin'],compact(config).encode(),clients)
+            if 'deprecated' in result.lower():
+                raise ValueError('Deprecated options in new profile: '+result[-450:])
+        lab=probe(clients,base,name)
+        audited.append({'name':name,'version':VERSIONS[name],'profiles':len(profiles),
+                        'local_cases':len(lab['checks']),'adg_unexpected':lab['adg_unexpected']})
+    return audited
+
+
+def check_providers(clients, groups, scratch):
+    providers=read(clients/'mrs/rule-providers.yaml')['rule-providers']
+    linked=set()
+    for meta in providers.values():
+        path=meta['path'].removeprefix('./')
+        if (not re.fullmatch(r'mrs/[A-Za-z0-9.-]+\.(?:mrs|list)',path) or not (clients/path).is_file()
+                or meta['type']!='file' or (meta['format']=='mrs')!=(meta['behavior'] in ('domain','ipcidr'))):
+            raise ValueError('Unsafe MRS provider path or format')
+        linked.add(path)
+    for group in groups:
+        files=group['files']
+        expected={v for k,v in files.items() if k.startswith('mrs-')}
+        if not expected or not expected<=linked:
+            raise ValueError('Missing MRS companion for '+group['id'])
+    config={'mode':'rule','rule-providers':providers,
+            'rules':['RULE-SET,'+k+',DIRECT' for k in providers]+['MATCH,DIRECT']}
+    path=scratch/'mihomo.yaml'
+    write(path,compact(config))
+    msg=run(tool('mihomo'),'-t','-d',clients,'-f',path,cwd=clients,timeout=120)
+    if 'successful' not in msg.lower() or 'level=error' in msg.lower():
+        raise ValueError('Mihomo rejected providers')
+    # Check the portable YAML fragments with the same local counterparts,
+    # without performing 1,000 HTTP provider updates during validation.
+    for client in ('mihomo','clash','stash'):
+        profile=read(clients/client/'rules.yaml')
+        profile['proxy-groups']=[{'type':'select','name':'PROXY','proxies':['DIRECT']}]
+        for item in profile['rule-providers'].values():
+            prefix='https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/'
+            target=item.pop('url')
+            if not target.startswith(prefix) or not (clients/target[len(prefix):]).is_file():
+                raise ValueError('Broken provider URL')
+            item.pop('interval')
+            item.update(path='./'+target[len(prefix):],type='file')
+        write(path,compact(profile))
+        run(tool('mihomo'),'-t','-d',clients,'-f',path,cwd=clients,timeout=120)
+    return len(providers)
+
+
+def check_xray(src,scratch):
+    # Routing both expressions in a single rule would change OR to AND.
+    config={'outbounds':[{'protocol':'freedom','tag':'direct'}],'routing':{'rules':[
+        {'type':'field','domain':['geosite:'+s for s in ('cn','google','apple','tencent','github','bilibili')],
+         'outboundTag':'direct'},
+        {'type':'field','ip':['geoip:'+s for s in ('cn','us','hk','mo','tw','private','telegram')],
+         'outboundTag':'direct'}]}}
+    file=scratch/'xray.json'
+    write(file,compact(config))
+    msg=process([tool('xray'),'run','-test','-c',file],None,scratch,
+                env={**ENV,'XRAY_LOCATION_ASSET':str(src)})
+    if 'Configuration OK' not in msg or VERSIONS['xray'] not in msg:
+        raise ValueError('Xray rejected geodata or unexpected version')
+    return 'passed'
+
+
+def validate(src,out):
+    src,out=src.resolve(),out.resolve()
+    clients,bulk=out/'clients',out/'data'
+    index=read(clients/'index.json')
+    manifest=verify_combined(src,clients,bulk)
+    if manifest['budget']['canonical_assets']!=budget(src) or manifest['budget']['feed_assets']!=budget(bulk):
+        raise ValueError('Unexpected publication size')
+    if (index['v2']!='v2/manifest.json' or index['canonical_tag']!=manifest['canonical_tag']
+            or digest(clients/'catalog.json')!=manifest['published_catalog']['sha256']):
+        raise ValueError('Feed pointer mismatch')
+    groups=read(clients/'catalog.json')['groups']
+    scenes=read(bulk/'scenario-sources.json')['groups']
+    base=check_policy(clients,groups,scenes)
+    if len(groups)<PRECEDENCE['limits']['minimum_srs_groups']:
+        raise ValueError('SRS group floor violated')
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp=Path(tmp)
+        native=check_boxes(clients,base,groups,scenes)
+        provider_count=check_providers(clients,groups,tmp)
+        core=check_xray(src,tmp)
+        # .pac is not a Node module suffix. Parse identical bytes on stdin.
+        process(['node','--check'],(clients/'pac/proxy.pac').read_bytes(),tmp)
+        pac=json.loads(run('node',ROOT/'scripts/pac_check.cjs',clients))
+    for path,field,extra in ((clients,'client_checksums_sha256',('index.json',)),(bulk,'data_checksums_sha256',())):
+        if verify(path,extra)['SHA256SUMS']!=index[field]:
+            raise ValueError('Feed hashes changed after native checks')
+    print(compact({'sing_box':native,'mihomo_providers':provider_count,'xray':core,'pac':pac,
+                   'release_files':manifest['budget'],'router_bytes':manifest['router']['bytes']}),flush=True)
+
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('canonical',type=Path)
+    cli.add_argument('out',type=Path)
+    args=cli.parse_args()
+    validate(args.canonical,args.out)

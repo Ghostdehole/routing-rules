@@ -235,7 +235,7 @@ def format_coverage(clients, tag, groups):
             "missing_groups": gaps}
 
 
-def export(src, out, sing_box, expected_tag=None):
+def export(src, out, sing_box, expected_tag=None, previous=None):
     tag, manifest = verified_release(src)
     if expected_tag and tag != expected_tag:
         raise ValueError("Canonical input does not match the pinned release")
@@ -400,19 +400,12 @@ def export(src, out, sing_box, expected_tag=None):
         groups.append({"id": name, "program": "advertising" if name == "ads" else "routing",
                        "outbound": action, "matchers": len(entries),
                        "files": client_group(clients, name, entries, action)})
+    from scenarios import export_scenarios
+    scenes = export_scenarios(bulk, clients, groups, manifest, site, ips, curated)
     if len({g["id"].lower() for g in groups}) != len(groups):
         raise ValueError("Case-insensitive client path collision")
-    if "sing-box version 1.14.7\n" not in subprocess.check_output([sing_box, "version"], text=True):
-        raise ValueError("Expected the pinned 1.14.7 rule compiler")
-    for g in groups:
-        name, files = g["id"], g["files"]
-        binary = f"sing-box/{name}.srs"
-        if name in CURATED:
-            shutil.copyfile(src / (name + ".srs"), clients / binary)
-        else:
-            subprocess.run([sing_box, "rule-set", "compile", "--output", clients / binary,
-                            clients / files["sing-box"]], check=True)
-        files["srs"] = binary
+    from native import compile_clients
+    providers = compile_clients(clients, src, groups, sing_box)
     ads = []
     for kind, value in sorted(curated["ads"]):
         if kind == "domain_suffix":
@@ -439,6 +432,8 @@ def export(src, out, sing_box, expected_tag=None):
     shutil.copyfile(src / "manifest.json", bulk / "canonical-manifest.json")
     shutil.copyfile(src / "platform-coverage.json", bulk / "platform-coverage.json")
     shutil.copyfile(clients / "NOTICES.txt", bulk / "NOTICES.txt")
+    from bundle_v2 import finish
+    finish(src, clients, bulk, tag, catalog, scenes, providers, previous)
     # Include a byte-level checksum for every exported output, including catalogs.
     for folder in (clients, bulk):
         checks = "".join(f"{digest(f)}  {f.relative_to(folder).as_posix()}\n" for f in sorted(folder.rglob("*")) if f.is_file())
@@ -447,7 +442,7 @@ def export(src, out, sing_box, expected_tag=None):
     feed_tag = f"feeds-v1-{tag[6:]}-{revision}"
     write(clients / "index.json", compact({"schema": 1, "canonical_tag": tag, "feed_tag": feed_tag,
           "counts": counts, "catalog": "catalog.json", "client_formats": "client-formats.json",
-          "coverage": "format-coverage.json",
+          "coverage": "format-coverage.json", "v2": "v2/manifest.json",
           **({"university_viewer": f"https://github.com/{REPO}/releases/download/{feed_tag}/universities-coverage.html"}
              if "universities" in manifest else {}),
           "stable": f"https://raw.githubusercontent.com/{REPO}/feeds/",
@@ -464,5 +459,6 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--sing-box", default="sing-box")
     parser.add_argument("--tag")
+    parser.add_argument("--previous", type=Path, help="Directory containing a verified prior release")
     args = parser.parse_args()
-    export(args.source, args.output, args.sing_box, args.tag)
+    export(args.source, args.output, args.sing_box, args.tag, args.previous)

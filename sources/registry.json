@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "repositories": [
+    {
+      "id": "felix",
+      "repo": "felixonmars/dnsmasq-china-list",
+      "ref": "master",
+      "family": "felixonmars",
+      "license": "WTFPL",
+      "files": {
+        "accelerated-domains.china.conf": "accelerated-domains.china.conf",
+        "apple.china.conf": "apple.china.conf",
+        "google.china.conf": "google.china.conf"
+      }
+    },
+    {
+      "id": "announcements",
+      "repo": "gaoyifan/china-operator-ip",
+      "ref": "ip-lists",
+      "family": "gaoyifan",
+      "license": "MIT",
+      "files": {
+        "china.txt": "china.txt",
+        "china6.txt": "china6.txt"
+      }
+    },
+    {
+      "id": "geoip",
+      "repo": "Loyalsoldier/geoip",
+      "ref": "release",
+      "family": "gaoyifan-derived",
+      "license": "GPL-3.0",
+      "files": {
+        "geoip-only-cn-private.dat": "geoip-only-cn-private.dat",
+        "geoip-only-cn-private.dat.sha256sum": "geoip-only-cn-private.dat.sha256sum",
+        "tor.txt": "text/tor.txt"
+      }
+    },
+    {
+      "id": "asn",
+      "repo": "ipverse/as-ip-blocks",
+      "ref": "master",
+      "family": "ipverse",
+      "license": "CC0",
+      "files": {}
+    },
+    {
+      "id": "hagezi",
+      "repo": "hagezi/dns-blocklists",
+      "ref": "main",
+      "family": "hagezi",
+      "license": "GPL-3.0",
+      "files": {
+        "ads-light.txt": "adblock/light.txt"
+      }
+    },
+    {
+      "id": "antiad",
+      "repo": "privacy-protection-tools/anti-AD",
+      "ref": "master",
+      "family": "anti-AD",
+      "license": "MIT",
+      "files": {
+        "ads-cn.txt": "anti-ad-domains.txt",
+        "anti-ad-license.txt": "LICENSE"
+      }
+    }
+  ],
+  "operators": {
+    "apnic.txt": "https://ftp.apnic.net/stats/apnic/delegated-apnic-latest",
+    "google.json": "https://www.gstatic.com/ipranges/goog.json",
+    "github-meta.json": "https://api.github.com/meta",
+    "google-cloud.json": "https://www.gstatic.com/ipranges/cloud.json",
+    "telegram.txt": "https://core.telegram.org/resources/cidr.txt",
+    "cloudfront.json": "https://ip-ranges.amazonaws.com/ip-ranges.json",
+    "fastly.json": "https://api.fastly.com/public-ip-list",
+    "cloudflare-v4.txt": "https://www.cloudflare.com/ips-v4",
+    "cloudflare-v6.txt": "https://www.cloudflare.com/ips-v6"
+  },
+  "comparisons": {
+    "SagerNet/sing-geosite": "V2Fly-derived, comparison only",
+    "SagerNet/sing-geoip": "MaxMind-derived, comparison only",
+    "v2fly/domain-list-community": "attribute and label provenance",
+    "Loyalsoldier/v2ray-rules-dat": "verified original geosite.dat",
+    "GitLab": "directional operator documentation",
+    "IANA": "special ranges, no routing inference",
+    "DBIP": "country ranges minus authoritative CN"
+  }
+}

@@ -4,39 +4,34 @@ from datetime import datetime
 import io
 import json
 import tarfile
-from sources import CACHE, dbip, geosite, get, revision, sources
+from sources import ROOT, CACHE, dbip, geosite, get, revision, sources
 
 ASN = {'facebook':[32934,63293], 'netflix':[2906,40027], 'twitter':[13414,35995]}
 
 def fetch():
     with ThreadPoolExecutor(10) as pool:
         jobs=[pool.submit(dbip),pool.submit(geosite)]
-        repos=[('felixonmars/dnsmasq-china-list','master'),('gaoyifan/china-operator-ip','ip-lists'),
-               ('Loyalsoldier/geoip','release'),('ipverse/as-ip-blocks','master'),
-               ('hagezi/dns-blocklists','main')]
-        refs={repo:pool.submit(revision,repo,branch) for repo,branch in repos}
-        urls={'apnic.txt':'https://ftp.apnic.net/stats/apnic/delegated-apnic-latest',
-              'google.json':'https://www.gstatic.com/ipranges/goog.json',
-              'github-meta.json':'https://api.github.com/meta',
-              'google-cloud.json':'https://www.gstatic.com/ipranges/cloud.json',
-              'telegram.txt':'https://core.telegram.org/resources/cidr.txt',
-              'cloudfront.json':'https://ip-ranges.amazonaws.com/ip-ranges.json',
-              'fastly.json':'https://api.fastly.com/public-ip-list',
-              'cloudflare-v4.txt':'https://www.cloudflare.com/ips-v4',
-              'cloudflare-v6.txt':'https://www.cloudflare.com/ips-v6'}
-        def raw(repo,path):
-            return f'https://raw.githubusercontent.com/{repo}/{refs[repo].result()}/{path}'
-        for name in ('accelerated-domains.china.conf','apple.china.conf','google.china.conf'):
-            urls[name]=raw(repos[0][0],name)
-        for name in ('china.txt','china6.txt'):
-            urls[name]=raw(repos[1][0],name)
-        for name in ('geoip-only-cn-private.dat','geoip-only-cn-private.dat.sha256sum','text/tor.txt'):
-            urls[name.split('/')[-1]]=raw(repos[2][0],name)
-        for members in ASN.values():
-            for n in members:
-                urls[f'as{n}.json']=raw(repos[3][0],f'as/{n}/aggregated.json')
-        urls['as36459.json']=raw(repos[3][0],'as/36459/aggregated.json')
-        urls['ads-light.txt']=raw(repos[4][0],'adblock/light.txt')
+        registry=json.loads((ROOT/'sources/registry.json').read_bytes())
+        repos=registry['repositories']
+        import re
+        if (registry['schema'] != 1 or len({r['id'] for r in repos}) != len(repos)
+                or not all(re.fullmatch(r'[\w.-]+/[\w.-]+', r['repo']) and r['family'] and r['license'] for r in repos)):
+            raise ValueError('Invalid upstream registry')
+        refs={r['id']:pool.submit(revision,r['repo'],r['ref']) for r in repos}
+        urls=dict(registry['operators'])
+        for spec in repos:
+            files=dict(spec['files'])
+            if spec['id']=='asn':
+                for n in {36459} | {asn for ids in ASN.values() for asn in ids}:
+                    files[f'as{n}.json']=f'as/{n}/aggregated.json'
+            rev=refs[spec['id']].result()
+            for name,path in files.items():
+                if name in urls or '..' in path or path.startswith('/'):
+                    raise ValueError('Unsafe or duplicate source path')
+                urls[name]=f"https://raw.githubusercontent.com/{spec['repo']}/{rev}/{path}"
+        if not all(re.fullmatch(r'[A-Za-z0-9_.-]+', k) and k not in ('.','..') and url.startswith('https://')
+                   for k,url in urls.items()):
+            raise ValueError('Invalid source filename or protocol')
         jobs.extend(pool.submit(get,k,v) for k,v in urls.items())
         for job in jobs: job.result()
     released=json.loads((CACHE/'geosite-release.json').read_text())['published_at']

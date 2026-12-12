@@ -1,0 +1,21 @@
+'use strict';
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const { performance } = require('node:perf_hooks');
+const root = process.argv[2];
+const context = vm.createContext(Object.create(null), {codeGeneration: {strings:false, wasm:false}});
+const pac = fs.readFileSync(root + '/pac/proxy.pac', 'utf8');
+assert(!/dnsResolve\s*\(|isInNet\s*\(|myIpAddress\s*\(/.test(pac));
+vm.runInContext(pac,context,{timeout:15000});
+const cases = JSON.parse(fs.readFileSync(root + '/v2/regression.json','utf8')).cases;
+const hosts = cases.filter(row=>row.profile==='default' && row.test==='platform');
+const lookup = host => context.FindProxyForURL('https://'+host+'/',host);
+const actions = {direct:'DIRECT',proxy:context.PROXY_ROUTE,reject:context.REJECT_ROUTE};
+for(const row of hosts) assert.equal(lookup(row.query.host),actions[row.expected],row.query.host);
+for(const host of ['EXAMPLE.INVALID.','127.0.0.1','2001:db8::1','constructor','__proto__','notwechat.com.example.invalid'])
+    assert.equal(lookup(host),actions.proxy,host);
+assert.equal(lookup('SHOULD-BE-DIRECT.WEIXIN.QQ.COM.'),actions.direct);
+const start = performance.now();
+for (let i=0;i<20000;i++) lookup(hosts[i%hosts.length].query.host);
+console.log(JSON.stringify({hosts:hosts.length+7,lookups:20000,milliseconds:Math.round(performance.now()-start)}));

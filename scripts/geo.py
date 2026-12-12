@@ -1,7 +1,11 @@
-"""Minimal V2Ray GeoSite/GeoIP protobuf codec, restricted to known wire types."""
+"""Read GeoData and prepare normalized CIDRs for the official V2Fly CLI."""
 from collections import defaultdict
 from bisect import bisect_left
-from functools import cache
+from pathlib import Path
+import os
+import subprocess
+import tempfile
+from toolchain import tool
 import gzip
 import ipaddress
 import json
@@ -55,29 +59,36 @@ def domains(record, attribute=None):
         if d and (not attribute or attribute in attrs):
             yield kind,d
 
-@cache
-def varint(n):
-    raw=bytearray()
-    while n>127:
-        raw.append(128 | n&127)
-        n >>= 7
-    raw.append(n)
-    return bytes(raw)
-
-def field(key,data):
-    return bytes([key<<3|2])+varint(len(data))+data
-
-def prefix(ip,n):
-    return field(2,field(1,ip.packed)+b'\x10'+varint(n))
-
 def cidrs(record):
     for k,entry in fields(record):
         if k==2:
             row=dict(fields(entry))
             yield ipaddress.ip_network((ipaddress.ip_address(bytes(row[1])),row.get(2,0)))
 
-def build_ip(csv, extra):
-    groups=defaultdict(bytearray)
+def compile_ip(groups, executable=None):
+    """Write only plain CIDR inputs. V2Fly owns the entire DAT format."""
+    exe = executable or os.getenv("GEOIP_BIN") or tool("geoip")
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        raw = root / "cidrs"
+        raw.mkdir()
+        for key, terms in sorted(groups.items()):
+            if not re.fullmatch("[A-Z0-9_-]{1,64}", key) or key == "CN-WITHOUT-BGP" or not terms:
+                raise ValueError("Unsafe, empty or forbidden group " + key)
+            (raw / (key + ".txt")).write_bytes(("\n".join(terms) + "\n").encode("ascii"))
+        config = {"input": [{"type": "text", "action": "add", "args": {"inputDir": "cidrs"}}],
+                  "output": [{"type": "v2rayGeoIPDat", "action": "output",
+                              "args": {"outputDir": "compiled", "outputName": "geoip.dat"}}]}
+        (root / "config.json").write_text(json.dumps(config), encoding="ascii")
+        subprocess.run([str(Path(exe).resolve()) if Path(exe).is_file() else str(exe), "-c", "config.json"], cwd=root, timeout=180, check=True)
+        data = (root / "compiled/geoip.dat").read_bytes()
+    if set(tags(data)) != {k.lower() for k in groups}:
+        raise ValueError("V2Fly changed the output labels")
+    return data
+
+
+def build_ip(csv, extra, executable=None):
+    groups=defaultdict(list)
     counts=defaultdict(int)
     entries=0
     # Clip DB-IP country rows against the routing policy's authoritative CN
@@ -95,7 +106,7 @@ def build_ip(csv, extra):
         country, first, last = pending.pop(family)
         addr = ipaddress.IPv4Address if family == 4 else ipaddress.IPv6Address
         for net in ipaddress.summarize_address_range(addr(first), addr(last)):
-            groups[country].extend(prefix(net.network_address, net.prefixlen))
+            groups[country].append(str(net))
             counts[country] += 1
 
     def add_country(family, country, first, last):
@@ -138,11 +149,11 @@ def build_ip(csv, extra):
         if tag.upper() in groups: raise ValueError('Duplicate category '+tag)
         for family in (4,6):
             for net in ipaddress.collapse_addresses(n for n in nets if n.version==family):
-                groups[tag.upper()].extend(prefix(net.network_address,net.prefixlen))
+                groups[tag.upper()].append(str(net))
                 counts[tag.upper()]+=1
     if any(not x for x in groups.values()):
         raise ValueError('Empty IP tag')
-    raw=b''.join(field(1,field(1,tag.encode())+blocks) for tag,blocks in sorted(groups.items()))
+    raw=compile_ip(groups, executable)
     report = {country: {f'ipv{family}_addresses': str(number) for family, number in values.items()}
               for country, values in sorted(conflicts.items())}
     return raw,dict(counts),entries,report

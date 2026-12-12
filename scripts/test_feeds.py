@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from feeds import client_group, compact, curated_rows, digest, domain_tag, write
 from feeds_publish import publish
-from geo import field
+from wire_fixtures import field
 
 
 class Formats(unittest.TestCase):
@@ -97,6 +97,15 @@ class Recovery(unittest.TestCase):
             publish(two, good, lambda: self.src)
         remote.assert_not_called()
         self.assertEqual(self.current(), "2")
+
+    def test_immutable_staging_does_not_change_live_branch(self):
+        one,two=self.data(1),self.data(2)
+        good=lambda *args:None
+        publish(one,good,lambda:self.src)
+        publish(two,good,lambda:'another-source',stage_only=True)
+        self.assertEqual(self.current(),'1')
+        publish(two,good,lambda:self.src)
+        self.assertEqual(self.current(),'2')
 
     def test_repromote_existing_tag_preserves_history_and_pinned_files(self):
         archive = lambda *args: None

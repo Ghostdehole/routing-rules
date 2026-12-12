@@ -1,42 +1,36 @@
-name: Publish developer and client feeds
+name: Check pinned client and developer feeds
 on:
-  workflow_run:
-    workflows: ["Refresh routing rules"]
-    types: [completed]
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
-concurrency:
-  group: publish-developer-feeds
-  cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 32
+    env:
+      ROUTING_JOBS: "4"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Check exact match semantics and interrupted-publish recovery
-        run: python3 -m unittest discover -s scripts -p 'test_feeds*.py'
-      - name: Pin the canonical release, validate, and export feeds
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: candidate-inputs
+          path: ${{ runner.temp }}
+      - name: Compile the same canonical release for all clients
         env:
-          GH_TOKEN: ${{ github.token }}
           GITHUB_API_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')
-          [[ "$tag" =~ ^rules-[0-9]{12}-[0-9a-f]{12}$ ]]
-          gh release download "$tag" --dir canonical
-          name=sing-box-1.14.7-linux-amd64
-          curl -fsSL --retry 3 "https://github.com/SagerNet/sing-box/releases/download/v1.14.7/$name.tar.gz" -o "$RUNNER_TEMP/compiler.tar.gz"
-          echo "f75e976ec0159c7d4734708d66247303a3f5c923614aa37c5764bfd82e57b97a  $RUNNER_TEMP/compiler.tar.gz" | sha256sum --check
-          tar xzf "$RUNNER_TEMP/compiler.tar.gz" -C "$RUNNER_TEMP" "$name/sing-box"
-          python3 scripts/feeds.py canonical export --tag "$tag" --sing-box "$RUNNER_TEMP/$name/sing-box"
-          python3 scripts/feeds_check.py export --canonical canonical --sing-box "$RUNNER_TEMP/$name/sing-box"
-          tar czf "$RUNNER_TEMP/feeds.tar.gz" -C export .
+          tar xf "$RUNNER_TEMP/inputs.tar"
+          python3 scripts/toolchain.py --only sing-box --only sing-box-compat --only mihomo --only xray
+          python3 scripts/feeds.py dist export --previous previous-release --sing-box "$PWD/.cache/p2tools/sing-box"
+      - name: Cross-check projections, real cores, proxy DNS failures and PAC
+        run: |
+          set -euo pipefail
+          python3 scripts/feeds_check.py export --canonical dist --sing-box "$PWD/.cache/p2tools/sing-box"
+          python3 scripts/validate_v2.py dist export
+          cat export/data/coverage-v2.md export/data/diff-v2.md >> "$GITHUB_STEP_SUMMARY"
       - name: Compare the staged client data with the exact release and pinned SagerNet archives
         env:
           GITHUB_API_READ_TOKEN: ${{ github.token }}
@@ -44,10 +38,10 @@ jobs:
           set -euo pipefail
           inputs=.cache/mainland/inputs
           mkdir -p "$inputs"
-          cp -r canonical "$inputs/canonical"
+          cp -r dist "$inputs/canonical"
           cp -r export/data "$inputs/bulk"
           cp export/clients/index.json "$inputs/index.json"
-          python3 scripts/mainland_audit.py --staged --refresh-directory --sing-box "$RUNNER_TEMP/sing-box-1.14.7-linux-amd64/sing-box"
+          python3 scripts/mainland_audit.py --staged --refresh-directory --sing-box "$PWD/.cache/p2tools/sing-box-compat"
           cmp export/data/universities-coverage.html .cache/mainland/report/universities-coverage.html
       - name: Verify the mainland report and show the comparison
         if: always() && hashFiles('.cache/mainland/report/SHA256SUMS') != ''
@@ -64,6 +58,8 @@ jobs:
           path: ${{ runner.temp }}/mainland-report/
           if-no-files-found: error
           retention-days: 30
+      - name: Seal checked outputs
+        run: tar czf "$RUNNER_TEMP/feeds.tar.gz" dist export
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: verified-feeds
@@ -71,27 +67,3 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
-  publish:
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: true
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: verified-feeds
-          path: ${{ runner.temp }}
-      - name: Verify published data before switching the stable subscription
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir export
-          tar xzf "$RUNNER_TEMP/feeds.tar.gz" -C export
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python3 scripts/feeds_publish.py export

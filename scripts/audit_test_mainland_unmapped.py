@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from geo import field, varint
+from wire_fixtures import field, varint
 from mainland_compare import compare_groups
 from mainland_unmapped import breakdown, replay_literals
 

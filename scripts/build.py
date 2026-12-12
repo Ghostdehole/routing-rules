@@ -69,6 +69,7 @@ def public_prefixes():
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cached',action='store_true',help='use and rehash frozen source files')
+    parser.add_argument('--geoip',type=Path,help='Pinned V2Fly geoip CLI')
     parser.add_argument('--sing-box',default='sing-box')
     parser.add_argument('--previous',type=Path)
     args=parser.parse_args()
@@ -88,7 +89,7 @@ def main():
     (DIST/'geosite.dat').write_bytes(geo)
     prefix=public_prefixes()
     prefix.update(provider_services())
-    raw,counts,rows,conflicts=build_ip((CACHE/'country.csv.gz').read_bytes(),prefix)
+    raw,counts,rows,conflicts=build_ip((CACHE/'country.csv.gz').read_bytes(),prefix,args.geoip.resolve() if args.geoip else None)
     verified_countries=verify_countries(CACHE/'country.csv.gz', tags(raw), prefix['cn'], conflicts)
     if not 600000<=rows<=1300000 or len(counts)<259 or min(counts.values())<1:
         raise ValueError('Unexpected GeoIP size or coverage')
@@ -124,7 +125,8 @@ def main():
     for license in sorted((ROOT/'licenses').glob('*.txt')):
         notices+='\n\n'+license.name+'\n\n'+license.read_text(encoding='utf8')
     (DIST/'NOTICES.txt').write_text(notices,encoding='utf8')
-    manifest={'schema':1,'upstream_geosite':load(CACHE/'geosite-release.json')['tag_name'],'sources':sources,
+    from toolchain import GEOIP
+    manifest={'schema':1,'geoip_compiler': 'github.com/v2fly/geoip@'+GEOIP,'upstream_geosite':load(CACHE/'geosite-release.json')['tag_name'],'sources':sources,
         'country_routing':{'overlap_policy':'The canonical CN routes take precedence over every DB-IP country/territory. Provider groups are independent.',
                            'verified_country_and_territory_groups':verified_countries,
                            'removed_from_dbip_by_country':conflicts},

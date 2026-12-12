@@ -6,7 +6,8 @@ import unittest
 
 from build import country_baselines
 from country_check import verify_countries
-from geo import build_ip, cidrs, field, prefix, tags
+from geo import build_ip, cidrs, tags
+from wire_fixtures import field, prefix
 
 
 def source_group(name, *networks, inverse=False):

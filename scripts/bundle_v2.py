@@ -1,0 +1,57 @@
+"""Finalize feeds in staging; switch no pointers until coverage and native checks pass."""
+from pathlib import Path
+import re
+from feeds import read, write, compact, digest
+from portable import generate
+from protected_services import PRECEDENCE
+from replay_v2 import check_samples
+from reports_v2 import coverage, compare, text_reports
+from router_package import base_entries, build_archive, verify_combined, file_entry
+from routing_v2 import policy, render, transport_files, NETWORK, PROMOTED
+from toolchain import VERSIONS
+
+
+def budget(folder, *, reserve=0):
+    files=list(folder.iterdir())
+    lim=PRECEDENCE['limits']
+    if len(files)+reserve>lim['max_release_files'] or any(
+            p.is_symlink() or not p.is_file() or p.stat().st_size>=lim['max_file_bytes'] for p in files):
+        raise ValueError('Release count, path type or individual file exceeds budget')
+    return len(files)+reserve
+
+
+def finish(src,clients,bulk,tag,catalog,scenes,providers,previous):
+    groups=catalog['groups']
+    transports=transport_files(clients)
+    base=policy(groups,scenes,transports)
+    strict=policy(groups,scenes,transports,{'block_foreign_quic':True,'reject_foreign_stun':True})
+    for obj,key in ((base,'policy'),(strict,'strict-policy'),(render(base),'sing-box'),
+                    (render(base)['dns'],'dns'),(render(strict),'strict'),(NETWORK,'options')):
+        write(clients/('v2/'+key+'.json'),compact(obj)+'\n')
+    print('Replaying precedence, DNS, RTC and QUIC cases',flush=True)
+    replay=check_samples(clients,groups,scenes,transports)
+    write(clients/'v2/regression.json',compact(replay)+'\n')
+    conflicts=generate(clients,groups,base,providers)
+    report=coverage(src,clients,bulk,tag,groups,scenes,replay,conflicts)
+    prior=None
+    baseline=Path('previous-coverage-v2.json')
+    if baseline.is_file():
+        prior=read(baseline)
+        if prior.get('schema')!=2 or not prior.get('group_sizes'):
+            raise ValueError('Invalid extended baseline')
+    diff=compare(src,previous,tag,report,replay,prior)
+    text_reports(clients,bulk,report,diff)
+    stats=build_archive(clients,bulk,tag)
+    manifest={'schema':2,'canonical_tag':tag,'compilers':VERSIONS,
+              'legacy':base_entries(src,tag),'router':stats,'groups':len(groups),
+              'published_catalog':file_entry(clients/'catalog.json'),
+              'policy':'v2/policy.json','dns':'v2/dns.json','coverage':'v2/coverage-v2.json',
+              'diff':'v2/diff-v2.json','overlays':'v2/options.json','profile':'v2/sing-box.json',
+              'strict':'v2/strict.json','report_scope':'offline','inherits_by':'stable selector ID',
+              'profile_promotions':list(PROMOTED),'router_asset_base':'index.json#data',
+              'budget':{'canonical_assets':budget(src),'feed_assets':budget(bulk,reserve=2),
+                        'max_assets':PRECEDENCE['limits']['max_release_files']}}
+    for path in (clients/'v2/manifest.json',bulk/'manifest-v2.json'):
+        write(path,compact(manifest)+'\n')
+    verify_combined(src,clients,bulk)
+    print(f'Validated {len(groups)} groups and {stats["objects"]} distinct router objects',flush=True)

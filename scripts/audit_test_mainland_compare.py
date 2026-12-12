@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from geo import field, prefix, varint
+from wire_fixtures import field, prefix, varint
 from mainland_compare import _coverage, compare, compare_groups
 
 

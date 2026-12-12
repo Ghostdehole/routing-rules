@@ -74,7 +74,7 @@ def remote_ref(ref):
     return line.split()[0] if line else ""
 
 
-def publish(out, publish_archive=archive, current_source=latest):
+def publish(out, publish_archive=archive, current_source=latest, *, stage_only=False):
     clients, bulk = out.resolve() / "clients", out.resolve() / "data"
     client_hashes = verify(clients, ("index.json",))
     hashes = verify(bulk)
@@ -84,7 +84,7 @@ def publish(out, publish_archive=archive, current_source=latest):
     if (not re.fullmatch(r"rules-[0-9]{12}-[0-9a-f]{12}", source) or tag != "feeds-v1-" + source[6:] + "-" + version
         or index["client_checksums_sha256"] != client_hashes["SHA256SUMS"] or index["data_checksums_sha256"] != hashes["SHA256SUMS"]):
         raise ValueError("Developer pointer failed verification")
-    if current_source() != source:
+    if not stage_only and current_source() != source:
         raise ValueError("Newer canonical rules are available; keeping current feeds")
     headref, tagref = "refs/heads/feeds", "refs/tags/" + tag
     parent, tagged = remote_ref(headref), remote_ref(tagref)
@@ -111,6 +111,9 @@ def publish(out, publish_archive=archive, current_source=latest):
         commit = run("git", "commit-tree", tree, *args, "-m", "Publish " + tag)
         run("git", "push", "origin", f"{commit}:{tagref}")
     publish_archive(tag, bulk, hashes)
+    if stage_only:
+        print("Verified immutable client archive without moving feeds:",tag)
+        return
     if current_source() != source:
         raise ValueError("Upstream advanced during publish; retained current feeds")
     if not parent or run("git", "rev-parse", parent + "^{tree}") != tree:

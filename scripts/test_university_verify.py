@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from geo import prefix
+from wire_fixtures import prefix
 from university_report import render
 from university_rules import build_universities
 from university_verify import Space, address_owners, audit_routes, check_ip_policy, inspect_evidence, verify_asset

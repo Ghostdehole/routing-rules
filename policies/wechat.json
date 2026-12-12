@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "reviewed": "2026-12-12",
+  "references": {
+    "tencent": "https://github.com/v2fly/domain-list-community/blob/master/data/tencent",
+    "wxpay": "https://pay.weixin.qq.com/doc/v3/merchant/",
+    "wxapp": "https://developers.weixin.qq.com/miniprogram/dev/framework/ability/network.html",
+    "httpdns": "https://cloud.tencent.com/document/product/379/95498",
+    "failover": "https://cloud.tencent.com/document/product/379/116336",
+    "community": "https://github.com/ACL4SSR/ACL4SSR/blob/master/Clash/Ruleset/Wechat.list",
+    "lists": "https://github.com/Repcz/Tool/blob/X/mihomo/Rules/WeChat.list"
+  },
+  "groups": [
+    {
+      "id": "messages",
+      "suffix": [
+        "weixin.qq.com",
+        "wx.qq.com",
+        "weixin.com",
+        "wechat.com",
+        "weixinbridge.com"
+      ],
+      "host": [
+        "login.wx.qq.com",
+        "mp.weixin.qq.com",
+        "open.weixin.qq.com"
+      ],
+      "sources": [
+        "tencent",
+        "community"
+      ]
+    },
+    {
+      "id": "connections",
+      "suffix": [
+        "long.weixin.qq.com",
+        "short.weixin.qq.com"
+      ],
+      "host": [
+        "szlong.weixin.qq.com",
+        "szshort.weixin.qq.com",
+        "long.weixin.qq.com",
+        "short.weixin.qq.com"
+      ],
+      "sources": [
+        "tencent",
+        "lists"
+      ]
+    },
+    {
+      "id": "media",
+      "suffix": [
+        "mmbiz.qpic.cn",
+        "mmbiz.qlogo.cn",
+        "wx.qlogo.cn",
+        "wx.qpic.cn",
+        "wxapp.tc.qq.com",
+        "wximg.qq.com",
+        "wx.gtimg.com"
+      ],
+      "host": [
+        "mmsns.qpic.cn",
+        "mmsns.qlogo.cn",
+        "res.wx.qq.com",
+        "thirdwx.qlogo.cn"
+      ],
+      "sources": [
+        "community",
+        "lists",
+        "tencent"
+      ]
+    },
+    {
+      "id": "miniprogram",
+      "suffix": [
+        "servicewechat.com"
+      ],
+      "host": [
+        "servicewechat.com",
+        "api.weixin.qq.com"
+      ],
+      "sources": [
+        "wxapp",
+        "tencent"
+      ]
+    },
+    {
+      "id": "payment",
+      "suffix": [
+        "tenpay.com",
+        "wechatpay.cn",
+        "wechatpay.com",
+        "pay.weixin.qq.com",
+        "mch.weixin.qq.com"
+      ],
+      "host": [
+        "api.mch.weixin.qq.com",
+        "api2.mch.weixin.qq.com",
+        "wx.tenpay.com"
+      ],
+      "sources": [
+        "wxpay",
+        "community",
+        "tencent"
+      ]
+    },
+    {
+      "id": "calls",
+      "suffix": [
+        "voip.weixin.qq.com",
+        "stun.weixin.qq.com"
+      ],
+      "host": [
+        "voip.weixin.qq.com",
+        "stun.weixin.qq.com"
+      ],
+      "sources": [
+        "tencent",
+        "lists"
+      ],
+      "scope": "Suffix regression samples under the protected namespace. No global UDP exception."
+    },
+    {
+      "id": "httpdns",
+      "host": [
+        "dns.weixin.qq.com",
+        "dns.weixin.qq.com.cn"
+      ],
+      "ip": [
+        "119.29.29.98/32",
+        "119.29.29.99/32",
+        "119.28.28.98/32"
+      ],
+      "sources": [
+        "httpdns",
+        "failover"
+      ],
+      "scope": "Shared Tencent HTTPDNS service endpoints, not exclusive WeChat address ownership."
+    }
+  ],
+  "address_candidates": [
+    {
+      "source": "community",
+      "status": "review-only",
+      "reason": "Shared cloud addresses and insufficient independent service attribution",
+      "prefixes": [
+        "101.32.104.4/32",
+        "101.32.104.41/32",
+        "101.32.104.56/32"
+      ]
+    }
+  ]
+}

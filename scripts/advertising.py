@@ -50,10 +50,13 @@ def build_ads(site,education):
         protected.update(erule.get('domain_suffix',[]))
     # Conservatively remove an ancestor block whenever it could swallow an
     # allowlisted child. Independently matched siblings may still qualify.
+    from protected_services import protected_hosts
+    protected.update(protected_hosts())
     ancestor_exemptions={p for h in protected for p in parents(h)}
     suffixes={h for h in suffixes if h not in ancestor_exemptions and not any(p in protected for p in parents(h))}
     suffixes={h for h in suffixes if not any(p in suffixes for p in list(parents(h))[1:])}
     excluded_exact=suffixes|protected
+    exact -= ancestor_exemptions
     exact={h for h in exact if any(p in light for p in parents(h)) and not any(p in excluded_exact for p in parents(h))}
     rules=[{'domain_suffix':sorted(suffixes)}]
     if exact: rules.append({'domain':sorted(exact)})

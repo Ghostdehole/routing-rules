@@ -1,0 +1,60 @@
+{
+  "as_of": "2026-12-12",
+  "records": [
+    {
+      "city": "上海",
+      "sector": "政务",
+      "url": "https://zwdt.sh.gov.cn/govPortals/bsfw/onething/31LB00039300"
+    },
+    {
+      "city": "上海",
+      "sector": "医保",
+      "url": "https://ybj.sh.gov.cn/gsgg/20260112/b405e6a3e20443f0a577db8dd19c20e2.html"
+    },
+    {
+      "city": "深圳",
+      "sector": "政务",
+      "url": "https://wsbs.sz.gov.cn/shenzhen/home"
+    },
+    {
+      "city": "广州",
+      "sector": "政务",
+      "url": "https://zsj.gz.gov.cn/zwfw/index.html"
+    },
+    {
+      "city": "北京",
+      "sector": "医保",
+      "url": "https://ybj.beijing.gov.cn/2020_zwfw/2020_bmcx/202002/t20200217_1644108.html"
+    },
+    {
+      "city": "北京",
+      "sector": "交管",
+      "url": "https://jtgl.beijing.gov.cn/jgj/lszt/659722/325889064/index.html"
+    },
+    {
+      "city": "北京",
+      "sector": "便民",
+      "url": "https://map.beijing.gov.cn/"
+    },
+    {
+      "city": "苏州",
+      "sector": "市政",
+      "url": "https://www.suzhou.gov.cn/"
+    },
+    {
+      "city": "武汉",
+      "sector": "市政",
+      "url": "https://www.wuhan.gov.cn/"
+    },
+    {
+      "city": "天津南开",
+      "sector": "市政",
+      "url": "https://www.tjnk.gov.cn/"
+    },
+    {
+      "city": "永州",
+      "sector": "市政",
+      "url": "https://www.yzcity.gov.cn/"
+    }
+  ]
+}
