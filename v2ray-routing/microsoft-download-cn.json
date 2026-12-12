@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:dl.delivery.mp.microsoft.com","full:download.microsoft.com","full:officecdn-microsoft-com.akamaized.net","full:officecdn.microsoft.com","domain:windowsupdate.com","domain:windowsupdate.microsoft.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

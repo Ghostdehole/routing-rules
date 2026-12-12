@@ -1,0 +1,11 @@
+domain_set:
+  - "consumer.huawei.com.cn"
+  - "home.mi.com"
+  - "iot.mi.com"
+  - "www.aqara.cn"
+  - "www.tuya.com.cn"
+domain_suffix_set:
+  - "account.xiaomi.com"
+  - "cn-ha.mqtt.io.mi.com"
+  - "ha.api.io.mi.com"
+  - "miot-spec.org"

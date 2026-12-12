@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:cloud.tencent.com","full:console.cloud.tencent.com","full:console.volcengine.com","full:www.aliyun.com","full:www.huaweicloud.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

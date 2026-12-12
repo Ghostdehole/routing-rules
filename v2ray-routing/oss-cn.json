@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:oss-cn-beijing.aliyuncs.com","domain:oss-cn-chengdu.aliyuncs.com","domain:oss-cn-guangzhou.aliyuncs.com","domain:oss-cn-hangzhou.aliyuncs.com","domain:oss-cn-shanghai.aliyuncs.com","domain:oss-cn-shenzhen.aliyuncs.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

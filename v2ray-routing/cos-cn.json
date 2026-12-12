@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:cos.ap-beijing.myqcloud.com","domain:cos.ap-chengdu.myqcloud.com","domain:cos.ap-chongqing.myqcloud.com","domain:cos.ap-guangzhou.myqcloud.com","domain:cos.ap-nanjing.myqcloud.com","domain:cos.ap-shanghai.myqcloud.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

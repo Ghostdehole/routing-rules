@@ -1,0 +1,9 @@
+HOST,consumer.huawei.com.cn,direct
+HOST,home.mi.com,direct
+HOST,iot.mi.com,direct
+HOST,www.aqara.cn,direct
+HOST,www.tuya.com.cn,direct
+HOST-SUFFIX,account.xiaomi.com,direct
+HOST-SUFFIX,cn-ha.mqtt.io.mi.com,direct
+HOST-SUFFIX,ha.api.io.mi.com,direct
+HOST-SUFFIX,miot-spec.org,direct

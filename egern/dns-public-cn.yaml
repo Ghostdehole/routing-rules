@@ -1,0 +1,12 @@
+domain_set:
+  - "dns.alidns.com"
+  - "doh.pub"
+  - "dot.pub"
+  - "sm2.doh.pub"
+ip_cidr_set:
+  - "119.29.29.29/32"
+  - "223.5.5.5/32"
+  - "223.6.6.6/32"
+ip_cidr6_set:
+  - "2400:3200::1/128"
+  - "2400:3200:baba::1/128"

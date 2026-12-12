@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:copilot.cloud.microsoft","domain:copilot.com","domain:copilot.microsoft.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:sports.cctv.com","full:sports.qq.com","full:sports.sina.com.cn","full:sports.youku.com","full:www.miguvideo.com","full:www.ppsport.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

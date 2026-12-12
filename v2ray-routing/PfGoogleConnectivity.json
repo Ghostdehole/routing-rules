@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:clients3.google.com","full:connectivitycheck.android.com","full:connectivitycheck.googleapis.com","full:connectivitycheck.gstatic.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

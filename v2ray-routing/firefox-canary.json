@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:use-application-dns.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

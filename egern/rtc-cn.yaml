@@ -1,0 +1,5 @@
+domain_set:
+  - "stun.miwifi.com"
+  - "stun.qq.com"
+  - "stun.weixin.qq.com"
+  - "voip.weixin.qq.com"

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:stun.miwifi.com","full:stun.qq.com","full:stun.weixin.qq.com","full:voip.weixin.qq.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}
