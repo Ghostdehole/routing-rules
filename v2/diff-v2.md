@@ -1,19 +1,19 @@
 # Diff Report · 发布差异
 
-从 rules-202612112204-8647b7c18a49 到 rules-202612112204-4011ab1c203b
+从 rules-202612112204-4011ab1c203b 到 rules-202612112204-00188fcced15
 
 | 核心文件 | 旧组数 | 新组数 | 丢失 ID | 原有选择内容变更 |
 |---|---:|---:|---:|---:|
-| policy.json | 92 | 95 | 0 | 0 |
+| policy.json | 95 | 95 | 0 | 0 |
 | catalog.json | 1068 | 1068 | 0 | 0 |
 
-新增启用项为 PfGoogleConnectivity、PfMicrosoftCopilot、PfWechat。
+新增启用项为 无。
 GeoIP 地址并集一致的分组有 262 个，变动 0 个。中美 IPv4 及 IPv6 交叠分别为 0、0 段。
 GeoSite 语义变动 0 组。
 
 | 直链集合 | 新增 | 删除 | SRS 字节一致 |
 |---|---:|---:|---|
-| ads | 9 | 14 | False |
+| ads | 0 | 0 | True |
 | education-direct | 0 | 0 | True |
 | cn-supplement | 0 | 0 | True |
 
@@ -22,11 +22,8 @@ GeoSite 语义变动 0 组。
 
 | 样本 | 旧核心 | 新核心 | V2 | V2 出站 |
 |---|---|---|---|---|
-| connectivitycheck.gstatic.com | PfDomesticRegion | PfGoogleConnectivity | PfGoogleConnectivity | proxy |
-| connectivitycheck.android.com | PfAndroid | PfGoogleConnectivity | PfGoogleConnectivity | proxy |
 | captive.apple.com | PfDomesticRegion | PfDomesticRegion | net-check-cn | direct |
 | connect.rom.miui.com | PfDomainsCn | PfDomainsCn | net-check-cn | direct |
-| stun.weixin.qq.com | PfDomesticRegion | PfWechat | PfWechat | direct |
 | stun.qq.com | PfDomesticRegion | PfDomesticRegion | rtc-cn | direct |
 | stun.miwifi.com | PfDomainsCn | PfDomainsCn | rtc-cn | direct |
 | stun.cloudflare.com | PfCloudflare | PfCloudflare | rtc-world | proxy |
@@ -57,7 +54,6 @@ GeoSite 语义变动 0 组。
 | www.bilibili.com | PfDomesticRegion | PfDomesticRegion | video-cn | direct |
 | www.iqiyi.com | PfDomainsCn | PfDomainsCn | video-cn | direct |
 | www.miguvideo.com | PfDomainsCn | PfDomainsCn | sport-cn | direct |
-| copilot.microsoft.com | PfBing | PfMicrosoftCopilot | PfMicrosoftCopilot | proxy |
 | chat.deepseek.com | PfDomesticRegion | PfDomesticRegion | ai-cn | direct |
 | apple-relay.apple.com | PfApple | PfApple | PfAppleIntelligence | proxy |
 | www.apple.com.cn | PfDomesticRegion | PfDomesticRegion | apple-cn | direct |
