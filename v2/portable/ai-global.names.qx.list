@@ -1,8 +1,13 @@
 HOST,ai.google.dev,proxy
+HOST,aicode.clients.google.com,proxy
+HOST,aicode.clients6.google.com,proxy
+HOST,alkalicore-pa.clients.google.com,proxy
 HOST,alkalicore-pa.clients6.google.com,proxy
+HOST,alkalimakersuite-pa.clients.google.com,proxy
 HOST,alkalimakersuite-pa.clients6.google.com,proxy
 HOST,antigravity-pa.googleapis.com,proxy
 HOST,antigravity.googleapis.com,proxy
+HOST,antigravity.static.usercontent.goog,proxy
 HOST,appsgenaiserver-pa.clients.google.com,proxy
 HOST,appsgenaiserver-pa.clients6.google.com,proxy
 HOST,appsgenaiserver-pa.googleapis.com,proxy
@@ -36,6 +41,7 @@ HOST,pplx-res.cloudinary.com,proxy
 HOST,production-copilot-host-westus.webpubsub.azure.com,proxy
 HOST,production-openaicom-storage.azureedge.net,proxy
 HOST,servd-anthropic-website.b-cdn.net,proxy
+HOST,webchannel-alkalimakersuite-pa.clients.google.com,proxy
 HOST,webchannel-alkalimakersuite-pa.clients6.google.com,proxy
 HOST-SUFFIX,agentclientprotocol.com,proxy
 HOST-SUFFIX,ai.meta.com,proxy
@@ -50,6 +56,7 @@ HOST-SUFFIX,anthropic.com,proxy
 HOST-SUFFIX,anthropic.team,proxy
 HOST-SUFFIX,antigravity-unleash.goog,proxy
 HOST-SUFFIX,antigravity.google,proxy
+HOST-SUFFIX,antigravity.google.com,proxy
 HOST-SUFFIX,antspace.dev,proxy
 HOST-SUFFIX,anythingllm.com,proxy
 HOST-SUFFIX,arena.ai,proxy
@@ -205,6 +212,7 @@ HOST-SUFFIX,pplx.ai,proxy
 HOST-SUFFIX,proactivebackend-pa.googleapis.com,proxy
 HOST-SUFFIX,qoder.com,proxy
 HOST-SUFFIX,qwen.ai,proxy
+HOST-SUFFIX,qwen.com,proxy
 HOST-SUFFIX,qwenlm.ai,proxy
 HOST-SUFFIX,robinfrontend-pa.googleapis.com,proxy
 HOST-SUFFIX,searchgpt.com,proxy
