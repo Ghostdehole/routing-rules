@@ -25,7 +25,11 @@ HOST,adobeereg.com,proxy
 HOST,afa7f374f51cc8991.awsglobalaccelerator.com,proxy
 HOST,agb9r0ad.qllfkl.com,proxy
 HOST,ai.google.dev,proxy
+HOST,aicode.clients.google.com,proxy
+HOST,aicode.clients6.google.com,proxy
+HOST,alkalicore-pa.clients.google.com,proxy
 HOST,alkalicore-pa.clients6.google.com,proxy
+HOST,alkalimakersuite-pa.clients.google.com,proxy
 HOST,alkalimakersuite-pa.clients6.google.com,proxy
 HOST,alt1-mtalk.google.com,proxy
 HOST,alt2-mtalk.google.com,proxy
@@ -41,6 +45,7 @@ HOST,angle.com.tw,proxy
 HOST,anime-rule34-world.b-cdn.net,proxy
 HOST,antigravity-pa.googleapis.com,proxy
 HOST,antigravity.googleapis.com,proxy
+HOST,antigravity.static.usercontent.goog,proxy
 HOST,aod-pod-uk-live.akamaized.net,proxy
 HOST,api-p.videomarket.jp,proxy
 HOST,api.viu.now.com,proxy
@@ -653,6 +658,7 @@ HOST,vscode.blob.core.windows.net,proxy
 HOST,vscode.search.windows.net,proxy
 HOST,vsmarketplacebadge.apphb.com,proxy
 HOST,wb-agora-hydra-file-storage-k1.s3.amazonaws.com,proxy
+HOST,webchannel-alkalimakersuite-pa.clients.google.com,proxy
 HOST,webchannel-alkalimakersuite-pa.clients6.google.com,proxy
 HOST,weblive-hamivideo.cdn.hinet.net,proxy
 HOST,weblivea-hamivideo.cdn.hinet.net,proxy
@@ -25040,6 +25046,7 @@ HOST-SUFFIX,qwant.de,proxy
 HOST-SUFFIX,qwant.fr,proxy
 HOST-SUFFIX,qwant.it,proxy
 HOST-SUFFIX,qwen.ai,proxy
+HOST-SUFFIX,qwen.com,proxy
 HOST-SUFFIX,qwenlm.ai,proxy
 HOST-SUFFIX,qysg.cc,proxy
 HOST-SUFFIX,qysg7.buzz,proxy

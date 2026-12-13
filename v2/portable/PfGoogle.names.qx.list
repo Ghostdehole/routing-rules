@@ -3,7 +3,11 @@ HOST,2mdn.net,proxy
 HOST,admob-cn.com,proxy
 HOST,adservice.google.com,proxy
 HOST,ai.google.dev,proxy
+HOST,aicode.clients.google.com,proxy
+HOST,aicode.clients6.google.com,proxy
+HOST,alkalicore-pa.clients.google.com,proxy
 HOST,alkalicore-pa.clients6.google.com,proxy
+HOST,alkalimakersuite-pa.clients.google.com,proxy
 HOST,alkalimakersuite-pa.clients6.google.com,proxy
 HOST,alt1-mtalk.google.com,proxy
 HOST,alt2-mtalk.google.com,proxy
@@ -17,6 +21,7 @@ HOST,analytics.google.com,proxy
 HOST,android.googlesource.com,proxy
 HOST,antigravity-pa.googleapis.com,proxy
 HOST,antigravity.googleapis.com,proxy
+HOST,antigravity.static.usercontent.goog,proxy
 HOST,app-analytics-services.com,proxy
 HOST,app-measurement-cn.com,proxy
 HOST,app-measurement.com,proxy
@@ -228,6 +233,7 @@ HOST,tools.google.com,proxy
 HOST,update.crashlytics.com,proxy
 HOST,update.googleapis.com,proxy
 HOST,wear.googleapis.com,proxy
+HOST,webchannel-alkalimakersuite-pa.clients.google.com,proxy
 HOST,webchannel-alkalimakersuite-pa.clients6.google.com,proxy
 HOST,www-google-analytics.l.google.com,proxy
 HOST,www-googletagmanager.l.google.com,proxy
