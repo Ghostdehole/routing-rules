@@ -1,0 +1,99 @@
+GeoSite is redistributed byte-for-byte from the versioned release of Loyalsoldier/v2ray-rules-dat.
+Its build instructions, upstream datasets, attribution and licensing are available at
+https://github.com/Loyalsoldier/v2ray-rules-dat and https://github.com/Loyalsoldier/domain-list-custom.
+These include V2Fly domain-list-community, felixonmars, the GFWList project and the
+filter-list authors named in that repository. Original listings and notices apply.
+See https://github.com/v2fly/domain-list-community and https://github.com/Loyalsoldier/v2ray-rules-dat/blob/master/LICENSE.
+
+IP Geolocation by DB-IP, https://db-ip.com . Worldwide country records originate
+from the DB-IP Country Lite CSV under Creative Commons Attribution 4.0 International,
+https://creativecommons.org/licenses/by/4.0/ . This project converts ranges into
+V2Ray CIDRs, excludes unknown addresses and substitutes the China category.
+Display the DB-IP attribution with a link on pages displaying results.
+
+Regional CIDRs come from gaoyifan/china-operator-ip (MIT) and independent APNIC
+allocation statistics. The CN/private snapshot and Tor exit list are distributed by
+Loyalsoldier/geoip. None of the MaxMind country or ASN tables are used in this GeoIP file.
+APNIC makes no accuracy guarantee and assumes no liability for loss or damage from
+using these data. Registration and actual location can differ.
+https://ftp.apnic.net/stats/apnic/  https://github.com/gaoyifan/china-operator-ip
+Loyalsoldier/geoip lists CC BY-SA 4.0 AND GPL-3.0. Retain both notices.
+https://github.com/Loyalsoldier/geoip/blob/e1c7dda900c2b269dfc40cf5f37ab83ee59614b8/README.md#license
+The input geoip-only-cn-private.dat supplies only the CN announced ranges
+(gaoyifan, MIT) and private/reserved groups. CN-WITHOUT-BGP is never imported.
+text/tor.txt supplies the Tor exit group. Its upstream data retain their terms.
+Ghostdehole/routing-rules filters and re-encodes these groups, subtracts
+authoritative CN prefixes from other countries and keeps providers separate.
+See licenses/Loyalsoldier-CC-BY-SA-4.0.txt and Loyalsoldier-GPL-3.0.txt.
+The separate optional cn-bgp-agreement adaptation intersects the published
+CN set with IPv4 observations from Misaka Network, Inc. and contributors.
+https://github.com/misakaio/chnroutes2 (c) 2021 Misaka Network, Inc.
+Its LICENSE states CC BY-SA 4.0 and its README links CC BY-SA 2.0.
+https://creativecommons.org/licenses/by-sa/2.0/ applies where indicated.
+The intersection credits both notices and uses CC BY-SA 4.0 as an adaptation.
+See the pinned references in cn-bgp-provenance.json and licenses/Misaka-CC-BY-SA-4.0.txt.
+China domain candidates are credited to Felix Yan and dnsmasq-china-list (WTFPL v2).
+https://github.com/felixonmars/dnsmasq-china-list
+
+IPverse as-ip-blocks supplies BGP observations (CC0). Cloudflare, Google, Telegram,
+Fastly, AWS and the Tor Project publish the operational ranges used here.
+https://github.com/ipverse/as-ip-blocks  https://github.com/Loyalsoldier/geoip
+Per-release manifest.json records exact source URLs, revisions and content hashes.
+Third-party data and notices are governed by their respective upstream terms.
+
+Advertising data incorporates HaGeZi's Multi LIGHT by Gerd HaGeZi under the GNU
+General Public License v3.0. The ads.json and ads.srs datasets are distributed
+under GPL-3.0. The identical GPL text distributed by HaGeZi and Loyalsoldier is
+included in licenses/Loyalsoldier-GPL-3.0.txt and in the release NOTICES.txt.
+The readable JSON, scripts/advertising.py, policies/ads.json and manifest.json
+provide the source and transformation for this modified list. It intersects
+host-level advertising filters and removes exceptions. The release tag identifies
+the snapshot. Upstream: https://github.com/hagezi/dns-blocklists
+
+github-family combines GitHub's published meta API services with IPverse BGP
+observations. google-service subtracts Google Cloud customer prefixes from
+Google's published ranges. These are provider-level ranges with residual overlap
+between products. GitHub's meta API list is non-exhaustive.
+https://api.github.com/meta  https://www.gstatic.com/ipranges/goog.json
+
+The university directory uses the Ministry of Education mainland institution
+roster and linked institutional sources cited in universities-coverage.json.
+Secondary homepage leads credit XUEHANGAI/GlobalUniversityHomePages,
+Copyright (c) 2026 XUEHANG AI, MIT. The report identifies the source revision
+and SHA-256. These leads are informational and do not grant a routing override.
+https://huggingface.co/datasets/XUEHANGAI/GlobalUniversityHomePages
+The Research Organization Registry (ROR) publishes its organization data under
+CC0. The coverage report identifies the dataset and the ROR record for each
+homepage corroborated by ROR. https://ror.org/ and https://ror.org/about/policies/
+Reviewed school and public academic website facts cite institutional and
+education authority links, the GX211 school directory https://www.gx211.cn/
+and the Henan college directory https://www.gaokao.haedu.cn/ where used.
+Wikidata school identifiers (P10472) and websites (P856), CC0, Wikidata
+contributors. https://www.wikidata.org/wiki/Wikidata:Licensing
+CARSI membership dates from https://www.carsi.edu.cn/IdPlist.html are
+included for comparison only. They do not select routes or imply connectivity.
+https://www.gstatic.com/ipranges/cloud.json
+
+Optional China ad corroboration
+anti-AD (privacy-protection-tools), MIT. See licenses/anti-AD-MIT.txt.
+https://github.com/privacy-protection-tools/anti-AD
+The additional list only uses overlapping, protected-name filtered indicators.
+It is disabled by default. The original ads policy retains its two inputs.
+Service endpoint references and qualification notes are distributed in the
+versioned policy and source reports. No user-specific endpoint is included.
+
+Optional extension editions are separate from the default core distribution.
+Gerd HaGeZi / dns-blocklists and TG-Twilight / AWAvenue-Ads-Rule contributors
+publish their lists under GPL-3.0. Each permitted projection retains the source
+terms and is distributed separately under GPL-3.0 with readable data, original
+notices, input paths, modifications, source archive and build instructions.
+https://github.com/hagezi/dns-blocklists
+https://github.com/TG-Twilight/AWAvenue-Ads-Rule
+V2Fly domain-list-community data retain the MIT license (licenses/V2Fly.txt).
+No extension is an endorsement by its upstream. No warranty is provided.
+Refer to each extension's provenance and NOTICES.txt for its applicable terms.
+
+
+Optional extension source revision 4c3038f70e215f5d47af6a41bf7ea8c34dab116d
+Modified by Ghostdehole/routing-rules: reviewed subset, normalization, safety exclusions, deduplication, sharding and client translation. No additional independent vote. The corresponding source, headers, build code and input licenses are distributed in source.tar.gz of the same extensions tag. The reviewed selector mapping is in index.json. Core-derived records retain the original credits.
+Core data version: feeds-v1-202612122204-55c6cb434ead-aab949f21a3dd949

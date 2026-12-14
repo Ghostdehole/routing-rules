@@ -1,0 +1,1 @@
+{"rules":[{"domain":["aws.amazon.com","iam.amazonaws.com","signin.aws.amazon.com","sts.amazonaws.com"]},{"domain_suffix":["console.aws.amazon.com"]}],"version":3}
