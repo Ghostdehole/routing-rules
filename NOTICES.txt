@@ -99,6 +99,6 @@ source, license and transformation. The pinned GeoSite URL and digest are
 recorded in its manifest; the project source is the matching workflow commit.
 
 
-Optional extension source revision 9554d39b3050f52ecba98ab4e2e857a94fd9759e
+Optional extension source revision e877adc1314e7713b086b409ab82317a328c8e7b
 Modified by Ghostdehole/routing-rules: reviewed subset, normalization, safety exclusions, deduplication, sharding and client translation. No additional independent vote. The corresponding source, headers, build code and input licenses are distributed in source.tar.gz of the same extensions tag. The reviewed selector mapping is in index.json. Core-derived records retain the original credits.
-Core data version: feeds-v1-202612122204-55c6cb434ead-aab949f21a3dd949
+Core data version: feeds-v1-202612132204-f1299e0bca9b-7bd145e241962418
