@@ -47,14 +47,19 @@ def logical_files(clients):
     return files
 
 
-def build_archive(clients, bulk, tag):
+def build_archive(clients, bulk, tag, selectors=None):
     files=logical_files(clients)
     objects,links={},{}
     for key,path in sorted(files.items()):
         signature=digest(path)
         links[key]=signature
         objects.setdefault(signature,path)
-    payload=compact({'schema':2,'canonical_tag':tag,'links':links}).encode()
+    layout={'schema':2,'canonical_tag':tag,'links':links}
+    if selectors is not None:
+        from cloud_geo import validate_bindings
+        validate_bindings(selectors,links)
+        layout['selectors']=selectors
+    payload=compact(layout).encode()
     def insert(tar, name, data):
         info=tarfile.TarInfo(name)
         info.size=len(data)
@@ -95,6 +100,14 @@ def validate_archive(path, manifest):
         if doc['canonical_tag']!=manifest['canonical_tag'] or doc['schema']!=2:
             raise ValueError('Mixed release')
         links=doc['links']
+        if 'native' in manifest or 'selectors' in doc:
+            from cloud_geo import validate_bindings
+            table=doc.get('selectors')
+            validate_bindings(table,links)
+            companion=manifest.get('native',{})
+            if (companion.get('selectors_sha256')!=sha256(compact(table).encode()).hexdigest()
+                    or companion.get('selectors')!=len(table)):
+                raise ValueError('Unbound PassWall2 native selector table')
         if len(links)!=meta['files'] or len(links)>LIMITS['router_max_files']:
             raise ValueError('Incomplete selection map')
         for key,signature in links.items():
@@ -132,6 +145,21 @@ def verify_combined(src, clients, bulk):
             or manifest['legacy']!=base_entries(src,tag)):
         raise ValueError('Inconsistent canonical and extension versions')
     links=validate_archive(bulk/ARCHIVE,manifest)
+    if 'native' in manifest:
+        from cloud_geo import required, validate_bindings
+        table=read(clients/'v2/native-selectors.json')
+        validate_bindings(table,links,must=required(src))
+        info=manifest['native']
+        if (read(bulk/'native-coverage.json')!=info
+                or info['selectors_sha256']!=sha256(compact(table).encode()).hexdigest()
+                or info['dat_sha256']!={n:digest(src/n) for n in ('geosite.dat','geoip.dat')}):
+            raise ValueError('PassWall2 native inputs do not match DAT')
+        for family in ('srs','mrs'):
+            path=bulk/('geodata-'+family+'.tar.gz')
+            entry=info['archive'][family]
+            if (entry['asset']!=path.name or entry['canonical_tag']!=tag
+                    or file_entry(path)!={k:entry[k] for k in ('sha256','bytes')}):
+                raise ValueError('Incomplete official binary archives')
     if (not 1100 <= manifest['groups'] <= 4000 or len(links)<1100
             or manifest['router']['objects']<1000 or manifest['router']['bytes']<512000
             or manifest['router']['uncompressed_bytes']<512000):

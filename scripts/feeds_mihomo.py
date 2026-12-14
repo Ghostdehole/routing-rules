@@ -3,7 +3,7 @@ import re
 
 
 COUNT = re.compile(r"\{(0|[1-9][0-9]*),(0|[1-9][0-9]*)\}")
-RANGE = re.compile(r"\[(?:[A-Za-z0-9]-[A-Za-z0-9])+\]")
+RANGE = re.compile(r"\[(?:[A-Za-z0-9]-[A-Za-z0-9])+-?\]")
 
 
 def mihomo_regex(pattern):
@@ -35,10 +35,14 @@ def mihomo_regex(pattern):
             low, high = map(int, repeat.groups())
             if pattern[repeat.end():repeat.end()+1] in ("?", "*", "+"):
                 return None
-            if not (0 <= low <= high <= 32 and high > 0):
+            if not (0 <= low <= high <= 63 and high > 0):
                 return None
             unit = atom.group()
-            output.append(unit * low + (unit + "?") * (high - low))
+            # Nested optionals represent each accepted length exactly once.
+            # A flat run of 61 optional atoms is exponential on backtracking
+            # regex engines, even though Mihomo itself uses Go's RE2.
+            extra = high - low
+            output.append(unit * low + ("(?:" + unit) * extra + ")?" * extra)
             i = repeat.end()
         else:
             output.append(atom.group())

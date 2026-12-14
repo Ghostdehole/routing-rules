@@ -33,6 +33,11 @@ jobs:
           cat export/data/coverage-v2.md export/data/diff-v2.md >> "$GITHUB_STEP_SUMMARY"
       - name: route_dns_consistency
         run: python3 scripts/route_dns_consistency.py export/clients
+      - name: Replay both DATs and every cloud SRS using the 1.14.7 decoder
+        run: |
+          set -euo pipefail
+          python3 scripts/check_native.py dist export | tee -a "$GITHUB_STEP_SUMMARY"
+          jq '{geoip,geosite,attributes,srs,mrs,classical,only_classical,selectors}' export/data/native-coverage.json
       - name: Compare the staged client data with the exact release and pinned SagerNet archives
         env:
           GITHUB_API_READ_TOKEN: ${{ github.token }}

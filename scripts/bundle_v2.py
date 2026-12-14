@@ -42,9 +42,11 @@ def finish(src,clients,bulk,tag,catalog,scenes,providers,previous):
             raise ValueError('Invalid extended baseline')
     diff=compare(src,previous,tag,report,replay,prior)
     text_reports(clients,bulk,report,diff)
-    stats=build_archive(clients,bulk,tag)
+    from cloud_geo import generate as native_geodata
+    selectors,summary=native_geodata(src,clients,bulk,tag)
+    stats=build_archive(clients,bulk,tag,selectors)
     manifest={'schema':2,'canonical_tag':tag,'compilers':VERSIONS,
-              'legacy':base_entries(src,tag),'router':stats,'groups':len(groups),
+              'legacy':base_entries(src,tag),'router':stats,'groups':len(groups),'native':summary,
               'published_catalog':file_entry(clients/'catalog.json'),
               'policy':'v2/policy.json','dns':'v2/dns.json','coverage':'v2/coverage-v2.json',
               'diff':'v2/diff-v2.json','overlays':'v2/options.json','profile':'v2/sing-box.json',

@@ -1,5 +1,9 @@
 # Routing Rules
 
+[云端预编译和按需下载](docs/native.md) · [订阅入口](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [原生规则清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2/manifest.json)
+
+sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本配套规则。PassWall2 的外置适配器按标签复用规则包内的 SRS，仅在准备 Xray 时另取同一发布的两份 DAT。原有订阅地址继续有效。
+
 [独立扩展使用说明](docs/extensions.md) · [可选分包索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [逐项实测与变更](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md) · [许可审计与同源关系](sources/extension-review.json)
 
 按平台独立选择出口、将游戏账号与下载分开，或单独选用隐私与威胁情报包。全部扩展默认关闭。现有 PassWall2 订阅可保持原地址，无需改 ADG。
