@@ -2,7 +2,7 @@
 
 所有扩展默认关闭。原始数量按分组计数，分级包有重叠，不能相加当作全网去重总量。
 
-- 核心版本 `rules-202612132204-f1299e0bca9b`，订阅快照 `feeds-v1-202612132204-f1299e0bca9b-7bd145e241962418`。
+- 核心版本 `rules-202612132204-c4e25d0c3525`，订阅快照 `feeds-v1-202612132204-c4e25d0c3525-607ad8517ea970de`。
 - 保留 7 项旧接口及 17 个核心附件。ADG 过滤器新增 0 字节。
 - 147 个可选包，176 个分片。最大 SRS 为 356,803 字节。
 - PRO、TIF Mini、秋风的去重组合含 326,754 条，SRS 共 2,758,103 字节。
@@ -79,8 +79,8 @@
 | `apple-intelligence` | proxy | 4 | +0 | 1 | 125 |
 | `apple-private-relay` | proxy | 3 | +0 | 1 | 76 |
 | `apple-update` | proxy | 21 | +0 | 1 | 227 |
-| `badware-hoster` | reject | 1,385 | -1 | 1 | 8,841 |
-| `balanced-combined` | reject | 326,754 | +3252 | 9 | 2,758,103 |
+| `badware-hoster` | reject | 1,385 | +0 | 1 | 8,841 |
+| `balanced-combined` | reject | 326,754 | +0 | 9 | 2,758,103 |
 | `brand-feishu-cn` | direct | 2 | +0 | 1 | 65 |
 | `brand-google-fcm` | proxy | 15 | +0 | 1 | 164 |
 | `brand-lark` | proxy | 3 | +0 | 1 | 80 |
@@ -96,7 +96,7 @@
 | `bulk-storage-cn` | direct | 91 | +0 | 1 | 690 |
 | `bulk-tracker-private` | direct | 126 | +0 | 1 | 1,034 |
 | `bulk-tracker-public` | direct | 262 | +0 | 1 | 2,995 |
-| `bypass-strict` | reject | 15,224 | -162 | 1 | 111,306 |
+| `bypass-strict` | reject | 15,224 | +0 | 1 | 111,306 |
 | `cdn-static` | proxy | 9 | +0 | 1 | 170 |
 | `cloud-control-aws` | proxy | 5 | +0 | 1 | 114 |
 | `cloud-control-azure` | proxy | 4 | +0 | 1 | 112 |
@@ -120,9 +120,9 @@
 | `dev-gitlab` | proxy | 5 | +0 | 1 | 135 |
 | `dev-npm` | proxy | 3 | +0 | 1 | 76 |
 | `dev-pypi` | proxy | 3 | +0 | 1 | 72 |
-| `doh-ip` | reject | 1,347 | -3 | 1 | 4,879 |
-| `doh-names` | reject | 3,369 | -2 | 1 | 30,162 |
-| `fraud` | reject | 9,887 | -46 | 1 | 75,019 |
+| `doh-ip` | reject | 1,347 | +0 | 1 | 4,879 |
+| `doh-names` | reject | 3,369 | +0 | 1 | 30,162 |
+| `fraud` | reject | 9,887 | +0 | 1 | 75,019 |
 | `games-ace-cn` | direct | 4 | +0 | 1 | 60 |
 | `games-battlenet` | proxy | 25 | +0 | 1 | 364 |
 | `games-battlenet-cn` | direct | 2 | +0 | 1 | 67 |
@@ -160,8 +160,8 @@
 | `games-xbox-download` | proxy | 4 | +0 | 1 | 80 |
 | `games-xbox-download-cn` | direct | 2 | +0 | 1 | 68 |
 | `gateway-threat-ipv4` | reject | 30,659 | +0 | 1 | 83,047 |
-| `global-pro` | reject | 236,129 | +3238 | 6 | 2,000,739 |
-| `global-pro-plus` | reject | 249,639 | +3111 | 7 | 2,115,608 |
+| `global-pro` | reject | 236,129 | +0 | 6 | 2,000,739 |
+| `global-pro-plus` | reject | 249,639 | +0 | 7 | 2,115,608 |
 | `im-discord` | proxy | 28 | +0 | 1 | 418 |
 | `im-discord-voice` | proxy | 3 | +0 | 1 | 107 |
 | `im-line` | proxy | 20 | +0 | 1 | 259 |
@@ -195,7 +195,7 @@
 | `payments-paypal` | proxy | 5 | +0 | 1 | 119 |
 | `payments-stripe` | proxy | 5 | +0 | 1 | 101 |
 | `payments-wise` | proxy | 2 | +0 | 1 | 53 |
-| `popup` | reject | 71,342 | -158 | 2 | 548,332 |
+| `popup` | reject | 71,342 | +0 | 2 | 548,332 |
 | `speedtest` | proxy | 21 | +0 | 1 | 315 |
 | `stream-disney` | proxy | 4 | +0 | 1 | 129 |
 | `stream-netflix` | proxy | 24 | +0 | 1 | 249 |
@@ -204,8 +204,8 @@
 | `stream-tiktok` | proxy | 39 | +0 | 1 | 515 |
 | `stream-twitch` | proxy | 35 | +0 | 1 | 447 |
 | `stream-youtube` | proxy | 175 | +0 | 1 | 1,141 |
-| `threat-medium` | reject | 268,163 | +1724 | 7 | 2,050,231 |
-| `threat-mini` | reject | 125,039 | -152 | 4 | 982,370 |
+| `threat-medium` | reject | 268,163 | +0 | 7 | 2,050,231 |
+| `threat-mini` | reject | 125,039 | +0 | 4 | 982,370 |
 | `time-ntp-cn` | direct | 23 | +0 | 1 | 233 |
 
 ## 启用后会改变出口的业务样例
