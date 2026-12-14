@@ -77,9 +77,19 @@ jobs:
           GITHUB_API_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          compare=()
-          if [[ -f previous-manifest.json ]]; then compare=(--previous previous-manifest.json); fi
-          python3 scripts/build.py --sing-box "$PWD/.cache/p2tools/sing-box" "${compare[@]}"
+          python3 scripts/build.py --sing-box "$PWD/.cache/p2tools/sing-box" \
+            --previous previous-manifest.json --previous-ads previous-release/ads.json
+          echo "Ad candidates held for independent review: $(jq 'length' .cache/ad-review.json)" >> "$GITHUB_STEP_SUMMARY"
+          mkdir "$RUNNER_TEMP/ad-review"
+          cp .cache/ad-review.json .cache/ads-light.txt dist/manifest.json dist/NOTICES.txt \
+            scripts/advertising.py scripts/admission.py licenses/Loyalsoldier-GPL-3.0.txt "$RUNNER_TEMP/ad-review/"
+      - name: Keep unreviewed aggregate changes out of client feeds
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: pending-ad-review
+          path: ${{ runner.temp }}/ad-review/
+          if-no-files-found: error
+          retention-days: 7
       - name: Verify mainland services, every sourced university route and compiled education assets
         run: |
           python3 scripts/mainland_audit.py --check-candidate dist \

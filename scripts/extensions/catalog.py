@@ -30,6 +30,14 @@ PRESETS = {
     'mesh':['mesh-zerotier','mesh-quickconnect','mesh-tailscale'],
     'cn-lite':['cn-video','cn-ecommerce','cn-iot-auto','cn-ai','cn-learning','cn-storage-mirrors'],
     'global-lite':['ai-openai','ai-claude','ai-gemini','dev-github','stream-youtube','stream-netflix'],
+    'starter-cn':['cn-video','cn-ecommerce','cn-learning','cn-storage-mirrors','cn-ai',
+                  'cn-iot-auto','cn-apple-cdn','brand-feishu-cn','brand-tesla-cn',
+                  'games-mihoyo-cn','games-tencent-cn','games-netease-cn','games-ace-cn',
+                  'games-steam-download-cn','games-xbox-download-cn','time-ntp-cn','bulk-storage-cn'],
+    'starter-global':['ai-openai','ai-claude','ai-gemini','ai-copilot','dev-github','dev-gitlab',
+                      'dev-docker','stream-youtube','stream-netflix','stream-spotify','stream-tiktok',
+                      'im-telegram','im-telegram-dc','im-discord-voice','im-discord','im-whatsapp',
+                      'im-signal','im-line','brand-google-fcm','payments-paypal'],
 }
 if len(DECLARATIONS)!=len(SERVICES):
     raise ValueError('Duplicate extension selector')

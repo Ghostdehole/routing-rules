@@ -1,5 +1,6 @@
 """Read back every binary. Use real kernels, plus a PAC run with no external lookups."""
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 import json
 from pathlib import Path
 import subprocess
@@ -7,6 +8,7 @@ import tempfile
 
 from extensions.policy import refs
 from extensions.testing import profiles
+from dns_lab import probe
 from feeds import compact, curated_rows, digest, read, write
 from native import run, WORKERS
 from portable import index_pac
@@ -50,7 +52,16 @@ def verify_srs(core,root,groups,tmp):
         with ThreadPoolExecutor(WORKERS) as pool:
             atoms=sum(pool.map(lambda p:decode(root,p,engine,stage),parts))
         total=0
+        results={}
         for label,p in profiles(core,groups):
+            absolute=deepcopy(p)
+            for row in absolute['order']:
+                if row.get('file','').startswith('extensions/'):
+                    row['file']=str((root/row['file'].removeprefix('extensions/')).resolve())
+            lab=probe(core.clients,absolute,engine,CHECKS)
+            results[label]={'queries':len(lab['checks']),'adg_unexpected':lab['adg_unexpected'],
+                            'remote_failure_cases':sum(s['query'].startswith(('retry.','both-down.'))
+                                                       for s in lab['checks'])}
             if label in ('baseline','strict'):
                 continue
             cfg=fixture(render(p))
@@ -72,7 +83,8 @@ def verify_srs(core,root,groups,tmp):
             if 'deprecated' in answer.lower():
                 raise ValueError('Deprecated option in profile '+label)
             total+=1
-        report[VERSIONS[engine]]={'native_profiles':total,'decoded_srs':len(parts),'atoms':atoms}
+        report[VERSIONS[engine]]={'native_profiles':total,'decoded_srs':len(parts),'atoms':atoms,
+                                  'loopback':results}
         print('SRS',engine,report[VERSIONS[engine]],flush=True)
     return report
 

@@ -92,3 +92,8 @@ https://github.com/TG-Twilight/AWAvenue-Ads-Rule
 V2Fly domain-list-community data retain the MIT license (licenses/V2Fly.txt).
 No extension is an endorsement by its upstream. No warranty is provided.
 Refer to each extension's provenance and NOTICES.txt for its applicable terms.
+The pending-ad-review CI artifact is a review queue based on the two inputs
+described above. It is not a client subscription or a source of new votes.
+Its modified candidate list is under GPL-3.0. The artifact includes the LIGHT
+source, license and transformation. The pinned GeoSite URL and digest are
+recorded in its manifest; the project source is the matching workflow commit.

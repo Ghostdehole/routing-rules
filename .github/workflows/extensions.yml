@@ -104,3 +104,7 @@ jobs:
             --out .cache/choice --preset balanced --preset messaging --slot PfAppleUpdate=hy2 \
             --choose games-steam-download-cn=direct --choose games-steam-download=hy2
           (cd .cache/choice && sha256sum --check --quiet SHA256SUMS)
+          python3 scripts/extension.py render --core .cache/core --direct .cache/edition/direct \
+            --out .cache/starter --preset starter-cn --preset starter-global \
+            --choose academic-ieee=direct --choose media-hk=default --slot PfTvb=hy2
+          (cd .cache/starter && sha256sum --check --quiet SHA256SUMS)

@@ -176,6 +176,20 @@ class RegistryTests(unittest.TestCase):
             self.assertTrue(set(ref['inputs'])<=reviewed)
             self.assertTrue((ROOT/ref['notice']).is_file())
 
+    def test_starter_presets_and_academic_access(self):
+        types={k:('direct' if s['family']=='mainland' else s.get('policy','proxy'))
+               for k,s in catalog.SERVICES.items()}
+        for key,want in [('starter-cn','direct'),('starter-global','proxy')]:
+            values=catalog.PRESETS[key]
+            self.assertEqual(len(values),len(set(values)))
+            self.assertEqual({types[v] for v in values},{want})
+        for k,s in catalog.SERVICES.items():
+            choices=build.directions(k,dict(s,policy=types[k]))
+            if s['family']=='academic':
+                self.assertEqual(choices,['default','hy2','direct'])
+            if s['family'] in ('ai','cloud','messaging','development','media','region'):
+                self.assertNotIn('direct',choices)
+
     def test_no_unreviewed_expansion(self):
         ignored=Counter()
         data=[['include:unknown'],['stats.example','@ads'],['test.cn'],['full:auth.test'],

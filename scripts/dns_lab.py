@@ -75,7 +75,7 @@ class MockDetour(socketserver.BaseRequestHandler):
             return
 
 
-def probe(clients, program, name='sing-box'):
+def probe(clients, program, name='sing-box', sentinels=()):
     config = fixture(render(program))
     events=[]
     with socketserver.ThreadingUDPServer(('127.0.0.1',0),Local) as adg, \
@@ -114,10 +114,20 @@ def probe(clients, program, name='sing-box'):
                     ('pay.weixin.qq.com',{'adg'}),('stun.weixin.qq.com',{'adg'}),
                     ('www.12306.cn',{'adg'}),('www.chaoxing.com',{'adg'}),
                     ('api.github.com',{'primary','alternate'}),('connectivitycheck.gstatic.com',{'primary','alternate'}),
-                    ('stun.l.google.com',{'primary','alternate'}),('unknown.invalid',{'primary','alternate'}),
+                    ('stun.l.google.com',set() if program['options']['reject_foreign_stun'] else {'primary','alternate'}),
+                    ('unknown.invalid',{'primary','alternate'}),
                     ('retry.youtube.com',{'primary','alternate'}),('both-down.youtube.com',{'primary','alternate'}),
                     ('retry.invalid',{'primary','alternate'}),('both-down.invalid',{'primary','alternate'}),
                     ('use-application-dns.net',set()),('dns.google',set())]
+                if sentinels:
+                    expected=dict(tests)
+                    for case in sentinels:
+                        allowed={'adg'} if case['direction']=='direct' else {'primary','alternate'}
+                        for host in case['hosts']:
+                            if expected.setdefault(host,allowed)!=allowed:
+                                raise ValueError('Conflicting loopback expectation '+host)
+                    expected['unmapped.routing-rules.invalid']={'primary','alternate'}
+                    tests=list(expected.items())
                 checks=[]
                 for i,(host,allowed) in enumerate(tests):
                     start = time.monotonic()

@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import tempfile
 
-from extensions import build, release, reports, safety, testing
+from extensions import build, release, reports, safety, testing, validity
 from extensions.catalog import Core
 from extensions.inputs import ROOT, sha, fetch
 from extensions.policy import choices_for, render_program, validate_bound
@@ -83,7 +83,11 @@ def export_selection(core,edition,target,selected,presets,slots,strict,download=
     release.check_core(core)
     validate_bound(core,index)
     groups=index['groups']
-    picked=choices_for(groups,selected,presets)
+    requested=choices_for(groups,selected,presets)
+    picked,warnings=validity.active(groups,requested)
+    for k,reason in warnings.items():
+        print('Threat feed',k,reason,'expires',groups[k]['validity']['expires_utc'],
+              'retained' if k in picked else 'omitted')
     p=render_program(core,groups,picked,slots=slots,strict=strict)
     target.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as scratch:
@@ -123,6 +127,8 @@ def export_selection(core,edition,target,selected,presets,slots,strict,download=
                 shutil.copyfile(src,dest)
         write(result/'profile.json',compact(config)+'\n')
         write(result/'selection.json',compact({'tag':index['tag'],'core':index['core'],
+                'requested':requested,'warnings':warnings,
+                'validity':{k:groups[k]['validity'] for k in requested if 'validity' in groups[k]},
                 'strict':strict,'selected':picked,'slots':slots,'sources':index['download']+'source.tar.gz'})+'\n')
         shutil.copyfile(core.clients/'NOTICES.txt',result/'NOTICES.txt')
         build.seal(result)

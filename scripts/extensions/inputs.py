@@ -132,8 +132,26 @@ def acquire(cache, dest, *, offline=False, refresh=False):
             if path!=cache_file or not path.exists():
                 path.parent.mkdir(exist_ok=True,parents=True)
                 path.write_bytes(data)
-        return {'origin':k,'file':name,'url':url,'sha256':sig,'bytes':len(data),
+        record={'origin':k,'file':name,'url':url,'sha256':sig,'bytes':len(data),
                 'license':src['license'],'family':k,'independent_votes':0}
+        if k=='hagezi' and name in ('adblock/tif.mini.txt','adblock/tif.medium.txt'):
+            from extensions.validity import header
+            record['modified_utc']=header(data[:2048].decode('utf-8-sig',errors='replace'))
+        if k=='hagezi' and name=='ips/tif.txt':
+            # There is no timestamp header in the plain address file. A commit
+            # affecting other files in the repository must not renew this list.
+            if sig==spec[task]['sha256']:
+                commit=spec[task]['file_commit']
+                stamp=spec[task]['file_commit_utc']
+            else:
+                changes=json.loads(fetch('https://api.github.com/repos/'+src['repo']+
+                                          '/commits?sha='+rev+'&path=ips/tif.txt&per_page=1'))
+                if not changes or not re.fullmatch('[a-f0-9]{40}',changes[0]['sha']):
+                    raise ValueError('Missing TIF address modification time')
+                commit=changes[0]['sha']
+                stamp=changes[0]['commit']['committer']['date']
+            record.update(file_commit=commit,modified_utc=stamp)
+        return record
 
     # Resolve the license and distribution notice before fetching any list.
     spec.update({(k,'README.md'):{'sha256':s['readme_sha256']} for k,s in SOURCES.items()})

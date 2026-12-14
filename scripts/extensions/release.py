@@ -11,11 +11,13 @@ from extensions.build import ARCHIVES, LIMIT, archive as pack, file_info, seal, 
 from extensions.catalog import EXCLUSIVE, PRESETS, SERVICES
 from extensions.inputs import LOCK, sha, fetch
 from extensions.policy import validate_bound, slot_map, ALIASES, REGIONS
+from extensions import validity
 from feeds import REPO, compact, digest, read, verified_release, write
 from feeds_publish import verify, latest, remote_ref, run, publish_tree, archive
 from router_package import LEGACY, verify_combined
 
-DIRECT_REPORTS=('coverage.md','coverage.json','diff.json','NOTICES.txt','upstream.json')
+# Full provenance stays available in the pinned tree and source archive.
+DIRECT_REPORTS=('coverage.md','coverage.json','diff.json','NOTICES.txt')
 ASSETS=set(DIRECT_REPORTS)|set(ARCHIVES)|{'SHA256SUMS','index.json'}
 GITHUB='https://github.com/'+REPO
 RAW='https://raw.githubusercontent.com/'+REPO+'/'
@@ -59,6 +61,7 @@ def validate_index(data):
             or data['aliases']!=ALIASES or data['platform_before_region']!=REGIONS):
         raise ValueError('Unreviewed preset')
     slot_map(data['groups'])
+    validity.validate(data['groups'])
     identifiers=set()
     for k,g in data['groups'].items():
         spec=SERVICES.get(k,{'family':'filter','policy':'reject'})
@@ -107,6 +110,9 @@ def verify_package(out):
     receipts=read(root/'upstream.json')
     if receipts['commits']!=index['upstream']:
         raise ValueError('Mismatched source commits')
+    for k,window in validity.windows(receipts).items():
+        if index['groups'][k]['validity']!=window:
+            raise ValueError('Threat timestamp differs from source '+k)
     for g in index['groups'].values():
         refs=g['attribution']
         for source in refs['inputs']:

@@ -77,7 +77,7 @@ def directions(key,info):
         if info.get('segment')=='download-cn':
             return ['direct','default','hy2']
         return ['direct']
-    if key=='games-steam-download':
+    if key=='games-steam-download' or info['family']=='academic':
         return ['default','hy2','direct']
     return ['default','hy2']
 
@@ -199,6 +199,10 @@ def stage(core,out,cache,revision,offline=False,refresh=False):
         notices(d,core,revision)
     shutil.copyfile(src/'sources.json',root/'upstream.json')
     groups = make_packs(core,src/'inputs',root,portable)
+    from extensions.validity import windows
+    for key,window in windows(receipt).items():
+        groups[key]['validity']=window
+    write(portable/'validity.json',compact(windows(receipt))+'\n')
     core_index=read(core.clients/'index.json')
     base = {k:core_index[k] for k in ('canonical_tag','feed_tag','client_checksums_sha256',
                                        'data_checksums_sha256')}

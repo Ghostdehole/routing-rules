@@ -215,6 +215,8 @@
       "id": "gateway-threat-ipv4",
       "origin": "hagezi",
       "file": "ips/tif.txt",
+      "file_commit": "57e7f30af8e0123ccd4b362037434341eb3156b7",
+      "file_commit_utc": "2026-12-14T03:19:13Z",
       "format": "ip",
       "count": 35180,
       "sha256": "7c511b95ca1db291eb57c5000652cc2a88de40486e3fc159febff95153ae35a7"

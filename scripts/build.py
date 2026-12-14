@@ -73,6 +73,7 @@ def main():
     parser.add_argument('--geoip',type=Path,help='Pinned V2Fly geoip CLI')
     parser.add_argument('--sing-box',default='sing-box')
     parser.add_argument('--previous',type=Path)
+    parser.add_argument('--previous-ads',type=Path,help='Verified previous default advertising rules')
     args=parser.parse_args()
     if not args.cached: fetch()
     sources=load(CACHE/'sources.json')
@@ -108,6 +109,14 @@ def main():
     education = merge_direct_rules(education + university_rules)
     rule['rules'] = merge_direct_rules(rule['rules'] + education)
     ads,ad_stats=build_ads(site,education)
+    if args.previous_ads:
+        from admission import restrict
+        if not args.previous:
+            raise ValueError('Missing previous ad manifest')
+        ads,ad_stats,pending=restrict(ads,ad_stats,args.previous_ads.read_bytes(),
+                load(args.previous)['assets']['ads.json'],load(ROOT/'policies/ads.json')['reviewed_additions'])
+        (CACHE/'ad-review.json').write_bytes(pending)
+        print('Ad candidates held for independent review:',ad_stats['admission']['pending'])
     if not 10000<=ad_stats['confirmed_suffixes']<=180000: raise ValueError('Ad intersection unexpectedly sized')
     dump(DIST/'ads.json',ads)
     dump(DIST/'education-direct.json',{'version':3,'rules':education})

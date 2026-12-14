@@ -30,15 +30,21 @@ def previous(groups,old):
         prior=before.get(k)
         if prior:
             stable(k,g['count'],prior['count'])
-            if g['choices']!=prior['choices'] or g['part']!=prior['part']:
+            campus=(k.startswith('academic-') and prior['choices']==['default','hy2']
+                    and g['choices']==['default','hy2','direct'])
+            if (g['choices']!=prior['choices'] and not campus) or g['part']!=prior['part']:
                 raise ValueError('Public selector type changed '+k)
         changes[k]={'matches_before':prior['count'] if prior else None,
                     'matches_now':g['count'],'delta':g['count']-prior['count'] if prior else None,
                     'shards':len(g['shards']),'bytes':g['srs_bytes'],
+                    'choices_changed':bool(prior and prior['choices']!=g['choices']),
+                    'window_changed':bool(prior and prior.get('validity')!=g.get('validity')),
                     'changed':not prior or [p['files']['srs']['sha256'] for p in g['shards']]!=
                               [p['files']['srs']['sha256'] for p in prior['shards']]}
     return {'previous':old.get('tag') if old else None,'changes':changes,
-            'changed':sum(x['changed'] for x in changes.values()),'removed':0}
+            'changed':sum(x['changed'] for x in changes.values()),'removed':0,
+            'choices_changed':sum(x['choices_changed'] for x in changes.values()),
+            'window_changed':sum(x['window_changed'] for x in changes.values())}
 
 
 def format_report(report,index,delta):
@@ -63,12 +69,24 @@ def format_report(report,index,delta):
             '|---|---:|---:|---:|']
     for name,s in report['profiles'].items():
         lines.append(f"| {name} | {len(s['route_dns'])} | {len(s['transport'])} | {s['coexist']} |")
+    lines+=['','每个内核都只向本地模拟上游发包，使用合成结果测试正常查询、主备切换和两路同时失败。','']
+    for version,proof in report['native']['sing-box'].items():
+        cases=sum(r['queries'] for r in proof['loopback'].values())
+        leaked=sum(r['adg_unexpected'] for r in proof['loopback'].values())
+        lines.append(f"- sing-box {version} 完成 {cases} 项本地解析，意外进入模拟 ADG 的请求为 {leaked}。")
     lines+=['',f"- {report['specific_before_region']} 个单平台优先于所属地区的组合通过验证。同时启用 {report['coexisting_slots']} 个旧策略位时，各自样例均命中。",
             f"- Telegram 专用段仅作代理选择。官方地址并集与 {len(report['telegram']['compared_direct_groups'])} 个直连地址组无重叠，另有 14 个 IPv4 / IPv6 地址样例分别验证 TCP 和 UDP。",
             '- 严格 STUN 拦截优先于游戏。海外 P2P、NAT 打洞及部分语音可能受到影响。',
             '- PSN 未确认大陆专用 CDN，保留独立全球下载选择。Steam 与 Xbox 国区独立处理。',
             '- 米哈游两条旧遥测记录属于已标注的日志端点，登录、匹配和游戏更新独立核验。',
-            '', '## 分包与差异','',
+            '', '## 威胁包时效','',
+            '以下均为 UTC。过期后重新生成选择时会跳过相关情报，组合包只保留 PRO 和秋风。已加载的静态文件无法自行撤销。','',
+            '| 包 | 来源修改 | 建议刷新 | 停用 |','|---|---|---|---|']
+    for k,g in sorted(index['groups'].items()):
+        if 'validity' in g:
+            t=g['validity']
+            lines.append(f"| {k} | {t['source_utc']} | {t['refresh_utc']} | {t['expires_utc']} |")
+    lines+=['', '## 分包与差异','',
             '首发没有对照的扩展以 “新增” 表示。SRS 字节数按单包所有分片相加。','',
             '| 标识 | 方向 | 匹配项 | 增减 | 分片 | SRS 字节 |',
             '|---|---|---:|---:|---:|---:|']

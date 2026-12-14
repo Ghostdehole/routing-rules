@@ -132,6 +132,10 @@ def parse_list(spec, lines, guard):
         raise ValueError('Unusable input '+spec['id'])
     if address:
         rows = {('ipv4',str(n)) for n in ipaddress.collapse_addresses(map(ipaddress.ip_network,values))}
+        # Never allow even a single unlisted address to enter a collapsed block.
+        if (sum(ipaddress.ip_network(b).num_addresses for _,b in rows)!=len(values) or
+                {str(ip)+'/32' for _,block in rows for ip in ipaddress.ip_network(block)}!=values):
+            raise ValueError('IP union changed '+spec['id'])
     else:
         rows = {('domain_suffix',v) for v in minimal_hosts(values)}
     stats['redundant_or_collapsed'] = len(values)-len(rows)
