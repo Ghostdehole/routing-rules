@@ -1,5 +1,5 @@
 DOMAIN,www.speedtest.net.cdn.cloudflare.net
-DOMAIN-REGEX,^speed\.(coe|open)\.ad\.[a-z][a-z][a-z]?[a-z]?[a-z]?[a-z]?\.prod\.hosts\.ooklaserver\.net$
+DOMAIN-REGEX,^speed\.(coe|open)\.ad\.[a-z][a-z](?:[a-z](?:[a-z](?:[a-z](?:[a-z])?)?)?)?\.prod\.hosts\.ooklaserver\.net$
 DOMAIN-SUFFIX,cdnst.net
 DOMAIN-SUFFIX,cellmaps.com
 DOMAIN-SUFFIX,ekahau.cloud
