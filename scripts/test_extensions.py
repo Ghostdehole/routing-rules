@@ -28,6 +28,19 @@ def sample():
     return p
 
 
+class GitDataTests(unittest.TestCase):
+    def test_hagezi_regular_blobs_ignore_executable_bit_only(self):
+        tree = dict(tree=[dict(type=t,mode=m,sha='b'*40,path='adblock/'+p)
+                          for t,m,p in [('blob','100755','fake.txt'),('blob','100644','pro.txt'),
+                                       ('blob','120000','link'),('commit','160000','submodule'),
+                                       ('tree','040000','dir'),('tree','100755','badtype')]])
+        self.assertEqual(set(inputs.data_blobs(tree,'fixture')),{'adblock/fake.txt','adblock/pro.txt'})
+        with self.assertRaises(ValueError):
+            inputs.data_blobs(dict(tree,truncated=True),'fixture')
+        with self.assertRaises(ValueError):
+            inputs.data_blobs(dict(tree=tree['tree']*2),'fixture')
+
+
 class DnsTests(unittest.TestCase):
     def setUp(self):
         self.p=sample()

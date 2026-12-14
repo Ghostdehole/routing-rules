@@ -73,6 +73,21 @@ def terms(origin, name, data):
         raise ValueError('Additional terms require review for '+name)
 
 
+def data_blobs(tree, repo):
+    """Accept regular Git blobs as inert bytes. Never follow links or execute them."""
+    if tree.get('truncated'):
+        raise ValueError('Partial source tree '+repo)
+    files = {}
+    for entry in tree['tree']:
+        name = entry['path']
+        if (entry['type'] == 'blob' and entry['mode'] in ('100644','100755')
+                and re.fullmatch('[a-f0-9]{40}',entry['sha'])):
+            if name in files:
+                raise ValueError('Duplicate source path '+name)
+            files[name] = entry['sha']
+    return files
+
+
 def acquire(cache, dest, *, offline=False, refresh=False):
     """Copy the approved source material alongside output for source disclosure."""
     if offline and refresh:
@@ -89,9 +104,8 @@ def acquire(cache, dest, *, offline=False, refresh=False):
             raise ValueError('Invalid revision')
         if rev!=src['reviewed_commit']:
             tree = json.loads(fetch(api+'/git/trees/'+rev+'?recursive=1'))
-            if tree.get('truncated'):
-                raise ValueError('Partial source tree '+repo)
-            trees[origin] = {e['path']:e['sha'] for e in tree['tree'] if e['mode']=='100644'}
+            trees[origin] = data_blobs(tree,repo)
+            paths = {e['path'] for e in tree['tree']}
             if trees[origin].get('LICENSE')!=src['license_git']:
                 raise ValueError('Changed root license '+repo)
             for k,name in spec:
@@ -100,7 +114,7 @@ def acquire(cache, dest, *, offline=False, refresh=False):
                         raise ValueError('Missing reviewed input '+name)
                     if '/' in name and any(t.startswith(name.split('/')[0]+'/')
                             and re.search(r'/(?:license|copying|notice)(?:\.|$)', t,re.I)
-                            for t in trees[k]):
+                            for t in paths):
                         raise ValueError('Review scoped license '+name)
         versions[origin] = rev
 
@@ -132,6 +146,7 @@ def acquire(cache, dest, *, offline=False, refresh=False):
             if path!=cache_file or not path.exists():
                 path.parent.mkdir(exist_ok=True,parents=True)
                 path.write_bytes(data)
+                path.chmod(0o644)
         record={'origin':k,'file':name,'url':url,'sha256':sig,'bytes':len(data),
                 'license':src['license'],'family':k,'independent_votes':0}
         if k=='hagezi' and name in ('adblock/tif.mini.txt','adblock/tif.medium.txt'):
