@@ -17,6 +17,7 @@ from render_profile import profile as verified_profile
 from routing_v2 import policy, render, fixture
 from scenarios import ROOT
 from toolchain import tool, VERSIONS
+from slots import expected_for
 
 
 def process(cmd, raw, cwd, env=None):
@@ -33,7 +34,7 @@ def check_policy(clients, groups, scenes):
     for name,doc,opts in (('policy','sing-box',{}),
             ('strict-policy','strict',{'block_foreign_quic':True,'reject_foreign_stun':True})):
         stored=read(clients/('v2/'+name+'.json'))
-        expected=policy(groups,scenes,base['transports'],opts)
+        expected=expected_for(stored,policy(groups,scenes,base['transports'],opts),groups)
         if (stored!=expected or read(clients/f'v2/{doc}.json')!=render(expected)
                 or verified_profile(clients,opts)!=render(expected)):
             raise ValueError('Activation policy differs from the published selections')

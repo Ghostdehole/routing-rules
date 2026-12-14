@@ -335,8 +335,11 @@ def export(src, out, sing_box, expected_tag=None, previous=None):
         "cloudflare": ["cloudflare-v4.txt", "cloudflare-v6.txt"], "fastly": ["fastly.json"]}
     if set(provider_inputs) != set(manifest["provider_prefix_counts"]):
         raise ValueError("Review provenance for a changed provider")
+    geoip_terms = next(row for row in read(Path(__file__).resolve().parents[1] / "sources/registry.json")["repositories"]
+                       if row["id"] == "geoip")
     evidence = {"geosite.dat": {"source_files": ["geosite.dat"]},
                 "geoip.dat": {"source_files_by_group": provider_inputs, "other_country_groups": ["country.csv.gz", "geoip-only-cn-private.dat"],
+                              "source_terms": {k: geoip_terms[k] for k in ("license","license_review","file_scope")},
                               "country_routing": manifest.get("country_routing")},
                 "cn-bgp-agreement.json": {"provenance_file": "cn-bgp-provenance.json"},
                 "gov-direct.json": {"provenance_file": "gov-direct-provenance.json"},

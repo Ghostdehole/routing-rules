@@ -51,9 +51,10 @@ def check(out):
                   'stun.cloudflare.com','119.29.29.100','101.32.104.4'):
         checks.append(('PfWechat',value,False))
     def exercise(item):
-        key,value,want=item
-        if matches(clients/'sing-box'/(key+'.srs'),value)!=want:
-            raise ValueError(f'Native WeChat check failed on {key}: {value}')
+        key,value,want,engine=item
+        if matches(clients/'sing-box'/(key+'.srs'),value,engine)!=want:
+            raise ValueError(f'Native WeChat check failed on {engine} {key}: {value}')
+    checks=[(*row,engine) for engine in ('sing-box','sing-box-compat') for row in checks]
     with ThreadPoolExecutor(WORKERS) as pool:
         list(pool.map(exercise,checks))
     counts={'profiles':2,'chains':len(set(k for k,_,_ in cases)),'samples':len(cases),

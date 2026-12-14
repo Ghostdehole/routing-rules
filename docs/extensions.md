@@ -1,0 +1,89 @@
+# 按需订阅扩展
+
+已经使用 PassWall2 默认分流的用户可以保持现状。扩展分开发布，默认选择为空，增加的 ADG 过滤器占用为 0 字节。核心的 7 个旧接口、17 个正式版附件及 feeds 路径均保留，路由器包仍限制为 12 MiB、单个对象 4 MiB。扩展不会被塞进路由器包。
+
+- [查看每个包的条数、大小、启用前后出口和核验结果](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md)
+- [机器可读清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [实际命中](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/coverage.json) · [对比上一版](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/diff.json)
+- [默认和可选策略顺序](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/v2/policy.json) · [逐文件出处](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/upstream.json) · [使用条款](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/NOTICES.txt)
+
+## 从一项需求开始
+
+下表中的选项都须主动选择。单项写成 `--choose 组名=动作`，预设写成 `--preset 预设名`。动作只允许索引中的 `choices`。`default` 使用代理出口 `proxy`，`hy2` 绑定另一个代理出口，`direct` 直连，`reject` 拒绝。没有任何一项会创建节点或导入密钥。
+
+| 目的 | 可选项 | 使用边界 |
+|---|---|---|
+| 均衡拦截 | `balanced` 预设，只取 `balanced-combined` | PRO、TIF Mini、秋风先排除受保护目标，再做域名去重与后缀合并。无需再订阅三个原包 |
+| 分别调强度 | `cn-app-lite`、`global-pro` 或 `global-pro-plus`、`threat-mini` 或 `threat-medium` | 同系强度互斥。没有默认启用数百万条的完整 TIF |
+| 设备遥测 | `native-winoffice`、`native-apple`、`native-android` 预设、各厂商及电视单包、TikTok 普通或加强版 | 仅对有需要的设备使用。遥测域名可能承载其他功能 |
+| 网关安全 | `gateway-threat-ipv4`、`fraud`、`badware-hoster`、`popup` | 仅核准的公开 IPv4，排除已知共享服务和关键地址。恶意 IP 会换手，勿永久固定 |
+| 加密 DNS 旁路 | `encrypted-dns` 预设，或更严的 `bypass-strict` | 严格包包含 VPN 和代理绕过识别，可能影响正常业务。保留代理解析所需的 DoH 地址。无权控制应用内置的全部解析路径 |
+| 海外 AI 与云开发 | `ai-*`、`dev-*`、`cloud-control-*`、`cdn-static`、`speedtest` | 区分 GitHub Copilot 与微软 Copilot。云控制面仅走有依据的域名，未把整段共享 CDN IP 设为直连 |
+| 国际支付、券商与学术 | `payments-*`、`broker-*`、`crypto-*`、`academic-*` | 可给支付、证券、论文库分别选出口。学校数据库授权仍取决于实际网络和账户 |
+| 媒体 | `stream-*`、`media-hk/tw/jp/sg/us/gb/eu` | 区域包是当地服务集合，非整个地区所有 IP。单个平台选择优先于区域选择 |
+| 国内高频 | `cn-lite` 预设或 `cn-*` 各包 | 原核心已有 `ai-cn`。扩展 `cn-ai` 让 DeepSeek、Kimi、豆包、通义等有单独的直连入口。另测版权视频、镜像站、铁路、支付、家居和车机 |
+| 组网与大流量 | `mesh` 预设、`mesh-ddns`、`bulk-*`、`time-ntp-cn` | Tailscale、ZeroTier、QuickConnect 可分别直连。CGNAT 仍为 100.64.0.0/10。DDNS 和公共 Tracker 改直连会向对方暴露本地出口 IP；Tracker 的出口不代表所有 BT 对等连接 |
+
+## 游戏、通话与推送
+
+[游戏选择表](../policies/extension-games.json)中每个包都有验证域名及来源。登录、匹配、商店和下载使用不同的规则时，较小的下载域名集先匹配，不能用整个平台的共享 IP 推断国区。选用 `games` 获得全部游戏选择，`downloads-cn` 只启用有依据的国内下载项。
+
+- Steam 的 `games-steam-store`、`games-steam-community`、`games-steam-login` 独立于 `games-steam-download-cn` 和 `games-steam-download`。两个下载项都能单选直连、默认代理或 HY2。若想所有 Steam 下载都走 HY2，需要把国内和全球两个下载项一起改。蒸汽平台另有 `games-steam-china`。
+- Xbox 国区仅纳入 `assets1.xboxlive.cn` 与 `assets2.xboxlive.cn`。[V2Fly 下载分类](https://github.com/v2fly/domain-list-community/blob/51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c/data/category-game-platforms-download)的国区标记还用于校验 Epic、育碧、战网下载。PSN 全球下载有独立选项，未确认 PSN 与 Switch 大陆专用下载地址，不自动放行。eShop 与 Nintendo 账号分开。
+- Riot、EA、Epic、育碧、战网可区分下载和账号服务。按域名区分国服米哈游与 HoYoverse、暴雪国服与国际服、TapTap 国内与海外；单列 WeGame、腾讯游戏、ACE、网易、完美世界。原广告规则中已标注的米哈游日志项在覆盖报告中列明，不擅自取消原有拦截。
+- `messaging` 预设含 Telegram 域名与[官方 DC](https://core.telegram.org/resources/cidr.txt) IPv4 / IPv6 两项、Discord 与语音媒体两项、WhatsApp、Signal、LINE。Telegram 的地址按区间并集比对，合并 CIDR 后不以行数判断缺失。含 IPv6 数据不代表已启用设备 IPv6。
+- 普通模式为微信及已确认国内 STUN 保留直连，公共海外 STUN 走代理。`--strict` 同时选择严格 STUN 与海外 UDP 443 拦截。**开启 `reject_foreign_stun` 可能破坏海外 P2P 联机、NAT 打洞及 Discord 语音**，即使游戏已选择代理。测试区分带域名的普通 UDP、STUN 识别及常用端口。纯 IP、无域名且未识别协议的会话只能依靠地址规则或兜底。
+- Google `connectivitycheck` 与 FCM、OneDrive、Copilot、Lark、海外 AI 均核验代理方向。苹果与国内联网检测、Windows Update 指定下载、飞书、Tesla CN 核验直连。Apple 更新与 Apple 中国 CDN、Apple Intelligence 分开选择。
+
+## 在电脑上生成一份选择
+
+在本仓库根目录执行。示例环境为 Bash、Git、GitHub CLI、jq、Python 3.12、Node.js，需能够下载公开 Release。下列命令只生成新目录。将示例中的目录换成空目录，执行前先阅读对应的使用条款。
+
+~~~bash
+set -euo pipefail
+repo=Ghostdehole/routing-rules
+mkdir -p .cache/core/export/clients
+curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/extensions/index.json" -o .cache/current.json
+tag=$(jq -er .core.canonical_tag .cache/current.json)
+feed=$(jq -er .core.feed_tag .cache/current.json)
+[[ "$tag" =~ ^rules-[0-9]{12}-[0-9a-f]{12}$ ]]
+[[ "$feed" =~ ^feeds-v1-[0-9]{12}-[0-9a-f]{12}-[0-9a-f]{16}$ ]]
+git fetch --no-tags --depth=1 "https://github.com/$repo.git" "refs/tags/$feed"
+git archive FETCH_HEAD | tar xf - -C .cache/core/export/clients
+gh release download "$tag" --repo "$repo" --dir .cache/core/dist
+gh release download "$feed" --repo "$repo" --dir .cache/core/export/data
+python3 scripts/extension.py render --core .cache/core --download \
+  --out .cache/selection --preset balanced --preset messaging \
+  --slot PfAppleUpdate=hy2 --choose games-steam-download-cn=direct \
+  --choose games-steam-download=hy2 --choose games-psn-download=default
+(cd .cache/selection && sha256sum --check --quiet SHA256SUMS)
+~~~
+
+输出 `profile.json` 为 **sing-box 路由及 DNS 片段**，并带有引用的二进制规则和 `selection.json`。使用者需提供与自身环境匹配的 `proxy`、`hy2`（选用时）、`direct` 出口和流量入口，确认 ADG 在本地 3053 可用，再用实际内核校验完整配置。不要直接拿片段替换运行中的 PassWall2 配置。此工具不会改 LuCI、节点、系统配置或网络开关。
+
+`--slot` 从原有单文件选择，`--choose` 从扩展索引选择。27 个补齐的旧策略位位于 `optional_slots`，另有 `extension_slots` 记录分包的插入位置与顺序。两者都不自动追加到 `order`。例如 `--choose media-hk=default --slot PfTvb=hy2` 可让 TVB 优先走 HY2。别名表 `aliases` 中的同一服务不允许在两处指定冲突节点。只读取 `groups` 的字典顺序会丢失优先级。
+
+## 自行订阅与失败回退
+
+1. 每次只从 `extensions/index.json` 取得一次清单，核对 `core` 中两个版本和文件清单指纹。通过 `pinned` 指向的不可变地址获取 `SHA256SUMS` 和单片。不要混用浮动分支上的文件。下载当前配置所选包的**所有分片**，每份核对路径、长度及 SHA-256。
+2. 每份 SRS、sing-box JSON、Mihomo MRS 走 `groups[组名].shards[].files`，每片不超过 3 MiB。将 `download` 与 `clients.tar.gz` 或 `source.tar.gz` 拼接可取客户端合集或可读源文件。用 `archives_sha256` 验证归档。发布页的 SHA256SUMS 覆盖附件，分支的同名文件覆盖直链，清单本身单独核对。
+3. `clients.tar.gz` 内有 classical 列表、YAML、Quantumult X、V2Ray 路由、Egern、Mihomo 提供者映射和策略片段。MRS 文件按索引下载并放在映射指定的相对路径。示例 PAC 以域名工作，不能替代 CIDR、端口、STUN 或内核级拒绝。无法无损转换的正则数量见 `coverage.json`。不要把预设同时套用到所有设备。
+4. 在新目录核验并完成内核检查后再切换。若下载中断、版本错配、许可变化或校验失败，保留上一份完整配置和规则，等待下次成功。示例生成器拒绝覆盖现有目录。哈希校验检测内容损坏与混版，不能代替对发布账户的信任。
+
+## 验证、数据来源与复现
+
+- [28 项来源审计及同源关系](../sources/extension-review.json)记录可用边界。[逐文件许可锁](../sources/extensions.json)只选获准的数据。HaGeZi 各强度属于同一家族，秋风及 V2Fly 的输入也不作为默认过滤新增票数。未获明确再分发许可、受限或条款不适配的来源只用于分类参考。未复制 Spamhaus 或 FireHOL 的原始列表。
+- 每包的 `attribution` 指向原文件、许可与核心组，`source` 标示业务参考或过滤输入。引用运营方公开说明仅用于确认单项事实。见 [NOTICES.txt](../NOTICES.txt) 与 [licenses](../licenses/)。GPL 分包随同一标签提供原始可读输入、构建脚本和修改说明。保留上游署名和授权条款。Misaka 只生成与核心 CN 已有范围的交集，不能用来扩大直连。中国补集仍须同时通过 APNIC 和运营商 BGP，不使用 CN-WITHOUT-BGP。
+- [一致性检查](../scripts/route_dns_consistency.py)读取导出的路由和 DNS 两份实际决策，先比对执行顺序与最终动作，再检验[固定域名样本](../policies/route-dns-cases.json)。已确认的直连组用 127.0.0.1:3053，代理组和未知域名的主、备用 DoH 都走代理，拦截组返回 NXDOMAIN。备用解析不能抢在国内例外前执行。该检查不枚举全网，也不代表路由器已经执行这些配置。
+- [CI](../.github/workflows/extensions.yml)记录原有文件、选择项、真实引用和样本胜出四项状态。两个 sing-box 版本分别解码每片并比对内容，另用真实内核检查组合、Mihomo 校验提供者、Node.js 校验并执行 PAC。微信独立验收任务检查七条链路及每个过滤包。离线验证不测真实通话、延迟或物理出口。
+- 每次更新使用同一上游的单一提交。上游许可变化、文件缺失、规则数骤变、命中误差、分片超限或前置版本改变均会阻止更新扩展分支。发布时先校验不可变标签与全部附件，再快进分支。扩展以独立预发布版提供，不占用核心的 latest 入口。
+
+~~~bash
+python3 scripts/toolchain.py --only sing-box --only sing-box-compat --only mihomo
+python3 scripts/extension.py build --core .cache/core --out .cache/edition --refresh
+python3 scripts/extension.py verify --core .cache/core --out .cache/edition --check dns
+python3 scripts/extension.py verify --core .cache/core --out .cache/edition --check safety
+python3 scripts/extension.py render --core .cache/core --direct .cache/edition/direct \
+  --out .cache/example --preset games --choose media-hk=default --slot PfTvb=hy2
+~~~
+
+省略 `--refresh` 使用仓库已审定提交。已有对应缓存时可用 `--offline`。将上一版索引传给 `build --previous 文件路径` 可比较分片哈希和条数。若上一次扩展本身没有发布记录，首次差异报告以新增计数，不虚构增减。

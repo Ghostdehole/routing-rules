@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "reviewed": "2026-12-14",
+  "scope": "Explicit opt-in only. Private address, captive portal and protocol assertions remain core locks. No UDP-port exceptions.",
+  "services": [
+    {"id":"im-telegram","family":"messaging","probe":"api.telegram.org","policy":"proxy","dlc":["telegram"],"source":"https://core.telegram.org/api/datacenter"},
+    {"id":"im-telegram-dc","family":"messaging","probe":"149.154.167.51","policy":"proxy","core_ip":["PfTelegram"],"source":"https://core.telegram.org/resources/cidr.txt"},
+    {"id":"im-discord-voice","family":"messaging","probe":"discord.media","policy":"proxy","suffix":["discord.media"],"exact":["media.discordapp.net","cdn.discordapp.com"],"source":"https://docs.discord.com/developers/topics/voice-connections"},
+    {"id":"im-discord","family":"messaging","probe":"gateway.discord.gg","policy":"proxy","dlc":["discord"],"source":"https://docs.discord.com/developers/events/gateway"},
+    {"id":"im-whatsapp","family":"messaging","probe":"web.whatsapp.com","policy":"proxy","suffix":["whatsapp.com","whatsapp.net","wa.me"],"source":"https://www.whatsapp.com/"},
+    {"id":"im-signal","family":"messaging","probe":"chat.signal.org","policy":"proxy","dlc":["signal"],"suffix":["signal.art","signal.group","signal.link","signal.me","signal.tube"],"source":"https://support.signal.org/hc/en-us/articles/360007320291-Firewall-and-Internet-settings"},
+    {"id":"im-line","family":"messaging","probe":"line.me","policy":"proxy","dlc":["line"],"source":"https://developers.line.biz/en/"},
+    {"id":"mesh-tailscale","family":"mesh","probe":"controlplane.tailscale.com","policy":"direct","suffix":["tailscale.com","tailscale.io","ts.net"],"source":"https://tailscale.com/kb/1082/firewall-ports"},
+    {"id":"mesh-zerotier","family":"mesh","probe":"my.zerotier.com","policy":"direct","suffix":["zerotier.com"],"source":"https://docs.zerotier.com/"},
+    {"id":"mesh-quickconnect","family":"mesh","probe":"quickconnect.to","policy":"direct","suffix":["quickconnect.to","quickconnect.cn"],"source":"https://kb.synology.com/en-us/WP/Synology_QuickConnect_White_Paper/4"},
+    {"id":"mesh-ddns","family":"mesh","probe":"unit-test.ddns.net","policy":"direct","core":["dynamic-dns"],"source":"policies/scenarios.json"},
+    {"id":"bulk-tracker-public","family":"bulk","probe":"tracker.opentrackr.org","policy":"direct","core":["public-trackers"],"source":"policies/scenarios.json"},
+    {"id":"bulk-tracker-private","family":"bulk","probe":"bt.byr.cn","policy":"direct","core":["pt-trackers"],"source":"policies/scenarios.json"},
+    {"id":"bulk-pcdn-cn","family":"bulk","probe":"mcdn.bilivideo.cn","policy":"direct","core":["pcdn-cn"],"source":"policies/scenarios.json"},
+    {"id":"bulk-storage-cn","family":"bulk","probe":"pan.quark.cn","policy":"direct","core":["storage-cn"],"source":"policies/scenarios.json"},
+    {"id":"time-ntp-cn","family":"protocol","probe":"ntp.aliyun.com","policy":"direct","core":["ntp-cn"],"source":"policies/scenarios.json"},
+    {"id":"brand-windows-update","family":"brand","probe":"dl.delivery.mp.microsoft.com","policy":"direct","exact":["dl.delivery.mp.microsoft.com","tlu.dl.delivery.mp.microsoft.com","download.microsoft.com"],"suffix":["windowsupdate.com","windowsupdate.microsoft.com"],"source":"https://learn.microsoft.com/en-us/windows/deployment/do/delivery-optimization-endpoints"},
+    {"id":"brand-onedrive","family":"brand","probe":"onedrive.live.com","policy":"proxy","core":["PfOnedrive"],"source":"https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges"},
+    {"id":"brand-ms-copilot","family":"brand","probe":"copilot.microsoft.com","policy":"proxy","core":["PfMicrosoftCopilot"],"source":"https://copilot.microsoft.com/"},
+    {"id":"brand-google-fcm","family":"brand","probe":"mtalk.google.com","policy":"proxy","core":["PfGooglefcm"],"exact":["fcm.googleapis.com","firebaseinstallations.googleapis.com","fcmregistrations.googleapis.com","mtalk.google.com"],"source":"https://firebase.google.com/docs/cloud-messaging/network-configuration"},
+    {"id":"brand-feishu-cn","family":"brand","probe":"www.feishu.cn","policy":"direct","suffix":["feishu.cn","feishucdn.com"],"source":"https://open.feishu.cn/"},
+    {"id":"brand-lark","family":"brand","probe":"www.larksuite.com","policy":"proxy","suffix":["larksuite.com","larksuitecdn.com","larkoffice.com"],"source":"https://open.larksuite.com/"},
+    {"id":"brand-tesla-cn","family":"brand","probe":"www.tesla.cn","policy":"direct","core":["tesla-cn"],"source":"https://www.tesla.cn/"},
+    {"id":"brand-tesla-global","family":"brand","probe":"www.tesla.com","policy":"proxy","exact":["www.tesla.com","auth.tesla.com","shop.tesla.com"],"source":"https://www.tesla.com/"}
+  ]
+}

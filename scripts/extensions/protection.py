@@ -1,0 +1,165 @@
+"""Subtract protected *matches*, including a blocker on an ancestor or subdomain."""
+import bisect
+import collections
+import ipaddress
+import re
+
+from advertising import parents
+from extensions.catalog import COMBINED, COMBO, game_keys, stable, valid_domain
+from extensions.inputs import LOCK
+from geo import tags, cidrs
+from protected_services import wechat, protected_hosts
+from scenarios import NETWORK
+
+IMPORTANT = ('payment-cn','net-check-cn','PfGoogleConnectivity','PfMicrosoftCopilot','PfGooglefcm',
+             'rtc-cn','rtc-world','education-direct','gov-direct','ai-cn','mirrors-cn',
+             'rail-cn','sport-cn','home-cn','auto-cn','apple-cn','PfAppleUpdate',
+             'PfAppleIntelligence','microsoft-download-cn','feishu-cn','tesla-cn',
+             'PfLarkGlobal','PfOnedrive','storage-cn','pcdn-cn','PfWechat')
+# These are telemetry, explicitly annotated by the source, not login or matchmaking.
+TELEMETRY = {'log-upload.mihoyo.com','log-upload-os.hoyoverse.com','log-upload-os.hoyolab.com'}
+INFRA = {'one.one.one.one','cloudflare-dns.com','dns.google','dns.quad9.net',
+         'github.com','raw.githubusercontent.com','api.github.com','objects.githubusercontent.com',
+         'githubusercontent.com','release-assets.githubusercontent.com','captive.apple.com',
+         'connectivitycheck.gstatic.com','mtalk.google.com','www.12306.cn','chatgpt.com',
+         'www.google.com','www.microsoft.com','www.bilibili.com','www.miguvideo.com',
+         'www.iqiyi.com','v.qq.com','www.bankofbeijing.com.cn','www.unionpay.com',
+         'www.icbc.com.cn','www.alipay.com','pay.weixin.qq.com','www.95516.com',
+         'epicgames.com','epicgames.dev','api.steampowered.com','cm.steampowered.com',
+         'xboxlive.com','xboxlive.cn','playstation.net','nintendo.net','riotgames.com',
+         'account.battle.net','matchmaking.steampowered.com','wegame.com.cn',
+         'game.qq.com','ace.qq.com','steamserver.net','steamcontent.com'}
+SHARED = ('private','telegram','cloudflare','cloudfront','fastly','google','google-service',
+          'github-family','facebook','netflix','twitter')
+ADDRESS = ('ipv4','ipv6')
+
+
+class PrefixGuard:
+    """O(log n) containment for host-IP only feeds, including all protected endpoints."""
+    def __init__(self, nets):
+        self.blocks = {}
+        for v in (4,6):
+            compact = list(ipaddress.collapse_addresses(n for n in nets if n.version==v))
+            self.blocks[v] = ([int(n.network_address) for n in compact],
+                              [int(n.broadcast_address) for n in compact])
+
+    def covers(self, ip):
+        starts,ends = self.blocks[ip.version]
+        j = bisect.bisect_right(starts,int(ip))-1
+        return j>=0 and ends[j]>=int(ip)
+
+
+class Protect:
+    def __init__(self,core,services,inputs):
+        self.exact = set()
+        self.suffix = set()
+        self.ancestors = set()
+        self.nets = []
+        self.add(wechat())
+        self.add(('domain',v) for v in INFRA|protected_hosts())
+        for p in NETWORK['policies'].values():
+            self.add(('domain',v) for v in p.get('host',[]))
+            self.nets.extend(ipaddress.ip_network(v) for v in p.get('ip',[]))
+        for k in IMPORTANT:
+            self.add(core.rows(k))
+        for k in game_keys(core,inputs):
+            self.add(core.rows(k),protect_children=True)
+        for data,info in services.values():
+            self.add(data,protect_children=info['family'] in ('games','messaging'))
+        geo = tags((core.dist/'geoip.dat').read_bytes())
+        for key in SHARED:
+            self.nets.extend(cidrs(geo[key]))
+        self.ip = PrefixGuard(self.nets)
+        # Combine only after collecting all entries. Never list an exception as an ALLOW route.
+        for host in self.exact|self.suffix:
+            self.ancestors.update(parents(host))
+
+    def add(self,rows,protect_children=False):
+        for k,v in rows:
+            if k in ADDRESS:
+                self.nets.append(ipaddress.ip_network(v))
+            elif (k=='domain_suffix' or (protect_children and k=='domain')) and '.' in v:
+                self.suffix.add(v)
+            elif k=='domain':
+                self.exact.add(v)
+
+    def overlaps(self,host):
+        # All blocker entries are suffixes (including apex). Protect an exact
+        # endpoint from a broader blocker, but do not exempt all its siblings.
+        return host in self.ancestors or any(p in self.suffix for p in parents(host))
+
+
+def parse_list(spec, lines, guard):
+    address = spec['format'] in ('ip','abp-ip')
+    stats = collections.Counter()
+    values = set()
+    for raw in lines:
+        text = raw.strip()
+        if not text or text.startswith(('!','#')) or text=='[Adblock Plus]':
+            continue
+        stats['source_rows']+=1
+        if spec['format']!='ip':
+            m = re.fullmatch(r'\|\|([A-Za-z0-9_.:\-]+)\^',text)
+            if not m:
+                # An allow exception cannot safely be dropped, even at low incidence.
+                if spec['origin']=='awa' and re.fullmatch(r'\*-[A-Za-z0-9_.-]+\*',text):
+                    stats['unsupported_wildcards']+=1
+                    continue
+                raise ValueError('Review filter syntax in '+spec['id'])
+            text = m[1].lower()
+        if address:
+            ip = ipaddress.ip_address(text)
+            if ip.version!=4 or not ip.is_global or ip.is_multicast or ip.is_reserved:
+                stats['not_public_v4']+=1
+                continue
+            if guard.ip.covers(ip):
+                stats['protected_ip']+=1
+                continue
+            value = str(ip)+'/32'
+        else:
+            if not valid_domain(text):
+                stats['unrepresentable']+=1
+                continue
+            if guard.overlaps(text):
+                stats['protected_domain']+=1
+                continue
+            value = text
+        if value in values:
+            stats['duplicates']+=1
+        values.add(value)
+    stable(spec['id'],stats['source_rows'],spec['count'])
+    if not values or stats['unrepresentable']+stats['unsupported_wildcards']>max(5,spec['count']//100):
+        raise ValueError('Unusable input '+spec['id'])
+    if address:
+        rows = {('ipv4',str(n)) for n in ipaddress.collapse_addresses(map(ipaddress.ip_network,values))}
+    else:
+        rows = {('domain_suffix',v) for v in minimal_hosts(values)}
+    stats['redundant_or_collapsed'] = len(values)-len(rows)
+    return rows,dict(stats)
+
+
+def minimal_hosts(names):
+    for v in names:
+        labels = parents(v)
+        next(labels)
+        if not any(p in names for p in labels):
+            yield v
+
+
+def block_sets(inputs,guard):
+    union = set()
+    before = 0
+    for r in LOCK['blocklists']:
+        name = r['id']
+        with (inputs/r['origin']/r['file']).open('r',encoding='utf-8-sig') as f:
+            data,stat = parse_list(r,f,guard)
+        if name in COMBO:
+            before+=len(data)
+            union.update(v for _,v in data)
+        yield name,data,{'family':'filter','policy':'reject','source':r['origin']+'/'+r['file'],
+                         'stats':stat,'probe':min(v for _,v in data).split('/')[0]}
+    result = {('domain_suffix',v) for v in minimal_hosts(union)}
+    yield COMBINED,result,{'family':'filter','policy':'reject','source':list(COMBO),
+                           'probe':min(v for _,v in result),
+                           'stats':{'input_matches':before,'duplicates':before-len(union),
+                                    'redundant_or_collapsed':len(union)-len(result)}}

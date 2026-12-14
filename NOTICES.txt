@@ -17,6 +17,21 @@ Loyalsoldier/geoip. None of the MaxMind country or ASN tables are used in this G
 APNIC makes no accuracy guarantee and assumes no liability for loss or damage from
 using these data. Registration and actual location can differ.
 https://ftp.apnic.net/stats/apnic/  https://github.com/gaoyifan/china-operator-ip
+Loyalsoldier/geoip lists CC BY-SA 4.0 AND GPL-3.0. Retain both notices.
+https://github.com/Loyalsoldier/geoip/blob/e1c7dda900c2b269dfc40cf5f37ab83ee59614b8/README.md#license
+The input geoip-only-cn-private.dat supplies only the CN announced ranges
+(gaoyifan, MIT) and private/reserved groups. CN-WITHOUT-BGP is never imported.
+text/tor.txt supplies the Tor exit group. Its upstream data retain their terms.
+Ghostdehole/routing-rules filters and re-encodes these groups, subtracts
+authoritative CN prefixes from other countries and keeps providers separate.
+See licenses/Loyalsoldier-CC-BY-SA-4.0.txt and Loyalsoldier-GPL-3.0.txt.
+The separate optional cn-bgp-agreement adaptation intersects the published
+CN set with IPv4 observations from Misaka Network, Inc. and contributors.
+https://github.com/misakaio/chnroutes2 (c) 2021 Misaka Network, Inc.
+Its LICENSE states CC BY-SA 4.0 and its README links CC BY-SA 2.0.
+https://creativecommons.org/licenses/by-sa/2.0/ applies where indicated.
+The intersection credits both notices and uses CC BY-SA 4.0 as an adaptation.
+See the pinned references in cn-bgp-provenance.json and licenses/Misaka-CC-BY-SA-4.0.txt.
 China domain candidates are credited to Felix Yan and dnsmasq-china-list (WTFPL v2).
 https://github.com/felixonmars/dnsmasq-china-list
 
@@ -66,3 +81,14 @@ The additional list only uses overlapping, protected-name filtered indicators.
 It is disabled by default. The original ads policy retains its two inputs.
 Service endpoint references and qualification notes are distributed in the
 versioned policy and source reports. No user-specific endpoint is included.
+
+Optional extension editions are separate from the default core distribution.
+Gerd HaGeZi / dns-blocklists and TG-Twilight / AWAvenue-Ads-Rule contributors
+publish their lists under GPL-3.0. Each permitted projection retains the source
+terms and is distributed separately under GPL-3.0 with readable data, original
+notices, input paths, modifications, source archive and build instructions.
+https://github.com/hagezi/dns-blocklists
+https://github.com/TG-Twilight/AWAvenue-Ads-Rule
+V2Fly domain-list-community data retain the MIT license (licenses/V2Fly.txt).
+No extension is an endorsement by its upstream. No warranty is provided.
+Refer to each extension's provenance and NOTICES.txt for its applicable terms.

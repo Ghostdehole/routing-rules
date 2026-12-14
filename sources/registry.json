@@ -29,7 +29,13 @@
       "repo": "Loyalsoldier/geoip",
       "ref": "release",
       "family": "gaoyifan-derived",
-      "license": "GPL-3.0",
+      "license": "CC-BY-SA-4.0 AND GPL-3.0-only",
+      "license_review": "https://github.com/Loyalsoldier/geoip/blob/e1c7dda900c2b269dfc40cf5f37ab83ee59614b8/README.md#license",
+      "file_scope": {
+        "geoip-only-cn-private.dat": {"cn": "gaoyifan announced CN only (MIT)", "private": "Loyalsoldier private / reserved", "excluded": ["cn-without-bgp"]},
+        "geoip-only-cn-private.dat.sha256sum": "checksum only",
+        "tor.txt": "Tor exit addresses as aggregated by Loyalsoldier. No MaxMind country or ASN tables."
+      },
       "files": {
         "geoip-only-cn-private.dat": "geoip-only-cn-private.dat",
         "geoip-only-cn-private.dat.sha256sum": "geoip-only-cn-private.dat.sha256sum",

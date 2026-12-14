@@ -5,6 +5,7 @@ import sys
 
 from feeds import compact, digest, read
 from routing_v2 import policy, render
+from slots import activate, expected_for, indexed
 
 
 def verified_files(directory, expected):
@@ -28,7 +29,7 @@ def verified_files(directory, expected):
     return checked
 
 
-def profile(clients, options, data=None):
+def profile(clients, options, data=None, selections=None):
     index = read(clients / 'index.json')
     files = verified_files(clients, index['client_checksums_sha256'])
     bulk = verified_files(data or clients.parent / 'data', index['data_checksums_sha256'])
@@ -41,9 +42,12 @@ def profile(clients, options, data=None):
     scenes = read(bulk('scenario-sources.json'))['groups']
     base = read(files('v2/policy.json'))
     args = (catalog['groups'], scenes, base['transports'])
-    if policy(*args) != base or render(base) != read(files('v2/sing-box.json')):
+    if expected_for(base,policy(*args),args[0]) != base or render(base) != read(files('v2/sing-box.json')):
         raise ValueError('Policy mismatch. Use the generator revision for this release.')
-    config = render(policy(*args, options))
+    program = policy(*args, options)
+    if selections:
+        program = activate(indexed(program,args[0]),selections)
+    config = render(program)
     for entry in config['route']['rule_set']:
         files(entry['path'])
     return config
@@ -53,6 +57,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('clients', type=Path, help='verified export/clients directory')
     parser.add_argument('--data', type=Path, help='matching release data directory (default ../data)')
+    parser.add_argument('--slot',action='append',default=[],metavar='ID=ACTION',
+                        help='explicit V2 service, for example PfPaypal=hy2')
     for option, key, value in (
             ('reject-foreign-stun', 'reject_foreign_stun', True),
             ('block-foreign-quic', 'block_foreign_quic', True),
@@ -62,8 +68,12 @@ def main():
         parser.add_argument('--' + option, dest=key, action='store_const', const=value)
     args = vars(parser.parse_args())
     clients, data = args.pop('clients'), args.pop('data')
+    raw=args.pop('slot')
     options = {k: v for k, v in args.items() if v is not None}
-    config = profile(clients, options, data)
+    selections=dict(item.split('=',1) for item in raw)
+    if len(selections)!=len(raw):
+        parser.error('Each slot must be selected at most once')
+    config = profile(clients, options, data, selections)
     sys.stdout.buffer.write((compact(config) + '\n').encode('utf-8'))
 
 

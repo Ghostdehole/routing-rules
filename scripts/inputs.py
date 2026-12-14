@@ -21,6 +21,20 @@ def fetch():
         urls=dict(registry['operators'])
         for spec in repos:
             files=dict(spec['files'])
+            if spec['id']=='geoip':
+                # The data-only release branch has different SHAs from the terms on master.
+                api=f"https://api.github.com/repos/{spec['repo']}/commits/master"
+                terms=json.loads(get('terms-geoip-ref.json',api))['sha']
+                if not re.fullmatch('[a-f0-9]{40}',terms):
+                    raise ValueError('Invalid GeoIP license revision')
+                base=f"https://raw.githubusercontent.com/{spec['repo']}/{terms}/"
+                for key,local in [('LICENSE','Loyalsoldier-CC-BY-SA-4.0.txt'),
+                                  ('LICENSE-GPL','Loyalsoldier-GPL-3.0.txt')]:
+                    if get('terms-geoip-'+key,base+key)!=(ROOT/'licenses'/local).read_bytes():
+                        raise ValueError('GeoIP license changed. Review before updating.')
+                notice=get('terms-geoip-readme.md',base+'README.md')
+                if b'CC-BY-SA-4.0' not in notice or b'GPL-3.0' not in notice:
+                    raise ValueError('GeoIP distribution terms changed')
             if spec['id']=='asn':
                 for n in {36459} | {asn for ids in ASN.values() for asn in ids}:
                     files[f'as{n}.json']=f'as/{n}/aggregated.json'

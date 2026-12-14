@@ -1,0 +1,493 @@
+{
+  "schema": 1,
+  "reviewed": "2026-12-14",
+  "approval": "Reviewed file paths only. New licenses, files, significant size shifts or distribution terms require a fresh review.",
+  "origins": {
+    "hagezi": {
+      "repo": "hagezi/dns-blocklists",
+      "ref": "main",
+      "reviewed_commit": "57e7f30af8e0123ccd4b362037434341eb3156b7",
+      "license": "GPL-3.0-only",
+      "file": "licenses/Loyalsoldier-GPL-3.0.txt",
+      "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "license_git": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "readme_sha256": "4ce07a2d315534bda3271e56541f860fc05fced3b0c4eac6d5712c5466ac62d4"
+    },
+    "awa": {
+      "repo": "TG-Twilight/AWAvenue-Ads-Rule",
+      "ref": "main",
+      "reviewed_commit": "b70d71b65b83e0c152641bb6bb4dcf5375e286b7",
+      "license": "GPL-3.0-only",
+      "file": "licenses/AWAvenue-GPL-3.0.txt",
+      "license_sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+      "license_git": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+      "readme_sha256": "b8c6c492b376765039d8ff6907a0b610d5dc5daa26f441f1fc1b974417981713"
+    },
+    "dlc": {
+      "repo": "v2fly/domain-list-community",
+      "ref": "master",
+      "reviewed_commit": "51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c",
+      "license": "MIT",
+      "file": "licenses/V2Fly.txt",
+      "license_sha256": "b9d84a22870d3f21c91a4c6e410c9cc51d00902f5233ad0c84011479244bf7d2",
+      "license_git": "1f086538ba3a1d26f46ec44cfda12c2a0c4753a6",
+      "readme_sha256": "a7cf2df9f3ab36d58f158f3ddb4dc94b103e0382df6e63744ca3f81e45d736bb"
+    }
+  },
+  "blocklists": [
+    {
+      "id": "doh-ip",
+      "origin": "hagezi",
+      "file": "adblock/doh-ips.txt",
+      "format": "abp-ip",
+      "count": 1470,
+      "sha256": "0022bc94257777b4c1e615e6732f1e4176e988e0de4bb2228a3b4f51bbb5fd4e"
+    },
+    {
+      "id": "bypass-strict",
+      "origin": "hagezi",
+      "file": "adblock/doh-vpn-proxy-bypass.txt",
+      "format": "abp",
+      "count": 15876,
+      "sha256": "217af7bcf324062a3afe52eebc7db727c575ffb395486db2d3a94f2dd503d833"
+    },
+    {
+      "id": "doh-names",
+      "origin": "hagezi",
+      "file": "adblock/doh.txt",
+      "format": "abp",
+      "count": 3595,
+      "sha256": "0cf14d775771767e1b8d58f478c3d72b5bbe1b9c0e64ab78ae937ff95f11e919"
+    },
+    {
+      "id": "fraud",
+      "origin": "hagezi",
+      "file": "adblock/fake.txt",
+      "format": "abp",
+      "count": 9933,
+      "sha256": "76738d83dfc83b63adac269c7ae26118890f63ee7c2e24d5ed4347d2cefb045a"
+    },
+    {
+      "id": "badware-hoster",
+      "origin": "hagezi",
+      "file": "adblock/hoster.txt",
+      "format": "abp",
+      "count": 1389,
+      "sha256": "1d4a94a3775d124a7109db8f8757425761d81bff99e0cda15758520e9caff3fe"
+    },
+    {
+      "id": "native-amazon",
+      "origin": "hagezi",
+      "file": "adblock/native.amazon.txt",
+      "format": "abp",
+      "count": 375,
+      "sha256": "084cb33a1efc9a4bea2cf6f349af02c79e4e1be1b99b43ecc10fd2c1c37806a4"
+    },
+    {
+      "id": "native-apple",
+      "origin": "hagezi",
+      "file": "adblock/native.apple.txt",
+      "format": "abp",
+      "count": 98,
+      "sha256": "ad921b4ac50c563628ab8cd43824319bb474fa14e5cbc3890c05278d6a008f68"
+    },
+    {
+      "id": "native-huawei",
+      "origin": "hagezi",
+      "file": "adblock/native.huawei.txt",
+      "format": "abp",
+      "count": 147,
+      "sha256": "9c0290796d727d063c7d5d2a86181e3ae0627e6b61ababab2cf47dc85dda13c2"
+    },
+    {
+      "id": "native-lgwebos",
+      "origin": "hagezi",
+      "file": "adblock/native.lgwebos.txt",
+      "format": "abp",
+      "count": 463,
+      "sha256": "378facb2b4e1704a302e4e1b41f94879d3a9f185e2f51aa85dba656300a560fc"
+    },
+    {
+      "id": "native-oppo-realme",
+      "origin": "hagezi",
+      "file": "adblock/native.oppo-realme.txt",
+      "format": "abp",
+      "count": 514,
+      "sha256": "ef72dfeefe7c12f1bb7dc43aebc3bdd5e9e605750d87505776b1abdc46348eb8"
+    },
+    {
+      "id": "native-roku",
+      "origin": "hagezi",
+      "file": "adblock/native.roku.txt",
+      "format": "abp",
+      "count": 54,
+      "sha256": "54c01a89645c10f833d07699bf2bc650ab56901b8c15c2476f61bc90a2c99aa0"
+    },
+    {
+      "id": "native-samsung",
+      "origin": "hagezi",
+      "file": "adblock/native.samsung.txt",
+      "format": "abp",
+      "count": 194,
+      "sha256": "ffd5bee0da9d5a3d2d138ee330dfe764a0b09b9d6633bdead37e70f6591918dd"
+    },
+    {
+      "id": "native-tiktok-extended",
+      "origin": "hagezi",
+      "file": "adblock/native.tiktok.extended.txt",
+      "format": "abp",
+      "count": 1005,
+      "sha256": "4b11e5cd0a552e49f7f92628e25239bfafc733691a5975201e21faeecdb9c86e"
+    },
+    {
+      "id": "native-tiktok",
+      "origin": "hagezi",
+      "file": "adblock/native.tiktok.txt",
+      "format": "abp",
+      "count": 542,
+      "sha256": "8d6f23d4bd769835a23c3848ca06ee4d4ce9540ccf54629355acdbc26d86e49d"
+    },
+    {
+      "id": "native-vivo",
+      "origin": "hagezi",
+      "file": "adblock/native.vivo.txt",
+      "format": "abp",
+      "count": 299,
+      "sha256": "2bdd601d2f2c36d946f1f2f6a7161f0e359e0379f6d1ba6d8625878ad7b5ecd3"
+    },
+    {
+      "id": "native-winoffice",
+      "origin": "hagezi",
+      "file": "adblock/native.winoffice.txt",
+      "format": "abp",
+      "count": 400,
+      "sha256": "37e60dd4b478f3325f3ceead5c69ba1baaaa644828ce6e9055e635f75e3f4f05"
+    },
+    {
+      "id": "native-xiaomi",
+      "origin": "hagezi",
+      "file": "adblock/native.xiaomi.txt",
+      "format": "abp",
+      "count": 364,
+      "sha256": "3820126b183f0793311f0195917462ea89b1d50c4f69a9746fe4d67af759836a"
+    },
+    {
+      "id": "popup",
+      "origin": "hagezi",
+      "file": "adblock/popupads.txt",
+      "format": "abp",
+      "count": 71518,
+      "sha256": "f6a8d3d018c107026178473546ba8de060a22f9d801c2a0d3265a383f1be12eb"
+    },
+    {
+      "id": "global-pro-plus",
+      "origin": "hagezi",
+      "file": "adblock/pro.plus.txt",
+      "format": "abp",
+      "count": 247985,
+      "sha256": "638c0584e519409becb6c9100af5c254c25de05b1ab9ce03f2a1b689207a928b"
+    },
+    {
+      "id": "global-pro",
+      "origin": "hagezi",
+      "file": "adblock/pro.txt",
+      "format": "abp",
+      "count": 233904,
+      "sha256": "782b93845f69435cdfe5df164021d39a9f125ace936989a7ae3104509be00277"
+    },
+    {
+      "id": "threat-medium",
+      "origin": "hagezi",
+      "file": "adblock/tif.medium.txt",
+      "format": "abp",
+      "count": 266536,
+      "sha256": "29077621d8382db0aa72ea37dcf5c7798b3879ea152a99520b64a1deb656122e"
+    },
+    {
+      "id": "threat-mini",
+      "origin": "hagezi",
+      "file": "adblock/tif.mini.txt",
+      "format": "abp",
+      "count": 125285,
+      "sha256": "0bbd290094dd2d1c9740dd2d0f2f943b6a844acbc4c6632c34663bf1c02ecf93"
+    },
+    {
+      "id": "gateway-threat-ipv4",
+      "origin": "hagezi",
+      "file": "ips/tif.txt",
+      "format": "ip",
+      "count": 35180,
+      "sha256": "7c511b95ca1db291eb57c5000652cc2a88de40486e3fc159febff95153ae35a7"
+    },
+    {
+      "id": "cn-app-lite",
+      "origin": "awa",
+      "file": "AWAvenue-Ads-Rule.txt",
+      "format": "abp",
+      "count": 984,
+      "sha256": "a49cc55c3f4e446b0cbb486914c231317261b93be3d8f1b38bb45d3a85f3ee5c"
+    }
+  ],
+  "community": {
+    "abema": {
+      "sha256": "0f054ee82200ad541fcb1302b45451d1038de883f7232fea3305002076b75791",
+      "count": 21
+    },
+    "anthropic": {
+      "sha256": "59ad6a25a6d9759995777fe98f2cf30675199fad00546a0ffe027b95ec0776f0",
+      "count": 21
+    },
+    "apple-update": {
+      "sha256": "560f5749be86dde2b2eab0a9f273edce33752cdc599f10a12a378eba3f620563",
+      "count": 21
+    },
+    "bahamut": {
+      "sha256": "f5fad264295fdc855134609f06b013341de87833d07ad61c5dd513c48444a39e",
+      "count": 5
+    },
+    "bbc": {
+      "sha256": "dfa378b9da5fad6b1c6831884991cba3126012557fcf5d2bcf5a61ad67fbcaed",
+      "count": 28
+    },
+    "binance": {
+      "sha256": "9e0134ff1d724bbbbc44730cd723b3c6952873aaa65fc2bec6ae8b25b1d70f68",
+      "count": 45
+    },
+    "blizzard": {
+      "sha256": "58a1fc4c8b00b5d0711cc0b718a3fd2dcde75dd5e5ddafb53f1a4499a33b5c95",
+      "count": 25
+    },
+    "category-game-platforms-download": {
+      "sha256": "2269a7858d73db0dd59adc844540f400d6461d8a3aabe2d759b3c38a60991725",
+      "count": 492
+    },
+    "category-games-!cn": {
+      "sha256": "44a41d54ce0a0aaf06ead0569757ba1ad5a36af48f38937e00e81ab1998995dd",
+      "count": 88
+    },
+    "category-games-cn": {
+      "sha256": "8ee53f18c0b0638cc6315b45d051caf2fc7941b86d3b9d2d3172bd03e8ac8568",
+      "count": 83
+    },
+    "cursor": {
+      "sha256": "eb7315056ebfb599a7dccedddcb5aa7f7723665aa800e2783fff798c1fa3724e",
+      "count": 5
+    },
+    "discord": {
+      "sha256": "6e57668fe3c87895036e1b35ce7110ea1872c41850e1e92258dc20517e3d6dc5",
+      "count": 28
+    },
+    "docker": {
+      "sha256": "f1b27237e9b861d88aaf80399af5088781e177780ecc7b30dd7795fea404546e",
+      "count": 6
+    },
+    "ea": {
+      "sha256": "b09f69fd94249fa53a6ed05f81d57f21a481b99c2fb8952f15d3541e4c18d7ee",
+      "count": 157
+    },
+    "elsevier": {
+      "sha256": "887772827eb4eb8a87341db71394cdf1040cbac6e16a3444f70a7fc87c8a2b29",
+      "count": 14
+    },
+    "epicgames": {
+      "sha256": "23c7018f09fff7a4c5521068255caeb66b2e13877c67ec4ae7c751bceb507ea4",
+      "count": 32
+    },
+    "github": {
+      "sha256": "549a8bf61fd4a673a59e0a0f8794e66e5228d6a8bc759c6f4888a287e728ccc2",
+      "count": 58
+    },
+    "github-copilot": {
+      "sha256": "bd8f1a7a846f1111710c31b13b45262f35220a00e8dfaf4c5830dc618ec51748",
+      "count": 7
+    },
+    "gitlab": {
+      "sha256": "43fe6cc0fa50703d37447938384445df08c8790cb4d834d16e99226b2f9be787",
+      "count": 5
+    },
+    "google-deepmind": {
+      "sha256": "4c52d6f9620d3deb9504434a03bb7ef75ecd50af073872abc948b648b5ac8d4e",
+      "count": 57
+    },
+    "googlefcm": {
+      "sha256": "6611d2b58eda9737b00e14cebdebb52918709df1fc8b39b95a2966b55a1cfc7b",
+      "count": 12
+    },
+    "hamivideo": {
+      "sha256": "431615dee3f71af28bbb32efbfe9e1075cadda7eef4fe63355ff7b4d6da06c27",
+      "count": 19
+    },
+    "hoyoverse": {
+      "sha256": "7737b84bb09c36c712940c93fcecf9611aecaa6c6021445a433ebe703436b473",
+      "count": 9
+    },
+    "huggingface": {
+      "sha256": "67f5861b31232701f884efd38d9436dd89183fccbd01d6f10d791b9ef6fbf4b8",
+      "count": 3
+    },
+    "ibkr": {
+      "sha256": "3e97050c4f5ed2a759d88fb1a92742a39a0570a58274c206456377974b111046",
+      "count": 21
+    },
+    "icloudprivaterelay": {
+      "sha256": "a51faec6b5aac33682916abaf47df69f7429f016d5c74d8446a11c464e00c93c",
+      "count": 3
+    },
+    "ieee": {
+      "sha256": "1cc4764dfb1af667d544c09822787bc3be79780bb8eb79865f2164949a38d1ea",
+      "count": 54
+    },
+    "jsdelivr": {
+      "sha256": "5a30c09b36095ac67c2c848fc10ad2e798577af6e0f0462c4e53be7099325c33",
+      "count": 3
+    },
+    "line": {
+      "sha256": "32bcf614b506ec3f4751fc0dce128624bdc6aee28f36aeff31709b671f868a69",
+      "count": 20
+    },
+    "mihoyo-cn": {
+      "sha256": "4877e54041046c9e5fc56a6b21e0c3756b9b73a3260eb1932457eea9b221b265",
+      "count": 17
+    },
+    "mytvsuper": {
+      "sha256": "7c72d6fea3d04ac6e95dca74b7f668fc67e316a060dad8c8c411e36e1c1318b2",
+      "count": 1
+    },
+    "netease": {
+      "sha256": "154749a330243f7fcc62d5f8b2fc25da4f9d7f3fe039def883d28e329f599df7",
+      "count": 55
+    },
+    "netflix": {
+      "sha256": "fbcf90283b3c3482e2178d450793219f9592ea60b2dfa3d16a7a9d40074aa284",
+      "count": 28
+    },
+    "niconico": {
+      "sha256": "453d5b3623ae09ad8e5ac1ea033a18b7847b4a911b2ed6850e857e4119c51ede",
+      "count": 10
+    },
+    "nintendo": {
+      "sha256": "dd5894925069d6a065e86246ce377ebd871cb36f2478d52fc618e8cfec023b21",
+      "count": 124
+    },
+    "npmjs": {
+      "sha256": "674294756c3e5d7f20e274f7190f28b55eb373122513d0ab5e439e29dd03be53",
+      "count": 3
+    },
+    "okx": {
+      "sha256": "b2c5efae97b921b7a2b5bd497292de9d306f4dce8a8f4cc2689a3ccca10196f3",
+      "count": 10
+    },
+    "ookla-speedtest": {
+      "sha256": "7afce58fcf2355bd6031e8c8075eb70a95cc34914cdfee37b242de1d6469b5e9",
+      "count": 21
+    },
+    "openai": {
+      "sha256": "438ee0344c3fd05bd6a519495fbf4842b6421ce9b3a55ae06a5d312cb894baba",
+      "count": 29
+    },
+    "perplexity": {
+      "sha256": "570581bad658566cb493207c14ebb55110750071071e089b4c40054b00af3db0",
+      "count": 5
+    },
+    "playstation": {
+      "sha256": "baa7363d38bf1dc4ae34ff76c70bb44f9484d1ed02810b296e86751416c1d3c7",
+      "count": 5
+    },
+    "primevideo": {
+      "sha256": "9b525a90bf899e64ee4239e131207a13c556a92fc68357c7d5ac628caada8748",
+      "count": 24
+    },
+    "riot": {
+      "sha256": "dfb24a51ffd53f300e3c0d1449d4127e0afac0beb7a5b480353470e5cb4720d3",
+      "count": 54
+    },
+    "schwab": {
+      "sha256": "e500610400f483b4cfba433285c0c48a7dfae80330b20cc6fb63cc0882ab49ca",
+      "count": 9
+    },
+    "sciencedirect": {
+      "sha256": "a7d5dde341b53cc0d0a2dffd1eb632bc5aa8c031af14e6fc1d9bad4da73f03f7",
+      "count": 2
+    },
+    "signal": {
+      "sha256": "2f36d2f4841bbb2c255b365dbbe1690fab8b6a721341d4b1660afb90f432cd01",
+      "count": 8
+    },
+    "spotify": {
+      "sha256": "02c79e71b22805e1dafa156c9370760bd7e6295af30eaf1c9004a1be2b35065b",
+      "count": 28
+    },
+    "springer": {
+      "sha256": "4bba827a8a732cbda6b98e5a4929a28bd049070292842a5c2c3775e7b34747d6",
+      "count": 5
+    },
+    "steam": {
+      "sha256": "47b8154be0745a2411d8e0fe981677e874995cc30d195ba36cc7d84237f5d743",
+      "count": 61
+    },
+    "tailscale": {
+      "sha256": "6a10c34486a08851703bd1fa783bf8abc73ef52badaf08d5cd45e00a798547b0",
+      "count": 3
+    },
+    "taptap": {
+      "sha256": "2c2992b08d997ebd4bb6adfcef9ce9cc10f4ad7c8d5166e744fde61e4d03c06d",
+      "count": 7
+    },
+    "telegram": {
+      "sha256": "24a2d026dbf3a09a8ca893420a40adbad70328978df0100d9c63abecdbf01b5d",
+      "count": 21
+    },
+    "tencent-games": {
+      "sha256": "1746bfda9fd96e002af8611418193d086cd0890112953aeff599b2179a171f95",
+      "count": 87
+    },
+    "tiktok": {
+      "sha256": "79786b1f5992e57fa73695805e1994cec4cd91a4b8ca277318079e813a4a6396",
+      "count": 40
+    },
+    "tvb": {
+      "sha256": "8a93a0f04d7870d38c2965f1e0041bac5ec189a0453c18512f1fcc84bbc6fc97",
+      "count": 14
+    },
+    "tver": {
+      "sha256": "50de4e9d5ecfa7e91393854394122833ecf47247882ac211028a2426d530e8b8",
+      "count": 5
+    },
+    "twitch": {
+      "sha256": "cf62540f2205459c26f4b39478dff141ee15b4c3d9f9bc6fc34a15a7545306f4",
+      "count": 35
+    },
+    "ubisoft": {
+      "sha256": "71ca1d1c8644bc4d197798ef5cdbe08caf86503951141b3ef26e3ce34969b15a",
+      "count": 31
+    },
+    "viu": {
+      "sha256": "b5f7fee76f52977905322001c98350297dbbb010ba5b77afb6a1ddf62be0919a",
+      "count": 7
+    },
+    "wanmei": {
+      "sha256": "99c04e2e4577041760ecffafaccc150a19a54d4b93a2e5727bf6dd83381cf0c8",
+      "count": 14
+    },
+    "whatsapp": {
+      "sha256": "62def09a533350c9e5259d1d498ed1da1689ff174f436f51c065260f21f037d2",
+      "count": 11
+    },
+    "wise": {
+      "sha256": "54282167db7a892eac8447d905a62d7c3ba557e2bcbc5fc6823c7242f85e78f0",
+      "count": 2
+    },
+    "xai": {
+      "sha256": "4c95fc6465d5f135f5d27935e9b44f6fcc82cfaa0eb6bb4e3232c44c5c581628",
+      "count": 5
+    },
+    "xbox": {
+      "sha256": "4b1f6c90a158596f219793d85e4cf4ec9b18041c79377cd168f578d2485ec064",
+      "count": 28
+    },
+    "youtube": {
+      "sha256": "9ffb657176fdffed567953749c137bb3d8a216ce4e839b3831b626c752902213",
+      "count": 178
+    }
+  }
+}

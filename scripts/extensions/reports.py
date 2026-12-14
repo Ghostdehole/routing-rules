@@ -1,0 +1,104 @@
+"""Diff against the pinned core and last good sidecar. Never count optional data as active."""
+from collections import Counter
+from pathlib import Path
+
+from extensions.build import LIMIT
+from extensions.catalog import COMBINED, COMBO, stable
+from extensions.inputs import ROOT
+from extensions.protection import TELEMETRY
+from feeds import read, write, compact
+from router_package import LEGACY
+
+
+def stats(index):
+    groups=index['groups']
+    pieces=[p for g in groups.values() for p in g['shards']]
+    return {'packs':len(groups),'default_enabled':sum(g['enabled'] for g in groups.values()),
+            'families':dict(Counter(g['family'] for g in groups.values())),
+            'shards':len(pieces),'max_bytes':{k:max(p['files'][k]['bytes'] for p in pieces)
+                                              for k in ('sing-box','srs','mrs')},
+            'combined':{k:groups[COMBINED][k] for k in ('count','stats','srs_bytes')},
+            'adg_bytes':index['adg_filter_bytes']}
+
+
+def previous(groups,old):
+    before=old['groups'] if old else {}
+    if before.keys()-groups.keys():
+        raise ValueError('Review dropped packages '+str(sorted(before.keys()-groups.keys())))
+    changes={}
+    for k,g in groups.items():
+        prior=before.get(k)
+        if prior:
+            stable(k,g['count'],prior['count'])
+            if g['choices']!=prior['choices'] or g['part']!=prior['part']:
+                raise ValueError('Public selector type changed '+k)
+        changes[k]={'matches_before':prior['count'] if prior else None,
+                    'matches_now':g['count'],'delta':g['count']-prior['count'] if prior else None,
+                    'shards':len(g['shards']),'bytes':g['srs_bytes'],
+                    'changed':not prior or [p['files']['srs']['sha256'] for p in g['shards']]!=
+                              [p['files']['srs']['sha256'] for p in prior['shards']]}
+    return {'previous':old.get('tag') if old else None,'changes':changes,
+            'changed':sum(x['changed'] for x in changes.values()),'removed':0}
+
+
+def format_report(report,index,delta):
+    tally=report['summary']
+    lines=['# 扩展覆盖与变更报告','',
+        '所有扩展默认关闭。原始数量按分组计数，分级包有重叠，不能相加当作全网去重总量。','',
+        f"- 核心版本 `{index['core']['canonical_tag']}`，订阅快照 `{index['core']['feed_tag']}`。",
+        f"- 保留 {len(LEGACY)} 项旧接口及 17 个核心附件。ADG 过滤器新增 0 字节。",
+        f"- {tally['packs']} 个可选包，{tally['shards']} 个分片。最大 SRS 为 {tally['max_bytes']['srs']:,} 字节。",
+        f"- PRO、TIF Mini、秋风的去重组合含 {tally['combined']['count']:,} 条，SRS 共 {tally['combined']['srs_bytes']:,} 字节。",
+        f"- {len(report['slots'])} 个已补策略位和 {len(report['extensions'])} 个扩展均完成四项检查。每个选项另有实际命中记录。",
+        '- 海外未命中域名走代理和远程 DNS。路由与 DNS 检查覆盖已知样例，不证明所有域名都正确。',
+        '- 本报告只含离线验证。UDP 测试不代表真实游戏会话、语音或 IPv6 出口测试。','',
+        '## 改造前的真实覆盖','',
+        '| 专项 | 相关组 | 有单文件 | 进入默认顺序 | 旧样例胜出 |',
+        '|---|---:|---:|---:|---:|']
+    for name,s in report['before'].items():
+        lines.append(f"| {name} | {s['count']} | {s['with_file']} | {s['with_order']} | {s['with_winner']} |")
+    lines+=['','同一服务可能属于多个专项。旧样例按默认配置的最终胜出者计，不能用它推断是否有文件。','',
+            '## 联机与 DNS','',
+            '| 场景 | 路由与 DNS 配对 | 网络与端口 | 同时生效的业务组 |',
+            '|---|---:|---:|---:|']
+    for name,s in report['profiles'].items():
+        lines.append(f"| {name} | {len(s['route_dns'])} | {len(s['transport'])} | {s['coexist']} |")
+    lines+=['',f"- {report['specific_before_region']} 个单平台优先于所属地区的组合通过验证。同时启用 {report['coexisting_slots']} 个旧策略位时，各自样例均命中。",
+            f"- Telegram 专用段仅作代理选择。官方地址并集与 {len(report['telegram']['compared_direct_groups'])} 个直连地址组无重叠，另有 14 个 IPv4 / IPv6 地址样例分别验证 TCP 和 UDP。",
+            '- 严格 STUN 拦截优先于游戏。海外 P2P、NAT 打洞及部分语音可能受到影响。',
+            '- PSN 未确认大陆专用 CDN，保留独立全球下载选择。Steam 与 Xbox 国区独立处理。',
+            '- 米哈游两条旧遥测记录属于已标注的日志端点，登录、匹配和游戏更新独立核验。',
+            '', '## 分包与差异','',
+            '首发没有对照的扩展以 “新增” 表示。SRS 字节数按单包所有分片相加。','',
+            '| 标识 | 方向 | 匹配项 | 增减 | 分片 | SRS 字节 |',
+            '|---|---|---:|---:|---:|---:|']
+    for k,g in sorted(index['groups'].items()):
+        d=delta['changes'][k]
+        diff='新增' if d['delta'] is None else f"{d['delta']:+d}"
+        lines.append(f"| `{k}` | {g['policy']} | {g['count']:,} | {diff} | {d['shards']} | {g['srs_bytes']:,} |")
+    lines+=['','## 启用后会改变出口的业务样例','',
+            '下列差异只在主动选择相应扩展时出现。过滤包的单项差异见 coverage.json。','',
+            '| 扩展 | 原命中 | 原方向 | 选择后 |','|---|---|---|---|']
+    for r in report['extensions']:
+        current=index['groups'][r['id']]
+        if current['family']!='filter' and r['changed_if_selected']:
+            lines.append(f"| {r['id']} | {r['before']['winner']} | {r['before']['direction']} | {current['policy']} |")
+    lines+=['','## 旧策略位与样例','',
+            '| 组 | 可选值 | 验证样例 |','|---|---|---|']
+    for item in report['slots']:
+        lines.append(f"| `{item['id']}` | {', '.join(item['choices'])} | `{next(iter(item['sample'].values()))}` |")
+    return '\n'.join(lines)+'\n'
+
+
+def export(core,root,index,report,old=None):
+    report['summary']=stats(index)
+    report['core']=index['core']
+    report['unconfirmed']=read(ROOT/'policies/extension-games.json')['unconfirmed']
+    report['upstream_telemetry']=sorted({host for k in ('ads','ads-cn-extra') for _,host
+                                       in core.rows(k) if host in TELEMETRY})
+    delta=previous(index['groups'],old)
+    delta.update({'core':index['core'],'changes_to_active_routes':0,'extra_adg_bytes':0,
+                  'optional_slots':len(report['slots']),'legacy':list(LEGACY)})
+    write(root/'coverage.json',compact(report)+'\n')
+    write(root/'diff.json',compact(delta)+'\n')
+    write(root/'coverage.md',format_report(report,index,delta))

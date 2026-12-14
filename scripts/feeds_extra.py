@@ -152,7 +152,13 @@ def mainland_bgp(data, source):
     commit = json.loads(read_input(f"https://api.github.com/repos/{repo}/git/ref/heads/master"))["object"]["sha"]
     if not re.fullmatch("[0-9a-f]{40}", commit):
         raise ValueError("Invalid CN BGP source revision")
-    url = f"https://raw.githubusercontent.com/{repo}/{commit}/chnroutes.txt"
+    base = f"https://raw.githubusercontent.com/{repo}/{commit}/"
+    rights = read_input(base + "LICENSE")
+    attribution = read_input(base + "README.md")
+    if (rights != (Path(__file__).resolve().parents[1]/"licenses/Misaka-CC-BY-SA-4.0.txt").read_bytes()
+            or b"https://creativecommons.org/licenses/by-sa/2.0/" not in attribution):
+        raise ValueError("Misaka redistribution terms changed. Review before updating.")
+    url = base + "chnroutes.txt"
     raw = read_input(url)
     prefixes = [ipaddress.IPv4Network(line) for line in raw.decode("ascii").splitlines()
                 if line and not line.startswith("#")]
@@ -170,6 +176,10 @@ def mainland_bgp(data, source):
     write_json(data / "cn-bgp-provenance.json", {
         "schema": 1, "license": "CC-BY-SA-4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
         "source_license": f"https://github.com/{repo}/blob/{commit}/LICENSE",
+        "source_readme": f"https://github.com/{repo}/blob/{commit}/README.md",
+        "license_sha256": checksum(rights), "readme_sha256": checksum(attribution),
+        "source_notices": ["CC-BY-SA-4.0 (root LICENSE)", "CC-BY-SA-2.0 (README link)"],
+        "changes": "Intersection only. CC BY-SA 4.0 applies to this adaptation. No upstream relicensing or extra direct prefixes.",
         "attribution": "Misaka Network, Inc. chnroutes2 and contributors; intersected with the canonical CN database by Ghostdehole/routing-rules",
         "url": url, "revision": commit, "sha256": checksum(raw), "observed_prefixes": len(prefixes),
         "canonical_input": "geoip.dat#cn", "canonical_sha256": checksum(geodata),

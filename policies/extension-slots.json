@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "slots": [
+    {"id":"PfNpmjs","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"registry.npmjs.org"},
+    {"id":"PfPython","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"pypi.org"},
+    {"id":"PfRust","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"crates.io"},
+    {"id":"PfPaypal","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.paypal.com"},
+    {"id":"PfStripe","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"api.stripe.com"},
+    {"id":"PfWise","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"wise.com"},
+    {"id":"PfIbkr","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.interactivebrokers.com"},
+    {"id":"PfSchwab","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.schwab.com"},
+    {"id":"PfOkx","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.okx.com"},
+    {"id":"PfBinance","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.binance.com"},
+    {"id":"PfIeee","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"ieeexplore.ieee.org"},
+    {"id":"PfSpringer","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"link.springer.com"},
+    {"id":"PfElsevier","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.elsevier.com"},
+    {"id":"PfSciencedirect","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.sciencedirect.com"},
+    {"id":"PfIcloudprivaterelay","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"mask.icloud.com"},
+    {"id":"PfAppleUpdate","before":"hong-kong","choices":["default","hy2"],"probe":"gdmf.apple.com"},
+    {"id":"PfSpeedtest","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.speedtest.net"},
+    {"id":"PfTvb","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.tvb.com"},
+    {"id":"PfViu","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.viu.com"},
+    {"id":"PfBahamut","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.gamer.com.tw"},
+    {"id":"PfHamivideo","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"hamivideo.hinet.net"},
+    {"id":"PfTver","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"tver.jp"},
+    {"id":"PfAbema","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"abema.tv"},
+    {"id":"PfHulu","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.hulu.com"},
+    {"id":"PfBbc","before":"PfOverseasRegion","choices":["default","hy2"],"probe":"www.bbc.co.uk"},
+    {"id":"ads-cn-extra","before":"PfAdsSafe","choices":["reject"],"probe":"from-verified-set"},
+    {"id":"cn-bgp-agreement","before":"cn-ip","choices":["direct"],"probe":"from-verified-set"}
+  ]
+}

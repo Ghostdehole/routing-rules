@@ -1,0 +1,148 @@
+"""Review exact files first. Resolve one immutable commit per upstream per run."""
+import hashlib
+import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import re
+import time
+from urllib.error import URLError
+from urllib.request import urlopen
+
+from feeds import read, write, compact
+from sources import source_request
+
+ROOT = Path(__file__).resolve().parents[2]
+LOCK = read(ROOT / 'sources/extensions.json')
+LIMIT = 32 << 20
+ORIGINS = {'hagezi':'hagezi/dns-blocklists', 'awa':'TG-Twilight/AWAvenue-Ads-Rule',
+           'dlc':'v2fly/domain-list-community'}
+SOURCES = {k:LOCK['origins'][k] for k in ORIGINS}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def gitsha(data):
+    return hashlib.sha1(b'blob %d\0' % len(data)+data).hexdigest()
+
+
+def fetch(url):
+    for attempt in range(4):
+        try:
+            with urlopen(source_request(url),timeout=65) as res:
+                raw = res.read(LIMIT+1)
+            if not raw or len(raw)>LIMIT:
+                raise ValueError('Input size outside transport limits')
+            return raw
+        except (URLError,TimeoutError,ConnectionError):
+            if attempt==3:
+                raise
+            time.sleep(2**attempt)
+
+
+def check_files():
+    audit = read(ROOT/'sources/extension-review.json')
+    reviewed = {i['repo']:i for i in audit['reviews']}
+    for k,repo in ORIGINS.items():
+        src = SOURCES[k]
+        if (src['repo']!=repo or reviewed[repo]['commit']!=src['reviewed_commit']
+                or sha((ROOT/src['file']).read_bytes())!=src['license_sha256']):
+            raise ValueError('Local license or review mismatch for '+repo)
+    if len({s['id'] for s in LOCK['blocklists']})!=len(LOCK['blocklists']):
+        raise ValueError('Duplicated pack')
+    return {**{('dlc','data/'+name):data for name,data in LOCK['community'].items()},
+            **{(s['origin'],s['file']):s for s in LOCK['blocklists']}}
+
+
+def terms(origin, name, data):
+    text = data.decode('utf-8-sig')
+    if '\0' in text or not text.strip():
+        raise ValueError('Corrupt input '+name)
+    if name=='README.md' and origin=='hagezi':
+        if 'The Lists are published under the [GNU General Public License v3.0' not in text:
+            raise ValueError('Review changed list redistribution notice')
+        return
+    if name=='README.md':
+        return
+    expected = 'https://github.com/'+ORIGINS[origin]+'/blob/main/LICENSE'
+    if origin!='dlc' and name not in ('ips/tif.txt','adblock/doh-ips.txt'):
+        if re.findall(r'(?im)^!\s*license:\s*(.*)$', text)!=[expected]:
+            raise ValueError('Review source terms for '+name)
+    elif re.search(r'(?im)^[#!].*(?:licen[cs]e|copyright|redistribut|禁止转载)',text):
+        raise ValueError('Additional terms require review for '+name)
+
+
+def acquire(cache, dest, *, offline=False, refresh=False):
+    """Copy the approved source material alongside output for source disclosure."""
+    if offline and refresh:
+        raise ValueError('Choose pinned offline or reviewed refresh')
+    spec = check_files()
+    versions, receipts, trees = {}, {}, {}
+    for origin,src in SOURCES.items():
+        repo = src['repo']
+        api = 'https://api.github.com/repos/'+repo
+        rev = src['reviewed_commit']
+        if refresh:
+            rev = json.loads(fetch(api+'/commits/'+src['ref']))['sha']
+        if not re.fullmatch('[a-f0-9]{40}',rev):
+            raise ValueError('Invalid revision')
+        if rev!=src['reviewed_commit']:
+            tree = json.loads(fetch(api+'/git/trees/'+rev+'?recursive=1'))
+            if tree.get('truncated'):
+                raise ValueError('Partial source tree '+repo)
+            trees[origin] = {e['path']:e['sha'] for e in tree['tree'] if e['mode']=='100644'}
+            if trees[origin].get('LICENSE')!=src['license_git']:
+                raise ValueError('Changed root license '+repo)
+            for k,name in spec:
+                if k==origin:
+                    if name not in trees[k]:
+                        raise ValueError('Missing reviewed input '+name)
+                    if '/' in name and any(t.startswith(name.split('/')[0]+'/')
+                            and re.search(r'/(?:license|copying|notice)(?:\.|$)', t,re.I)
+                            for t in trees[k]):
+                        raise ValueError('Review scoped license '+name)
+        versions[origin] = rev
+
+    def one(task):
+        k,name = task
+        src = SOURCES[k]
+        if not re.fullmatch(r'[a-zA-Z0-9._@!/-]+',name) or '..' in name or name.startswith('/'):
+            raise ValueError('Unsafe input path')
+        rev = versions[k]
+        url = f"https://raw.githubusercontent.com/{src['repo']}/{rev}/{name}"
+        cache_file = cache/k/rev/name
+        if cache_file.is_file():
+            data = cache_file.read_bytes()
+        elif offline:
+            raise ValueError('Missing local source '+name)
+        else:
+            data = fetch(url)
+        sig = sha(data)
+        if k in trees and gitsha(data)!=trees[k].get(name):
+            raise ValueError('Git source mismatch '+name)
+        if name=='LICENSE':
+            if sig!=src['license_sha256'] or gitsha(data)!=src['license_git']:
+                raise ValueError('License review required '+k)
+        else:
+            if k not in trees and sig!=spec[task]['sha256']:
+                raise ValueError('File changed at immutable commit '+name)
+            terms(k,name,data)
+        for path in (cache_file,dest/'inputs'/k/name):
+            if path!=cache_file or not path.exists():
+                path.parent.mkdir(exist_ok=True,parents=True)
+                path.write_bytes(data)
+        return {'origin':k,'file':name,'url':url,'sha256':sig,'bytes':len(data),
+                'license':src['license'],'family':k,'independent_votes':0}
+
+    # Resolve the license and distribution notice before fetching any list.
+    spec.update({(k,'README.md'):{'sha256':s['readme_sha256']} for k,s in SOURCES.items()})
+    for k in SOURCES:
+        for f in ('LICENSE','README.md'):
+            receipts[k+'/'+f] = one((k,f))
+    with ThreadPoolExecutor(5) as pool:
+        for rec in pool.map(one,[x for x in sorted(spec) if x[1]!='README.md']):
+            receipts[rec['origin']+'/'+rec['file']] = rec
+    receipt = {'schema':1,'commits':versions,'files':receipts}
+    write(dest/'sources.json',compact(receipt)+'\n')
+    return receipt

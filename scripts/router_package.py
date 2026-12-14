@@ -16,6 +16,20 @@ ARCHIVE = 'router-v2.tar.gz'
 LIMITS = PRECEDENCE['limits']
 
 
+def check_sizes(compressed, layout, files, sizes):
+    """Use the stricter receiver limits, including USTAR padding and end blocks."""
+    sizes = list(sizes)
+    padded = sum(512 + (n + 511) // 512 * 512 for n in [layout, *sizes]) + 1024
+    tar_size = (padded + 10239) // 10240 * 10240
+    if (not 0 < compressed <= LIMITS['router_compressed_bytes']
+            or not 0 < layout <= LIMITS['router_layout_bytes']
+            or not 0 < files <= LIMITS['router_max_files']
+            or not sizes or not all(0 < n <= LIMITS['router_object_bytes'] for n in sizes)
+            or sum(sizes) > LIMITS['router_content_bytes']
+            or tar_size > LIMITS['router_tar_bytes']):
+        raise ValueError('Router payload exceeds receiver limits')
+
+
 def file_entry(path):
     return {'sha256':digest(path),'bytes':path.stat().st_size}
 
@@ -53,22 +67,26 @@ def build_archive(clients, bulk, tag):
         insert(archive,'layout.json',payload)
         for signature,file in sorted(objects.items()):
             insert(archive,'objects/'+signature,file.read_bytes())
-    size=sum(x.stat().st_size for x in objects.values())
-    if size>LIMITS['max_router_bytes']:
-        raise ValueError('Router payload budget exceeded')
+    sizes=[x.stat().st_size for x in objects.values()]
+    check_sizes(path.stat().st_size,len(payload),len(links),sizes)
+    size=sum(sizes)
     return {'asset':ARCHIVE,'layout_sha256':sha256(payload).hexdigest(),**file_entry(path),
             'files':len(files),'objects':len(objects),'uncompressed_bytes':size}
 
 
 def validate_archive(path, manifest):
     meta=manifest['router']
-    if file_entry(path)!={k:meta[k] for k in ('sha256','bytes')} or path.stat().st_size>LIMITS['max_router_bytes']:
+    if file_entry(path)!={k:meta[k] for k in ('sha256','bytes')} or path.stat().st_size>LIMITS['router_compressed_bytes']:
         raise ValueError('Router archive damaged')
     seen=set()
-    remaining=LIMITS['max_router_bytes']
+    remaining=LIMITS['router_content_bytes']
+    sizes=[]
+    with gzip.open(path,'rb') as stream:
+        if len(stream.read(LIMITS['router_tar_bytes']+1))>LIMITS['router_tar_bytes']:
+            raise ValueError('Oversized decompressed archive')
     with tarfile.open(path,'r|gz') as tar:
         first=tar.next()
-        if not first or not first.isfile() or first.name!='layout.json' or not 1<=first.size<=2000000:
+        if not first or not first.isfile() or first.name!='layout.json' or not 1<=first.size<=LIMITS['router_layout_bytes']:
             raise ValueError('Unexpected router layout')
         raw=tar.extractfile(first).read()
         if sha256(raw).hexdigest()!=meta['layout_sha256']:
@@ -77,7 +95,7 @@ def validate_archive(path, manifest):
         if doc['canonical_tag']!=manifest['canonical_tag'] or doc['schema']!=2:
             raise ValueError('Mixed release')
         links=doc['links']
-        if len(links)!=meta['files'] or len(links)>10000:
+        if len(links)!=meta['files'] or len(links)>LIMITS['router_max_files']:
             raise ValueError('Incomplete selection map')
         for key,signature in links.items():
             if (not re.fullmatch(r'(?:sing-box/[A-Za-z0-9-]+\.srs|v2/(?:split|network)/[A-Za-z0-9.-]+\.srs|'
@@ -92,13 +110,15 @@ def validate_archive(path, manifest):
             remaining-=info.size
             signature=info.name.removeprefix('objects/')
             if (not info.isfile() or not info.name.startswith('objects/') or signature not in required
-                    or signature in seen or info.size<=0 or remaining<0):
+                    or signature in seen or not 0 < info.size <= LIMITS['router_object_bytes'] or remaining<0):
                 raise ValueError('Unknown, duplicate or oversized object')
+            sizes.append(info.size)
             if sha256(tar.extractfile(info).read()).hexdigest()!=signature:
                 raise ValueError('Router object digest failed')
             seen.add(signature)
+    check_sizes(meta['bytes'],len(raw),len(links),sizes)
     if (required!=seen or len(seen)!=meta['objects']
-            or LIMITS['max_router_bytes']-remaining!=meta['uncompressed_bytes']):
+            or LIMITS['router_content_bytes']-remaining!=meta['uncompressed_bytes']):
         raise ValueError('Incomplete archive')
     return links
 
@@ -112,6 +132,10 @@ def verify_combined(src, clients, bulk):
             or manifest['legacy']!=base_entries(src,tag)):
         raise ValueError('Inconsistent canonical and extension versions')
     links=validate_archive(bulk/ARCHIVE,manifest)
+    if (not 1100 <= manifest['groups'] <= 4000 or len(links)<1100
+            or manifest['router']['objects']<1000 or manifest['router']['bytes']<512000
+            or manifest['router']['uncompressed_bytes']<512000):
+        raise ValueError('Router bundle shrank below the receiver floor')
     if links!={k:digest(v) for k,v in logical_files(clients).items()}:
         raise ValueError('Unverified router objects')
     if (manifest['router']['bytes'] + sum(v['bytes'] for v in manifest['legacy'].values())

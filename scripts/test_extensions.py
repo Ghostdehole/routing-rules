@@ -1,0 +1,294 @@
+"""Offline failures and positive cases for optional releases and isolation."""
+from collections import Counter
+from copy import deepcopy
+import ipaddress
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch, Mock
+
+from extension import pairs, export_selection
+from extensions import build, catalog, inputs, policy, release, reports, safety, testing
+from extensions.protection import parse_list, PrefixGuard
+from feeds import read, compact, write
+from router_package import check_sizes
+from route_dns_consistency import directions, check, validate_cases, CHECKS
+from routing_v2 import render
+from slots import insert, rule, indexed, activate, SLOTS
+from telegram_proof import dc_proof, union_hash
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def sample():
+    p={'options':{'block_foreign_quic':False},'order':[],'final':'default','dns_final':'remote'}
+    for i,(k,out) in enumerate([('PfWechat','direct'),('PfGoogleConnectivity','default'),
+                               ('PfAdsSafe','reject'),('PfGoogle','hy2'),('PfDomesticRegion','direct')],1):
+        p['order'].append(dict(rule(k,'names',k+'.srs',out,p),priority=i))
+    return p
+
+
+class DnsTests(unittest.TestCase):
+    def setUp(self):
+        self.p=sample()
+        self.config=render(self.p)
+
+    def test_pair_including_hy2(self):
+        self.assertEqual(directions(self.config,self.p),
+            [('PfWechat','adg'),('PfGoogleConnectivity','remote'),('PfAdsSafe','reject'),
+             ('PfGoogle','remote'),('PfDomesticRegion','adg')])
+
+    def test_proxy_host_accidentally_sent_to_adg(self):
+        target=next(r for r in self.config['dns']['rules'] if r.get('server')=='remote')
+        target['server']='adg'
+        with self.assertRaisesRegex(ValueError,'route_dns_consistency'):
+            directions(self.config,self.p)
+
+    def test_dns_only_reordering(self):
+        dns=self.config['dns']['rules']
+        dns[0],dns[-4]=dns[-4],dns[0]
+        with self.assertRaises(ValueError):
+            directions(self.config,self.p)
+
+    def test_detour_loss(self):
+        self.config['dns']['servers'][1]['detour']='direct'
+        with self.assertRaises(ValueError):
+            directions(self.config,self.p)
+
+    def test_implicit_direct_retry(self):
+        self.config['dns']['rules'][-3]['server']='adg'
+        with self.assertRaises(ValueError):
+            directions(self.config,self.p)
+
+    def test_consistent_but_wrong_google_direction(self):
+        self.p['order'][1].update({'outbound':'direct','dns':'adg'})
+        m=Mock()
+        m.evaluate.return_value=('PfGoogleConnectivity','direct')
+        m.dataset.return_value.matches.return_value=True
+        with self.assertRaisesRegex(ValueError,'connectivitycheck'):
+            check(self.p,render(self.p),m)
+
+    def test_default_leak(self):
+        self.config['dns']['final']='adg'
+        with self.assertRaises(ValueError):
+            directions(self.config,self.p)
+
+    def test_conditional_route_does_not_cover_dns_population(self):
+        self.config['route']['rules'][3]['invert']=True
+        with self.assertRaisesRegex(ValueError,'conditional route'):
+            directions(self.config,self.p)
+
+    def test_alternate_before_domestic_failure(self):
+        rows=self.config['dns']['rules']
+        rows[:]=rows[-3:]+rows[:-3]
+        with self.assertRaisesRegex(ValueError,'shadows'):
+            directions(self.config,self.p)
+
+    def test_wrong_nxdomain_predicate(self):
+        row=next(r for r in self.config['dns']['rules'] if r.get('response_rcode')=='NXDOMAIN')
+        row['rule_set']=['PfWechat-names']
+        with self.assertRaisesRegex(ValueError,'answer diverges'):
+            directions(self.config,self.p)
+
+    def test_required_sentinels_cannot_be_deleted_or_reclassified(self):
+        validate_cases(CHECKS)
+        altered=deepcopy(CHECKS)
+        next(c for c in altered if 'chatgpt.com' in c['hosts'])['direction']='direct'
+        for data in (altered,[],CHECKS+CHECKS):
+            with self.assertRaisesRegex(ValueError,'sentinel'):
+                validate_cases(data)
+
+    def test_unrecognized_unbounded_dns_rule(self):
+        self.config['dns']['rules'].insert(0,{'action':'route','server':'adg'})
+        with self.assertRaises(ValueError):
+            directions(self.config,self.p)
+
+
+class RegistryTests(unittest.TestCase):
+    def test_license_files_and_inventory(self):
+        records=inputs.check_files()
+        self.assertEqual(len(inputs.LOCK['blocklists']),24)
+        self.assertTrue(all(len(item['sha256'])==64 for item in records.values()))
+        for name in ('Misaka-CC-BY-SA-4.0','Loyalsoldier-CC-BY-SA-4.0','AWAvenue-GPL-3.0'):
+            self.assertGreater((ROOT/('licenses/'+name+'.txt')).stat().st_size,10000)
+        self.assertEqual(set(inputs.SOURCES),{'dlc','awa','hagezi'})
+
+    def test_license_drift(self):
+        with self.assertRaisesRegex(ValueError,'terms'):
+            inputs.terms('awa','AWAvenue-Ads-Rule.txt',b'! License: noncommercial\n||test.test^')
+        with self.assertRaises(ValueError):
+            inputs.terms('hagezi','README.md',b'Modified grant')
+        with self.assertRaises(ValueError):
+            inputs.terms('dlc','data/example',b'# Copyright. No redistribution.\nexample.com')
+
+    def test_boundaries(self):
+        for ok in (75,100,160):
+            catalog.stable('ok',ok,100)
+        for bad in (0,74,161):
+            with self.assertRaises(ValueError):
+                catalog.stable('invalid',bad,100)
+
+    def test_protect_parent_and_child_not_sibling(self):
+        roots={'stun.weixin.qq.com'}
+        stems={'stun.weixin.qq.com','weixin.qq.com','qq.com','com'}
+        entries={('domain_suffix',s) for s in ['one.stun.weixin.qq.com','qq.com','x.qq.com']}
+        self.assertEqual(safety.raw_collisions(entries,roots,stems,[]),{'one.stun.weixin.qq.com','qq.com'})
+
+    def test_no_raw_address_overlap(self):
+        rows={('ipv4','1.1.1.0/24'),('ipv6','2606:4700:4700::/48')}
+        ips=[ipaddress.ip_address(v) for v in ('1.1.1.1','2606:4700:4700::1111')]
+        self.assertEqual(len(safety.raw_collisions(rows,set(),set(),ips)),2)
+
+    def test_ip_exclusions_and_collapse(self):
+        guard=Mock()
+        guard.ip=PrefixGuard([ipaddress.ip_network(s) for s in ('1.1.1.0/24','8.8.8.8/32')])
+        raw=['1.1.1.1','8.8.8.8','192.168.42.55','2001:db8::1','100.64.0.1','8.8.4.8','8.8.4.9']
+        rows,counts=parse_list({'format':'ip','id':'fixture','count':len(raw)},raw,guard)
+        self.assertEqual(rows,{('ipv4','8.8.4.8/31')})
+        self.assertEqual(counts['protected_ip'],2)
+        self.assertEqual(counts['not_public_v4'],3)
+
+    def test_allowlist_and_wildcard(self):
+        guard=Mock()
+        guard.overlaps.return_value=False
+        case={'origin':'awa','id':'test','format':'abp','count':2}
+        with self.assertRaises(ValueError):
+            parse_list(case,['||bad.test^','@@||keep.bad.test^'],guard)
+        rows,counts=parse_list(case,['||bad.test^','*-ad.unknown.test*'],guard)
+        self.assertEqual(counts['unsupported_wildcards'],1)
+        self.assertEqual(rows,{('domain_suffix','bad.test')})
+
+    def test_same_origin_is_not_independent(self):
+        self.assertEqual({s['origin'] for s in inputs.LOCK['blocklists'] if s['id'] in
+                          ('global-pro','threat-mini','doh-names','native-apple')},{'hagezi'})
+        self.assertEqual(len(read(ROOT/'sources/extension-review.json')['edges']),21)
+
+    def test_per_pack_license_scope(self):
+        combo=build.attribution('balanced-combined')
+        self.assertEqual(len(combo['inputs']),3)
+        self.assertEqual(set(combo['terms']),{'awa','hagezi'})
+        self.assertEqual(combo['extra_independent_votes'],0)
+        self.assertEqual(build.attribution('im-telegram-dc')['core_groups'],['PfTelegram'])
+        self.assertEqual(build.attribution('games-xbox-download-cn')['terms']['dlc']['license'],'MIT')
+        reviewed=set('/'.join(row) for row in inputs.check_files())
+        for key in policy.ORDER:
+            ref=build.attribution(key)
+            self.assertTrue(set(ref['inputs'])<=reviewed)
+            self.assertTrue((ROOT/ref['notice']).is_file())
+
+    def test_no_unreviewed_expansion(self):
+        ignored=Counter()
+        data=[['include:unknown'],['stats.example','@ads'],['test.cn'],['full:auth.test'],
+              ['regexp:foo'],['game.test','@cn'],['steam.test'],['telemetry.test','@telemetry']]
+        self.assertEqual(set(catalog.parse_community(data,'proxy',ignored)),
+                         {('domain','auth.test'),('domain_suffix','steam.test')})
+        self.assertEqual(sum(ignored.values()),6)
+
+    def test_no_broadening_of_apex(self):
+        v={('domain','a.test'),('domain','d.a.test'),('domain_suffix','example.test'),
+           ('domain','x.example.test')}
+        self.assertEqual(catalog.minimized(v),v-{('domain','x.example.test')})
+
+    def test_telegram_interval_widening(self):
+        a=ipaddress.ip_network
+        self.assertEqual(union_hash([a('91.108.8.0/22'),a('91.108.12.0/22')]),
+                         union_hash([a('91.108.8.0/21')]))
+        with self.assertRaises(ValueError):
+            dc_proof(b'0.0.0.0/0\n::/0\n',[])
+
+    def test_all_game_families(self):
+        packs=catalog.SERVICES
+        for key in ('psn','psn-download','xbox','xbox-download-cn','nintendo-eshop','epic','ea',
+                    'battlenet','battlenet-cn','riot','ubisoft','mihoyo-cn','hoyoverse',
+                    'ace-cn','wegame-cn','netease-cn','taptap-cn','wanmei-cn','steam-china',
+                    'steam-login','steam-community','steam-store','steam-download','steam-download-cn'):
+            self.assertIn('games-'+key,packs)
+        self.assertNotIn('games-psn-download-cn',packs)
+        self.assertEqual(packs['games-xbox-download-cn']['exact'],['assets1.xboxlive.cn','assets2.xboxlive.cn'])
+        for key in ('im-telegram','im-telegram-dc','im-signal','im-whatsapp','im-discord-voice','im-line'):
+            self.assertEqual(packs[key]['policy'],'proxy')
+        self.assertTrue(all(not s.get('core_ip') or s['id']=='im-telegram-dc' for s in packs.values()))
+
+
+class SlotsAndBudgetTests(unittest.TestCase):
+    def test_core_limits(self):
+        mb=1<<20
+        check_sizes(12*mb,mb,4,[4*mb]*4)
+        for args in [(12*mb+1,1,1,[1]),(7,1,1,[4*mb+1]),(20,mb+1,1,[2]),(1,1,1,[4*mb]*5)]:
+            with self.assertRaises(ValueError):
+                check_sizes(*args)
+
+    def test_deterministic_chunks(self):
+        entries={('domain',str(n)+'.test') for n in range(build.SHARD_ROWS+1)}
+        shards=list(build.chunks(entries))
+        self.assertEqual(list(map(len,shards)),[build.SHARD_ROWS,1])
+        self.assertEqual(sum(shards,[]),sorted(entries))
+
+    def test_disabled_and_conflicting(self):
+        groups={k:{'choices':['reject']} for k in ('global-pro','global-pro-plus','balanced-combined','threat-mini')}
+        self.assertEqual(policy.choices_for(groups),{})
+        self.assertEqual(policy.choices_for(groups,presets=['balanced']),{'balanced-combined':'reject'})
+        for pair in [('global-pro','global-pro-plus'),('balanced-combined','threat-mini')]:
+            with self.assertRaises(ValueError):
+                policy.choices_for(groups,dict.fromkeys(pair,'reject'))
+        with self.assertRaises(ValueError):
+            policy.choices_for(groups,{'global-pro':'direct'})
+
+    def test_selectors_cannot_be_duplicated(self):
+        with self.assertRaises(ValueError):
+            pairs(['games-steam-download=default','games-steam-download=direct'])
+
+    def test_same_service_different_egress(self):
+        self.assertEqual(set(policy.ALIASES)|set(policy.REGIONS),
+                         {s['id'] for s in SLOTS if s['id'].startswith('Pf')})
+        for key,alias in policy.ALIASES.items():
+            with self.assertRaisesRegex(ValueError,'Conflicting choices'):
+                policy.slot_overrides({}, {}, {alias:'default'}, {key:'hy2'})
+
+    def test_single_platform_before_corresponding_region(self):
+        p={'optional_slots':[{'id':'PfViu','before':'PfOverseasRegion'}]}
+        groups={'media-hk':{'shards':[{'id':'media-hk-001'}]}}
+        mixed=policy.slot_overrides(p,groups,{'media-hk':'default'},{'PfViu':'hy2'})
+        self.assertEqual(mixed['optional_slots'][0]['before'],'media-hk-001')
+        self.assertEqual(p['optional_slots'][0]['before'],'PfOverseasRegion')
+
+    def test_removed_pack_or_sudden_drop_rejected(self):
+        previous={'groups':{'a':{'count':100}}}
+        with self.assertRaises(ValueError):
+            reports.previous({},previous)
+        with self.assertRaises(ValueError):
+            reports.previous({'a':{'count':55}},previous)
+
+    def test_slot_fail_closed(self):
+        self.assertEqual(len(SLOTS),27)
+        self.assertIn('PfAppleUpdate',{s['id'] for s in SLOTS})
+        p=sample()
+        with self.assertRaises(ValueError):
+            insert(p,[(('nonexistent','names'),p['order'][0])])
+        with self.assertRaises(ValueError):
+            activate({**p,'optional_slots':[]},{'PfWechat':'reject'})
+
+    def test_active_directory_untouched(self):
+        with tempfile.TemporaryDirectory() as td:
+            dest=Path(td)
+            marker=dest/'working'
+            marker.write_bytes(b'good')
+            with self.assertRaises(ValueError):
+                export_selection(None,None,dest,None,None,None,False,True)
+            self.assertEqual(marker.read_bytes(),b'good')
+
+    def test_stale_source_never_publishes(self):
+        with patch.object(release,'verify_package',return_value=({},{})),patch.object(release,'publish_tree') as advance:
+            with self.assertRaises(ValueError):
+                release.publish(Path('.'),'bad',lambda *_:False)
+            advance.assert_not_called()
+
+    def test_index_covers_every_choice(self):
+        d={'core':{'canonical_tag':'rules-202612120001-123456789abc'},'groups':{'x':{'enabled':False}}}
+        a=release.identity(d)
+        d['groups']['x']['enabled']=True
+        self.assertNotEqual(release.identity(d),a)
+
+
+if __name__=='__main__':
+    unittest.main()

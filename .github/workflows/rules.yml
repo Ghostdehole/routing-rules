@@ -19,6 +19,7 @@ on:
       - 'docs/**.json'
       - '.github/workflows/rules.yml'
       - '.github/workflows/feeds.yml'
+      - '.github/workflows/extensions.yml'
 permissions:
   contents: read
 concurrency:
@@ -116,10 +117,15 @@ jobs:
         run: |
           set -euo pipefail
           tar xzf "$RUNNER_TEMP/feeds.tar.gz"
-          python3 scripts/toolchain.py --only sing-box
+          python3 scripts/toolchain.py --only sing-box --only sing-box-compat
           python3 scripts/check_wechat.py export
+  extensions:
+    needs: feeds
+    uses: ./.github/workflows/extensions.yml
+    with:
+      published: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[extensions-only]') }}
   release:
-    needs: [build, feeds, wechat]
+    needs: [build, feeds, wechat, extensions]
     if: github.ref == 'refs/heads/main' && github.repository == 'Ghostdehole/routing-rules'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
@@ -132,6 +138,7 @@ jobs:
           name: verified-feeds
           path: ${{ runner.temp }}
       - name: Stage immutable feeds, verify both releases and advance stable pointers
+        if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[extensions-only]') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -140,3 +147,19 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python3 scripts/promote.py
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: staged-extensions
+          path: ${{ runner.temp }}
+      - name: Publish immutable sidecars after verifying both public pointers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/edition
+          tar xzf "$RUNNER_TEMP/edition.tar.gz" -C .cache/edition
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 scripts/extension.py publish --out .cache/edition --revision "$GITHUB_SHA"
+          tag=$(jq -er .tag .cache/edition/direct/index.json)
+          echo "[Verified optional release](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag)" >> "$GITHUB_STEP_SUMMARY"

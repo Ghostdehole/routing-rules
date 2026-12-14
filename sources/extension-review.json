@@ -1,0 +1,531 @@
+{
+  "schema": 1,
+  "reviewed": "2026-12-14",
+  "scope": "Audit evidence only. Only files listed in extensions.json are extension inputs. No extra independent votes.",
+  "reviews": [
+    {
+      "repo": "hagezi/dns-blocklists",
+      "gate": "分包候选",
+      "license": "GPL-3.0",
+      "archived": false,
+      "commit": "57e7f30af8e0123ccd4b362037434341eb3156b7",
+      "decision": "LIGHT 沿用交集。Pro、Pro++、TIF、设备包等分开报审。作者明确没有穿透所有聚合源，GPL 不能替代第三方授权。仅在输入权利与可读源可交付时发布，存疑部分只留索引。",
+      "home": "https://github.com/hagezi/dns-blocklists/tree/57e7f30af8e0123ccd4b362037434341eb3156b7",
+      "evidence": [
+        "https://github.com/hagezi/dns-blocklists/blob/57e7f30af8e0123ccd4b362037434341eb3156b7/LICENSE",
+        "https://github.com/hagezi/dns-blocklists/blob/57e7f30af8e0123ccd4b362037434341eb3156b7/sources.md",
+        "https://github.com/hagezi/dns-blocklists/blob/57e7f30af8e0123ccd4b362037434341eb3156b7/FAQ.md",
+        "https://github.com/hagezi/dns-blocklists/blob/57e7f30af8e0123ccd4b362037434341eb3156b7/README.md"
+      ]
+    },
+    {
+      "repo": "AdguardTeam/HostlistsRegistry",
+      "gate": "仅作参考",
+      "license": "GPL-3.0（注册库）",
+      "archived": false,
+      "commit": "59199b00fa7db1b5fb395cafd733b601c9cf04ee",
+      "decision": "维护过滤器元数据和编译配置。可用作目录与原作者线索，每个上游独立许可。注册、镜像、转换、编号均不增加证据。",
+      "home": "https://github.com/AdguardTeam/HostlistsRegistry/tree/59199b00fa7db1b5fb395cafd733b601c9cf04ee",
+      "evidence": [
+        "https://github.com/AdguardTeam/HostlistsRegistry/blob/59199b00fa7db1b5fb395cafd733b601c9cf04ee/LICENSE",
+        "https://github.com/AdguardTeam/HostlistsRegistry/blob/59199b00fa7db1b5fb395cafd733b601c9cf04ee/README.md"
+      ]
+    },
+    {
+      "repo": "sjhgvr/oisd",
+      "gate": "分包候选",
+      "license": "GPL-3.0（仓库）",
+      "archived": false,
+      "commit": "e99eb2d9cd38446d26d24dabfd16127bcc7a011a",
+      "decision": "Big / Small 都是复合表，存在 AdGuard、EasyList、Dandelion 等共同上游。优先回溯有授权的原始清单，未经逐表复核不转发聚合成品。",
+      "home": "https://github.com/sjhgvr/oisd/tree/e99eb2d9cd38446d26d24dabfd16127bcc7a011a",
+      "evidence": [
+        "https://github.com/sjhgvr/oisd/blob/e99eb2d9cd38446d26d24dabfd16127bcc7a011a/LICENSE",
+        "https://github.com/sjhgvr/oisd/blob/e99eb2d9cd38446d26d24dabfd16127bcc7a011a/README",
+        "https://oisd.nl/includedlists/big",
+        "https://oisd.nl/includedlists/small"
+      ]
+    },
+    {
+      "repo": "StevenBlack/hosts",
+      "gate": "分包候选",
+      "license": "MIT（脚本及署明的自有项）",
+      "archived": false,
+      "commit": "6b3191951e26c708e282a59012b492b04ae53d96",
+      "decision": "统一 hosts 来源表含 CC BY-NC-SA、仅限非商业、BY-SA 和其他条款。只审署明 MIT 的自有 ad-hoc 等分项，禁整表搬运，也不将 hosts 精确主机扩大成后缀。",
+      "home": "https://github.com/StevenBlack/hosts/tree/6b3191951e26c708e282a59012b492b04ae53d96",
+      "evidence": [
+        "https://github.com/StevenBlack/hosts/blob/6b3191951e26c708e282a59012b492b04ae53d96/license.txt",
+        "https://github.com/StevenBlack/hosts/blob/6b3191951e26c708e282a59012b492b04ae53d96/readme.md"
+      ]
+    },
+    {
+      "repo": "yokoffing/filterlists",
+      "gate": "仅作参考",
+      "license": "未见根许可",
+      "archived": false,
+      "commit": "4e17e52627486f7e2e96fa43cd78b26bd173c260",
+      "decision": "根目录及 README 未明示可转发的通用授权。仅参考分层选择和误报说明，追溯原始作者，不镜像自编列表。",
+      "home": "https://github.com/yokoffing/filterlists/tree/4e17e52627486f7e2e96fa43cd78b26bd173c260",
+      "evidence": [
+        "https://github.com/yokoffing/filterlists/blob/4e17e52627486f7e2e96fa43cd78b26bd173c260/README.md"
+      ]
+    },
+    {
+      "repo": "DandelionSprout/adfilt",
+      "gate": "仅作参考",
+      "license": "Dandelicence 1.4",
+      "archived": false,
+      "commit": "6d1d52afb6fd208011a14e24d661ef19c00f0edd",
+      "decision": "单文件条款优先。存在近原样转载、许可传递、地域可获得性及销售方面的条件。当前不复制，也不借其他聚合商洗掉限制。",
+      "home": "https://github.com/DandelionSprout/adfilt/tree/6d1d52afb6fd208011a14e24d661ef19c00f0edd",
+      "evidence": [
+        "https://github.com/DandelionSprout/adfilt/blob/6d1d52afb6fd208011a14e24d661ef19c00f0edd/LICENSE.md"
+      ]
+    },
+    {
+      "repo": "blocklistproject/Lists",
+      "gate": "归档停拉",
+      "license": "Unlicense（根文件）",
+      "archived": true,
+      "commit": "ee3bdbaddf49c756cf3340bb2e6a9dee5282d1c6",
+      "decision": "GitHub 标为归档，旧说明仍描述自动监控并列出 HaGeZi。上游内容另核，不以 README 的更新承诺代替仓库状态。",
+      "home": "https://github.com/blocklistproject/Lists/tree/ee3bdbaddf49c756cf3340bb2e6a9dee5282d1c6",
+      "evidence": [
+        "https://github.com/blocklistproject/Lists/blob/ee3bdbaddf49c756cf3340bb2e6a9dee5282d1c6/LICENSE",
+        "https://github.com/blocklistproject/Lists/blob/ee3bdbaddf49c756cf3340bb2e6a9dee5282d1c6/README.md"
+      ]
+    },
+    {
+      "repo": "firehol/blocklist-ipsets",
+      "gate": "仅作参考",
+      "license": "数据仓未见统一许可",
+      "archived": false,
+      "commit": "8585112e131f4c854cb65ffa7cff728d98ee4db6",
+      "decision": "blocklist-ipsets 明示要逐表查来源。FireHOL 工具的 GPL 不赋予全部数据转发权。仅参考威胁分级和失效策略，不搬复合 ipset。",
+      "home": "https://github.com/firehol/blocklist-ipsets/tree/8585112e131f4c854cb65ffa7cff728d98ee4db6",
+      "evidence": [
+        "https://github.com/firehol/blocklist-ipsets/blob/8585112e131f4c854cb65ffa7cff728d98ee4db6/README.md",
+        "https://github.com/firehol/firehol#license"
+      ]
+    },
+    {
+      "repo": "Spamhaus DROP / eDROP",
+      "gate": "仅作参考",
+      "license": "Spamhaus DROP 专用条款",
+      "archived": null,
+      "commit": null,
+      "decision": "允许免费网络防护，公布署名、日期、版权要求，但条款第 3.1 节未授予通用知识产权许可。本次不重发、转换或合并数据。eDROP 在 2024-04-10 并入 DROP，只记一次。",
+      "home": "https://www.spamhaus.org/blocklists/do-not-route-or-peer/",
+      "evidence": [
+        "https://www.spamhaus.org/blocklists/drop-fair-use-policy/",
+        "https://www.spamhaus.org/blocklists/do-not-route-or-peer/",
+        "https://www.spamhaus.org/resource-hub/network-security/spamhaus-drop-and-edrop-to-become-a-single-list/"
+      ]
+    },
+    {
+      "repo": "stamparm/maltrail",
+      "gate": "仅作参考",
+      "license": "引擎 MIT，Trails 数据独立许可",
+      "archived": false,
+      "commit": "691a3f6a1cd6d98a4382ec13232aef55507448f0",
+      "decision": "现行 Maltrail Trails Community Data License 1.0 对向第三方提供情报及衍生数据要求另获书面许可。历史 MIT 与满三年转 CC BY 4.0 的例外需要逐项证明。不收新鲜 Trails 或衍生黑名单。",
+      "home": "https://github.com/stamparm/maltrail/tree/691a3f6a1cd6d98a4382ec13232aef55507448f0",
+      "evidence": [
+        "https://github.com/stamparm/maltrail/blob/691a3f6a1cd6d98a4382ec13232aef55507448f0/LICENSE",
+        "https://github.com/stamparm/maltrail/blob/691a3f6a1cd6d98a4382ec13232aef55507448f0/README.md",
+        "https://github.com/stamparm/trails/blob/591c5242fdd4da15d71ca38d1347de69f1a43d23/LICENSE.md"
+      ]
+    },
+    {
+      "repo": "v2fly/domain-list-community",
+      "gate": "保留复用",
+      "license": "MIT",
+      "archived": false,
+      "commit": "51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c",
+      "decision": "按服务复用有来源的原始域名，保留版权和许可。DLC 派生物归同一源，额外 include 或外部输入另核。",
+      "home": "https://github.com/v2fly/domain-list-community/tree/51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c",
+      "evidence": [
+        "https://github.com/v2fly/domain-list-community/blob/51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c/LICENSE",
+        "https://github.com/v2fly/domain-list-community/blob/51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c/README.md",
+        "https://github.com/v2fly/domain-list-community/blob/51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c/data/category-ads-all"
+      ]
+    },
+    {
+      "repo": "SagerNet/sing-geosite",
+      "gate": "保留复用",
+      "license": "程序 GPL-3.0-or-later",
+      "archived": false,
+      "commit": "dd64ae0ebf2ee69166c0510042b3e96c085f27df",
+      "decision": "main.go 的输入为 V2Fly DLC。保留官方索引、兼容对照和差异复核。SRS、DB、DAT 格式差异不增加证据票。",
+      "home": "https://github.com/SagerNet/sing-geosite/tree/dd64ae0ebf2ee69166c0510042b3e96c085f27df",
+      "evidence": [
+        "https://github.com/SagerNet/sing-geosite/blob/dd64ae0ebf2ee69166c0510042b3e96c085f27df/LICENSE",
+        "https://github.com/SagerNet/sing-geosite/blob/dd64ae0ebf2ee69166c0510042b3e96c085f27df/main.go"
+      ]
+    },
+    {
+      "repo": "MetaCubeX/meta-rules-dat",
+      "gate": "仅作参考",
+      "license": "GPL-3.0（仓库）",
+      "archived": false,
+      "commit": "4178770badecb1b349fbcd62c737e0d7a2079729",
+      "decision": "构建使用 DLC、Felix 和 blackmatrix7 等，ChinaMax、SteamCN、OneDrive 等有明确依赖。仅借鉴类别和格式，按可授权源重新取证。",
+      "home": "https://github.com/MetaCubeX/meta-rules-dat/tree/4178770badecb1b349fbcd62c737e0d7a2079729",
+      "evidence": [
+        "https://github.com/MetaCubeX/meta-rules-dat/blob/4178770badecb1b349fbcd62c737e0d7a2079729/LICENSE",
+        "https://github.com/MetaCubeX/meta-rules-dat/blob/4178770badecb1b349fbcd62c737e0d7a2079729/README.md",
+        "https://github.com/MetaCubeX/meta-rules-dat/blob/4178770badecb1b349fbcd62c737e0d7a2079729/.github/workflows/run.yml"
+      ]
+    },
+    {
+      "repo": "blackmatrix7/ios_rule_script",
+      "gate": "归档停拉",
+      "license": "GPL-2.0 文本并有附加声明",
+      "archived": true,
+      "commit": "0b6897dc17e0c513d25449c935a9694818e32f0c",
+      "decision": "已归档。README 另有学习研究、删除及特定转载渠道限制。当前按严格边界仅参考分类，不搬运直接或间接衍生的未分离条目。",
+      "home": "https://github.com/blackmatrix7/ios_rule_script/tree/0b6897dc17e0c513d25449c935a9694818e32f0c",
+      "evidence": [
+        "https://github.com/blackmatrix7/ios_rule_script/blob/0b6897dc17e0c513d25449c935a9694818e32f0c/LICENSE",
+        "https://github.com/blackmatrix7/ios_rule_script/blob/0b6897dc17e0c513d25449c935a9694818e32f0c/README.md"
+      ]
+    },
+    {
+      "repo": "VPSDance/ai-proxy-rules",
+      "gate": "仅作参考",
+      "license": "MIT（项目）",
+      "archived": false,
+      "commit": "c7c47990a86e4ef127686017b7221d04a47b9a1b",
+      "decision": "README 明示合并 DLC、blackmatrix7 等。用其 AI 服务分类提示遗漏，回到官方端点和可分离许可的来源核对。成品不作为独立证据。",
+      "home": "https://github.com/VPSDance/ai-proxy-rules/tree/c7c47990a86e4ef127686017b7221d04a47b9a1b",
+      "evidence": [
+        "https://github.com/VPSDance/ai-proxy-rules/blob/c7c47990a86e4ef127686017b7221d04a47b9a1b/LICENSE",
+        "https://github.com/VPSDance/ai-proxy-rules/blob/c7c47990a86e4ef127686017b7221d04a47b9a1b/README.md"
+      ]
+    },
+    {
+      "repo": "NSRingo/iRingo",
+      "gate": "分包候选",
+      "license": "Apache-2.0（主仓）",
+      "archived": false,
+      "commit": "838d8d252e533b86f4692502cacd4be3bd03dd74",
+      "decision": "仅参考 Apple 区域、私密转送等服务边界，独立核验域名。子模块独立核定，保留适用 NOTICE 和修改说明，不引入脚本、解密、重写及证书。",
+      "home": "https://github.com/NSRingo/iRingo/tree/838d8d252e533b86f4692502cacd4be3bd03dd74",
+      "evidence": [
+        "https://github.com/NSRingo/iRingo/blob/838d8d252e533b86f4692502cacd4be3bd03dd74/LICENSE",
+        "https://github.com/NSRingo/iRingo/blob/838d8d252e533b86f4692502cacd4be3bd03dd74/.gitmodules",
+        "https://github.com/NSRingo/iRingo/blob/838d8d252e533b86f4692502cacd4be3bd03dd74/README.md"
+      ]
+    },
+    {
+      "repo": "SukkaW/Surge",
+      "gate": "仅作参考",
+      "license": "AGPL-3.0，china_ip.conf 另列 CC BY-SA 2.0",
+      "archived": false,
+      "commit": "102762a0ad4c6be6c749762bf0eba2ac006d09ae",
+      "decision": "参考 CDN、测速、Apple 资源与隐私规则分类。独立取证，不搬聚合表、构建代码或公共规则服务成品。与 misakaio 的许可版本分别记录。",
+      "home": "https://github.com/SukkaW/Surge/tree/102762a0ad4c6be6c749762bf0eba2ac006d09ae",
+      "evidence": [
+        "https://github.com/SukkaW/Surge/blob/102762a0ad4c6be6c749762bf0eba2ac006d09ae/LICENSE",
+        "https://github.com/SukkaW/Surge/blob/102762a0ad4c6be6c749762bf0eba2ac006d09ae/README.md"
+      ]
+    },
+    {
+      "repo": "TG-Twilight/AWAvenue-Ads-Rule",
+      "gate": "分包候选",
+      "license": "GPL-3.0",
+      "archived": false,
+      "commit": "b70d71b65b83e0c152641bb6bb4dcf5375e286b7",
+      "decision": "秋风规则署明根许可。仅投影具有明确 DNS 语义的后缀，保留可编辑文本、排除记录与转换说明。单独可选，无法承诺拦下与正常内容同域的广告。",
+      "home": "https://github.com/TG-Twilight/AWAvenue-Ads-Rule/tree/b70d71b65b83e0c152641bb6bb4dcf5375e286b7",
+      "evidence": [
+        "https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/b70d71b65b83e0c152641bb6bb4dcf5375e286b7/LICENSE",
+        "https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/b70d71b65b83e0c152641bb6bb4dcf5375e286b7/AWAvenue-Ads-Rule.txt",
+        "https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/b70d71b65b83e0c152641bb6bb4dcf5375e286b7/README.md"
+      ]
+    },
+    {
+      "repo": "Cats-Team/AdRules",
+      "gate": "仅作参考",
+      "license": "脚本 0BSD，主分支成品沿用来源条款",
+      "archived": false,
+      "commit": "36b118cf0b4633c01c18d48286b78e78b4044fab",
+      "decision": "Source.md 列有无许可或不明项与多种相同方式共享许可。拒绝把脚本授权当作合并库许可。仅用其来源索引定位许可清晰的原始项目。",
+      "home": "https://github.com/Cats-Team/AdRules/tree/36b118cf0b4633c01c18d48286b78e78b4044fab",
+      "evidence": [
+        "https://github.com/Cats-Team/AdRules/blob/36b118cf0b4633c01c18d48286b78e78b4044fab/LICENSE",
+        "https://github.com/Cats-Team/AdRules/blob/36b118cf0b4633c01c18d48286b78e78b4044fab/README.md",
+        "https://github.com/Cats-Team/AdRules/blob/36b118cf0b4633c01c18d48286b78e78b4044fab/Source.md"
+      ]
+    },
+    {
+      "repo": "217heidai/adblockfilters",
+      "gate": "仅作参考",
+      "license": "GPL-3.0（仓库）",
+      "archived": false,
+      "commit": "9c565ffe90f2acca21e04a77b5c337496c44b497",
+      "decision": "聚合 AdRules、秋风、OISD、HaGeZi、StevenBlack 等。原始来源混合且项目进行 DNS 存活检查，不用其缺失项自动删库，也不追加证据票。",
+      "home": "https://github.com/217heidai/adblockfilters/tree/9c565ffe90f2acca21e04a77b5c337496c44b497",
+      "evidence": [
+        "https://github.com/217heidai/adblockfilters/blob/9c565ffe90f2acca21e04a77b5c337496c44b497/LICENSE",
+        "https://github.com/217heidai/adblockfilters/blob/9c565ffe90f2acca21e04a77b5c337496c44b497/README.md"
+      ]
+    },
+    {
+      "repo": "8680/GOODBYEADS",
+      "gate": "仅作参考",
+      "license": "MIT（根文件）",
+      "archived": false,
+      "commit": "b0dcb76dc426bc4940944eac6341007de694b2cc",
+      "decision": "数据源包括 AdGuard、秋风、EasyPrivacy、OISD 及其他第三方。只参考电视和 App 分类，未分源前不转发合并文件。",
+      "home": "https://github.com/8680/GOODBYEADS/tree/b0dcb76dc426bc4940944eac6341007de694b2cc",
+      "evidence": [
+        "https://github.com/8680/GOODBYEADS/blob/b0dcb76dc426bc4940944eac6341007de694b2cc/LICENSE",
+        "https://github.com/8680/GOODBYEADS/blob/b0dcb76dc426bc4940944eac6341007de694b2cc/README.md"
+      ]
+    },
+    {
+      "repo": "felixonmars/dnsmasq-china-list",
+      "gate": "保留复用",
+      "license": "WTFPL v2",
+      "archived": false,
+      "commit": "b44ef0e836079f8064f0ba2e2e23839659795c8a",
+      "decision": "已有三份输入。继续作中国大陆候选和 Apple、Google 区域交叉核验。Felix 本身及其被转录的副本合为一源，需与独立归属证据核对。",
+      "home": "https://github.com/felixonmars/dnsmasq-china-list/tree/b44ef0e836079f8064f0ba2e2e23839659795c8a",
+      "evidence": [
+        "https://github.com/felixonmars/dnsmasq-china-list/blob/b44ef0e836079f8064f0ba2e2e23839659795c8a/LICENSE",
+        "https://github.com/felixonmars/dnsmasq-china-list/blob/b44ef0e836079f8064f0ba2e2e23839659795c8a/README.md"
+      ]
+    },
+    {
+      "repo": "ACL4SSR/ACL4SSR",
+      "gate": "分包候选",
+      "license": "README 声明 CC BY-SA 4.0",
+      "archived": false,
+      "commit": "ecd741b702ad91225cd83303f6854cc1a43dc696",
+      "decision": "独立署名、相同方式共享并注明修改。只评估来源可分离的自有项目。排除宽泛的云 IP 直连和无法确权的 Ban 系列混合内容。",
+      "home": "https://github.com/ACL4SSR/ACL4SSR/tree/ecd741b702ad91225cd83303f6854cc1a43dc696",
+      "evidence": [
+        "https://github.com/ACL4SSR/ACL4SSR/blob/ecd741b702ad91225cd83303f6854cc1a43dc696/README.md",
+        "https://creativecommons.org/licenses/by-sa/4.0/"
+      ]
+    },
+    {
+      "repo": "JohnsonRan/CRules",
+      "gate": "归档停拉",
+      "license": "未见根许可",
+      "archived": true,
+      "commit": "e60d312c610b84c0fdddd0e91aabf5e49da02be7",
+      "decision": "GitHub 已归档。只借鉴精简配置的组织方式。禁止镜像配置或让 CI 跟踪旧快照。",
+      "home": "https://github.com/JohnsonRan/CRules/tree/e60d312c610b84c0fdddd0e91aabf5e49da02be7",
+      "evidence": [
+        "https://github.com/JohnsonRan/CRules/blob/e60d312c610b84c0fdddd0e91aabf5e49da02be7/README.md"
+      ]
+    },
+    {
+      "repo": "DustinWin/ruleset_geodata",
+      "gate": "仅作参考",
+      "license": "GPL-3.0（分发仓）",
+      "archived": false,
+      "commit": "17e765401c59c08f9cebeefdb6712a650d53590e",
+      "decision": "domain-list-custom 复用 DLC、anti-AD 等。geoip 上游含 RIR 口径的 CN 数据。可独立设计精简套餐，不把发行格式当作新来源或 BGP 共识。",
+      "home": "https://github.com/DustinWin/ruleset_geodata/tree/17e765401c59c08f9cebeefdb6712a650d53590e",
+      "evidence": [
+        "https://github.com/DustinWin/ruleset_geodata/blob/17e765401c59c08f9cebeefdb6712a650d53590e/LICENSE",
+        "https://github.com/DustinWin/ruleset_geodata/blob/17e765401c59c08f9cebeefdb6712a650d53590e/README.md",
+        "https://github.com/DustinWin/domain-list-custom/blob/78d6352a6a14c53032d634cb9eb372e11ef561ff/README.md",
+        "https://github.com/DustinWin/geoip/blob/1c646173249f99e189e8c421b28b7d38a51a123b/README.md"
+      ]
+    },
+    {
+      "repo": "17mon/china_ip_list",
+      "gate": "仅作参考",
+      "license": "README 声明 CC BY-NC-SA 4.0",
+      "archived": false,
+      "commit": "ad969874df17c5e15e437c682cd928309db5059c",
+      "decision": "受非商业和相同方式共享限制。开放仓库希望允许不同用途，故只借鉴边界核验方法，不复制条目，不公布可逆差集，默认不定时拉取。",
+      "home": "https://github.com/17mon/china_ip_list/tree/ad969874df17c5e15e437c682cd928309db5059c",
+      "evidence": [
+        "https://github.com/17mon/china_ip_list/blob/ad969874df17c5e15e437c682cd928309db5059c/README.md",
+        "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      ]
+    },
+    {
+      "repo": "misakaio/chnroutes2",
+      "gate": "保留复用",
+      "license": "根 CC BY-SA 4.0，README 链向 2.0",
+      "archived": false,
+      "commit": "a90b2f313d6b3b03ab685dc20247bf0ed1dd1174",
+      "decision": "现有 cn-bgp-agreement 以 4.0 标注。记录输入的两个声明与修改关系，注明归属，保留独立许可边界，未厘清前不扩大到默认或新派生包。不把 2.0 允许较新同元素版本误解成可随意改授权。",
+      "home": "https://github.com/misakaio/chnroutes2/tree/a90b2f313d6b3b03ab685dc20247bf0ed1dd1174",
+      "evidence": [
+        "https://github.com/misakaio/chnroutes2/blob/a90b2f313d6b3b03ab685dc20247bf0ed1dd1174/LICENSE",
+        "https://github.com/misakaio/chnroutes2/blob/a90b2f313d6b3b03ab685dc20247bf0ed1dd1174/README.md",
+        "https://creativecommons.org/licenses/by-sa/2.0/legalcode.en"
+      ]
+    },
+    {
+      "repo": "pmkol/easymosdns",
+      "gate": "仅作参考",
+      "license": "GPL-3.0（项目）",
+      "archived": false,
+      "commit": "921e17564d684052ec5a4bb9fc0543bdfd9f7ed8",
+      "decision": "仅参考本地和远端解析器分工、异常复核。单独列表与在线 API 未获统一转授权，不导入其黑名单、DNS 配置或 ECS 行为，不启用 MosDNS。",
+      "home": "https://github.com/pmkol/easymosdns/tree/921e17564d684052ec5a4bb9fc0543bdfd9f7ed8",
+      "evidence": [
+        "https://github.com/pmkol/easymosdns/blob/921e17564d684052ec5a4bb9fc0543bdfd9f7ed8/LICENSE",
+        "https://github.com/pmkol/easymosdns/blob/921e17564d684052ec5a4bb9fc0543bdfd9f7ed8/README.md"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "V2Fly DLC",
+      "to": "SagerNet/sing-geosite",
+      "family": "域名",
+      "note": "构建器读取 DLC 发布物。同一条目只计 DLC。",
+      "evidence": "https://github.com/SagerNet/sing-geosite/blob/dd64ae0ebf2ee69166c0510042b3e96c085f27df/main.go"
+    },
+    {
+      "from": "V2Fly DLC + Felix",
+      "to": "Loyalsoldier GeoSite",
+      "family": "域名",
+      "note": "构建签入 DLC，另有 Felix 三份文件。按具体字段溯源。",
+      "evidence": "https://github.com/Loyalsoldier/v2ray-rules-dat/blob/9a1fbf47e0a1f673eac87ebe90178db5ecd7d21c/.github/workflows/run.yml"
+    },
+    {
+      "from": "V2Fly DLC + Felix + blackmatrix7",
+      "to": "MetaCubeX",
+      "family": "域名",
+      "note": "不同类别混合输入。保留服务名称作设计参考，禁反向搬回第三方数据。",
+      "evidence": "https://github.com/MetaCubeX/meta-rules-dat/blob/4178770badecb1b349fbcd62c737e0d7a2079729/.github/workflows/run.yml"
+    },
+    {
+      "from": "V2Fly DLC + blackmatrix7",
+      "to": "VPSDance AI",
+      "family": "域名",
+      "note": "AI 分类发现入口。回到服务商官方文档核对，不作第三个投票来源。",
+      "evidence": "https://github.com/VPSDance/ai-proxy-rules/blob/c7c47990a86e4ef127686017b7221d04a47b9a1b/README.md"
+    },
+    {
+      "from": "V2Fly DLC + anti-AD",
+      "to": "DustinWin/domain-list-custom",
+      "family": "域名",
+      "note": "DLC 衍生，广告源另属 anti-AD。",
+      "evidence": "https://github.com/DustinWin/domain-list-custom/blob/78d6352a6a14c53032d634cb9eb372e11ef561ff/README.md"
+    },
+    {
+      "from": "Felix Apple",
+      "to": "Sukka 部分 Apple 规则",
+      "family": "域名",
+      "note": "同等 Apple 域名不给第二票。",
+      "evidence": "https://github.com/SukkaW/Surge/blob/102762a0ad4c6be6c749762bf0eba2ac006d09ae/README.md"
+    },
+    {
+      "from": "EasyList + AdGuard DNS",
+      "to": "Loyalsoldier GeoSite 广告",
+      "family": "广告",
+      "note": "现有 category-ads-all 的外部来源中包括这两支。",
+      "evidence": "https://github.com/Loyalsoldier/v2ray-rules-dat/blob/9a1fbf47e0a1f673eac87ebe90178db5ecd7d21c/.github/workflows/run.yml"
+    },
+    {
+      "from": "EasyList + AdGuard DNS",
+      "to": "HaGeZi",
+      "family": "广告",
+      "note": "与当前广告集另一输入有共同祖先。不能仅以两份清单命中证明独立。",
+      "evidence": "https://github.com/hagezi/dns-blocklists/blob/57e7f30af8e0123ccd4b362037434341eb3156b7/sources.md"
+    },
+    {
+      "from": "秋风 + anti-AD + AdRules + 217heidai + GOODBYEADS",
+      "to": "HaGeZi",
+      "family": "广告",
+      "note": "上游明确列入输入，不能据此认定每个条目都来自这些源。",
+      "evidence": "https://github.com/hagezi/dns-blocklists/blob/57e7f30af8e0123ccd4b362037434341eb3156b7/sources.md"
+    },
+    {
+      "from": "OISD + StevenBlack + Dandelion",
+      "to": "HaGeZi",
+      "family": "广告",
+      "note": "国际聚合表存在同源和混合权利。",
+      "evidence": "https://github.com/hagezi/dns-blocklists/blob/57e7f30af8e0123ccd4b362037434341eb3156b7/sources.md"
+    },
+    {
+      "from": "HaGeZi PRO Mini + 秋风 + AdRules + OISD + StevenBlack",
+      "to": "217heidai",
+      "family": "广告",
+      "note": "与 HaGeZi 形成项目级循环依赖。按快照时间和文件版本解开，来源不明就按一族。",
+      "evidence": "https://github.com/217heidai/adblockfilters/blob/9c565ffe90f2acca21e04a77b5c337496c44b497/README.md"
+    },
+    {
+      "from": "AdGuard + 秋风 + OISD + EasyPrivacy",
+      "to": "GOODBYEADS",
+      "family": "广告",
+      "note": "新仓库名称不等于产生了新证据。",
+      "evidence": "https://github.com/8680/GOODBYEADS/blob/b0dcb76dc426bc4940944eac6341007de694b2cc/README.md"
+    },
+    {
+      "from": "AdGuard + EasyList + Dandelion 等",
+      "to": "Cats-Team/AdRules",
+      "family": "广告",
+      "note": "来源清单包含未知授权条目，且部分信息可能过期。",
+      "evidence": "https://github.com/Cats-Team/AdRules/blob/36b118cf0b4633c01c18d48286b78e78b4044fab/Source.md"
+    },
+    {
+      "from": "HaGeZi 等",
+      "to": "Block List Project",
+      "family": "广告",
+      "note": "曾有自动同步。归档后不订阅。",
+      "evidence": "https://github.com/blocklistproject/Lists/blob/ee3bdbaddf49c756cf3340bb2e6a9dee5282d1c6/README.md"
+    },
+    {
+      "from": "AdGuard + EasyList + Dandelion 等",
+      "to": "OISD Big",
+      "family": "广告",
+      "note": "官方列出参与汇总的来源。",
+      "evidence": "https://oisd.nl/includedlists/big"
+    },
+    {
+      "from": "AdGuard、EasyList、ACL4SSR 等",
+      "to": "anti-AD",
+      "family": "广告",
+      "note": "作者鸣谢及相关参考。保守处理关联，不推断具体条目的归属。",
+      "evidence": "https://github.com/privacy-protection-tools/anti-AD/blob/b7646d3bc37edc2dde7126bd641bbc048c569bdc/README.md"
+    },
+    {
+      "from": "Gaoyifan 已宣告段",
+      "to": "Loyalsoldier GeoIP CN",
+      "family": "IP",
+      "note": "CN 数据同族。另核 GPL 与 CC BY-SA 的范围，禁止用 CN-WITHOUT-BGP。",
+      "evidence": "https://github.com/Loyalsoldier/geoip/blob/e1c7dda900c2b269dfc40cf5f37ab83ee59614b8/README.md"
+    },
+    {
+      "from": "Gaoyifan RIR 口径 + Loyalsoldier 工具",
+      "to": "DustinWin GeoIP",
+      "family": "IP",
+      "note": "注册地清单不得替代已宣告 ISP BGP 证据。",
+      "evidence": "https://github.com/DustinWin/geoip/blob/1c646173249f99e189e8c421b28b7d38a51a123b/README.md"
+    },
+    {
+      "from": "Dreamacro/maxmind-geoip",
+      "to": "SagerNet/sing-geoip",
+      "family": "IP",
+      "note": "差异对照。未授权迁入的地址不得进入发布的区域集。",
+      "evidence": "https://github.com/SagerNet/sing-geoip/blob/ecd02c178af5efbac38d427a8d178f940327de1f/main.go"
+    },
+    {
+      "from": "Misaka IPv4 路由观测",
+      "to": "CN 交集审计",
+      "family": "IP",
+      "note": "只核对边界差异，不增加直连段，不与未宣告地址合并。",
+      "evidence": "https://github.com/misakaio/chnroutes2/blob/a90b2f313d6b3b03ab685dc20247bf0ed1dd1174/README.md"
+    },
+    {
+      "from": "Spamhaus eDROP",
+      "to": "Spamhaus DROP",
+      "family": "IP",
+      "note": "2024-04-10 合并，旧名称不算第二源。",
+      "evidence": "https://www.spamhaus.org/resource-hub/network-security/spamhaus-drop-and-edrop-to-become-a-single-list/"
+    }
+  ]
+}

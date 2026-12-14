@@ -31,6 +31,8 @@ jobs:
           python3 scripts/feeds_check.py export --canonical dist --sing-box "$PWD/.cache/p2tools/sing-box"
           python3 scripts/validate_v2.py dist export
           cat export/data/coverage-v2.md export/data/diff-v2.md >> "$GITHUB_STEP_SUMMARY"
+      - name: route_dns_consistency
+        run: python3 scripts/route_dns_consistency.py export/clients
       - name: Compare the staged client data with the exact release and pinned SagerNet archives
         env:
           GITHUB_API_READ_TOKEN: ${{ github.token }}

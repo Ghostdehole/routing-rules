@@ -86,7 +86,14 @@ def publish(out, publish_archive=archive, current_source=latest, *, stage_only=F
         raise ValueError("Developer pointer failed verification")
     if not stage_only and current_source() != source:
         raise ValueError("Newer canonical rules are available; keeping current feeds")
-    headref, tagref = "refs/heads/feeds", "refs/tags/" + tag
+    publish_tree("feeds", tag, clients, bulk, hashes, publish_archive,
+                 lambda: current_source() == source, stage_only=stage_only)
+
+
+def publish_tree(branch, tag, clients, bulk, hashes, publish_archive, current, *, stage_only=False):
+    if branch not in ("feeds","extensions") or not tag.startswith(branch+"-v1-"):
+        raise ValueError("Untrusted distribution target")
+    headref, tagref = "refs/heads/"+branch, "refs/tags/" + tag
     parent, tagged = remote_ref(headref), remote_ref(tagref)
     with tempfile.TemporaryDirectory() as temp:
         # Build a fresh tree with an isolated index, so removals never touch the
@@ -114,7 +121,7 @@ def publish(out, publish_archive=archive, current_source=latest, *, stage_only=F
     if stage_only:
         print("Verified immutable client archive without moving feeds:",tag)
         return
-    if current_source() != source:
+    if not current():
         raise ValueError("Upstream advanced during publish; retained current feeds")
     if not parent or run("git", "rev-parse", parent + "^{tree}") != tree:
         if parent and tagged:
@@ -123,7 +130,7 @@ def publish(out, publish_archive=archive, current_source=latest, *, stage_only=F
             # while preserving the original tag and the full stable history.
             commit = run("git", "commit-tree", tree, "-p", parent, "-m", "Select verified " + tag)
         run("git", "push", "origin", f"{commit}:{headref}")
-    print("Verified developer snapshot and feeds branch:", tag)
+    print("Verified developer snapshot and", branch, "branch:", tag)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ from reports_v2 import coverage, compare, text_reports
 from router_package import base_entries, build_archive, verify_combined, file_entry
 from routing_v2 import policy, render, transport_files, NETWORK, PROMOTED
 from toolchain import VERSIONS
+from slots import indexed
 
 
 def budget(folder, *, reserve=0):
@@ -23,8 +24,8 @@ def budget(folder, *, reserve=0):
 def finish(src,clients,bulk,tag,catalog,scenes,providers,previous):
     groups=catalog['groups']
     transports=transport_files(clients)
-    base=policy(groups,scenes,transports)
-    strict=policy(groups,scenes,transports,{'block_foreign_quic':True,'reject_foreign_stun':True})
+    base=indexed(policy(groups,scenes,transports),groups)
+    strict=indexed(policy(groups,scenes,transports,{'block_foreign_quic':True,'reject_foreign_stun':True}),groups)
     for obj,key in ((base,'policy'),(strict,'strict-policy'),(render(base),'sing-box'),
                     (render(base)['dns'],'dns'),(render(strict),'strict'),(NETWORK,'options')):
         write(clients/('v2/'+key+'.json'),compact(obj)+'\n')

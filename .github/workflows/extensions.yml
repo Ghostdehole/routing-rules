@@ -1,0 +1,106 @@
+name: Optional editions
+on:
+  workflow_call:
+    inputs:
+      published:
+        required: true
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  packages:
+    name: Licensed sidecars and dual-kernel checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        if: ${{ !inputs.published }}
+        with:
+          name: verified-feeds
+          path: ${{ runner.temp }}
+      - name: Use candidate core for normal daily builds
+        if: ${{ !inputs.published }}
+        run: |
+          mkdir -p .cache/core
+          tar xzf "$RUNNER_TEMP/feeds.tar.gz" -C .cache/core
+      - name: Pin the existing release for a sidecar-only publication
+        if: inputs.published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/core/export/clients
+          git fetch --no-tags --depth=1 origin refs/heads/feeds
+          git archive FETCH_HEAD | tar xf - -C .cache/core/export/clients
+          index=.cache/core/export/clients/index.json
+          tag=$(jq -er .canonical_tag "$index")
+          feed=$(jq -er .feed_tag "$index")
+          [[ "$tag" =~ ^rules-[0-9]{12}-[0-9a-f]{12}$ ]]
+          [[ "$feed" =~ ^feeds-v1-[0-9]{12}-[0-9a-f]{12}-[0-9a-f]{16}$ ]]
+          [[ "$tag" == "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')" ]]
+          gh release download "$tag" --dir .cache/core/dist
+          gh release download "$feed" --dir .cache/core/export/data
+      - name: Resolve reviewed snapshots, compile and verify portable packages
+        env:
+          GITHUB_API_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 scripts/toolchain.py --only sing-box --only sing-box-compat --only mihomo
+          python3 scripts/extension.py prior --out .cache/prior.json
+          compare=()
+          if [[ -s .cache/prior.json ]]; then compare=(--previous .cache/prior.json); fi
+          python3 scripts/extension.py build --core .cache/core --out .cache/edition \
+            --revision "$GITHUB_SHA" --refresh "${compare[@]}"
+          head -n 34 .cache/edition/direct/coverage.md >> "$GITHUB_STEP_SUMMARY"
+          tar czf "$RUNNER_TEMP/edition.tar.gz" -C .cache/edition direct data
+          tar czf "$RUNNER_TEMP/validation.tar.gz" -C .cache core edition/source/inputs/dlc/data
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: staged-extensions
+          path: ${{ runner.temp }}/edition.tar.gz
+          retention-days: 2
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: extension-validation-inputs
+          path: ${{ runner.temp }}/validation.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+  acceptance:
+    name: Independent WeChat, UDP and DNS regression
+    needs: packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: staged-extensions
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: extension-validation-inputs
+          path: ${{ runner.temp }}
+      - name: WeChat and protected endpoints across every deny package
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/edition
+          tar xzf "$RUNNER_TEMP/validation.tar.gz" -C .cache
+          tar xzf "$RUNNER_TEMP/edition.tar.gz" -C .cache/edition
+          python3 scripts/toolchain.py --only sing-box --only sing-box-compat
+          python3 scripts/extension.py verify --core .cache/core --out .cache/edition --check safety
+      - name: route_dns_consistency
+        run: python3 scripts/extension.py verify --core .cache/core --out .cache/edition --check dns
+      - name: Render a partial offline selection from the sealed inputs
+        run: |
+          python3 scripts/extension.py render --core .cache/core --direct .cache/edition/direct \
+            --out .cache/choice --preset balanced --preset messaging --slot PfAppleUpdate=hy2 \
+            --choose games-steam-download-cn=direct --choose games-steam-download=hy2
+          (cd .cache/choice && sha256sum --check --quiet SHA256SUMS)

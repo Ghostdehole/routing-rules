@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "scope": "Named critical checks, not a geographic classification of all sites.",
+  "cases": [
+    {"group":"google","direction":"proxy","hosts":["connectivitycheck.gstatic.com","connectivitycheck.android.com","connectivitycheck.googleapis.com","mtalk.google.com","alt1-mtalk.google.com","www.google.com"]},
+    {"group":"ai","direction":"proxy","hosts":["chatgpt.com","api.openai.com","claude.ai","api.anthropic.com","gemini.google.com","generativelanguage.googleapis.com","www.perplexity.ai","grok.com","api.x.ai","cursor.com","api.githubcopilot.com","huggingface.co","copilot.microsoft.com"]},
+    {"group":"messaging","direction":"proxy","hosts":["api.telegram.org","t.me","gateway.discord.gg","discord.media","media.discordapp.net","web.whatsapp.com","chat.signal.org","line.me"]},
+    {"group":"games","direction":"proxy","hosts":["store.steampowered.com","login.steampowered.com","steamcommunity.com","www.playstation.com","user.auth.xboxlive.com","accounts.nintendo.com","store.epicgames.com","auth.riotgames.com","accounts.ea.com","www.ubisoft.com","us.battle.net","genshin.hoyoverse.com"]},
+    {"group":"international","direction":"proxy","hosts":["www.larksuite.com","onedrive.live.com","github.com","www.youtube.com","www.netflix.com","www.tiktok.com","www.bilibili.tv","www.spotify.com","www.disneyplus.com","www.paypal.com","www.tesla.com","apple-relay.apple.com"]},
+    {"group":"cn_check","direction":"direct","hosts":["captive.apple.com","connect.rom.miui.com","connectivitycheck.platform.hicloud.com"]},
+    {"group":"cn_ai","direction":"direct","hosts":["chat.deepseek.com","api.deepseek.com","www.kimi.com","kimi.moonshot.cn","www.doubao.com","tongyi.aliyun.com","yuanbao.tencent.com"]},
+    {"group":"cn_video","direction":"direct","hosts":["www.bilibili.com","v.qq.com","www.iqiyi.com","www.youku.com","www.miguvideo.com","sports.cctv.com"]},
+    {"group":"cn_finance","direction":"direct","hosts":["www.12306.cn","kyfw.12306.cn","www.alipay.com","www.icbc.com.cn","www.bankofbeijing.com.cn","pay.weixin.qq.com","www.95516.com"]},
+    {"group":"cn_infra","direction":"direct","hosts":["ntp.aliyun.com","mirrors.aliyun.com","mirrors.tuna.tsinghua.edu.cn","mirrors.ustc.edu.cn","pan.baidu.com","pan.quark.cn","iot.mi.com","www.aqara.cn","www.xiaopeng.com","www.byd.com"]},
+    {"group":"cn_games","direction":"direct","hosts":["ys.mihoyo.com","game.163.com","www.wegame.com.cn","gamesafe.qq.com","ace.qq.com","www.wanmei.com","www.taptap.cn","wow.blizzard.cn","assets1.xboxlive.cn","alibaba.cdn.steampipe.steamcontent.com"]},
+    {"group":"cn_brand","direction":"direct","hosts":["www.feishu.cn","www.tesla.cn","dl.delivery.mp.microsoft.com","download.windowsupdate.com","officecdn.microsoft.com"]}
+  ]
+}

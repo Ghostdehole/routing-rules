@@ -1,5 +1,9 @@
 # Routing Rules
 
+[独立扩展使用说明](docs/extensions.md) · [可选分包索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [逐项实测与变更](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md) · [许可审计与同源关系](sources/extension-review.json)
+
+按平台独立选择出口、将游戏账号与下载分开，或单独选用隐私与威胁情报包。全部扩展默认关闭。现有 PassWall2 订阅可保持原地址，无需改 ADG。
+
 [V2 订阅与构建](docs/v2.md) · [设备验收与恢复](docs/phase3-validation.md) · [本次差异](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2/diff-v2.md) · [覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2/coverage-v2.md)
 
 为 PassWall2、sing-box 和其他兼容客户端提供可订阅的全球域名、IP 地址库及直连补集。每个版本附带可选平台目录、数据来源和 SHA-256 校验值。[查看最新版本](https://github.com/Ghostdehole/routing-rules/releases/latest)

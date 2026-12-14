@@ -17,6 +17,7 @@ from platform_ips import provider_services, coverage
 from country_check import verify_countries
 from education_assets import UNIVERSITY_REPORTS, merge_direct_rules
 from university_rules import build_universities
+from telegram_proof import dc_proof
 
 def dump(path,data):
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8')
@@ -131,6 +132,7 @@ def main():
                            'verified_country_and_territory_groups':verified_countries,
                            'removed_from_dbip_by_country':conflicts},
         'universities':university_stats,
+        'telegram_dc':dc_proof((CACHE/'telegram.txt').read_bytes(),cidrs(tags(raw)['telegram'])),
         'counts':{'geosite_tags':len(site),'geoip_tags':len(counts),'dbip_located_country_ranges':rows,'active_policy_groups':len(load(DIST/'policy.json')),'catalog_groups':len(load(DIST/'catalog.json'))},
         'geoip_tags':sorted(x.lower() for x in counts),'geosite_tags':sorted(site),'cn_supplement':report,'advertising':ad_stats,
         'provider_prefix_counts':{k:counts[k.upper()] for k in sorted(prefix)},'geosite_changes':{'added':[],'removed':[]},
