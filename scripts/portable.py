@@ -13,6 +13,15 @@ DEST = {'default':'PROXY','hy2':'PROXY','reject':'REJECT','direct':'DIRECT'}
 
 
 def index_pac(program, loader):
+    # PAC has no negative RULE-SET. Precompute the winning *other* action
+    # just for exact guarded names, keeping all original suffixes intact.
+    exceptions={name for rule in program['order'] for name in rule.get('exclude_ad_hosts',{})}
+    guards={key:{v for k,v in loader(key) if k=='domain'} for key in exceptions}
+    reviewed={h:None for hosts in guards.values() for h in hosts}
+    protected={}
+    for h in reviewed:
+        for i in range(h.count('.')+1):
+            protected.setdefault('.'.join(h.split('.')[i:]),set()).add(h)
     indexes = {'domain':{},'domain_suffix':{}}
     omitted = Counter()
     overlaps = Counter()
@@ -30,6 +39,11 @@ def index_pac(program, loader):
                 omitted[kind]+=1
                 continue
             label='#'+name.lower()
+            if name in protected:
+                for h in protected[name]:
+                    if (reviewed[h] is None and (kind=='domain_suffix' or name==h)
+                            and not any(h in guards[t] for t in rule.get('exclude_ad_hosts',{}))):
+                        reviewed[h]=action
             original=indexes[kind].setdefault(label,code)
             if original!=code:
                 conflict = original%4 != action
@@ -49,6 +63,12 @@ def index_pac(program, loader):
                     parents['opposite' if other%4!=code%4 else 'same']+=1
                     break
     template=(ROOT/'templates/proxy.pac.in').read_text(encoding='utf-8')
+    if reviewed:
+        table=compact({'#'+h:n or 0 for h,n in reviewed.items()})
+        template=template.replace('var EXACT =','var GUARDED = '+table+';\nvar EXACT =')
+        template=template.replace('    var best =','    var a = GUARDED["#" + key];\n'
+            '    if (a !== undefined) return a === 1 ? "DIRECT" : a === 2 ? REJECT_ROUTE : PROXY_ROUTE;\n'
+            '    var best =')
     text=template.replace('@@EXACT@@', compact(indexes['domain'])).replace('@@SUFFIX@@',compact(indexes['domain_suffix']))
     return text, {'terms':{k:len(v) for k,v in indexes.items()}, 'unsupported':dict(omitted),
                   'same_matchers':dict(overlaps),'earlier_parent':dict(parents),'samples':samples,

@@ -347,7 +347,7 @@ def export(src, out, sing_box, expected_tag=None, previous=None):
                                 "local_paths": ["policies/cn-web.json","policies/mainland-services.json","domains/direct.txt"]},
                 "catalog.json": {"description": "Canonical optional platform rules; literal matchers",
                                  "local_paths": ["policies/optional-controls.json","policies/subservices.json"]},
-                "ads.json": {"source_files": ["geosite.dat", "ads-light.txt"], "local_paths": ["policies/ads.json","policies/cn-web.json"]},
+                "ads.json": {"source_files": ["geosite.dat", "ads-light.txt"], "local_paths": ["policies/ads.json","policies/cn-web.json","policies/ad-guards.json"]},
                 "education-direct.json": {"source_files": ["geosite.dat"], "local_paths": ["policies/education.json"]},
                 "cn-supplement.json": {"source_files": ["apnic.txt", "china.txt", "china6.txt", "geosite.dat",
                     "accelerated-domains.china.conf", "geoip-only-cn-private.dat"],
@@ -424,6 +424,11 @@ def export(src, out, sing_box, expected_tag=None, previous=None):
     source = Path(__file__).resolve().parents[1]
     write(clients/'browser/download-buttons.ubo.txt',
           (source/'templates/download-buttons.ubo.txt').read_text(encoding='utf-8'))
+    write(clients/'browser/bilibili.ubo.txt',
+          (source/'templates/bilibili.ubo.txt').read_text(encoding='utf-8'))
+    for record in ('ad-guards','bilibili-ads'):
+        write(clients/f'security/{record}.json',
+              (source/f'policies/{record}.json').read_text(encoding='utf-8'))
     from web_controls import is_control
     controls = [g for g in groups if is_control(g['id'])]
     if controls:

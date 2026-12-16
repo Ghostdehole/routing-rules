@@ -14,6 +14,7 @@ from extensions.catalog import COMBINED, COMBO, EXCLUSIVE, PRESETS, SERVICES, se
 from extensions.inputs import ROOT, LOCK, SOURCES, acquire
 from extensions.protection import block_sets, Protect
 from slots import indexed
+from ad_guards import TAG_PREFIX, eligible, regions
 
 MIB = 1<<20
 LIMIT = 3*MIB
@@ -109,8 +110,11 @@ def make_packs(core,inputs,root,portable):
         for name,(keys,info) in services.items():
             yield name,keys,info
         yield from block_sets(inputs,guard)
+    safe=None
     with ThreadPoolExecutor(WORKERS) as pool:
         for name,data,info in rows():
+            if name=='threat-mini':
+                safe=eligible(data,regions())
             args = [(root,portable,f'{name}-{i:03d}',part,info['policy'])
                     for i,part in enumerate(chunks(data),1)]
             parts = list(pool.map(compile_part,args))
@@ -122,7 +126,29 @@ def make_packs(core,inputs,root,portable):
                             'part':parts[0]['part'],'count':len(data),'shards':parts,
                             'srs_bytes':sum(p['files']['srs']['bytes'] for p in parts)}
             print(name,len(data),'matches',len(parts),'shards',flush=True)
+    groups[COMBINED]['ad_guards']=compile_guards(root,safe)
     return groups
+
+
+def compile_guards(root,safe):
+    if not safe or any(not hosts for hosts in safe.values()):
+        raise ValueError('Unable to separate threats from advertising')
+    # Side predicates have no outbound. Deliberately omit action-bearing client
+    # templates: these are AND NOT conditions on ads, never a DIRECT rule.
+    exceptions=[]
+    for region,hosts in safe.items():
+        key=TAG_PREFIX+region
+        src='sing-box/'+key+'.json'
+        srs='sing-box/'+key+'.srs'
+        mrs='mrs/'+key+'.domain.mrs'
+        source=compact({'version':3,'rules':[{'domain':sorted(hosts)}]})+'\n'
+        write(root/src,source)
+        compile_file(tool('sing-box'),'srs',source.encode(),root/srs)
+        compile_file(tool('mihomo'),'domain',('\n'.join(sorted(hosts))+'\n').encode(),root/mrs)
+        exceptions.append({'id':key,'part':'names','count':len(hosts),
+            'files':{n:file_info(root,path) for n,path in
+                     [('sing-box',src),('srs',srs),('mrs',mrs)]}})
+    return exceptions
 
 
 def files(root):

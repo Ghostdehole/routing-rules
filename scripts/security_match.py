@@ -90,8 +90,12 @@ def compare(report, folder, expected_digest, now=None):
         for p in parents(name):
             suffixes[p].add(name)
     overlaps = defaultdict(list)
+    from ad_guards import AD_PROFILES, guards
+    exceptions=find_hits(folder,{'shards':guards(groups)},names,suffixes)
     for key in sorted(selected):
         for name in find_hits(folder,groups[key],names,suffixes):
+            if key in AD_PROFILES and name in exceptions:
+                continue
             overlaps[name].append(key)
     results = []
     for row in report['hosts']:

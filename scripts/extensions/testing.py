@@ -181,6 +181,13 @@ def profiles(core,groups):
     yield 'baseline', core.base
     yield 'strict', core.strict
     yield 'balanced',render_program(core,groups,picks,['balanced'])
+    # The appliance's domestic ad toggle is independent of strict QUIC/STUN.
+    from slots import insert, rule
+    profile=render_program(core,groups,{**picks,'phishing-active':'reject'},['balanced'])
+    extra=rule('ads-cn-extra','names',core.by_id['ads-cn-extra']['files']['srs'],'reject',profile)
+    enabled=insert(profile,[(('PfAdsSafe','names'),extra)])
+    enabled['options']={**enabled['options'],'extra_ads':True}
+    yield 'balanced-cn',enabled
     yield 'balanced-strict',render_program(core,groups,picks,['balanced'],strict=True)
     extreme={k:'reject' for k,g in groups.items() if g['family']=='filter'
              and k not in (*COMBO,COMBINED,'doh-names','native-tiktok')}
@@ -252,6 +259,24 @@ def coverage(core,root,groups):
     results['specific_before_region']=len(REGIONS)
     for label,p in profiles(core,groups):
         extended=label not in ('baseline','strict')
+        if label=='balanced-cn':
+            from ad_guards import BILI_ROLES, guards, regions
+            for h in BILI_ROLES:
+                assert_pair(matcher,p,{'host':h},'reject')
+            for h in ('www.bilibili.com','api.bilibili.com','live.bilibili.com',
+                      'pay.bilibili.com','passport.bilibili.com','video.cm.bilibili.com'):
+                assert_pair(matcher,p,{'host':h},'direct')
+            baseline=render_program(core,groups,{**simultaneous(groups),'phishing-active':'reject'})
+            tested=0
+            for guard in guards(groups):
+                for kind,h in curated_rows(read(root/guard['files']['sing-box']['path'])):
+                    if kind!='domain' or h not in regions()[guard['id'].removeprefix('ad-guard-')]:
+                        raise ValueError('Unexpected guard matcher')
+                    for dns in (True,False):
+                        if matcher.evaluate(p,host=h,dns=dns)!=matcher.evaluate(baseline,host=h,dns=dns):
+                            raise ValueError('Ad exception changed existing selection for '+h)
+                    tested+=1
+            results['ad_guard_replay']={'positive_pairs':tested,'negative_pairs':len(BILI_ROLES)}
         n=0
         if extended:
             for k in simultaneous(groups):

@@ -3,6 +3,7 @@ from extensions.catalog import DECLARATIONS, EXCLUSIVE, PRESETS, COMBINED
 from extensions.inputs import LOCK
 from feeds import compact, digest, read, write
 from slots import indexed, activate, insert, rule
+from ad_guards import AD_PROFILES, guards, parts
 
 EARLY = {'brand-ms-copilot','apple-intelligence','games-steam-download-cn',
          'games-steam-download','games-steam-store','games-steam-community',
@@ -77,6 +78,8 @@ def overlay(program,groups,selected,prefix='extensions/'):
             continue
         for p in groups[key]['shards']:
             item=rule(p['id'],p['part'],prefix+p['files']['srs']['path'],selected[key],program)
+            if key in AD_PROFILES and guards(groups):
+                item['exclude_ad_hosts']={a['id']:prefix+a['files']['srs']['path'] for a in guards(groups)}
             if groups[key].get('segment')=='download-cn':
                 item.pop('reject_udp443',None)
             pending.append(((s['before'],s['part']),item))
@@ -106,12 +109,15 @@ def render_program(core,groups,selected=None,presets=(),slots=None,strict=False,
 
 def refs(groups):
     return [{'id':p['id'],'files':{'sing-box':p['files']['sing-box']['path']}}
-            for g in groups.values() for p in g['shards']]
+            for p in parts(groups)]
 
 
 def client_templates(dest,groups):
     # Consumers must choose their own proxy group. These snippets do not enable anything.
     snippets,providers = {},{}
+    for a in guards(groups):
+        providers[a['id']]={'type':'file','behavior':'domain','format':'mrs',
+                            'path':'./'+a['files']['mrs']['path']}
     for key,g in groups.items():
         action = {'direct':'DIRECT','reject':'REJECT','proxy':'PROXY'}[g['policy']]
         pack = []
@@ -121,8 +127,17 @@ def client_templates(dest,groups):
                                'format':'mrs','path':'./'+p['files']['mrs']['path']}
             pack.append('RULE-SET,'+p['archive']['classical']['path']+','+action)
         snippets[key]=pack
-        write(dest/'examples'/(key+'.conf'),'# Opt-in only. Bind PROXY before use.\n'+'\n'.join(pack)+'\n')
+        caution=('# Raw positive matches only. Use the guarded Mihomo/renderer example for exact ad exceptions.\n'
+                 if key in AD_PROFILES and guards(groups) else '')
+        write(dest/'examples'/(key+'.conf'),'# Opt-in only. Bind PROXY before use.\n'+caution+'\n'.join(pack)+'\n')
     write(dest/'mrs-providers.yaml',compact({'rule-providers':providers})+'\n')
+    # The outer rule is an AND. A guard hit falls through to the user's next
+    # rule. No guard may take precedence over explicit security policies.
+    if guards(groups):
+        exclusions=','.join('(NOT,((RULE-SET,'+g['id']+')))' for g in guards(groups))
+        for k in sorted(AD_PROFILES):
+            rules=['AND,((RULE-SET,'+p['id']+'),'+exclusions+'),REJECT' for p in groups[k]['shards']]
+            write(dest/'examples'/(k+'.mihomo.yaml'),compact({'rules':rules})+'\n')
     write(dest/'selections.json',compact({'schema':1,'enabled':False,'presets':PRESETS,
            'exclusive':EXCLUSIVE,'snippets':snippets,'order':slot_map(groups),
            'aliases':ALIASES,'platform_before_region':REGIONS})+'\n')

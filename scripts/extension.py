@@ -118,6 +118,11 @@ def export_selection(core,edition,target,selected,presets,slots,strict,download=
             for item in groups[k]['shards']:
                 ref=item['files']['srs']
                 copy(ref['path'],ref)
+        from ad_guards import AD_PROFILES, guards
+        if AD_PROFILES.intersection(picked):
+            for item in guards(groups):
+                ref=item['files']['srs']
+                copy(ref['path'],ref)
         config=render(p)
         for ref in config['route']['rule_set']:
             name=ref['path']

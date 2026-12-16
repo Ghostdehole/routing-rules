@@ -121,6 +121,9 @@ def probe(clients, program, name='sing-box', sentinels=()):
                     ('use-application-dns.net',set()),('dns.google',set())]
                 if sentinels:
                     expected=dict(tests)
+                    if program['options'].get('extra_ads'):
+                        from ad_guards import BILI_ROLES
+                        expected.update({h:set() for h in BILI_ROLES})
                     for case in sentinels:
                         allowed={'adg'} if case['direction']=='direct' else {'primary','alternate'}
                         for host in case['hosts']:

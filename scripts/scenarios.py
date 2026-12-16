@@ -136,8 +136,14 @@ def ad_extension(manifest, site, curated, protected):
     cn = {'cn'} | {v for k, v in geo_group(site, 'geolocation-cn') if k in DNS_NAMES}
     cn.update(re.findall(r'^server=/([^/]+)/', verified_input(manifest, 'accelerated-domains.china.conf'), re.M))
     from web_access import filter_ads
-    return filter_ads(qualify_ads(legal, geo_group(site, 'category-ads-all'), allow, cn, curated['ads']),
-                      'ads-cn-extra')
+    from ad_guards import bili_rows
+    # Separately reviewed application endpoints, never an entire video suffix.
+    proposed=qualify_ads(legal, geo_group(site, 'category-ads-all'), allow, cn, curated['ads'])
+    specific=bili_rows()
+    if any(kind=='domain_suffix' and any(h==s or h.endswith('.'+s) for _,h in specific)
+           for kind,s in proposed):
+        raise ValueError('Unexpected expansion of a reviewed Bilibili host')
+    return filter_ads(proposed | specific, 'ads-cn-extra')
 
 
 def resolve(manifest, site, ips, curated):
@@ -194,7 +200,8 @@ def resolve(manifest, site, ips, curated):
                    'firefox-canary':'reject','ads-cn-extra':'reject','dns-public-cn':'reject',
                    'dns-public-world':'proxy'}[key]
         evidence[key] = {'id': key, 'label': key, 'action': default,
-                         'from': ['category-ads-all','ads-cn.txt','accelerated-domains.china.conf']
+                         'from': ['category-ads-all','ads-cn.txt','accelerated-domains.china.conf',
+                                  'policies/bilibili-ads.json','policies/ad-guards.json']
                          if key == 'ads-cn-extra' else ['policies/network.json']}
     if not mapping['ads-cn-extra'] or mapping['rtc-world'] & mapping['rtc-cn']:
         raise ValueError('Invalid ad extension or RTC split')
@@ -220,6 +227,7 @@ def export_scenarios(bulk, clients, groups, manifest, site, ips, curated):
           'evidence':{name:json.loads((ROOT/name).read_bytes()) for name in (
               'policies/network.json','policies/precedence.json','policies/wechat.json','government/cities.json',
               'government/windows.json','government/services.json','government/industry.json',
-              'domains/independent-evidence.json','sources/registry.json')},
+              'domains/independent-evidence.json','sources/registry.json',
+              'policies/bilibili-ads.json','policies/ad-guards.json')},
           'pinned_sources':manifest['sources']})+'\n')
     return definitions

@@ -81,6 +81,9 @@ class Matcher:
                 continue
             if part == 'names':
                 hit = host and self.dataset(key, part).matches(host,labels)
+                if hit and any(self.dataset(name,part).matches(host,labels)
+                               for name in rule.get('exclude_ad_hosts',{})):
+                    continue
             elif part == 'ranges':
                 hit = addr and any(addr in net for net in self.dataset(key,part))
             elif part == 'protocol':
@@ -114,6 +117,15 @@ def check_samples(clients, groups, scenes, transports):
         probe('default',out,host=host)
         probe('default',{'proxy':'remote','direct':'adg','reject':'reject'}[out],'dns',host=host,dns=True)
     for name in modes:
+        from ad_guards import BILI_ROLES
+        if programs[name]['options']['extra_ads']:
+            for h in BILI_ROLES:
+                probe(name,'reject','bili-ad',host=h)
+                probe(name,'reject','bili-ad',host=h,dns=True)
+        for h in ('www.bilibili.com','passport.bilibili.com','live.bilibili.com',
+                  'api.bilibili.com','pay.bilibili.com','s1.hdslb.com','video.cm.bilibili.com'):
+            probe(name,'direct','bili-service',host=h)
+            probe(name,'adg','bili-service',host=h,dns=True)
         for chain, value, kind in wechat_cases():
             query = {'host':value} if kind=='domain' else {'ip':value}
             probe(name, 'direct','wechat-'+chain,udp=True,port=3478,protocol='stun',**query)

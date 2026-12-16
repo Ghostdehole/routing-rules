@@ -1,5 +1,17 @@
 # 软件、跟踪和风险防护
 
+## 广告豁免和 B 站
+
+国内和海外业务入口分别列在 [ad-guards.json](../policies/ad-guards.json)，由维护者按用途选择，未对用户设备做访问记录采集。地区用于维护清单，不能据此选择出站。每个主机必须精确匹配。例外不包含其下级域名、通配符、IP 段或整个共享 CDN。之前的同程静态资源和教育、微信保护继续独立生效。
+
+启用组合、PRO、PRO+ 或秋风时，配套的两份二进制条件只从这些广告判断中排除指定主机，之后继续匹配原有平台、用户节点和 DNS。构建先扣除 TIF Mini 仍会命中的主机，活跃仿冒、显式拦截、严格防绕过和加密 DNS 控制独立判断。主广告包和国内加强包在构建时查冲突，新的父后缀冲突会中止发布。
+
+以 `iproyal.com` 为例，广告例外只覆盖首页和 `www.iproyal.com`。其他子域名仍可被 PRO 后缀命中。独立的 `bypass-strict` 仍按原策略阻断。启用时请使用扩展渲染器或配套的 Mihomo 条件模板。单独导入原始正向分片无法表达例外。切勿把这两个例外集指向 DIRECT。
+
+国内广告加强开关精确处理 [B 站三个主机](../policies/bilibili-ads.json)。`cm.bilibili.com` 承载广告点击，`dataflow.biliapi.com` 和 `apm-misaka.biliapi.net` 用于统计与网络采样。两条遥测规则不计作两种新广告。常规登录、支付、直播、弹幕和媒体 CDN 保持原路径。`data.bilibili.com` 有[用户反馈操作失效记录](https://github.com/uBlockOrigin/uAssets/issues/29273)，不整站封锁。P2P 调度和 STUN 与广告分开处理。
+
+浏览器可按需订阅 [B 站网页过滤器](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/browser/bilibili.ubo.txt)。它用广告卡片和路径选择器补充域名分流，不向 ADG 写入数据。HTTPS 下的同域接口、App 信息流和视频内口播无法仅凭 DNS 区分。网页结构变更可能影响隐藏效果。
+
 选规则时先区分「不想用的产品」与「存在风险的具体地址」。两者都能单独拦截，下载站整站和统计平台尤其容易影响正常功能。任何产品出现在目录中都不表示产品或公司被认定为恶意。
 
 ## 从哪里选择

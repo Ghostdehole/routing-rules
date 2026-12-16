@@ -1,5 +1,7 @@
 # 按需订阅扩展
 
+扩展索引的 `groups.balanced-combined.ad_guards` 列出国内和海外两份精确广告例外。按需渲染会下载相应 SRS 并在路由、DNS 上作相同的排除判断。Mihomo 可用 `clients.tar.gz` 中的 `mrs-providers.yaml` 与 `examples/balanced-combined.mihomo.yaml`，按索引下载对应的 MRS。只加入所需提供器，放在宽泛区域规则之前。原始广告列表和独立文件不会自动读入例外。
+
 详见[可选控制、活跃钓鱼包、时效与误拦保护](security.md)。下文的 27 个旧策略位只计原有服务，新加入的软件与安全项以本次索引中的 PfOpt 条目为准。
 
 已经使用 PassWall2 默认分流的用户可以保持现状。扩展分开发布，默认选择为空，增加的 ADG 过滤器占用为 0 字节。核心的 7 个旧接口、17 个正式版附件及 feeds 路径均保留，路由器包仍限制为 12 MiB、单个对象 4 MiB。扩展不会被塞进路由器包。

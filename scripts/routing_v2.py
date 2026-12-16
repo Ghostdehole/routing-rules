@@ -1,5 +1,6 @@
 """One ordered policy drives transport, aliases and a fail-closed DNS projection."""
 from pathlib import Path
+from copy import deepcopy
 from feeds import compact, write
 from native import compile_file
 from scenarios import NETWORK
@@ -198,14 +199,24 @@ def render(program):
         registry[tag] = item['file']
         if item.get('reject_udp443'):
             rules.append({'network':'udp','port':443,'rule_set':[tag],'action':'reject'})
-        rules.append({'rule_set':[tag], **dispatch(mode)})
+        match={'rule_set':[tag]}
+        if 'exclude_ad_hosts' in item:
+            protect=item['exclude_ad_hosts']
+            if (item['part']!='names' or mode!='reject' or item.get('dns')!='reject'
+                    or set(protect)!={'ad-guard-cn','ad-guard-world'}):
+                raise ValueError('Unsafe ad exemption')
+            for name,path in protect.items():
+                if registry.setdefault(name,path)!=path:
+                    raise ValueError('Guard references changed within one profile')
+            match={'type':'logical','mode':'and','rules':[match,{'rule_set':sorted(protect),'invert':True}]}
+        rules.append({**match, **dispatch(mode)})
         if 'dns' in item:
             action = ({'action':'predefined','rcode':item.get('dns_rcode','NXDOMAIN')}
                       if item['dns']=='reject' else {'action':'route','server':item['dns']})
-            if dns and {k:v for k,v in dns[-1].items() if k!='rule_set'} == action:
+            if 'rule_set' in match and dns and {k:v for k,v in dns[-1].items() if k!='rule_set'} == action:
                 dns[-1]['rule_set'].append(tag)
             else:
-                dns.append({'rule_set':[tag], **action})
+                dns.append({**deepcopy(match), **action})
     route = {'final':'proxy','default_domain_resolver':'remote','rules':rules,
              'rule_set':[{'type':'local','tag':tag,'format':'binary','path':path}
                          for tag,path in registry.items()]}

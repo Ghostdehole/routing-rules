@@ -9,12 +9,14 @@ from extensions.overlap import read_sets, summarize
 from extensions.protection import TELEMETRY
 from feeds import read, write, compact
 from router_package import LEGACY
+from ad_guards import guards
 
 
 def stats(index):
     groups=index['groups']
     pieces=[p for g in groups.values() for p in g['shards']]
     return {'packs':len(groups),'default_enabled':sum(g['enabled'] for g in groups.values()),
+            'ad_guards':{k['id']:{'hosts':k['count'],'srs_bytes':k['files']['srs']['bytes']} for k in guards(groups)},
             'families':dict(Counter(g['family'] for g in groups.values())),
             'shards':len(pieces),'max_bytes':{k:max(p['files'][k]['bytes'] for p in pieces)
                                               for k in ('sing-box','srs','mrs')},
@@ -56,6 +58,7 @@ def format_report(report,index,delta):
         f"- 保留 {len(LEGACY)} 项旧接口及 17 个核心附件。ADG 过滤器新增 0 字节。",
         f"- {tally['packs']} 个可选包，{tally['shards']} 个分片。最大 SRS 为 {tally['max_bytes']['srs']:,} 字节。",
         f"- PRO、TIF Mini、秋风的去重组合含 {tally['combined']['count']:,} 条，SRS 共 {tally['combined']['srs_bytes']:,} 字节。",
+        f"- 精确广告例外共 {sum(v['hosts'] for v in tally['ad_guards'].values())} 个主机。命中后继续原有分流，TIF Mini 命中者剔除，仿冒防护单独判断。",
         f"- {len(report['slots'])} 个已补策略位和 {len(report['extensions'])} 个扩展均完成四项检查。每个选项另有实际命中记录。",
         f"- {len(report['controls'])} 个可选软件与安全组，{sum(c['conditions'] for c in report['controls'].values())} 条匹配条件，已验证全部同时启用时的路由与 DNS 优先级。",
         '- 海外未命中域名走代理和远程 DNS。路由与 DNS 检查覆盖已知样例，不证明所有域名都正确。',

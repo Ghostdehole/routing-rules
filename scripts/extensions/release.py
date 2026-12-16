@@ -17,6 +17,7 @@ from feeds_publish import verify, latest, remote_ref, run, publish_tree, archive
 from router_package import LEGACY, verify_combined
 from slots import SLOTS
 from web_controls import selector_ids
+from ad_guards import TAG_PREFIX, REGIONS as AREAS, guards, regions, eligible
 
 # Full provenance stays available in the pinned tree and source archive.
 DIRECT_REPORTS=('coverage.md','coverage.json','diff.json','NOTICES.txt')
@@ -64,6 +65,17 @@ def validate_index(data):
         raise ValueError('Unreviewed preset')
     slot_map(data['groups'])
     validity.validate(data['groups'])
+    exceptions=guards(data['groups'])
+    if not isinstance(exceptions,list) or (exceptions and [a['id'] for a in exceptions]!=[TAG_PREFIX+r for r in AREAS]):
+        raise ValueError('Missing exact advertising exceptions')
+    for a in exceptions:
+        k=a['id']
+        expected={'sing-box':'sing-box/'+k+'.json','srs':'sing-box/'+k+'.srs','mrs':'mrs/'+k+'.domain.mrs'}
+        if (a['part']!='names' or not 1<=a['count']<=2048 or any(
+                not 0<f['bytes']<=LIMIT or not re.fullmatch('[a-f0-9]{64}',f['sha256'])
+                for f in a['files'].values())
+                or {v:p['path'] for v,p in a['files'].items()}!=expected):
+            raise ValueError('Invalid ad guard metadata')
     identifiers=set()
     for k,g in data['groups'].items():
         spec=SERVICES.get(k,{'family':'filter','policy':'reject'})
@@ -97,6 +109,8 @@ def verify_package(out):
     root,bulk=out/'direct',out/'data'
     index=read(root/'index.json')
     validate_index(index)
+    if not guards(index['groups']):
+        raise ValueError('Cannot publish a new edition without guards')
     if any(x.is_symlink() for d in (root,bulk) for x in d.rglob('*')):
         raise ValueError('No symbolic links')
     root_sums=verify(root,('index.json',))
@@ -126,6 +140,18 @@ def verify_package(out):
             for name,ref in part['files'].items():
                 if ref!=file_info(root,ref['path']):
                     raise ValueError('Corrupt extension shard '+name)
+    from feeds import curated_rows
+    threat=set()
+    for p in index['groups']['threat-mini']['shards']:
+        threat.update(curated_rows(read(root/p['files']['sing-box']['path'])))
+    qualified=eligible(threat,regions())
+    for a in guards(index['groups']):
+        if any(ref!=file_info(root,ref['path']) for ref in a['files'].values()):
+            raise ValueError('Corrupt ad guard')
+        names=qualified[a['id'].removeprefix(TAG_PREFIX)]
+        if (a['count']!=len(names) or read(root/a['files']['sing-box']['path'])!=
+                {'version':3,'rules':[{'domain':sorted(names)}]}):
+            raise ValueError('Ad guard content mismatch')
     base_ids = [s['id'] for s in SLOTS]
     more = read(root/'coverage.json').get('controls',{})
     if more and set(more)!=set(selector_ids()):

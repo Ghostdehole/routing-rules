@@ -72,7 +72,33 @@ def directions(config,program):
         raise ValueError('ADG upstream changed')
     paths = {x['tag']:x['path'] for x in route['rule_set']}
     declared = {r['id']+'-'+r['part']:r for r in program['order'] if 'file' in r}
-    if (len(paths)!=len(route['rule_set']) or paths!={k:r['file'] for k,r in declared.items()}
+    from ad_guards import AD_PROFILES
+    excluded={}
+    guards={}
+    for tag,item in declared.items():
+        if 'exclude_ad_hosts' in item:
+            refs=item['exclude_ad_hosts']
+            if (set(refs)!={'ad-guard-cn','ad-guard-world'} or item['part']!='names'
+                    or item['outbound']!='reject' or item['dns']!='reject'
+                    or item['id'].rsplit('-',1)[0] not in AD_PROFILES
+                    or any(guards.setdefault(k,v)!=v or Path(v).name!=k+'.srs' for k,v in refs.items())):
+                raise ValueError('Unsafe guard projection')
+            excluded[tag]=sorted(refs)
+    def unwrap(row):
+        if row.get('type')=='logical':
+            rules=row.get('rules',[])
+            if len(rules)!=2 or len(rules[0].get('rule_set',[]))!=1:
+                raise ValueError('Invalid ad predicate')
+            tag=rules[0]['rule_set'][0]
+            if (tag not in excluded or row.get('mode')!='and'
+                    or rules!=[{'rule_set':[tag]},{'rule_set':excluded[tag],'invert':True}]
+                    or row.get('action') not in ('reject','predefined')):
+                raise ValueError('Guard is not confined to advertising')
+            return {'rule_set':[tag],**{k:v for k,v in row.items() if k not in ('type','mode','rules')}}
+        if any(k in excluded for k in row.get('rule_set',())):
+            raise ValueError('Missing guarded ad condition')
+        return row
+    if (len(paths)!=len(route['rule_set']) or paths!={**{k:r['file'] for k,r in declared.items()},**guards}
             or len(declared)!=sum('file' in r for r in program['order'])):
         raise ValueError('Ambiguous or missing compiled reference')
     # A DNS projection must preserve both precedence and terminal action. Check
@@ -83,6 +109,7 @@ def directions(config,program):
         raise ValueError('Unexpected rule source or DNS interception')
     routed,dns_rows,all_tags = [],[],[]
     for r in route['rules'][2:]:
+        r=unwrap(r)
         if r.get('protocol')=='stun' and r in ({'protocol':'stun','action':'reject'},
                                                {'protocol':'stun','action':'route','outbound':'proxy'}):
             continue
@@ -109,6 +136,7 @@ def directions(config,program):
         raise ValueError('Source DNS and active route disagree')
     check_retries(dns['rules'])
     for r in dns['rules']:
+        r=unwrap(r)
         action = r['action']
         tags = r.get('rule_set',[])
         if action in ('respond','evaluate'):
@@ -131,6 +159,7 @@ def check(program,config,matcher,checks=CHECKS):
         projected = directions(config,program)
     except (KeyError,ValueError,TypeError) as err:
         raise ValueError('route_dns_consistency: '+str(err)) from err
+    guards={row['id']:row['exclude_ad_hosts'] for row in program['order'] if 'exclude_ad_hosts' in row}
     results=[]
     for case in [*checks,{'group':'unknown','direction':'proxy','hosts':['unmapped.routing-rules.invalid']}]:
         for host in case['hosts']:
@@ -138,7 +167,9 @@ def check(program,config,matcher,checks=CHECKS):
             winner,actual=matcher.evaluate(program,host=host)
             labels = suffixes(host)
             dns_key,resolver = next(((k,server) for k,server in projected
-                   if matcher.dataset(k,'names').matches(host,labels)), ('Final',config['dns']['final']))
+                   if matcher.dataset(k,'names').matches(host,labels)
+                   and not any(matcher.dataset(a,'names').matches(host,labels)
+                               for a in guards.get(k,{}))), ('Final',config['dns']['final']))
             if ((actual,resolver)!=(target,{'direct':'adg','proxy':'remote'}[target])
                     or winner!=dns_key):
                 raise ValueError(f'route_dns_consistency: {host} {winner}={actual} {dns_key}={resolver} expected {target}')
