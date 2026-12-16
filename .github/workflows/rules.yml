@@ -131,8 +131,34 @@ jobs:
   extensions:
     needs: feeds
     uses: ./.github/workflows/extensions.yml
-  release:
+  preview:
+    name: Verify the complete release without publication rights
     needs: [build, feeds, wechat, extensions]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: verified-feeds
+          path: ${{ runner.temp }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: staged-extensions
+          path: ${{ runner.temp }}
+      - name: Reject mixed snapshots, missing client data and oversized releases
+        run: |
+          set -euo pipefail
+          tar xzf "$RUNNER_TEMP/feeds.tar.gz"
+          mkdir -p .cache/edition
+          tar xzf "$RUNNER_TEMP/edition.tar.gz" -C .cache/edition
+          python3 -m routing_rules.delivery.promote --preview
+  release:
+    needs: preview
     if: github.ref == 'refs/heads/main' && github.repository == 'Ghostdehole/routing-rules'
     runs-on: ubuntu-24.04
     timeout-minutes: 18

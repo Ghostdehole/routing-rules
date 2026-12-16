@@ -40,9 +40,11 @@ def previous(canonical, expected):
     sums=checksums(fetch(base+'SHA256SUMS',4*MIB),index['client_checksums_sha256'])
     name='coverage.json'
     if archived:
-        name,=[n for n,h in sums.items() if h=='2a0cba2d524e26d5e44218edaa78dc97cad6e90a541db209c521dfc36d6cc659']
+        name,=[n for n,h in sums.items() if h=='acdb6e3eb2a554d15034c347ac2b22deab210398b3c411e6b29d27ec859ee62d']
     payload=fetch(base+name,4*MIB)
-    if sha(payload)!=sums[name] or json.loads(payload)['canonical_tag']!=index['canonical_tag']:
+    report=json.loads(payload)
+    if (sha(payload)!=sums[name] or report.get('canonical_tag')!=tag or report.get('schema')!=2
+            or len(report.get('group_sizes',{}))!=index['counts']['client_groups']):
         raise ValueError('Unverified coverage baseline')
     Path('previous-coverage.json').write_bytes(payload)
     print('Pinned stable feed',index['feed_tag'])

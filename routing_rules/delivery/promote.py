@@ -26,8 +26,8 @@ def advance(commits):
         raise RuntimeError('Unverified distribution heads')
 
 
-def promote():
-    if (os.getenv('GITHUB_REPOSITORY')!=REPO or os.getenv('GITHUB_REF')!='refs/heads/main'
+def promote(*, preview=False):
+    if (os.getenv('GITHUB_REPOSITORY')!=REPO or (not preview and os.getenv('GITHUB_REF')!='refs/heads/main')
             or os.getenv('GITHUB_EVENT_NAME') not in ('schedule','workflow_dispatch','push')):
         raise ValueError('Only a verified main build may publish')
     canonical,export,edition=Path('dist'),Path('export'),Path('.cache/edition')
@@ -53,13 +53,17 @@ def promote():
         # Archives are released together after both immutable trees have been checked.
         pass
 
-    check()
+    if not preview:
+        check()
     with tempfile.TemporaryDirectory() as work:
         target=Path(work)/'release'
         files=assemble(target,{'core':canonical,'feed':export/'data','extensions':edition/'data'},
                        {'canonical':tag,'feed':index['feed_tag'],'extensions':extension['tag'],'commit':revision,
                         'feed_index_sha256':digest(export/'clients/index.json'),
                         'extensions_index_sha256':digest(edition/'direct/index.json')})
+        if preview:
+            print('Read-only preview verified',tag,len(files),'files',sum(p.stat().st_size for p in target.iterdir()),'bytes')
+            return
         commits={'feeds':publish(export,sealed,stage_only=True),
                  'extensions':publish_tree('extensions',extension['tag'],(edition/'direct').resolve(),
                          (edition/'data').resolve(),checks,sealed,lambda:True,stage_only=True)}
@@ -77,4 +81,7 @@ def promote():
 
 
 if __name__=='__main__':
-    promote()
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--preview',action='store_true')
+    promote(preview=parser.parse_args().preview)
