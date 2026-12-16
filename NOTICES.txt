@@ -116,4 +116,4 @@ No automatic subdomain expansion, hosting-provider list or mixed threat feed.
 
 Optional extension source revision 4d5b4b169264f0c6c796da724516d79892e839d3
 Modified by Ghostdehole/routing-rules: reviewed subset, normalization, safety exclusions, deduplication, sharding and client translation. No additional independent vote. The corresponding source, headers, build code and input licenses are distributed in source.tar.gz of the same extensions tag. The reviewed selector mapping is in index.json. Core-derived records retain the original credits.
-Core data version: feeds-v1-202612152204-59d134cc90ef-20ee7f655676933b
+Core data version: feeds-v1-202612152204-fa225188374e-2cbd6848a7e4b3e8
