@@ -121,3 +121,10 @@ and PDF tables are not redistributed. Per-notice links, dates, SHA-256 and row
 citations are recorded in feeds/security/miit/records.json. No endorsement.
 The optional HP notification process name is an observation, not a malware verdict.
 https://www.windowsdigitals.com/turn-off-hp-sponsored-ad-notifications/
+
+Opt-in desktop software, store and extension controls
+Manually selected, exact host observations. Attribution and links for each
+decision are in policies/optional-controls.json. Sources include Huorong,
+Microsoft Security, Socket, HivePro, BleepingComputer, PCrisk and product
+documentation. No third-party blocklist, logos or article text reproduced.
+Related mirrors do not supply independent votes to the advertising model.

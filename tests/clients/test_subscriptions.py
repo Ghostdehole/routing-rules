@@ -13,8 +13,13 @@ class SharedRules(unittest.TestCase):
             for prefix in ('sing-box','network','split','shared/sing-box','shared/split'):
                 (root/prefix).mkdir(parents=True)
                 (root/prefix/'example.srs').touch()
+            (root/'security/terminal').mkdir(parents=True)
+            for name in ('miit-fraud-android','hp-media-windows'):
+                (root/'security/terminal'/(name+'.srs')).touch()
             self.assertEqual({n for n in logical_files(root) if n.endswith('.srs')},
                              {'sing-box/example.srs','network/example.srs','split/example.srs'})
+            (root/'security/terminal/unexpected.srs').touch()
+            self.assertIn('security/terminal/unexpected.srs',logical_files(root))
 
     def test_large_expansion_is_exact_including_leading_zeroes(self):
         rows,missing,count=shared_terms({('domain_regex',r'(^|\.)host[0-9]{3,4}\.example$')})

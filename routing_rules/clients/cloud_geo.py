@@ -140,7 +140,7 @@ def validate_bindings(index, links, *, must=()):
 def bind(src,clients,folder,records):
     """Reuse identical compiled SRS. No DAT, SQL or new route in the router map."""
     from routing_rules.delivery.router_package import logical_files
-    included = {digest(path) for path in clients.rglob('*.srs')}
+    included = {digest(path) for name,path in logical_files(clients).items() if name.endswith('.srs')}
     needed = required(src)
     table = {}
     for key in sorted(needed):

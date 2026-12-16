@@ -79,6 +79,19 @@ class ControlCatalog(unittest.TestCase):
         self.assertEqual(sha256(terms.read_bytes()).hexdigest(),'6c896defc9d46fd705074d34a3bf617f78699459c0d3f458dcfed6dcf70aef24')
         self.assertIn(terms.name,(ROOT/'NOTICES.txt').read_text(encoding='utf8'))
 
+    def test_desktop_controls_never_become_whole_platform_blocks(self):
+        families={'desk','store','addon'}
+        specs=[g for family in self.data['families'] if family['key'] in families for g in family['groups']]
+        self.assertEqual(len(specs),34)
+        self.assertTrue(all('full' in g and not {'suffix','tags'} & set(g) for g in specs))
+        hosts={host for g in specs for host in g['full']}
+        self.assertTrue({'dg.fireemulator.com','perplexity-ai.online','api.fourtiz.com',
+                         'bizhi.shanhutech.cn','gojunkclean.cn','dc.kantu365.com'} <= hosts)
+        self.assertTrue(hosts.isdisjoint({'wps.cn','www.wps.cn','gstarcad.com','360.cn','tilda.ws',
+              'windowsupdate.com','hp.com','github.com','perplexity.ai','pages.dev','gotocdn.com',
+              'microsoft.com','apps.microsoft.com','servicewechat.com','supabase.com','qq.com'}))
+        self.assertTrue({'PfOptDeskReader','PfOptStoreVault','PfOptAddonWallet'} <= set(selector_ids()))
+
     def test_no_automatic_suffixes(self):
         ids=selector_ids()
         self.assertEqual(len(ids),len(set(ids)))
