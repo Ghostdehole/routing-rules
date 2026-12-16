@@ -40,7 +40,11 @@ def base_entries(src, tag):
 
 
 def logical_files(clients):
-    files={path.relative_to(clients).as_posix():path for path in clients.rglob('*.srs')}
+    # Cross-client fallbacks have their own checksum tree and native checks.
+    # The router must always use the unabridged native matchers. A new SRS
+    # anywhere else is still checked against the sealed receiver inventory.
+    files={path.relative_to(clients).as_posix():path for path in clients.rglob('*.srs')
+           if path.relative_to(clients).parts[0]!='shared'}
     for name in ('policy.json','dns.json','sing-box.json','options.json',
                  'strict.json','strict-policy.json','NOTICES.txt'):
         files[name]=clients/name

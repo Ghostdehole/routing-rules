@@ -7,7 +7,7 @@ from routing_rules.delivery.bundle import budget
 from routing_rules.extensions.catalog import Core
 from routing_rules.extensions.policy import validate_bound
 from routing_rules.extensions.release import verify_package
-from routing_rules.clients.feeds import read, REPO, verified_release
+from routing_rules.clients.feeds import read, digest, REPO, verified_release
 from routing_rules.delivery.feeds_publish import latest, publish, publish_tree, remote_ref, run, verify
 from routing_rules.delivery.publish import assemble, release
 from routing_rules.delivery.router_package import verify_combined
@@ -57,7 +57,9 @@ def promote():
     with tempfile.TemporaryDirectory() as work:
         target=Path(work)/'release'
         files=assemble(target,{'core':canonical,'feed':export/'data','extensions':edition/'data'},
-                       {'canonical':tag,'feed':index['feed_tag'],'extensions':extension['tag'],'commit':revision})
+                       {'canonical':tag,'feed':index['feed_tag'],'extensions':extension['tag'],'commit':revision,
+                        'feed_index_sha256':digest(export/'clients/index.json'),
+                        'extensions_index_sha256':digest(edition/'direct/index.json')})
         commits={'feeds':publish(export,sealed,stage_only=True),
                  'extensions':publish_tree('extensions',extension['tag'],(edition/'direct').resolve(),
                          (edition/'data').resolve(),checks,sealed,lambda:True,stage_only=True)}

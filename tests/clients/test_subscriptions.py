@@ -4,6 +4,18 @@ from routing_rules.clients.subscriptions import resolve,shared_terms,surge_alter
 
 
 class SharedRules(unittest.TestCase):
+    def test_fallbacks_never_change_router_inventory(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from routing_rules.delivery.router_package import logical_files
+        with TemporaryDirectory() as folder:
+            root=Path(folder)
+            for prefix in ('sing-box','network','split','shared/sing-box','shared/split'):
+                (root/prefix).mkdir(parents=True)
+                (root/prefix/'example.srs').touch()
+            self.assertEqual({n for n in logical_files(root) if n.endswith('.srs')},
+                             {'sing-box/example.srs','network/example.srs','split/example.srs'})
+
     def test_large_expansion_is_exact_including_leading_zeroes(self):
         rows,missing,count=shared_terms({('domain_regex',r'(^|\.)host[0-9]{3,4}\.example$')})
         self.assertEqual(count,11000)
