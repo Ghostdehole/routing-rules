@@ -98,7 +98,22 @@ Its modified candidate list is under GPL-3.0. The artifact includes the LIGHT
 source, license and transformation. The pinned GeoSite URL and digest are
 recorded in its manifest; the project source is the matching workflow commit.
 
+Optional phishing-active only
+Copyright (c) 2019 PhishDestroy. MIT, reproduced in licenses/PhishDestroy-MIT.txt.
+https://github.com/phishdestroy/destroylist
+Modified by Ghostdehole/routing-rules. The Primary Content hosts are filtered
+against the same revision's allowlist and local protected services, exported as
+exact hosts, with expiry based on source time. No Community data is imported.
+The licensed inputs and their revision are recorded in the extension release.
 
-Optional extension source revision e877adc1314e7713b086b409ab82317a328c8e7b
+Opt-in PfOptStatLogger only
+Copyright (c) 2026 PhishIndex. MIT, reproduced in licenses/PhishIndex-MIT.txt.
+https://github.com/PhishIndex/phishindex-blocklist/tree/1732847ef2434ae4ff283e18cd85f746ca858c37
+Data/IP Logger Domains/ip_logger_domains.txt, last changed 2026-07-23.
+Only the publisher's 51 manually maintained hosts are used as literal matches.
+No automatic subdomain expansion, hosting-provider list or mixed threat feed.
+
+
+Optional extension source revision 4d5b4b169264f0c6c796da724516d79892e839d3
 Modified by Ghostdehole/routing-rules: reviewed subset, normalization, safety exclusions, deduplication, sharding and client translation. No additional independent vote. The corresponding source, headers, build code and input licenses are distributed in source.tar.gz of the same extensions tag. The reviewed selector mapping is in index.json. Core-derived records retain the original credits.
-Core data version: feeds-v1-202612132204-c4e25d0c3525-607ad8517ea970de
+Core data version: feeds-v1-202612152204-59d134cc90ef-20ee7f655676933b
