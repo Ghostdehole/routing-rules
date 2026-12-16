@@ -2,9 +2,9 @@
 
 扩展索引的 `groups.balanced-combined.ad_guards` 列出国内和海外两份精确广告例外。按需渲染会下载相应 SRS 并在路由、DNS 上作相同的排除判断。Mihomo 可用 `clients.tar.gz` 中的 `mrs-providers.yaml` 与 `examples/balanced-combined.mihomo.yaml`，按索引下载对应的 MRS。只加入所需提供器，放在宽泛区域规则之前。原始广告列表和独立文件不会自动读入例外。
 
-详见[可选控制、活跃钓鱼包、时效与误拦保护](security.md)。下文的 27 个旧策略位只计原有服务，新加入的软件与安全项以本次索引中的 PfOpt 条目为准。
+详见[可选控制、活跃钓鱼包、时效与误拦保护](security.md)。基础服务策略和软件控制均按本次发布索引读取。
 
-已经使用 PassWall2 默认分流的用户可以保持现状。扩展分开发布，默认选择为空，增加的 ADG 过滤器占用为 0 字节。核心的 7 个旧接口、17 个正式版附件及 feeds 路径均保留，路由器包仍限制为 12 MiB、单个对象 4 MiB。扩展不会被塞进路由器包。
+扩展与核心在同一次发布中生成并校验，按需单独下载，默认关闭。路由器基础包限制为 12 MiB、单个对象 4 MiB。扩展分片上限 3 MiB。ADG 过滤目录新增占用为 0 字节。
 
 - [查看每个包的条数、大小、启用前后出口和核验结果](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md)
 - [机器可读清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [实际命中](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/coverage.json) · [对比上一版](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/diff.json)
@@ -54,17 +54,7 @@
 
 ~~~bash
 set -euo pipefail
-repo=Ghostdehole/routing-rules
-mkdir -p .cache/core/export/clients
-curl -fsSL --retry 3 "https://raw.githubusercontent.com/$repo/extensions/index.json" -o .cache/current.json
-tag=$(jq -er .core.canonical_tag .cache/current.json)
-feed=$(jq -er .core.feed_tag .cache/current.json)
-[[ "$tag" =~ ^rules-[0-9]{12}-[0-9a-f]{12}$ ]]
-[[ "$feed" =~ ^feeds-v1-[0-9]{12}-[0-9a-f]{12}-[0-9a-f]{16}$ ]]
-git fetch --no-tags --depth=1 "https://github.com/$repo.git" "refs/tags/$feed"
-git archive FETCH_HEAD | tar xf - -C .cache/core/export/clients
-gh release download "$tag" --repo "$repo" --dir .cache/core/dist
-gh release download "$feed" --repo "$repo" --dir .cache/core/export/data
+python3 -m routing_rules.delivery.materialize .cache/core
 python3 -m routing_rules.extensions.cli render --core .cache/core --download \
   --out .cache/selection --preset balanced --preset messaging \
   --slot PfAppleUpdate=hy2 --choose games-steam-download-cn=direct \
@@ -74,7 +64,7 @@ python3 -m routing_rules.extensions.cli render --core .cache/core --download \
 
 输出 `profile.json` 为 **sing-box 路由及 DNS 片段**，并带有引用的二进制规则和 `selection.json`。使用者需提供与自身环境匹配的 `proxy`、`hy2`（选用时）、`direct` 出口和流量入口，确认 ADG 在本地 3053 可用，再用实际内核校验完整配置。不要直接拿片段替换运行中的 PassWall2 配置。此工具不会改 LuCI、节点、系统配置或网络开关。
 
-`--slot` 从原有单文件选择，`--choose` 从扩展索引选择。27 个补齐的旧策略位位于 `optional_slots`，另有 `extension_slots` 记录分包的插入位置与顺序。两者都不自动追加到 `order`。例如 `--choose media-hk=default --slot PfTvb=hy2` 可让 TVB 优先走 HY2。别名表 `aliases` 中的同一服务不允许在两处指定冲突节点。只读取 `groups` 的字典顺序会丢失优先级。
+`--slot` 从原有单文件选择，`--choose` 从扩展索引选择。27 个补齐的服务策略位位于 `optional_slots`，另有 `extension_slots` 记录分包的插入位置与顺序。两者都不自动追加到 `order`。例如 `--choose media-hk=default --slot PfTvb=hy2` 可让 TVB 优先走 HY2。别名表 `aliases` 中的同一服务不允许在两处指定冲突节点。只读取 `groups` 的字典顺序会丢失优先级。
 
 ## 自行订阅与失败回退
 

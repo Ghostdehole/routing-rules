@@ -55,8 +55,7 @@ def verified_release(src):
             raise ValueError("Unexpected file or hash: " + name)
         found.add(name)
     manifest = read(src / "manifest.json")
-    expected = CANONICAL if "universities" in manifest else CANONICAL - UNIVERSITY_REPORTS
-    if found | {"SHA256SUMS"} != expected:
+    if not manifest.get("universities") or found | {"SHA256SUMS"} != CANONICAL:
         raise ValueError("Incomplete canonical release")
     tag = "rules-" + manifest["upstream_geosite"] + "-" + digest(checks)[:12]
     if not re.fullmatch(r"rules-[0-9]{12}-[0-9a-f]{12}", tag):

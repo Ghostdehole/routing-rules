@@ -21,7 +21,7 @@ class MergedEducation(unittest.TestCase):
         with self.assertRaises(ValueError):
             merge_direct_rules([{"domain": ["school.example"], "ip_cidr": ["192.0.2.1/32"]}])
 
-    def test_legacy_release_and_incomplete_new_release(self):
+    def test_all_school_reports_are_required(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
             def stage(names, with_schools):
@@ -35,7 +35,8 @@ class MergedEducation(unittest.TestCase):
                     f"{digest(root / n)}  {n}\n" for n in sorted(names - {"SHA256SUMS"})
                 ), encoding="utf-8")
             stage(CANONICAL - UNIVERSITY_REPORTS, False)
-            self.assertIn("rules-202612100000-", verified_release(root)[0])
+            with self.assertRaisesRegex(ValueError, "Incomplete canonical release"):
+                verified_release(root)
             stage(CANONICAL - {"universities-coverage.md"}, True)
             with self.assertRaisesRegex(ValueError, "Incomplete canonical release"):
                 verified_release(root)

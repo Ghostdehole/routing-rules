@@ -50,7 +50,7 @@
 
 1. 输入锁定到同一次正式发布与其稳定订阅。校验订阅标签、两份校验清单、同版 manifest，按索引固定两个官方归档，检查每份 SRS 的长度、Git blob 与文件头。按内容去重解码。官方的 [sing-geosite](https://github.com/SagerNet/sing-geosite) 和 [sing-geoip](https://github.com/SagerNet/sing-geoip) 仅用于比较。原始差集与二进制文件不随报告上传。
 2. 比较同名标签和同名属性，`@!cn` 与 `@cn` 分开。域名比较保留匹配类型与前导点，正则和关键词只按表达式比较。IPv4、IPv6 分开按地址集合比较，计数用十进制字符串保存以免丢失精度。`unmapped` 指没有准确的对应组，`unsupported` 表示比较器未能解释该数据，后者会使任务失败。
-3. [Misaka chnroutes2](https://github.com/misakaio/chnroutes2) 的 IPv4 观测与 [felixonmars](https://github.com/felixonmars/dnsmasq-china-list) 的三张域名表均按已发布版本取数。上游重合见[规划的来源分析](../docs/mainland-upgrade-plan.md)。不能把交集直接认定为真实出口或 IP 归属。不同源之间不采用多数投票。
+3. [Misaka chnroutes2](https://github.com/misakaio/chnroutes2) 的 IPv4 观测与 [felixonmars](https://github.com/felixonmars/dnsmasq-china-list) 的三张域名表均按已发布版本取数。上游重合见[规划的来源分析](../docs/mainland.md)。不能把交集直接认定为真实出口或 IP 归属。不同源之间不采用多数投票。
 4. 每日只对照两个公开导航页面，不访问台账中每个服务。发现变化列出差异，目录不可用时保留已审样本并标记不可用。不会把一次网络错误当成入口撤销。其他公开引证保留人工核验日期。当前只比较域名阶段的默认策略，设备上的自选节点、解析器、浏览器、仅有 IP 的连接与业务全程需要另验。
 5. 主规则回归失败会保留上一正式版。主规则发布成功后才构建订阅，订阅阶段若遇到核心来源下载失败、版本混用、完整性错误或关键回归失败，稳定订阅仍指向上一份成功结果。这时两者可能暂时不同版，离线复核须选择匹配的快照。路由器只消费正式成品，不读取比对报告或抓取上游。报告的 `source-diff.json` 提供未映射分组的固定提交链接和 SHA-256，供复核，不自动合并或拦截。
 

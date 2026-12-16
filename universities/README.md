@@ -4,7 +4,7 @@
 
 ## 查询一所学校
 
-在[开发者发行版](https://github.com/Ghostdehole/routing-rules/releases)中选择 `feeds-v1-` 开头的版本，下载 `universities-coverage.html`，用浏览器打开即可离线使用。也可以查看[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)中的 `mainland-report`。仓库里的 `coverage.html` 是模板，成品才包含名册和证据。
+[下载高校覆盖报告](https://github.com/Ghostdehole/routing-rules/releases/latest/download/universities-coverage.html)，用浏览器打开即可离线使用。也可以查看[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/feeds.yml)中的 `mainland-report`。仓库里的 `coverage.html` 是模板，成品才包含名册和证据。
 
 程序可读取[订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json)中的 `university_viewer` 获取该期核验簿下载链接。请将下载结果和索引 `data` 所指发行版的 `SHA256SUMS` 对照，核对清单自身的摘要与 `data_checksums_sha256` 一致。
 
@@ -55,6 +55,6 @@ JSON 的 `counts.official` 和 `counts.corroborated_only` 互斥，二者相加�
 
 发布前用广告过滤开启和关闭两种设置逐一回放有依据的公开主机。分别反编译 `education-direct.srs` 和 `cn-supplement.srs`，核对 JSON、精确主机和校域范围。地址按完整区间检查，核对中国覆盖、美国范围重叠、跨校重复以及首个生效的分流动作。订阅切换前再核对规范数据、客户端转换结果和离线核验簿。检查的是发布文件中的默认策略，用户自定义顺序和实际出口需在客户端确认。
 
-每天北京时间 09:27 由 GitHub Actions 调度。构建会核实名册、归并来源、生成覆盖报告和客户端成品、检查实际编译的 SRS，再公布完整发行版。教育部发布新版名单或出现异常缩减时需要复核。如果暂时读不到已核验的一手目录，可携带原核验日期沿用快照。构建或校验失败时已有发行版继续可用。
+每天北京时间 13:30 由 GitHub Actions 调度。构建会核实名册、归并来源、生成覆盖报告和客户端成品、检查实际编译的 SRS，再公布完整发行版。教育部发布新版名单或出现异常缩减时需要复核。如果暂时读不到已核验的一手目录，可携带原核验日期沿用快照。构建或校验失败时已有发行版继续可用。
 
 路由器继续订阅现有成品。核验和去重在构建机完成，逐校报告和来源快照供开发者查询。校园是否要求认证或 VPN 取决于学校自己的访问政策，覆盖报告不测试账号或登录可用性。

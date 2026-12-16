@@ -1,24 +1,28 @@
 # Routing Rules
 
+[下载可搜索的客户端订阅目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/subscriptions.html) · [单次发布清单](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json) · [工信部通报与终端控制](docs/miit.md)
+
+每天北京时间 13:30 计划构建。配套更新器在 14:00 检查当日发布，关机错过时开机补查。若 Actions 排队或网络暂时不可用，之后每小时补查，成功后当天不重复下载。校验通过前沿用当前规则。
+
 [软件、下载站与安全防护](docs/security.md) · [分类来源](policies/optional-controls.json) · [正常服务保护](policies/cn-web.json) · [安全厂商证据审计](sources/security-audit.json)
 
 360、2345、下载器链路、整站、网页跟踪和设备遥测可独立拦截。活跃钓鱼、短链接、动态域名与博彩通过独立的可选包选择。新增限制默认关闭，正常服务例外精确到主机名。
 
 [云端预编译和按需下载](docs/native.md) · [订阅入口](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [原生规则清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/manifest.json)
 
-sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本配套规则。PassWall2 的外置适配器按标签复用规则包内的 SRS，仅在准备 Xray 时另取同一发布的两份 DAT。原有订阅地址继续有效。
+sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本配套规则。PassWall2 的外置适配器按标签复用规则包内的 SRS，仅在准备 Xray 时另取同一发布的两份 DAT。当前发布的附件名和各分支版本均以 [release.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json) 为准。
 
 [独立扩展使用说明](docs/extensions.md) · [可选分包索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [逐项实测与变更](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md) · [许可审计与同源关系](sources/extension-review.json)
 
-按平台独立选择出口、将游戏账号与下载分开，或单独选用隐私与威胁情报包。全部扩展默认关闭。现有 PassWall2 订阅可保持原地址，无需改 ADG。
+按平台独立选择出口、将游戏账号与下载分开，或单独选用隐私与威胁情报包。全部扩展默认关闭。PassWall2 使用外置更新器，ADG 保持原状。
 
-[分流订阅与构建](docs/router.md) · [设备验收与恢复](docs/phase3-validation.md) · [本次差异](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/diff.md) · [覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/coverage.md)
+[分流订阅与构建](docs/router.md) · [设备验收与恢复](docs/router-verification.md) · [本次差异](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/diff.md) · [覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/coverage.md)
 
 为 PassWall2、sing-box 和其他兼容客户端提供可订阅的全球域名、IP 地址库及直连补集。每个版本附带可选平台目录、数据来源和 SHA-256 校验值。[查看最新版本](https://github.com/Ghostdehole/routing-rules/releases/latest)
 
 ## 中国大陆分流验证
 
-主规则发布前检查[政务及公共服务样本](government/README.md)、高校公开主机、已确认的完整校园网段和平台选择。客户端订阅切换前校验同版数据、逐份比对 SagerNet 官方 SRS，分别统计域名、IPv4 和 IPv6。打开[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)查看摘要或下载 `mainland-report`。详见[升级规划](docs/mainland-upgrade-plan.md)。
+主规则发布前检查[政务及公共服务样本](government/README.md)、高校公开主机、已确认的完整校园网段和平台选择。客户端订阅切换前校验同版数据、逐份比对 SagerNet 官方 SRS，分别统计域名、IPv4 和 IPv6。打开[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)查看摘要或下载 `mainland-report`。详见[升级规划](docs/mainland.md)。
 
 [政务直连订阅 gov-direct](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/gov-direct.srs) 只列国家政务服务平台公开导航中的精确主机，供单独订阅。已有主规则的路由器无需重复加载。
 
@@ -42,11 +46,11 @@ sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本�
 | [tag-index.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/tag-index.json) | 全部 GeoSite 标签的用途，包括平台映射、地域和组合分类 |
 | [manifest.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/manifest.json) | 版本、各项输入的 URL 与哈希、规模、待核实域名和可校验的产物摘要 |
 
-点击文件名可下载最新版。需要可重复的安装或回滚时，请在 [Releases](https://github.com/Ghostdehole/routing-rules/releases) 选定一个标签，从同一版本下载全部所需文件和 `SHA256SUMS`。在该目录运行 `sha256sum -c SHA256SUMS` 前应下齐清单中的文件。SHA-256 检查传输完整性，来源以本仓库和上游发布账户为准。
+点击文件名可下载最新版。需要复现或回退时，请在电脑上留存本次所需文件和对应的清单。核心用 `SHA256SUMS`，批量数据用 `feed-SHA256SUMS`，扩展用 `extensions-SHA256SUMS`。合并发行中重名附件按 `release.json` 的 files 映射恢复原名。在该目录运行 `sha256sum -c SHA256SUMS` 前应下齐清单中的文件。SHA-256 检查传输完整性，来源以本仓库和上游发布账户为准。
 
 ## 如何分流
 
-高校名单、各服务的核验标准和按学校标识码查询的例子见[高校目录说明](universities/README.md)。在[开发者发行版](https://github.com/Ghostdehole/routing-rules/releases)中找到 `feeds-v1-` 开头的版本，下载 `universities-coverage.html` 后可离线按学校、地区、缺失项目或候选未直连筛选，点校名查看证据，也可导出 CSV。名册收录、服务归属、离线规则命中与网络实际可达性分别统计。
+高校名单、各服务的核验标准和按学校标识码查询的例子见[高校目录说明](universities/README.md)。[下载高校覆盖报告](https://github.com/Ghostdehole/routing-rules/releases/latest/download/universities-coverage.html) 后可离线按学校、地区、缺失项目或候选未直连筛选，点校名查看证据，也可导出 CSV。名册收录、服务归属、离线规则命中与网络实际可达性分别统计。
 
 1. 对自定义及教育服务设置前置直连。独立教育集收录经过核对的域名和公开主机地址，以及 GeoSite 的整组超星规则。域名后缀按完整标签匹配。
 2. 优先处理已明确区分国内、国际的服务分支。TikTok、哔哩哔哩国际版、国内外 Steam 下载分别匹配。Steam 全球商店、登录及社区继续采用各自的平台策略。共享 CDN 的同一主机可能同时承载多类内容。
@@ -75,11 +79,11 @@ IP 补集先求 APNIC 中国分配记录与运营商 BGP 前缀的交集，再�
 
 ## 自动更新与复现
 
-GitHub Actions 每天 UTC 01:27（北京时间 09:27）运行，也可在 **Actions → Refresh routing rules → Run workflow** 手动运行。GeoSite 跟踪发布版本，DB-IP Lite 每月更新，运营商和服务商数据按各自的更新周期读取。新域名标签按类型与子集自动映射，发布清单显示与上一版的变化。
+GitHub Actions 每天 UTC 05:30（北京时间 13:30）运行，也可在 **Actions → Refresh routing rules → Run workflow** 手动运行。GeoSite 跟踪发布版本，DB-IP Lite 每月更新，运营商和服务商数据按各自的更新周期读取。新域名标签按类型与子集自动映射，发布清单显示与上一版的变化。
 
 工作流固定 sing-box 编译器版本与校验值，校验上游发布摘要、类别数量、样例、所有可选平台的匹配优先级及上一版规模。全部检查通过后上传草稿，逐个比对 GitHub 端 SHA-256，再发布整版。失败时原有最新版仍可使用。
 
-本地使用 Python 3.11+、锁定版本的 Go 和官方工具链。用 sing-box 1.14.9 编译，另用 1.14.7 校验兼容性。首次构建请按 [构建步骤](docs/router.md) 准备基线与依赖。再次构建同一输入可用 `--cached`，并以 `--previous previous-manifest.json` 对比前一版。`.cache/` 保留各次输入的本地快照，`dist/` 为本次产物。
+本地使用 Python 3.12、锁定版本的 Go 和官方工具链。用 sing-box 1.14.9 编译，另用 1.14.7 校验兼容性。首次构建请按 [构建步骤](docs/router.md) 准备基线与依赖。再次构建同一输入可用 `--cached`，并以 `--previous previous-manifest.json` 对比前一版。`.cache/` 保留各次输入的本地快照，`dist/` 为本次产物。
 
 ## 数据来源
 

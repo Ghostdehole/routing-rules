@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from routing_rules.clients.feeds import digest, read
+from routing_rules.clients.feeds import CANONICAL, digest, read
+from routing_rules.delivery.materialize import plan
 from routing_rules.delivery.promote import advance, guard
 from routing_rules.delivery.publish import assemble, release
 from routing_rules.clients.guide import html
@@ -47,6 +48,31 @@ class Publication(unittest.TestCase):
         self.sample('feed',{'shared.dat':'different'})
         with self.assertRaisesRegex(ValueError,'Conflicting'):
             assemble(self.root/'new',self.folders,{})
+
+    def test_restore_renames_only_sealed_assets(self):
+        tag='rules-202612151400-123456789abc'
+        feed='feeds-'+tag[6:]+'-0123456789abcdef'
+        (self.folders['core']/'shared.dat').unlink()
+        self.sample('core',{k:k for k in CANONICAL-{'SHA256SUMS'}})
+        dest=self.root/'public'
+        hashes=assemble(dest,self.folders,{'canonical':tag,'feed':feed})
+        data=read(dest/'release.json')
+        meta={'tag_name':tag,'draft':False,'prerelease':False,
+              'assets':[{'name':k,'digest':'sha256:'+v} for k,v in hashes.items()]}
+        requests={p.as_posix():n for p,n,_ in plan(meta,data)}
+        self.assertEqual(requests['dist/NOTICES.txt'],'NOTICES.txt')
+        self.assertEqual(requests['export/data/NOTICES.txt'],'feed-NOTICES.txt')
+        self.assertEqual(requests['export/data/SHA256SUMS'],'feed-SHA256SUMS')
+        with self.assertRaises(ValueError):
+            plan(dict(meta,assets=meta['assets']+meta['assets'][:1]),data)
+        with self.assertRaises(ValueError):
+            plan(dict(meta,draft=True),data)
+        data['files']['feed']['NOTICES.txt']='NOTICES.txt'
+        with self.assertRaises(ValueError):
+            plan(meta,data)
+        data['files']['feed']={'../NOTICES.txt':'NOTICES.txt'}
+        with self.assertRaises(ValueError):
+            plan(meta,data)
 
     def test_directory_is_local_hashed_and_does_not_evaluate_labels(self):
         page=html({'name':'</script><script>alert(1)</script><img src=x>'})

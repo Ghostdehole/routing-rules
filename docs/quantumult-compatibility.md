@@ -1,6 +1,6 @@
 # Quantumult X 分流规则的完整性
 
-基准快照共有 1,165 个规则组，其中 22 个未提供 Quantumult X 订阅。逐组复核原始域名、地址与正则后，有 9 个组可以完整表达，其余 13 个组仍有无法保真的匹配条件。下表记录这一次核对的依据。随上游变动的结果可查阅每期目录与覆盖报告。[固定快照](https://github.com/Ghostdehole/routing-rules/tree/feeds-v1-202612032204-3a3931c7289e-74841513fd9b7d4b) · [基准中的完整正则](format-baseline.json)
+以下 22 项记录初次差异核验时的结果。分组和上游表达式会变动。当前可用文件、精确匹配差异和跨端共同子集见[本期 Quantumult X 目录](https://github.com/Ghostdehole/routing-rules/tree/feeds/subscriptions)。旧案例见[基准表达式](format-baseline.json)。
 
 ### 可以完整订阅的 9 个组
 

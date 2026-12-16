@@ -1,6 +1,6 @@
-# routing-rules 中国大陆分流升级规划
+# 中国大陆分流证据与核验范围
 
-2026-12-12 · 规划快照 · 适用于 Ghostdehole/routing-rules
+本页记录国内覆盖依据与待补证据。已发布的实际数量请看[覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/coverage.md)。
 
 **实施进度**　[主规则发布](../.github/workflows/rules.yml)已加入离线回归检查，[客户端订阅构建](../.github/workflows/feeds.yml)同步生成来源比对报告。以下基线保留规划时的原始口径。按具名目录核对后，[政务台账](../government/README.md)列出 44 个部门分站、32 个地方分站及 4 个门户候选。仅前两类进入可选 `gov-direct` 订阅。
 
@@ -8,11 +8,11 @@
 
 ## 1. 当前已经接入什么
 
-核对依据为[主分支快照](https://github.com/Ghostdehole/routing-rules/tree/7ff85a42f58c95841c38765d11808206862271d8)、[正式规则](https://github.com/Ghostdehole/routing-rules/releases/tag/rules-202612102204-09549c5037f1)、[对应的订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds-v1-202612102204-09549c5037f1-86b357ace69efde7/index.json)和[官方源取样记录](https://github.com/Ghostdehole/routing-rules/releases/download/feeds-v1-202612102204-09549c5037f1-86b357ace69efde7/sagernet-provenance.json)。文中的数量只针对这些版本。
+本页记录初次核对的边界。当前规模见[订阅索引](https://github.com/Ghostdehole/routing-rules/tree/feeds)、[本次发布](https://github.com/Ghostdehole/routing-rules/releases/latest)和[官方源取样记录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/sagernet-provenance.json)。
 
 | 层级 | 已核实的行为 | 下一步 |
 |---|---|---|
-| 主规则 | [主工作流](../.github/workflows/rules.yml)按北京时间每天 09:27 计划运行。现有 GeoSite、GeoIP、国内补集、教育和广告各自有输入及检查 | 在正式发布之前加入官方规则差异检查 |
+| 主规则 | [主工作流](../.github/workflows/rules.yml)按北京时间每天 13:30 计划运行。现有 GeoSite、GeoIP、国内补集、教育和广告各自有输入及检查 | 在正式发布之前加入官方规则差异检查 |
 | sing-box 官方域名 | [SagerNet/sing-geosite](https://github.com/SagerNet/sing-geosite/tree/2c9e1a63fdf5170a0c7c11cd4bf8ed1e33e217fe) 索引 2,016 份 SRS，例检 `geosite-youtube.srs` | 每日比较中国大陆分类、区域例外及重点平台，按内容哈希增量检查其他组 |
 | sing-box 官方 IP | [SagerNet/sing-geoip](https://github.com/SagerNet/sing-geoip/tree/66c864fcfe1535549e0658569cb514dbd35756ba) 索引 238 份 SRS，例检 `geoip-cn.srs` | IPv4、IPv6 分别比较地址区间，单列争议地址 |
 | 订阅导出 | [订阅工作流](../.github/workflows/feeds.yml)在主流程成功后运行。[索引器](../routing_rules/clients/feeds_extra.py#L115-L152)保存提交、文件名、长度和 Git 对象摘要，并实际取每仓各一份样本 | 两个流程读取同一份锁定输入，避免主规则和订阅报告使用不同日期的证据 |

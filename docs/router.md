@@ -1,17 +1,17 @@
 # 分流订阅和验证
 
-适用于在中国大陆使用的客户端。保留旧版核心订阅以及可单独选择的服务。清单包括域名、IP、端口和优先级的分层描述。订阅规则不会替用户安装节点或更改路由器网络选项。
+适用于中国大陆网络。清单记录域名、IP、端口和优先级，客户端仍须自行绑定实际节点。
 
 ## 从一条链接开始
 
 1. 读取 [feeds/index.json](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json)。保留其中的 `canonical_tag`、`feed_tag`、`pinned` 和 `data`。一次更新只解析一次浮动入口。
 2. 在 `pinned` 后拼接 `SHA256SUMS`，核对索引的 `client_checksums_sha256`。从同一版本读取 `manifest.json` 和 `catalog.json`。逐文件核对摘要，要求清单、目录和索引的核心版本一致。
-3. 按原有 ID 保留手工选择。识别不了的版本、路径、出站、坏包或不兼容的内核均停止切换。可以从 [上一个正式版](https://github.com/Ghostdehole/routing-rules/releases) 按固定标签重新获取。
-4. 开发者使用 `data` 加 `SHA256SUMS` 校验 `data_checksums_sha256`。批量数据是 Release 附件。地区、平台、端口的扩展证据在 `scenario-sources.json` 和 `scenario-records.jsonl.gz`。固定标签可复现，浮动链接适合交互查阅。
+3. 按稳定 ID 保留手工选择。版本不符、路径不可信、出站缺失或内核不兼容时停止切换，保留已验证的当前配置。
+4. 开发者使用 `data` 加 `feed-SHA256SUMS` 校验 `data_checksums_sha256`。批量数据是 Release 附件。地区、平台、端口的扩展证据在 `scenario-sources.json` 和 `scenario-records.jsonl.gz`。固定标签可复现，浮动链接适合交互查阅。
 
 | 使用目的 | feeds 相对路径 | 使用方法 |
 | --- | --- | --- |
-| PassWall2 旧版 | 正式版保留 17 个附件 | 更新器继续选取 7 项。文件名见下文 |
+| PassWall2 | [外置适配说明](native.md) | 日常下载预编译 SRS，Xray 按需取同一发布的 DAT |
 | sing-box、GUI.for.SingBox | `sing-box/PfWechat.srs`、`sing-box/PfWechat.json` | 任选二进制或可读源格式，规则集与动作分别绑定 |
 | 精细分流 | `policy.json`、`sing-box.json`、`dns.json` | 这是片段。为 `direct`、`proxy`、`hy2` 绑定现有出站，规则文件路径相对于 feeds 的根目录 |
 | 严格选项 | `strict.json`、`strict-policy.json` | 同时拒绝海外 STUN 和已分类的海外 UDP 443。默认关闭这两项 |
@@ -56,44 +56,47 @@
 python3 -m routing_rules.clients.render_profile export/clients --reject-foreign-stun --block-foreign-quic > local-fragment.json
 ```
 
-出站配置无法阻止透明代理服务停机后防火墙被撤销。设备上的验证必须包括转发规则、硬件加速、代理崩溃和 WAN 旁路。未知私有 DoH、共享 HTTPS、ECH、客户端 VPN、非标准 TURN 及 UDP 直连字面地址不能仅靠公开名单保证完全识别。需要系统或浏览器策略配合。[设备验收与恢复](phase3-validation.md) 将这些边界分别列出。
+出站配置无法阻止透明代理服务停机后防火墙被撤销。设备上的验证必须包括转发规则、硬件加速、代理崩溃和 WAN 旁路。未知私有 DoH、共享 HTTPS、ECH、客户端 VPN、非标准 TURN 及 UDP 直连字面地址不能仅靠公开名单保证完全识别。需要系统或浏览器策略配合。[设备验收与恢复](router-verification.md) 将这些边界分别列出。
 
 ## 更新与回退
 
-- 旧更新器继续读取 `geosite.dat`、`geoip.dat`、`cn-supplement.srs`、`education-direct.srs`、`ads.srs`、`policy.json` 和 `catalog.json`，原有客户端无须切换路径。
-- 支持 [预编译标签映射](native.md) 的更新器日常跳过两份 DAT。它从已校验的包内读取 `layout.selectors`，只在单独准备 Xray 时获取当前版本的 DAT。尚未升级的更新器维持原有行为。
-- 扩展包在本次 `index.data` 对应的 Release，名称为 `router.tar.gz`。核心 7 项由 `manifest.json` 的固定发布地址给出。路由器只取本仓库已发布、去重后的成品。禁止在设备端下载全网原始数据、编译或爬取。
+- 先读取同一正式发布的 `release.json`，核对同批次的两个分支索引和附件名。直接订阅时按客户端目录选择。
+- [预编译标签映射](native.md)读取已校验包内的 layout.selectors，日常跳过两份 DAT。单独准备 Xray 时才下载它们。
+- 路由器包位于本次索引 data 指向的发布，文件名为 router.tar.gz。清单中的 passwall 字段提供各个独立文件的固定地址。路由器只获取本仓库发布的去重成品，不在设备上汇总和转码。
 - 下载先直连，再使用已经验证的路由器代理重试。校验失败的内容不得复用。传输失败、双源都失败、标签混用、容量不足、签名或散列不符、规则不完整时，保持现有目录与出站选择，等下次更新。所有临时文件只放在 `/tmp`。完整校验通过才允许切换，保留最近一次可用版本以便重启后恢复。
-- 包内 `layout.json` 将相对路径指向 `objects/<sha256>`。先校验外层摘要和清单，拒绝绝对路径、穿越、链接、重复成员和超限，再校验各对象。可参考 [只读包验证器](../routing_rules/delivery/router_package.py)。V2 没有安装钩子，旧版设备消费 V2 需要另外完成适配。
+- 包内 `layout.json` 将相对路径指向 `objects/<sha256>`。先校验外层摘要和清单，拒绝绝对路径、穿越、链接、重复成员和超限，再校验各对象。可参考 [只读包验证器](../routing_rules/delivery/router_package.py)。包内不执行安装脚本。
 - 不得在更新、故障回退和恢复出厂验证中修改 IPv6 代理开关。IPv6 数据可随订阅保留。本仓库不写防火墙，不修改网络加速。
 
 ## 构建与发布
 
-需要 Python 3.11 或更高、Node、Go 和 GitHub CLI。GitHub Actions 使用固定版本和校验摘要。x86-64 的 Linux 及 Windows 可使用官方工具安装器。GeoSite 保持上游正式文件的原始字节，GeoIP 由 V2Fly 官方 CLI 生成。格式与证据的分工见 [来源目录](../sources/registry.json)。
+需要 Python 3.12、Node、Go 和 GitHub CLI。GitHub Actions 使用固定版本和校验摘要。x86-64 的 Linux 及 Windows 可使用官方工具安装器。GeoSite 保持上游正式文件的原始字节，GeoIP 由 V2Fly 官方 CLI 生成。格式与证据的分工见 [来源目录](../sources/registry.json)。
 
 ```sh
 python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r universities/requirements.txt
+python3 -m pip install --no-deps --only-binary=:all: --require-hashes -r sources/miit/requirements.txt  # Ubuntu 24.04 x86-64
 python3 -m routing_rules.delivery.toolchain
 python3 -m unittest discover -s tests -t . -p 'test_*.py'
 python3 -m unittest discover -s tests -t . -p 'audit_test_mainland_*.py'
 export GITHUB_REPOSITORY=Ghostdehole/routing-rules
 tag=$(python3 -m routing_rules.delivery.canonical_latest)
-gh release download "$tag" --dir previous-release
-python3 -m routing_rules.delivery.baseline "$tag"
+python3 -m routing_rules.delivery.baseline "$tag" --download
+args=()
+if [[ -f previous-miit.json ]]; then args+=(--previous previous-miit.json); fi
+python3 -m routing_rules.security.miit "${args[@]}" --output .cache/miit.json
 python3 -m routing_rules.education.roster --check-source
 python3 -m routing_rules.education.directory --refresh
 python3 -m routing_rules.education.public_directories --refresh
 python3 -m routing_rules.education.ror --refresh
 python3 -m routing_rules.education.federation
 python3 -m routing_rules.education.crosscheck
-python3 -m routing_rules.core.build --previous previous-manifest.json --sing-box "$PWD/.cache/p2tools/sing-box"
+python3 -m routing_rules.core.build --previous previous-manifest.json --previous-ads previous-release/ads.json --sing-box "$PWD/.cache/p2tools/sing-box"
 python3 -m routing_rules.mainland.audit --check-candidate dist --candidate-compiler "$PWD/.cache/p2tools/sing-box"
-python3 -m routing_rules.clients.feeds dist export --previous previous-release --sing-box "$PWD/.cache/p2tools/sing-box"
+python3 -m routing_rules.clients.feeds dist export --miit .cache/miit.json --previous previous-release --sing-box "$PWD/.cache/p2tools/sing-box"
 python3 -m routing_rules.checks.feeds_check export --canonical dist --sing-box "$PWD/.cache/p2tools/sing-box"
 python3 -m routing_rules.checks.validate dist export
 python3 -m routing_rules.checks.check_wechat export
 ```
 
-首次构建需从已存在的正式发布包取比较基线。重新构建请为 export 选择空目录。包分两条发布路径，主分支只保存生成器、证据、测试和模板。原有每天北京时间 09:27 的任务统一执行构建、SagerNet 对比、微信专项及发布。学校目录或佐证源不可达时依照各自的校验策略保留核验快照并披露日期。不能因为海外 CI 连接不上某个国内主机就删除该主机。发布必需输入缺失、语义或体量突变、命中回归和摘要校验失败均停止切换。
+首次构建需要上一次已验证的正式发布。重新构建时使用空的输出目录。main 保存生成器、证据、测试和模板，feeds 与 extensions 保存订阅成品。每天北京时间 13:30 开始构建，SagerNet 对照、微信回归、客户端校验和整版只读预演通过后才发布。高校和工信部来源不可达时保留核验快照并披露日期，不凭海外 CI 的网络可达性删除国内域名。
 
 [发布记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml) · [差异报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/diff.md) · [覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/coverage.md) · [官方 sing-box 规则集](https://sing-box.sagernet.org/configuration/rule-set/) · [Mihomo 格式](https://wiki.metacubex.one/en/config/rule-providers/) · [Firefox 金丝雀](https://support.mozilla.org/en-US/kb/canary-domain-use-application-dnsnet) · [Cloudflare TURN](https://developers.cloudflare.com/realtime/turn/)

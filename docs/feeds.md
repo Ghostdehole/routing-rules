@@ -1,6 +1,6 @@
 # 按平台订阅规则与读取公开数据
 
-日常订阅使用 `feeds` 分支。它保存从同一份正式路由器规则导出的客户端文件。路由器继续从 17 个正式版附件中取原有 7 项。新格式及部署边界见 [路由器指南](router.md)。[订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [服务目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/catalog.json) · [路由器正式版](https://github.com/Ghostdehole/routing-rules/releases/latest)
+日常订阅使用 `feeds` 分支。它保存从同一份正式路由器规则导出的客户端文件。路由器日常使用同批次的预编译 SRS。新格式及部署边界见 [路由器指南](router.md)。[订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [服务目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/catalog.json) · [路由器正式版](https://github.com/Ghostdehole/routing-rules/releases/latest)
 
 ## 选择服务
 
@@ -38,7 +38,7 @@
 
 ### 其他内核和前端
 
-2026 年 12 月 4 日，GL-MT3600BE 上的 Xray 26.11.9 对公开固定版 `feeds-v1-202612032204-3a3931c7289e-caa3cfab8be67e89` 的教育直连、Steam 大陆下载、YouTube、国内补集四个 JSON 片段做了配置校验。下载内容与该版 SHA256SUMS 一致，四份配置均通过 `xray run -test`。这项检查覆盖核心加载，不包含逐站流量回放。[固定版本](https://github.com/Ghostdehole/routing-rules/releases/tag/feeds-v1-202612032204-3a3931c7289e-caa3cfab8be67e89)
+Xray 和 V2Ray 的路由片段需按目标内核导入。配置校验检查语法与资源，实际出口仍受客户端分流顺序、DNS 和代理节点影响。
 
 下面列出可消费的产物、接入方式与证据层级。各客户端自身的 DNS 模式、匹配顺序和是否启用订阅均可能影响实际命中。[机器可读兼容性目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/client-formats.json)
 
@@ -49,7 +49,7 @@
 | Stash | `files.classical` 的文本或 `files.classical-yaml` 的 YAML | 在 `rule-providers` 配置 URL 和独立缓存 `path`，行为选 `classical`。支持 `DOMAIN-REGEX` 的新版还可使用相应的 `files.mihomo`。[规则集](https://stash.wiki/en/rules/rule-set) · [规则类型](https://stash.wiki/en/rules/rule-types) |
 | Loon | `files.classical` | 在 `[Remote Rule]` 添加“订阅地址,策略名”。文件只含匹配条件。域名优先、解析后匹配 IP 等细节由 Loon 控制。[订阅](https://nsloon.app/en/docs/Rule/sub_rule/) · [优先级](https://nsloon.app/docs/Rule/) |
 | Shadowrocket | 可用 `files.classical` 在配置中尝试远程规则集 | 开发者明确记录远程规则、域名/后缀/关键词/CIDR 和 IPv6 功能。本库检验了这些数据类型与文本，未在 Shadowrocket 真机逐项验证。先测试一组已知域名和 IP 并检查请求记录。[开发者产品说明](https://apps.apple.com/us/app/shadowrocket/id932747118) |
-| PassWall2 | 原更新器沿用 7 项核心文件 | 不同版本的 PassWall2 使用不同核心与适配方式。仅订阅数据不会自动添加分流节点。[正式资产](https://github.com/Ghostdehole/routing-rules/releases/latest) |
+| PassWall2 | [预编译规则与按需 DAT](native.md) | 单独更新外置适配器。保持原包以及用户的已选节点。 |
 | 其他只有节点订阅的程序、普通 HTTP/SOCKS 或 WireGuard 配置 | 使用上层支持规则的客户端、系统网关，或以规范数据编写适配器 | 节点列表与域名路由规则用途不同。仅支持 IP 路由的客户端需单独处理域名策略 |
 
 CI 实际编译 SRS，对其他导出做规则字段与集合对照。文档标注的客户端兼容范围按其原生格式核对。需要具体 app 版本的真机证据时，应记录导入结果和实际请求命中。
@@ -58,7 +58,7 @@ CI 实际编译 SRS，对其他导出做规则字段与集合对照。文档标�
 
 ## 开发者和 AI 读取方式
 
-首先读取 `index.json`，保存 `feed_tag` 和 `canonical_tag`。同一批任务的后续请求都使用 `pinned` 下载客户端文件，使用 `data` 下载规范数据。两个前缀均已包含版本。每个客户端文件的校验值位于 `pinned + SHA256SUMS`，数据文件的位于 `data + SHA256SUMS`，索引提供两个清单的 SHA-256。
+首先读取 `index.json`，保存 `feed_tag` 和 `canonical_tag`。同一批任务的后续请求都使用 `pinned` 下载客户端文件，使用 `data` 下载规范数据。两个前缀均已包含版本。每个客户端文件的校验值位于 `pinned + SHA256SUMS`，数据文件的位于 `data + feed-SHA256SUMS`，索引提供两个清单的 SHA-256。
 
 | 数据文件 | 行结构和用途 |
 | --- | --- |
@@ -83,6 +83,6 @@ CI 实际编译 SRS，对其他导出做规则字段与集合对照。文档标�
 
 需要在自己的客户端回退时，从之前保存的 `index.json` 取 `pinned`，接上原来的相对路径即可。也可到 `feeds` 分支提交历史，打开以前某个提交中的 `index.json`。同一批规则应全部切换到同一个 `feed_tag`。经确认恢复后改回 `feeds` 稳定地址。[稳定订阅历史](https://github.com/Ghostdehole/routing-rules/commits/feeds/)
 
-维护者重新发布已验证过的同一套资产时，正式版会在比对所有文件摘要后重新选为 GitHub Latest。订阅分支会追加一次历史记录，恢复原固定版的文件及索引；原标签和其后的历史版本都可继续下载。有新的正式版时，订阅发布器会停止推进不同来源的订阅。
+仓库只公开当前完整发行，生成分支保留 Git 历史和内容固定的标签。需要日后复现时，请在本地保存本次使用的附件、release.json 和校验清单。
 
 GitHub 的 Raw/CDN 会缓存分支地址。刚发布时，某些请求仍可能收到上一版完整索引。程序先读一次索引，再按其中固定标签取所有文件，可避免把不同版本拼在一起。离线设备继续使用已下载的有效规则；全新安装需要至少一次成功下载。
