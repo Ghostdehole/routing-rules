@@ -10,6 +10,7 @@ from geo import cidrs
 from sources import DIST, ROOT
 from mainland import service_hosts
 from web_access import PRE_AD
+from web_controls import check_catalog
 
 db=ReleaseCatalog()
 def load(name):
@@ -17,6 +18,7 @@ def load(name):
 
 rows=load('policy.json')
 choices=load('catalog.json')
+check_catalog(db, rows, choices)
 direct_terms=(ROOT/'domains/direct.txt').read_text().splitlines()
 if len({r['id'] for r in rows+choices})!=len(rows+choices):
     raise ValueError('Duplicate rule ID')

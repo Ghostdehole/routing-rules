@@ -105,3 +105,10 @@ Modified by Ghostdehole/routing-rules. The Primary Content hosts are filtered
 against the same revision's allowlist and local protected services, exported as
 exact hosts, with expiry based on source time. No Community data is imported.
 The licensed inputs and their revision are recorded in the extension release.
+
+Opt-in PfOptStatLogger only
+Copyright (c) 2026 PhishIndex. MIT, reproduced in licenses/PhishIndex-MIT.txt.
+https://github.com/PhishIndex/phishindex-blocklist/tree/1732847ef2434ae4ff283e18cd85f746ca858c37
+Data/IP Logger Domains/ip_logger_domains.txt, last changed 2026-07-23.
+Only the publisher's 51 manually maintained hosts are used as literal matches.
+No automatic subdomain expansion, hosting-provider list or mixed threat feed.

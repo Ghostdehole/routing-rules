@@ -2,8 +2,8 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
+import io
 import json
-import re
 import sys
 from pathlib import Path
 from web_access import HOST
@@ -55,9 +55,9 @@ def review(stream):
         if i>MAX_ROWS or len(row)!=3:
             raise ValueError('Invalid event structure at row '+str(i+1))
         try:
-            provider, host, label = (v.strip().casefold() for v in row)
+            provider, host, label = (v.strip() for v in row)
             key = normalize(host)
-            observations[key][origin[provider],kind[label]] += 1
+            observations[key][origin[provider.casefold()],kind[label.casefold()]] += 1
         except (ValueError,KeyError):
             raise ValueError('Use a known label and a hostname only, row '+str(i+1)) from None
     return {'scope':'local-review-only','auto_block':False,
@@ -70,14 +70,20 @@ def review(stream):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file',type=Path,help='Local sanitized UTF-8 CSV, never a product database')
+    parser.add_argument('--compare',type=Path,help='Local direct/ directory with pinned domain filters')
+    parser.add_argument('--index-sha256',help='Expected digest from a trusted release of the extension index')
     args=parser.parse_args()
+    if (args.compare is None)!=(args.index_sha256 is None):
+        parser.error('Use --compare together with --index-sha256')
     try:
-        if (str(args.file).startswith(('\\\\','//')) or args.file.suffix.lower()!='.csv'
-                or not args.file.is_file() or args.file.stat().st_size > 8*(1<<20)):
+        from security_match import compare, local_bytes
+        if args.file.suffix.lower()!='.csv':
             raise ValueError('Expected a local CSV of at most 8 MiB')
-        with args.file.open(encoding='utf-8-sig',newline='') as stream:
-            result=review(stream)
-    except (ValueError,csv.Error,OSError) as exc:
+        raw=local_bytes(args.file,8*(1<<20))
+        result=review(io.StringIO(raw.decode('utf-8-sig'),newline=''))
+        if args.compare is not None:
+            result=compare(result,args.compare,args.index_sha256)
+    except (ValueError,KeyError,TypeError,csv.Error,OSError) as exc:
         sys.exit(str(exc) if type(exc) is ValueError else 'Check file encoding and format')
     print(json.dumps(result,indent=2,ensure_ascii=True))
 

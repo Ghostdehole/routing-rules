@@ -22,7 +22,7 @@ def parse(data):
     for row in data['records']:
         h, mode, roles = row['host'],row['mode'],row['roles']
         src = urlsplit(row['source'])
-        if (not HOST.fullmatch(h) or len(h)>253 or h in by_host
+        if (not HOST.fullmatch(h) or len(h)>253 or h.endswith('-') or h in by_host
                 or mode not in ('protect','service','asset')
                 or not row['purpose'].strip() or not src.hostname
                 or not HOST.fullmatch(src.hostname) or row['source'] != f'https://{src.hostname}/'

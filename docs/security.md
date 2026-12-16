@@ -13,7 +13,7 @@
 | `PfOptTool*` | 16 | 按产品控制工具、压缩、驱动、应用商店、下载软件等入口。 |
 | `PfOptPua*` | 5 | 先小范围处理下载分发、统计、推广素材主机。分发主机也可能服务普通下载。 |
 | `PfOptDepot*` | 23 | 独立下载站和厂商下载子站。只有完全不用该站时才考虑整站拦截。 |
-| `PfOptStat*` | 18 | 网页统计、会话回放、网页指纹与归因。 |
+| `PfOptStat*` | 19 | 网页统计、会话回放、网页指纹、归因与链接 IP 记录服务。 |
 | `PfOptMobile*` | 16 | 移动 SDK、渠道安装、电视与流媒体统计。可能影响深链接。 |
 | `PfOptDiag*` | 9 | 系统和应用遥测、异常上报。关闭上报可能影响故障分析。 |
 | `PfOptAd*` | 16 | 分平台广告增强。复用已有广告或遥测标记时仅纳入逐条通过约束的精确主机。 |
@@ -33,7 +33,9 @@ python3 scripts/extension.py render --core .cache/core --direct .cache/edition/d
 
 ## 威胁与隐私分级
 
-各类独立包存放在 `extensions` 分支，分片名和有效期以该版 `index.json` 为准。与平台目录的 133 项分开计数。配套 LuCI 的三合一开关仍只控制原组合。
+各类独立包存放在 `extensions` 分支，分片名和有效期以该版 `index.json` 为准。与平台目录的 134 项分开计数。配套 LuCI 的三合一开关仍只控制原组合。
+
+链接 IP 记录选项只使用 [PhishIndex 自有资料](https://github.com/PhishIndex/phishindex-blocklist/tree/1732847ef2434ae4ff283e18cd85f746ca858c37)中 51 个精确主机。该文件由作者手工维护，最后变动于 2026 年 7 月 23 日。固定版本，更新时重新核查，避免把整片免费托管域、短链接平台和第三方混合库都列为恶意。此项不隐藏客户端 IP，也无法阻止其他普通网站记录连接。
 
 | 可选包 | 建议 |
 |---|---|
@@ -77,3 +79,31 @@ python3 scripts/security_events.py local-events/events.csv
 ```
 
 脚本只读取指定 CSV，在本机输出合并后的复核建议。重复记录、厂商别名不会变成独立证据；没有自动放行、封禁或公开上传。不接受原始厂商数据库。域名过滤覆盖不了漏洞修复、文件扫描、证书校验、进程防护和登录安全，请保留终端安全防护。
+
+## 本地告警与发布名单交叉核对
+
+已备妥[通过验证的扩展目录](extensions.md)时，可以同时检查所有域名过滤包。请从经核验的发行清单取出对应 `index.json` 的 SHA-256，保存在环境变量 `INDEX_SHA256`。只在电脑运行，使用本地绝对路径或当前目录下的路径。无需在路由器下载额外文件。
+
+```sh
+python3 scripts/security_events.py local-events/events.csv \
+  --compare .cache/edition/direct --index-sha256 "$INDEX_SHA256"
+```
+
+程序不做 DNS 查询或在线信誉查询。它核对索引、每片 JSON 的 SHA-256 和条件数量，分别匹配精确主机与带子域的条件。缺文件、索引不匹配或分片损坏时中止，避免把未能核查误读为没有命中。
+
+- `candidate_filters` 表示本地快照中包含该主机的包。三合一与组成部分会重复，同一包族只表示一次信号。此结果不能说明设备已启用该包。
+- `stale_filters` 记录按上游文件时间失效或时钟异常的命中。`time_warnings` 还会标出到期前需要刷新的条目。
+- `reviewed_web_host` 标记这份源码中已有的精确网站保护，供核对误杀。若与威胁源冲突应复审。脚本不更改分流。
+- 只给主机名时跳过 IP 包，不为补地址而访问告警网址。输出仍含输入的主机名，应留在本地。
+
+## 其他来源的处理
+
+| 来源 | 本轮处理和原因 |
+|---|---|
+| [火绒公开仿冒软件分析](https://huorong.cn/document/tech/vir_report/2067)、[冒用品牌通报](https://huorong.cn/document/info/classroom/1958) | 用于区分假站、正常托管与被替换的文件。文件伪装和静默捆绑仍需终端检测。 |
+| [Microsoft Defender SmartScreen](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-security-smartscreen)、[微步在线](https://passport.threatbook.cn/agreement) | 按产品和服务的使用界面处理，不抓取产品私有数据。可通过上述脱敏 CSV 在本地核对。 |
+| [Google Safe Browsing](https://developers.google.com/safe-browsing/terms)、[VirusTotal](https://docs.virustotal.com/reference/public-vs-premium-api)、[OpenPhish](https://openphish.com/terms.html) | 服务、配额和再使用条款各异。本仓库不调用这些 API，不提交用户网址或重新发布查询结果。 |
+| [abuse.ch](https://abuse.ch/terms-of-use/)、[Feodo Tracker](https://feodotracker.abuse.ch/faq/) | 各项目分开评估。URLhaus 和 ThreatFox 不直接重发。Feodo 的 FAQ 记录其数据集已空，不用失效或激进版本填充。 |
+| [DNSBunker 的说明](https://github.com/DNSBunker/CTI/blob/d158811c8e3eb31d32a2c32f91a42273a217e1c7/README.md)与[同一版本许可](https://github.com/DNSBunker/CTI/blob/d158811c8e3eb31d32a2c32f91a42273a217e1c7/LICENSE.md) | README 标为 CC0，许可文件对名单和数据写明 GPL-3.0-or-later。待澄清后再评估，不导入。 |
+| [Phishing.Database 的当日分片](https://github.com/Phishing-Database/Phishing.Database/tree/bafa969a5db5980e2b920b3fa07f4a7344554761/phishing-domains-ACTIVE-today) | 2026-12-16 核对的 `phishing-domains-ACTIVE-today1.txt` 只有一个换行符。仅说明此分片不能作为新鲜来源，不外推至整个项目。 |
+| [PhishIndex 数据来源](https://github.com/PhishIndex/phishindex-blocklist/tree/1732847ef2434ae4ff283e18cd85f746ca858c37) | 自有手工 IP 记录服务名单单独核对。混合恶意域名表引用 Destroylist 等其他项目，不作为第二份独立证据。 |

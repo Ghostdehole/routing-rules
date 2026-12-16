@@ -1,7 +1,10 @@
 """Offline controls and evidence regression. No network, no browser or endpoint telemetry."""
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
+from datetime import datetime, timezone
+from hashlib import sha256
 import io
+import json
 from pathlib import Path
 import re
 import tempfile
@@ -11,8 +14,9 @@ from unittest.mock import Mock, patch
 from feeds import read
 import native
 from security_events import review
+from security_match import compare, local_bytes
 from web_access import parse, records, PRE_AD, services, filter_ads, check_blockers
-from web_controls import controls, is_control, selector_ids, protected, safe
+from web_controls import check_catalog, controls, is_control, selector_ids, protected, safe
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,6 +55,29 @@ class ControlCatalog(unittest.TestCase):
         self.catalog.entries.side_effect=lambda category:{
             key:[(3,category+'.optional-'+key+'.example.org'),(3,'login.'+category+'.example.org'),
                  (3,'pay.weixin.qq.com'),(3,'static.wisweb.com')] for key in ('ads','telemetry')}
+
+    def test_all_controls_present_once_and_disabled(self):
+        rows = [dict(id=k, label=label, domains=terms, ips=[], aliases=aliases, outbound='inherit')
+                for k,(_,label,terms,aliases) in zip(selector_ids(),controls(self.catalog))]
+        check_catalog(self.catalog,[],rows)
+        for trial in ([],rows[:-1],rows[::-1],rows+[rows[0]],[dict(rows[0],outbound='direct')]+rows[1:],
+                      [dict(rows[0],domains=[])]+rows[1:]):
+            with self.assertRaises(ValueError):
+                check_catalog(self.catalog,[],trial)
+        with self.assertRaises(ValueError):
+            check_catalog(self.catalog,rows[:1],rows)
+
+    def test_pinned_ip_logging_scope(self):
+        stat=next(f for f in self.data['families'] if f['key']=='stat')
+        spec=next(x for x in stat['groups'] if x['key']=='logger')
+        self.assertEqual(spec['sources'],['phishindex'])
+        self.assertFalse(set(spec)&{'tags','suffix'})
+        self.assertEqual(len(spec['full']),51)
+        raw=('\n'.join(spec['full'])+'\n').encode('ascii')
+        self.assertEqual(sha256(raw).hexdigest(),'32dc93ccd6e2613686ed28ffadc574cfef3cba4e4cde616c84c9f81f68b65137')
+        terms=ROOT/'licenses/PhishIndex-MIT.txt'
+        self.assertEqual(sha256(terms.read_bytes()).hexdigest(),'6c896defc9d46fd705074d34a3bf617f78699459c0d3f458dcfed6dcf70aef24')
+        self.assertIn(terms.name,(ROOT/'NOTICES.txt').read_text(encoding='utf8'))
 
     def test_no_automatic_suffixes(self):
         ids=selector_ids()
@@ -103,6 +130,26 @@ class ControlCatalog(unittest.TestCase):
 
 
 class LocalEvents(unittest.TestCase):
+    def test_published_audit_only_contains_aggregate_data(self):
+        info=read(ROOT/'sources/security-audit.json')
+        self.assertEqual(info['scope'],'aggregate-only')
+        self.assertEqual(info['votes'],0)
+        self.assertFalse(info['default_enabled'] or info['website_visits'])
+        self.assertEqual({r['source'] for r in info['sources']},
+                         {'talos','volexity','mstic','eset','nrd','nocoin'})
+        for record in info['sources']:
+            self.assertRegex(record['commit'],'^[a-f0-9]{40}$')
+            self.assertRegex(record['license_sha256'],'^[a-f0-9]{64}$')
+            self.assertIn(record['commit'],record['terms'])
+            stats=record['counts']
+            self.assertEqual(stats.get('documents',1),len(record['files']))
+            self.assertTrue(all(0<=i<=stats['unique'] for i in stats['matches'].values()))
+            for item in record['files']:
+                self.assertIn(set(item),({'path','git_blob'},{'path','sha256'}))
+                self.assertNotRegex(item['path'],r'(^/|\.\.|:|\?|#|\\)')
+                key='sha256' if 'sha256' in item else 'git_blob'
+                self.assertRegex(item[key],r'^[a-f0-9]{64}$' if key=='sha256' else r'^[a-f0-9]{40}$')
+
     def test_aliases_and_no_autoblock(self):
         data=review(io.StringIO('厂商,域名,类别\n火绒,Example.ORG.,恶意网址拦截\nHuorong,example.org,unknown\n'
                                 'Microsoft,example.org,phishing\nDefender,example.org,钓鱼\n'))
@@ -112,7 +159,8 @@ class LocalEvents(unittest.TestCase):
 
     def test_refuse_private_or_malformed(self):
         for col in ('https://example.com/?token=SECRET','com','10.10.0.1','a.home','a.internal',
-                    'a.local','a.lan','admin@example.org','*.example.org','x.org,more','a.org/path'):
+                    'a.local','a.lan','admin@example.org','*.example.org','x.org,more','a.org/path',
+                    'ß.org','K.org','abc.org-','a.example'):
             with self.assertRaises(ValueError) as error:
                 review(io.StringIO('vendor,host,category\neset,'+col+',tracker\n'))
             self.assertNotIn('SECRET',str(error.exception))
@@ -121,6 +169,52 @@ class LocalEvents(unittest.TestCase):
                 review(io.StringIO('vendor,host,category\n'+row))
         with self.assertRaises(ValueError):
             review(io.StringIO('vendor,host,category,process\n'))
+
+
+class OfflineMatcher(unittest.TestCase):
+    def test_compare_without_network_or_live_activation(self):
+        from extensions.validity import lifetime
+        rows='vendor,host,category\n'
+        samples=['news.example.org','child.news.example.org','parent.example.org','unlisted.example.org']
+        report=review(io.StringIO(rows+''.join('huorong,'+h+',unknown\n' for h in samples)))
+        groupdata={'phishing-active':('domain','news.example.org'),
+                   'global-pro':('domain_suffix','example.org'),
+                   'fraud':('domain_suffix','parent.example.org')}
+        stamp=datetime(2026,12,16,8,tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp, patch('extensions.release.validate_index') as validator, \
+                patch('socket.getaddrinfo',side_effect=AssertionError('network access')), \
+                patch('socket.socket',side_effect=AssertionError('network access')):
+            root=Path(tmp).resolve()
+            (root/'sing-box').mkdir()
+            groups={'doh-ip':{'family':'filter','part':'ranges'}}
+            for k,(typ,host) in groupdata.items():
+                data=json.dumps({'version':3,'rules':[{typ:[host]}]}).encode()
+                file='sing-box/'+k+'-001.json'
+                (root/file).write_bytes(data)
+                info={'bytes':len(data),'path':file,'sha256':sha256(data).hexdigest()}
+                groups[k]={'family':'filter','part':'names','shards':[{'count':1,'files':{'sing-box':info}}]}
+            groups['phishing-active']['validity']=lifetime('phishing-active','2026-12-13T00:00:00Z')
+            encoded=json.dumps({'tag':'preview','groups':groups}).encode()
+            (root/'index.json').write_bytes(encoded)
+            digest=sha256(encoded).hexdigest()
+            out=compare(report,root,digest,stamp)
+            validator.assert_called_once()
+            self.assertFalse(out['auto_block'])
+            self.assertFalse(out['offline']['represents_router_state'])
+            self.assertEqual(out['offline']['skipped_ip_filters'],['doh-ip'])
+            hits={r['host']:r for r in out['hosts']}
+            self.assertEqual(hits[samples[0]]['stale_filters'],['phishing-active'])
+            self.assertEqual(hits[samples[0]]['candidate_filters'],['global-pro'])
+            self.assertEqual(hits[samples[1]]['stale_filters'],[])
+            self.assertEqual(hits[samples[2]]['candidate_filters'],['fraud','global-pro'])
+            self.assertEqual(hits[samples[3]]['candidate_filters'],['global-pro'])
+            with self.assertRaises(ValueError):
+                compare(report,root,'0'*64,stamp)
+            (root/file).write_bytes(data[:-1]+b'\n')
+            with self.assertRaises(ValueError):
+                compare(report,root,digest,stamp)
+            with self.assertRaises(ValueError):
+                local_bytes(Path('//example.org/alerts.csv'),40)
 
 
 class NativeReceipts(unittest.TestCase):

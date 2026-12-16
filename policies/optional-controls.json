@@ -24,6 +24,7 @@
     "posthog": "https://posthog.com/docs/api/capture-v1",
     "twitter": "https://business.x.com/en/help/troubleshooting/faqs-about-pixels",
     "fingerprint": "https://dev.fingerprint.com/docs",
+    "phishindex": "https://github.com/PhishIndex/phishindex-blocklist/blob/1732847ef2434ae4ff283e18cd85f746ca858c37/Data/IP%20Logger%20Domains/ip_logger_domains.txt",
     "vendor": "https://www.huorong.cn/document/tech/vir_report/758.html",
     "QihooHao": "https://hao.360.com/",
     "QihooSearch": "https://www.so.com/",
@@ -149,7 +150,8 @@
       {"key":"cf","title":"Cloudflare 浏览洞察","tags":["cloudflare@telemetry","cloudflare-cn@telemetry"],"sources":["dlc"]},
       {"key":"fb","title":"社交广告像素","full":["px.ads.linkedin.com","analytics.twitter.com","static.ads-twitter.com","analytics.tiktok.com"],"sources":["pro","twitter"],"aliases":["Pixel","Twitter","TikTok","LinkedIn"]},
       {"key":"ads","title":"广告重定向与竞价","suffix":["doubleclick.net","doubleclick.cn","adnxs.com","criteo.com","criteo.net","googlesyndication.com"],"sources":["dlc","pro"],"aliases":["RTB","DSP"]},
-      {"key":"fingerprint","title":"指纹识别 SDK","full":["api.fpjs.io","fpcdn.io"],"sources":["pro","fingerprint"],"aliases":["设备指纹","风控"]}
+      {"key":"fingerprint","title":"指纹识别 SDK","full":["api.fpjs.io","fpcdn.io"],"sources":["pro","fingerprint"],"aliases":["设备指纹","风控"]},
+      {"key":"logger","title":"链接 IP 记录服务","full":["2no.co","account.beauty","bc.ax","bitly.soon.it","cliip.net","cryp-o.online","crypto-o.click","ed.tc","foot.wiki","gamingfun.me","googl.root.sx","grabb.site","grabify.icu","grabify.link","grabify.org","hd.gd","imagehub.fun","iplog.co","iplogger.cn","iplogger.co","iplogger.com","iplogger.icu","iplogger.info","iplogger.org","iplogger.site","iptrackeronline.com","lnkto.mine.bz","location.cyou","map-s.online","maper.info","mymap.icu","mymap.quest","myprivate.pics","onbit.pro","owly.home.kg","photospace.life","photovault.store","screenshare.pics","screensnaps.top","sharevault.cloud","shrekis.life","snifferip.com","spylink.net","srturl.link","stopify.co","tinyurl.info.gf","unl.one","urlto.me","wl.gl","xtube.chat","yip.su"],"sources":["phishindex"],"aliases":["IP Logger","点击跟踪","防跟踪"]}
     ]},
     {"key":"mobile","title":"应用跟踪","groups":[
       {"key":"umeng","title":"友盟统计","tags":["umeng@telemetry"],"sources":["dlc"]},

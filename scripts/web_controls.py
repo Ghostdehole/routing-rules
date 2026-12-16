@@ -44,7 +44,7 @@ def protected():
 
 
 def safe(host, reserved):
-    return (len(host)<=253 and HOST.fullmatch(host) and host not in reserved
+    return (len(host)<=253 and HOST.fullmatch(host) and not host.endswith('-') and host not in reserved
             and NEVER_CHILD.isdisjoint(parents(host)) and not host.endswith(
                 ('.test','.invalid','.internal','.arpa','.local','.localhost','.example')))
 
@@ -124,6 +124,21 @@ def selector_ids():
     data = json.loads((ROOT/'policies/optional-controls.json').read_bytes())
     return [PREFIX+f['key'].capitalize()+g['key'].capitalize()
             for f in data['families'] for g in f['groups']]
+
+
+def check_catalog(catalog, policy, choices):
+    """Require the complete current set at build time, even if all entries vanished."""
+    expected = list(controls(catalog))
+    order = selector_ids()
+    optional = [r for r in choices if r['id'].startswith(PREFIX)]
+    if (not expected or len(order)!=len(set(order)) or len(expected)!=len(order)
+            or [r['id'] for r in optional]!=order
+            or any(r['id'].startswith(PREFIX) for r in policy)):
+        raise ValueError('Incomplete, reordered or active security controls')
+    for item,(_,label,terms,aliases) in zip(optional,expected):
+        if (not is_control(item['id']) or item['outbound']!='inherit' or item['ips']
+                or item['label']!=label or item['domains']!=terms or item['aliases']!=aliases):
+            raise ValueError('Unexpected control scope or default: '+item['id'])
 
 
 def verify_delivery(clients, bulk, groups):
