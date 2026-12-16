@@ -57,6 +57,17 @@ python3 scripts/extension.py render --core .cache/core --direct .cache/edition/d
 - 同程首页的 `file`、`js`、`pic3`、`pic4`、`pic5` 五个 `40017.cn` 资源主机按完整主机名优先直连。兄弟域名仍受原过滤约束。后续如有威胁源命中这五项则阻止发布并复核。
 - 收录的公开首页及其 HTML 引用只证明当时观察到了链接。外链、预连接提示和实际嵌入的脚本、图片分别记录，不能据此保证交易流程或软件内容安全。
 
+### 仅在指定来源暂缓的条件
+
+2026 年 12 月 16 日按普通入口与嵌入资源分别回放候选域名包时，发现以下两处冲突。它们单独记录在过滤器统计的 `review_held` 和覆盖报告中，不进入直连或放行表。
+
+| 可选包 | 暂缓的条件 | 依据及边界 |
+|---|---|---|
+| `phishing-active` | 精确主机 `store.steamchina.queniuam.com` | [蒸汽平台](https://store.steamchina.com/)的同一个落地页引用该主机的 7 个样式、10 个脚本和 108 张图片。[登录页](https://store.steamchina.com/login/)也出现其样式资源。共享内容可有路径级风险，域名规则无法仅封单个文件。不据此信任其父域、子域或其他来源。 |
+| `badware-hoster` | 后缀 `126.com` | [网易邮箱](https://mail.163.com/)的连接提示引用 `passport.126.com` 和 `scanlogin.mail.126.com`。整后缀会影响邮箱登录。在合并前去除这一条，保留同一来源更具体的子域条件。 |
+
+脚本先绑定来源、文件、匹配类型和内容，再进行去重。若其他威胁包独立收录这些主机，仍按该包策略处理。只在原始来源中看到的其他高风险 CDN 维持原判。
+
 ## 「高速下载」按钮
 
 域名规则无法区分同一主机的 URL 路径、按钮和安装包内容。需要时可把[独立浏览器规则](../templates/download-buttons.ubo.txt)的内容粘贴到支持程序化元素过滤的 [uBlock Origin 的 My filters](https://github.com/gorhill/uBlock/wiki/Dashboard:-My-filters)，点「应用更改」。也可在发布后使用 `feeds/browser/download-buttons.ubo.txt`。撤销时删除对应两条再应用。

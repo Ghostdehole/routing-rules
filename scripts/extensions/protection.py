@@ -35,6 +35,19 @@ SHARED = ('private','telegram','cloudflare','cloudfront','fastly','google','goog
           'github-family','facebook','netflix','twitter')
 ADDRESS = ('ipv4','ipv6')
 
+# Conflicts observed on 2026-12-16, reviewed in docs/security.md. Hold just
+# the named source matcher *before* minimisation, never emit an ALLOW and
+# never exempt a child, another pack or a new, more specific indicator.
+HELD = {
+    ('phishing-active','pd','dns/content_active.txt','domain'):{
+        'store.steamchina.queniuam.com'},
+    ('badware-hoster','hagezi','adblock/hoster.txt','domain_suffix'):{'126.com'},
+}
+
+
+def held(spec,kind):
+    return HELD.get((spec['id'],spec.get('origin'),spec.get('file'),kind),set())
+
 
 class PrefixGuard:
     """O(log n) containment for host-IP only feeds, including all protected endpoints."""
@@ -93,6 +106,7 @@ class Protect:
 
 def parse_list(spec, lines, guard):
     address = spec['format'] in ('ip','abp-ip')
+    pending = held(spec,'domain_suffix')
     stats = collections.Counter()
     values = set()
     for lineno, raw in enumerate(lines, 1):
@@ -128,6 +142,9 @@ def parse_list(spec, lines, guard):
         else:
             if not valid_domain(text):
                 stats['unrepresentable']+=1
+                continue
+            if text in pending:
+                stats['review_held']+=1
                 continue
             if guard.overlaps(text):
                 stats['protected_domain']+=1
@@ -168,6 +185,7 @@ def active_phishing(spec, lines, exceptions, guard):
     allowed = {x.removeprefix('.') for x in exceptions}
     stable(spec['id']+' exceptions', len(allowed), spec['exceptions']['count'])
     stats = collections.Counter(exception_entries=len(allowed))
+    pending = held(spec,'domain')
     rows = set()
     for raw in lines:
         h = raw.strip()
@@ -178,6 +196,8 @@ def active_phishing(spec, lines, exceptions, guard):
         stats['source_rows'] += 1
         if not allowed.isdisjoint(parents(h)):
             stats['source_exceptions'] += 1
+        elif h in pending:
+            stats['review_held'] += 1
         elif guard.overlaps(h):
             stats['protected_domain'] += 1
         elif ('domain',h) in rows:

@@ -21,6 +21,36 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ActivePhishingTests(unittest.TestCase):
+    def test_shared_host_hold_is_one_exact_record_in_one_input(self):
+        guard = Mock()
+        guard.overlaps.return_value = False
+        spec = dict(id='phishing-active',origin='pd',file='dns/content_active.txt',
+                    count=5,exceptions={'count':1})
+        host = 'store.steamchina.queniuam.com'
+        raw = [host,'specific.'+host,'one.example.org','two.example.org','three.example.org']
+        actual, stats = active_phishing(spec,raw,['example.net'],guard)
+        self.assertEqual(actual,{('domain',v) for v in raw[1:]})
+        self.assertEqual(stats['review_held'],1)
+        for change in [dict(file='other.txt'),dict(origin='different'),dict(id='different')]:
+            actual, stats = active_phishing({**spec,**change},raw,['example.net'],guard)
+            self.assertIn(('domain',host),actual)
+            self.assertNotIn('review_held',stats)
+
+    def test_hoster_hold_precedes_suffix_reduction(self):
+        guard = Mock()
+        guard.overlaps.return_value = False
+        spec = dict(id='badware-hoster',origin='hagezi',file='adblock/hoster.txt',
+                    format='abp',count=5)
+        names = ['126.com','specific.126.com','one.example.org','two.example.org','three.example.org']
+        raw = ['||'+h+'^' for h in names]
+        actual, stats = parse_list(spec,raw,guard)
+        self.assertEqual(actual,{('domain_suffix',v) for v in names[1:]})
+        self.assertEqual(stats['review_held'],1)
+        for change in [dict(file='other.txt'),dict(origin='different'),dict(id='threat-mini')]:
+            actual, stats = parse_list({**spec,**change},raw,guard)
+            self.assertIn(('domain_suffix','126.com'),actual)
+            self.assertNotIn('review_held',stats)
+
     def test_exceptions_and_exact_only(self):
         good = ['host%d.example.org'%i for i in range(9)]
         guard = Mock()

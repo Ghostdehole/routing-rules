@@ -87,6 +87,11 @@ def format_report(report,index,delta):
         if 'validity' in g:
             t=g['validity']
             lines.append(f"| {k} | {t['source_utc']} | {t['refresh_utc']} | {t['expires_utc']} |")
+    lines+=['', '## 共享服务复核','',
+            '暂缓下列来源中的冲突条件，不给域名新增放行或指定出站。独立威胁来源仍生效。','']
+    for k in ('phishing-active','badware-hoster'):
+        n=index['groups'][k]['stats'].get('review_held',0)
+        lines.append(f"- `{k}` 本轮暂缓 {n} 条。")
     lines+=['', '## 分包与差异','',
             '首发没有对照的扩展以 “新增” 表示。SRS 字节数按单包所有分片相加。','',
             '| 标识 | 方向 | 匹配项 | 增减 | 分片 | SRS 字节 |',

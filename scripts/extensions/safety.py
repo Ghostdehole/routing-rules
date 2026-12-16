@@ -76,6 +76,14 @@ def audit(core,out):
             if digest(root/ref['path'])!=ref['sha256']:
                 raise ValueError('Changed source '+k)
             rows=curated_rows(read(root/ref['path']))
+            # Independent check of the generated data, not the ingest counters.
+            # Only these source-specific pairs are on hold, never a whole
+            # shared domain suffix across other security packs.
+            if ((k=='badware-hoster' and ('domain_suffix','126.com') in rows)
+                    or (k=='phishing-active' and any(
+                        kind!='domain' or h=='store.steamchina.queniuam.com'
+                        for kind,h in rows))):
+                raise ValueError('Shared service review mismatch: '+k)
             hits=raw_collisions(rows,names,stems,addresses)
             if hits:
                 raise ValueError('Blocklist hits a protected game, DC, WeChat or resolver: '+k+' '+str(sorted(hits)[:4]))
