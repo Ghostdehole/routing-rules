@@ -221,10 +221,7 @@ def finish(core,out):
 
 
 def matches_prior(data):
-    if identity(data)['tag']==data['tag']:
-        return True
-    # Verify the prior build by its sealed content, never by a guessed tag prefix.
-    return sha((compact(data)+'\n').encode())=='79dbac79052c4fe4d87b4e1d7818be26c37ed667193cde0efba419a8819c67c2'
+    return identity(data)['tag']==data['tag']
 
 
 def prior(target):

@@ -31,16 +31,11 @@ def previous(canonical, expected):
     index=json.loads(raw)
     if index['canonical_tag']!=tag:
         raise ValueError('Mixed publication baseline')
-    # Only this exact independently verified pre-migration snapshot is eligible.
-    archived=sha(raw)=='e130e32b72b4131e0a301ec02bddff08bd0adaa337e773f04891e569c707c7bc'
-    if not archived:
-        validate_index(index)
-        if index['manifest']!='manifest.json':
-            raise ValueError('Invalid client manifest reference')
+    validate_index(index)
+    if index['manifest']!='manifest.json':
+        raise ValueError('Invalid client manifest reference')
     sums=checksums(fetch(base+'SHA256SUMS',4*MIB),index['client_checksums_sha256'])
     name='coverage.json'
-    if archived:
-        name,=[n for n,h in sums.items() if h=='acdb6e3eb2a554d15034c347ac2b22deab210398b3c411e6b29d27ec859ee62d']
     payload=fetch(base+name,4*MIB)
     report=json.loads(payload)
     if (sha(payload)!=sums[name] or report.get('canonical_tag')!=tag or report.get('schema')!=2
@@ -53,7 +48,7 @@ def previous(canonical, expected):
         if sha(records)!=sums[ENTITY]:
             raise ValueError('Unverified Ministry notice history')
         Path('previous-miit.json').write_bytes(records)
-    elif index.get('miit') or not archived:
+    else:
         raise ValueError('Missing Ministry history on the previous feed')
     print('Pinned stable feed',index['feed_tag'])
 

@@ -14,6 +14,9 @@ def run(*args, **kwargs):
 
 
 def verify(folder, allowed_extra=()):
+    for entry in folder.rglob("*"):
+        if entry.is_symlink() or (entry.is_dir() and re.fullmatch(r"v[0-9]+", entry.name, re.I)):
+            raise ValueError(f"Unexpected link or version directory: {entry.relative_to(folder)}")
     expected = {}
     for line in (folder / "SHA256SUMS").read_text().splitlines():
         checksum, name = line.split("  ")

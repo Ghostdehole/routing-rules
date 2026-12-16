@@ -4,6 +4,16 @@
 
 每天北京时间 13:30 计划构建。配套更新器在 14:00 检查当日发布，关机错过时开机补查。若 Actions 排队或网络暂时不可用，之后每小时补查，成功后当天不重复下载。校验通过前沿用当前规则。
 
+## 三个分支，单次发布
+
+| 入口 | 内容 |
+| --- | --- |
+| [main](https://github.com/Ghostdehole/routing-rules/tree/main) | `routing_rules/` 放构建程序，`policies/` 放策略，`domains/`、`government/`、`universities/` 和 `sources/` 放证据与来源。测试集中在 `tests/`。 |
+| [feeds](https://github.com/Ghostdehole/routing-rules/tree/feeds) | 基础订阅按客户端分目录。根目录的 `manifest.json`、`policy.json`、`dns.json`、`options.json` 给出构建与分流信息。`coverage.md` 和 `diff.md` 记录覆盖与变更。 |
+| [extensions](https://github.com/Ghostdehole/routing-rules/tree/extensions) | 可选扩展从 `index.json`、`packs.json` 和 `subscriptions/` 查找。`ad-exceptions.json` 与 `ad-review.json` 记录广告例外与复核结果。 |
+
+日常下载请使用 [最新发布](https://github.com/Ghostdehole/routing-rules/releases/latest) 或订阅目录的跟随更新链接。每次发布先核对附件，再一起推进两个订阅分支。校验最新清单和两个分支后，旧的自动发布转为草稿。维护者仍能看到草稿和 Git 标签。固定订阅链接读取 Git 标签中的文件，如需长期复现完整压缩包，请同时在本地保存附件和摘要。
+
 [软件、下载站与安全防护](docs/security.md) · [分类来源](policies/optional-controls.json) · [正常服务保护](policies/cn-web.json) · [安全厂商证据审计](sources/security-audit.json)
 
 360、2345、下载器链路、整站、网页跟踪和设备遥测可独立拦截。活跃钓鱼、短链接、动态域名与博彩通过独立的可选包选择。新增限制默认关闭，正常服务例外精确到主机名。

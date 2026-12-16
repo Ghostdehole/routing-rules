@@ -10,6 +10,7 @@ from routing_rules.extensions.release import verify_package
 from routing_rules.clients.feeds import read, digest, REPO, verified_release
 from routing_rules.delivery.feeds_publish import latest, publish, publish_tree, remote_ref, run, verify
 from routing_rules.delivery.publish import assemble, release
+from routing_rules.delivery.retention import retire
 from routing_rules.delivery.router_package import verify_combined
 from routing_rules.clients.guide import build, html
 
@@ -86,6 +87,12 @@ def promote(*, preview=False):
                 if before==diff['from'] and before!=tag:
                     run('gh','release','edit',before,'--latest')
             raise
+
+        def check_active():
+            check()
+            if latest()!=tag or any(remote_ref('refs/heads/'+b)!=c for b,c in commits.items()):
+                raise RuntimeError('Current edition changed, retaining earlier files')
+        retire(tag,files['release.json'],check_active)
 
 
 if __name__=='__main__':
