@@ -44,7 +44,11 @@ def verify_command(args):
     validate_bound(core,index)
     if args.check=='safety':
         from check_wechat import check
+        from extensions.overlap import read_sets, summarize
         check(core.pub/'export')
+        root=args.out/'direct'
+        if summarize(read_sets(root,index['groups']))!=read(root/'coverage.json')['filter_coverage']:
+            raise ValueError('Non-reproducible filter coverage')
         print(compact(safety.audit(core,args.out)))
     elif args.check=='dns':
         groups=index['groups']

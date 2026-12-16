@@ -5,6 +5,7 @@ from pathlib import Path
 from extensions.build import LIMIT
 from extensions.catalog import COMBINED, COMBO, stable
 from extensions.inputs import ROOT
+from extensions.overlap import read_sets, summarize
 from extensions.protection import TELEMETRY
 from feeds import read, write, compact
 from router_package import LEGACY
@@ -92,6 +93,20 @@ def format_report(report,index,delta):
     for k in ('phishing-active','badware-hoster'):
         n=index['groups'][k]['stats'].get('review_held',0)
         lines.append(f"- `{k}` 本轮暂缓 {n} 条。")
+    u=report['filter_coverage']
+    lines+=['','## 可选防护的实际重合范围','',
+            f"- {u['domain_groups']} 个域名包共有 {u['raw_domains']:,} 条，按类型和值去重后有 {u['distinct_domains']:,} 条。"
+            f"再去掉已被父域后缀覆盖的条件，剩 {u['suffixes']:,} 条后缀、{u['exact']:,} 条精确主机。",
+            f"- {u['ip_groups']} 个 IPv4 包共有 {u['raw_prefixes']:,} 条网段。并集归并到 {u['prefixes']:,} 条网段，覆盖 {u['addresses']:,} 个地址。",
+            f"- 跨包并集共 {u['union_conditions']:,} 条。统计包括互斥选项，不能作为推荐配置或路由器已启用数量。",
+            '', '下表对照同版 PRO、TIF Mini、秋风组合。只统计该组合未完全覆盖的域名条件。'
+            '单条后缀可能覆盖多个主机。各行可重叠，不能相加，也不能据此判断误拦或威胁数量。','',
+            '| 域名包 | 精确主机 | 后缀 | 组合未覆盖 | 与组合的关系 |',
+            '|---|---:|---:|---:|---|']
+    for k,r in sorted(u['groups'].items()):
+        if 'outside_reference' in r:
+            choice='比较基准' if k==COMBINED else '互斥' if r['exclusive_with_reference'] else '单独可选'
+            lines.append(f"| `{k}` | {r['exact']:,} | {r['suffixes']:,} | {r['outside_reference']:,} | {choice} |")
     lines+=['', '## 分包与差异','',
             '首发没有对照的扩展以 “新增” 表示。SRS 字节数按单包所有分片相加。','',
             '| 标识 | 方向 | 匹配项 | 增减 | 分片 | SRS 字节 |',
@@ -115,6 +130,10 @@ def format_report(report,index,delta):
 
 
 def export(core,root,index,report,old=None):
+    coverage=summarize(read_sets(root,index['groups']))
+    if coverage['raw_domains']+coverage['raw_prefixes']!=report['safety']['checked_atoms']:
+        raise ValueError('Filter coverage and independent safety counts differ')
+    report['filter_coverage']=coverage
     report['summary']=stats(index)
     report['core']=index['core']
     report['unconfirmed']=read(ROOT/'policies/extension-games.json')['unconfirmed']
