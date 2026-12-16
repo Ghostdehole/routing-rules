@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:driver.zol.com.cn","full:soft.zol.com.cn","full:vrdown.zol.com.cn","full:xiazai.zol.com.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

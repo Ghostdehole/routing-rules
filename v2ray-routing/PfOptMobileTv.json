@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:base.api.my7v.com","full:dc-conf-o.api.leiniao.com","full:dc-conf-t.api.leiniao.com","full:dc-o.api.leiniao.com","full:dc-t.api.leiniao.com","full:dc-uo.api.leiniao.com","full:dc-ut.api.leiniao.com","full:qms-report-o.api.leiniao.com","full:qms-report-t.api.leiniao.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

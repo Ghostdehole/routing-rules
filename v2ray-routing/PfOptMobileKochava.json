@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:control.kochava.com","full:imp.control.kochava.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

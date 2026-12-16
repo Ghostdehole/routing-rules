@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:s.360.cn","full:s.qhupdate.com","full:static-ssl.mediav.com","full:static.mediav.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

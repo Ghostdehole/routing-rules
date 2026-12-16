@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:jifen.2345.com","full:union.2345.cc","full:www.2345.cc"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:api.branch.io","full:api2.branch.io","full:cdn.branch.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

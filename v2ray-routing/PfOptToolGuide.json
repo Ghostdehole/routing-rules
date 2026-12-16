@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:123.sogou.com","full:hao.qq.com","full:www.114la.com","full:www.265.com","full:www.hao123.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -8,10 +8,14 @@ HOST,bnbu.edu.cn,direct
 HOST,by.cuc.edu.cn,direct
 HOST,ccnc.edu.cn,direct
 HOST,ccszkj.com,direct
+HOST,cdn.opstatics.com,direct
 HOST,chengyi.jmu.edu.cn,direct
 HOST,cn.unionpay.com,direct
+HOST,cnkiopen.net,direct
+HOST,competition.openatom.tech,direct
 HOST,course.ougd.cn,direct
 HOST,course.ujn.edu.cn,direct
+HOST,coursehub.polymas.com,direct
 HOST,cqrec.edu.cn,direct
 HOST,cqzhxy.cn,direct
 HOST,csxy.usc.edu.cn,direct
@@ -69,6 +73,7 @@ HOST,jiaowuchu.huayu.edu.cn,direct
 HOST,jiaowuchu.jzhxy.edu.cn,direct
 HOST,jiaowuchu.xcu.edu.cn,direct
 HOST,jjxy.ujs.edu.cn,direct
+HOST,jlc-ext.com,direct
 HOST,jnvc.edu.cn,direct
 HOST,jpkc.gdcvi.edu.cn,direct
 HOST,jsxy.fafu.edu.cn,direct
@@ -250,6 +255,7 @@ HOST,klc.qhu.edu.cn,direct
 HOST,kspvtc.edu.cn,direct
 HOST,kwxy.jsnu.edu.cn,direct
 HOST,lazyjsxy.net,direct
+HOST,lcsc.com,direct
 HOST,lcxy.hebmu.edu.cn,direct
 HOST,lib-en.sztu.edu.cn,direct
 HOST,lib.ahau.edu.cn,direct
@@ -506,7 +512,9 @@ HOST,ncuky.edu.cn,direct
 HOST,nhjcxy.edu.cn,direct
 HOST,njvtc.edu.cn,direct
 HOST,nyxy.hynu.edu.cn,direct
+HOST,oasis.opstatics.com,direct
 HOST,one.ouchn.cn,direct
+HOST,podcast.tuna.moe,direct
 HOST,ptyd.pte.sh.cn,direct
 HOST,pykjzyxy.com,direct
 HOST,pypcc.edu.cn,direct
@@ -525,6 +533,7 @@ HOST,slxy.chinalco.com.cn,direct
 HOST,snevc.cn,direct
 HOST,spa.jsedu.sh.cn,direct
 HOST,spxdzyxy.cn,direct
+HOST,static.wisweb.com,direct
 HOST,stc.ysu.edu.cn,direct
 HOST,swxy.csuft.edu.cn,direct
 HOST,syist.cn,direct
@@ -602,6 +611,7 @@ HOST,tsg.zjkptc.edu.cn,direct
 HOST,tsg.zkwl.edu.cn,direct
 HOST,tsg.zykj.edu.cn,direct
 HOST,tsxxzx.zjabc.edu.cn,direct
+HOST,tuna.moe,direct
 HOST,tushu.sfc.edu.cn,direct
 HOST,tushuguan.jzhxy.edu.cn,direct
 HOST,tushuguan.nwpu.edu.cn,direct
@@ -895,6 +905,7 @@ HOST,www.cqpc.edu.cn,direct
 HOST,www.cqrk.edu.cn,direct
 HOST,www.cqsczy.cn,direct
 HOST,www.cqsdzy.edu.cn,direct
+HOST,www.cqskl.com,direct
 HOST,www.cqsxzy.edu.cn,direct
 HOST,www.cqtbi.edu.cn,direct
 HOST,www.cqu.edu.cn,direct
@@ -908,6 +919,8 @@ HOST,www.cqvcs.cn,direct
 HOST,www.cqvie.edu.cn,direct
 HOST,www.cqvist.net,direct
 HOST,www.cqvtu.edu.cn,direct
+HOST,www.cqwl.org,direct
+HOST,www.cqwriter.com,direct
 HOST,www.cqwu.edu.cn,direct
 HOST,www.cqwyp.edu.cn,direct
 HOST,www.cqydxy.com,direct
@@ -1048,6 +1061,7 @@ HOST,www.fjbu.edu.cn,direct
 HOST,www.fjcpc.edu.cn,direct
 HOST,www.fjdy.net,direct
 HOST,www.fjipe.cn,direct
+HOST,www.fjjfypt.com,direct
 HOST,www.fjjxu.edu.cn,direct
 HOST,www.fjlzy.com,direct
 HOST,www.fjmu.edu.cn,direct
@@ -1056,6 +1070,7 @@ HOST,www.fjny.edu.cn,direct
 HOST,www.fjou.edu.cn,direct
 HOST,www.fjpit.edu.cn,direct
 HOST,www.fjpsc.edu.cn,direct
+HOST,www.fjszgjj.com,direct
 HOST,www.fjtcm.edu.cn,direct
 HOST,www.fjut.edu.cn,direct
 HOST,www.fjvcb.cn,direct
@@ -1149,6 +1164,7 @@ HOST,www.gfxy.com,direct
 HOST,www.ggxy.com,direct
 HOST,www.ghgy.com.cn,direct
 HOST,www.ghu.edu.cn,direct
+HOST,www.gigadevice.com,direct
 HOST,www.gingkoc.edu.cn,direct
 HOST,www.gipc.edu.cn,direct
 HOST,www.gist.edu.cn,direct
@@ -1468,7 +1484,6 @@ HOST,www.hju.net.cn,direct
 HOST,www.hkc.edu.cn,direct
 HOST,www.hkust-gz.edu.cn,direct
 HOST,www.hkvts.cn,direct
-HOST,www.hkxy.edu.cn,direct
 HOST,www.hlbec.edu.cn,direct
 HOST,www.hlbrzy.com,direct
 HOST,www.hljit.edu.cn,direct
@@ -1689,6 +1704,9 @@ HOST,www.jlai.edu.cn,direct
 HOST,www.jlart.edu.cn,direct
 HOST,www.jlau.edu.cn,direct
 HOST,www.jlbtc.edu.cn,direct
+HOST,www.jlc-fm.com,direct
+HOST,www.jlc-ycs.com,direct
+HOST,www.jlc-yx.com,direct
 HOST,www.jlcsxy.com,direct
 HOST,www.jlemcc.edu.cn,direct
 HOST,www.jlenu.edu.cn,direct
@@ -2135,6 +2153,7 @@ HOST,www.nystvc.edu.cn,direct
 HOST,www.nytdc.edu.cn,direct
 HOST,www.nyvc.edu.cn,direct
 HOST,www.oit.edu.cn,direct
+HOST,www.openatom.org,direct
 HOST,www.ordossthjzyxy.cn,direct
 HOST,www.ordosvc.cn,direct
 HOST,www.oucc.edu.cn,direct
@@ -2151,6 +2170,7 @@ HOST,www.peizheng.edu.cn,direct
 HOST,www.peu.edu.cn,direct
 HOST,www.pfc.edu.cn,direct
 HOST,www.pjzy.net.cn,direct
+HOST,www.pkuef.org,direct
 HOST,www.plvtc.cn,direct
 HOST,www.polus.edu.cn,direct
 HOST,www.ppsuc.edu.cn,direct
@@ -2214,6 +2234,7 @@ HOST,www.qust.edu.cn,direct
 HOST,www.qut.edu.cn,direct
 HOST,www.qvc.edu.cn,direct
 HOST,www.qvtu.edu.cn,direct
+HOST,www.qxcbs.com,direct
 HOST,www.qypt.edu.cn,direct
 HOST,www.qyvtc.cn,direct
 HOST,www.qzct.net,direct
@@ -2365,6 +2386,7 @@ HOST,www.shengda.edu.cn,direct
 HOST,www.shenyangcu.edu.cn,direct
 HOST,www.shfilmart.com,direct
 HOST,www.shghxy.org.cn,direct
+HOST,www.shiac.org,direct
 HOST,www.shiep.edu.cn,direct
 HOST,www.shisu.edu.cn,direct
 HOST,www.shjgu.edu.cn,direct
@@ -2377,6 +2399,7 @@ HOST,www.shtivc.edu.cn,direct
 HOST,www.shtvu.edu.cn,direct
 HOST,www.shufe.edu.cn,direct
 HOST,www.shutcm.edu.cn,direct
+HOST,www.shwomen.org,direct
 HOST,www.shxj.edu.cn,direct
 HOST,www.shxy.edu.cn,direct
 HOST,www.shzhc.edu.cn,direct
@@ -3096,6 +3119,9 @@ HOST,www.zsthc.com,direct
 HOST,www.zstp.edu.cn,direct
 HOST,www.zstu.edu.cn,direct
 HOST,www.ztbu.edu.cn,direct
+HOST,www.zto-airlines.com,direct
+HOST,www.ztocc.com,direct
+HOST,www.ztocwst.com,direct
 HOST,www.ztu.edu.cn,direct
 HOST,www.ztwzy.cn,direct
 HOST,www.ztzyxy.cn,direct
@@ -3145,6 +3171,7 @@ HOST,www.zzyedu.cn,direct
 HOST,www.zzyyxy.com,direct
 HOST,www.zzyyzy.edu.cn,direct
 HOST,www3.xzmu.edu.cn,direct
+HOST,wza.hingecloud.com,direct
 HOST,xhxy.cumt.edu.cn,direct
 HOST,xianke.hebau.edu.cn,direct
 HOST,xinhua.nxu.edu.cn,direct
@@ -3160,6 +3187,7 @@ HOST,yhgj.hbmu.edu.cn,direct
 HOST,ynqfzyxy.cn,direct
 HOST,ypc.edu.cn,direct
 HOST,ys.sdufe.edu.cn,direct
+HOST,yuanquxing.openatom.tech,direct
 HOST,zhujiang.tjufe.edu.cn,direct
 HOST,zj.njust.edu.cn,direct
 HOST,zltvc.cn,direct
@@ -3369,11 +3397,23 @@ IP-CIDR,103.200.225.0/24,direct
 IP-CIDR,103.200.233.0/24,direct
 IP-CIDR,103.200.234.0/24,direct
 IP-CIDR,103.79.228.0/24,direct
+IP-CIDR,103.97.114.0/23,direct
+IP-CIDR,110.42.16.0/24,direct
+IP-CIDR,112.73.104.0/24,direct
+IP-CIDR,112.73.106.0/23,direct
+IP-CIDR,112.73.108.0/22,direct
+IP-CIDR,112.73.112.0/23,direct
+IP-CIDR,112.73.115.0/24,direct
+IP-CIDR,112.73.116.0/24,direct
+IP-CIDR,112.73.119.0/24,direct
+IP-CIDR,112.73.120.0/21,direct
+IP-CIDR,112.73.96.0/21,direct
 IP-CIDR,113.45.100.0/23,direct
 IP-CIDR,113.45.116.0/22,direct
 IP-CIDR,116.218.152.0/22,direct
 IP-CIDR,123.49.196.0/24,direct
 IP-CIDR,162.105.0.0/16,direct
+IP-CIDR,162.4.168.0/24,direct
 IP-CIDR,163.52.246.0/23,direct
 IP-CIDR,166.111.0.0/16,direct
 IP-CIDR,202.115.112.0/20,direct

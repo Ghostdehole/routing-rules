@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:m.xdowns.com","full:www.xdowns.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

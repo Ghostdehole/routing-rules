@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:www.360.cn","full:www.360.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

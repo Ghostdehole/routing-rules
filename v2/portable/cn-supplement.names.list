@@ -8,10 +8,14 @@ DOMAIN,bnbu.edu.cn
 DOMAIN,by.cuc.edu.cn
 DOMAIN,ccnc.edu.cn
 DOMAIN,ccszkj.com
+DOMAIN,cdn.opstatics.com
 DOMAIN,chengyi.jmu.edu.cn
 DOMAIN,cn.unionpay.com
+DOMAIN,cnkiopen.net
+DOMAIN,competition.openatom.tech
 DOMAIN,course.ougd.cn
 DOMAIN,course.ujn.edu.cn
+DOMAIN,coursehub.polymas.com
 DOMAIN,cqrec.edu.cn
 DOMAIN,cqzhxy.cn
 DOMAIN,csxy.usc.edu.cn
@@ -69,6 +73,7 @@ DOMAIN,jiaowuchu.huayu.edu.cn
 DOMAIN,jiaowuchu.jzhxy.edu.cn
 DOMAIN,jiaowuchu.xcu.edu.cn
 DOMAIN,jjxy.ujs.edu.cn
+DOMAIN,jlc-ext.com
 DOMAIN,jnvc.edu.cn
 DOMAIN,jpkc.gdcvi.edu.cn
 DOMAIN,jsxy.fafu.edu.cn
@@ -250,6 +255,7 @@ DOMAIN,klc.qhu.edu.cn
 DOMAIN,kspvtc.edu.cn
 DOMAIN,kwxy.jsnu.edu.cn
 DOMAIN,lazyjsxy.net
+DOMAIN,lcsc.com
 DOMAIN,lcxy.hebmu.edu.cn
 DOMAIN,lib-en.sztu.edu.cn
 DOMAIN,lib.ahau.edu.cn
@@ -506,7 +512,9 @@ DOMAIN,ncuky.edu.cn
 DOMAIN,nhjcxy.edu.cn
 DOMAIN,njvtc.edu.cn
 DOMAIN,nyxy.hynu.edu.cn
+DOMAIN,oasis.opstatics.com
 DOMAIN,one.ouchn.cn
+DOMAIN,podcast.tuna.moe
 DOMAIN,ptyd.pte.sh.cn
 DOMAIN,pykjzyxy.com
 DOMAIN,pypcc.edu.cn
@@ -525,6 +533,7 @@ DOMAIN,slxy.chinalco.com.cn
 DOMAIN,snevc.cn
 DOMAIN,spa.jsedu.sh.cn
 DOMAIN,spxdzyxy.cn
+DOMAIN,static.wisweb.com
 DOMAIN,stc.ysu.edu.cn
 DOMAIN,swxy.csuft.edu.cn
 DOMAIN,syist.cn
@@ -602,6 +611,7 @@ DOMAIN,tsg.zjkptc.edu.cn
 DOMAIN,tsg.zkwl.edu.cn
 DOMAIN,tsg.zykj.edu.cn
 DOMAIN,tsxxzx.zjabc.edu.cn
+DOMAIN,tuna.moe
 DOMAIN,tushu.sfc.edu.cn
 DOMAIN,tushuguan.jzhxy.edu.cn
 DOMAIN,tushuguan.nwpu.edu.cn
@@ -895,6 +905,7 @@ DOMAIN,www.cqpc.edu.cn
 DOMAIN,www.cqrk.edu.cn
 DOMAIN,www.cqsczy.cn
 DOMAIN,www.cqsdzy.edu.cn
+DOMAIN,www.cqskl.com
 DOMAIN,www.cqsxzy.edu.cn
 DOMAIN,www.cqtbi.edu.cn
 DOMAIN,www.cqu.edu.cn
@@ -908,6 +919,8 @@ DOMAIN,www.cqvcs.cn
 DOMAIN,www.cqvie.edu.cn
 DOMAIN,www.cqvist.net
 DOMAIN,www.cqvtu.edu.cn
+DOMAIN,www.cqwl.org
+DOMAIN,www.cqwriter.com
 DOMAIN,www.cqwu.edu.cn
 DOMAIN,www.cqwyp.edu.cn
 DOMAIN,www.cqydxy.com
@@ -1048,6 +1061,7 @@ DOMAIN,www.fjbu.edu.cn
 DOMAIN,www.fjcpc.edu.cn
 DOMAIN,www.fjdy.net
 DOMAIN,www.fjipe.cn
+DOMAIN,www.fjjfypt.com
 DOMAIN,www.fjjxu.edu.cn
 DOMAIN,www.fjlzy.com
 DOMAIN,www.fjmu.edu.cn
@@ -1056,6 +1070,7 @@ DOMAIN,www.fjny.edu.cn
 DOMAIN,www.fjou.edu.cn
 DOMAIN,www.fjpit.edu.cn
 DOMAIN,www.fjpsc.edu.cn
+DOMAIN,www.fjszgjj.com
 DOMAIN,www.fjtcm.edu.cn
 DOMAIN,www.fjut.edu.cn
 DOMAIN,www.fjvcb.cn
@@ -1149,6 +1164,7 @@ DOMAIN,www.gfxy.com
 DOMAIN,www.ggxy.com
 DOMAIN,www.ghgy.com.cn
 DOMAIN,www.ghu.edu.cn
+DOMAIN,www.gigadevice.com
 DOMAIN,www.gingkoc.edu.cn
 DOMAIN,www.gipc.edu.cn
 DOMAIN,www.gist.edu.cn
@@ -1468,7 +1484,6 @@ DOMAIN,www.hju.net.cn
 DOMAIN,www.hkc.edu.cn
 DOMAIN,www.hkust-gz.edu.cn
 DOMAIN,www.hkvts.cn
-DOMAIN,www.hkxy.edu.cn
 DOMAIN,www.hlbec.edu.cn
 DOMAIN,www.hlbrzy.com
 DOMAIN,www.hljit.edu.cn
@@ -1689,6 +1704,9 @@ DOMAIN,www.jlai.edu.cn
 DOMAIN,www.jlart.edu.cn
 DOMAIN,www.jlau.edu.cn
 DOMAIN,www.jlbtc.edu.cn
+DOMAIN,www.jlc-fm.com
+DOMAIN,www.jlc-ycs.com
+DOMAIN,www.jlc-yx.com
 DOMAIN,www.jlcsxy.com
 DOMAIN,www.jlemcc.edu.cn
 DOMAIN,www.jlenu.edu.cn
@@ -2135,6 +2153,7 @@ DOMAIN,www.nystvc.edu.cn
 DOMAIN,www.nytdc.edu.cn
 DOMAIN,www.nyvc.edu.cn
 DOMAIN,www.oit.edu.cn
+DOMAIN,www.openatom.org
 DOMAIN,www.ordossthjzyxy.cn
 DOMAIN,www.ordosvc.cn
 DOMAIN,www.oucc.edu.cn
@@ -2151,6 +2170,7 @@ DOMAIN,www.peizheng.edu.cn
 DOMAIN,www.peu.edu.cn
 DOMAIN,www.pfc.edu.cn
 DOMAIN,www.pjzy.net.cn
+DOMAIN,www.pkuef.org
 DOMAIN,www.plvtc.cn
 DOMAIN,www.polus.edu.cn
 DOMAIN,www.ppsuc.edu.cn
@@ -2214,6 +2234,7 @@ DOMAIN,www.qust.edu.cn
 DOMAIN,www.qut.edu.cn
 DOMAIN,www.qvc.edu.cn
 DOMAIN,www.qvtu.edu.cn
+DOMAIN,www.qxcbs.com
 DOMAIN,www.qypt.edu.cn
 DOMAIN,www.qyvtc.cn
 DOMAIN,www.qzct.net
@@ -2365,6 +2386,7 @@ DOMAIN,www.shengda.edu.cn
 DOMAIN,www.shenyangcu.edu.cn
 DOMAIN,www.shfilmart.com
 DOMAIN,www.shghxy.org.cn
+DOMAIN,www.shiac.org
 DOMAIN,www.shiep.edu.cn
 DOMAIN,www.shisu.edu.cn
 DOMAIN,www.shjgu.edu.cn
@@ -2377,6 +2399,7 @@ DOMAIN,www.shtivc.edu.cn
 DOMAIN,www.shtvu.edu.cn
 DOMAIN,www.shufe.edu.cn
 DOMAIN,www.shutcm.edu.cn
+DOMAIN,www.shwomen.org
 DOMAIN,www.shxj.edu.cn
 DOMAIN,www.shxy.edu.cn
 DOMAIN,www.shzhc.edu.cn
@@ -3096,6 +3119,9 @@ DOMAIN,www.zsthc.com
 DOMAIN,www.zstp.edu.cn
 DOMAIN,www.zstu.edu.cn
 DOMAIN,www.ztbu.edu.cn
+DOMAIN,www.zto-airlines.com
+DOMAIN,www.ztocc.com
+DOMAIN,www.ztocwst.com
 DOMAIN,www.ztu.edu.cn
 DOMAIN,www.ztwzy.cn
 DOMAIN,www.ztzyxy.cn
@@ -3145,6 +3171,7 @@ DOMAIN,www.zzyedu.cn
 DOMAIN,www.zzyyxy.com
 DOMAIN,www.zzyyzy.edu.cn
 DOMAIN,www3.xzmu.edu.cn
+DOMAIN,wza.hingecloud.com
 DOMAIN,xhxy.cumt.edu.cn
 DOMAIN,xianke.hebau.edu.cn
 DOMAIN,xinhua.nxu.edu.cn
@@ -3160,6 +3187,7 @@ DOMAIN,yhgj.hbmu.edu.cn
 DOMAIN,ynqfzyxy.cn
 DOMAIN,ypc.edu.cn
 DOMAIN,ys.sdufe.edu.cn
+DOMAIN,yuanquxing.openatom.tech
 DOMAIN,zhujiang.tjufe.edu.cn
 DOMAIN,zj.njust.edu.cn
 DOMAIN,zltvc.cn

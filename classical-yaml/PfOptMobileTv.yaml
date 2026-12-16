@@ -1,0 +1,10 @@
+payload:
+  - "DOMAIN,base.api.my7v.com"
+  - "DOMAIN,dc-conf-o.api.leiniao.com"
+  - "DOMAIN,dc-conf-t.api.leiniao.com"
+  - "DOMAIN,dc-o.api.leiniao.com"
+  - "DOMAIN,dc-t.api.leiniao.com"
+  - "DOMAIN,dc-uo.api.leiniao.com"
+  - "DOMAIN,dc-ut.api.leiniao.com"
+  - "DOMAIN,qms-report-o.api.leiniao.com"
+  - "DOMAIN,qms-report-t.api.leiniao.com"

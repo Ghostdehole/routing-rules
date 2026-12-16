@@ -1,4 +1,3 @@
 domain_suffix_set:
   - "okaapps.com"
-domain_regex_set:
-  - "^(.+\\.)*zh\\.okaapps\\.com$"
+  - "zh.okaapps.com"

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:adnxs.com","domain:criteo.com","domain:criteo.net","domain:doubleclick.cn","domain:doubleclick.net","domain:googlesyndication.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

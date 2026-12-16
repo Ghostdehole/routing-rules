@@ -1,0 +1,9 @@
+HOST,base.api.my7v.com,proxy
+HOST,dc-conf-o.api.leiniao.com,proxy
+HOST,dc-conf-t.api.leiniao.com,proxy
+HOST,dc-o.api.leiniao.com,proxy
+HOST,dc-t.api.leiniao.com,proxy
+HOST,dc-uo.api.leiniao.com,proxy
+HOST,dc-ut.api.leiniao.com,proxy
+HOST,qms-report-o.api.leiniao.com,proxy
+HOST,qms-report-t.api.leiniao.com,proxy

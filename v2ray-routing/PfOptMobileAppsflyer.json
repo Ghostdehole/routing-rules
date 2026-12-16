@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:events.appsflyer.com","full:t.appsflyer.com","domain:appsflyersdk.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

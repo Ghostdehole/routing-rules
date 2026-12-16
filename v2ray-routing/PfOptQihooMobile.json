@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:s.shouji.360tpcdn.com","full:shouji.360.cn","full:sj.360.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

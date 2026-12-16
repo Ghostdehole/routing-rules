@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:a.youdao.com","full:admusicpic.music.126.net","full:ads.music.126.net","full:g.163.com","full:iadmat.nosdn.127.net","full:iadmatapk.nosdn.127.net","full:iadmusicmat.music.126.net","full:iadmusicmatvideo.music.126.net","full:youdaoads.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

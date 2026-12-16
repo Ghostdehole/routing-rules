@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:pinyin.sogou.com","full:shurufa.sogou.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

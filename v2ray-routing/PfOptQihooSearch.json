@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:m.so.com","full:so.com","full:www.so.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

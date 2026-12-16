@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:www.25pp.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

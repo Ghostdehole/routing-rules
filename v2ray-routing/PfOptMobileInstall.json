@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:openinstall.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

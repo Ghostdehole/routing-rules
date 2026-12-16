@@ -1,0 +1,6 @@
+! Title: 下载站按钮防误点（可选）
+! Homepage: https://github.com/Ghostdehole/routing-rules
+! Description: 仅隐藏指定站点中标签符合条件的按钮。不会验证安装包或修改链接。
+! Only for browsers with uBlock Origin procedural cosmetic filtering enabled.
+onlinedown.net,downza.cn,pcsoft.com.cn,188soft.com,duote.com,pc6.com,downcc.com,downxia.com,xiazai.zol.com.cn,dl.pconline.com.cn,mydown.yesky.com,download.pchome.net##:is(a,button,[role="button"]):has-text(/^\s*(?:安全高速下载|高速下载|极速下载|高速通道|下载器下载|使用下载器下载|使用高速下载器|高速下载器下载|专用下载器下载)(?:\s*[（(]\s*(?:推荐|广告|需安装下载器|使用下载器|需安装高速下载器|推荐使用)\s*[)）])?\s*$/)
+onlinedown.net,downza.cn,pcsoft.com.cn,188soft.com,duote.com,pc6.com,downcc.com,downxia.com,xiazai.zol.com.cn,dl.pconline.com.cn,mydown.yesky.com,download.pchome.net##input:is([type="button"],[type="submit"]):is([value="高速下载"],[value="极速下载"],[value="下载器下载"],[value="安全高速下载"])

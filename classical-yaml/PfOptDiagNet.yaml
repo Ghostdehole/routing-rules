@@ -1,0 +1,5 @@
+payload:
+  - "DOMAIN,analytics.163.com"
+  - "DOMAIN,crash.163.com"
+  - "DOMAIN,crashlytics.163.com"
+  - "DOMAIN,sentry.music.163.com"

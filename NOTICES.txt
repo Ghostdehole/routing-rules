@@ -98,6 +98,21 @@ Its modified candidate list is under GPL-3.0. The artifact includes the LIGHT
 source, license and transformation. The pinned GeoSite URL and digest are
 recorded in its manifest; the project source is the matching workflow commit.
 
+Optional phishing-active only
+Copyright (c) 2019 PhishDestroy. MIT, reproduced in licenses/PhishDestroy-MIT.txt.
+https://github.com/phishdestroy/destroylist
+Modified by Ghostdehole/routing-rules. The Primary Content hosts are filtered
+against the same revision's allowlist and local protected services, exported as
+exact hosts, with expiry based on source time. No Community data is imported.
+The licensed inputs and their revision are recorded in the extension release.
+
+Opt-in PfOptStatLogger only
+Copyright (c) 2026 PhishIndex. MIT, reproduced in licenses/PhishIndex-MIT.txt.
+https://github.com/PhishIndex/phishindex-blocklist/tree/1732847ef2434ae4ff283e18cd85f746ca858c37
+Data/IP Logger Domains/ip_logger_domains.txt, last changed 2026-07-23.
+Only the publisher's 51 manually maintained hosts are used as literal matches.
+No automatic subdomain expansion, hosting-provider list or mixed threat feed.
+
 
 AWAvenue-GPL-3.0.txt
 
@@ -2442,6 +2457,56 @@ the avoidance of doubt, this paragraph does not form part of the
 public licenses.
 
 Creative Commons may be contacted at creativecommons.org.
+
+
+PhishDestroy-MIT.txt
+
+MIT License
+
+Copyright (c) 2019 PhishDestroy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+PhishIndex-MIT.txt
+
+MIT License
+
+Copyright (c) 2026 PhishIndex
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 
 V2Fly.txt

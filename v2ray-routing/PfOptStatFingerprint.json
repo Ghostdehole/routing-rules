@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:api.fpjs.io","full:fpcdn.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:ie.sogou.com","full:xiazai.sogou.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

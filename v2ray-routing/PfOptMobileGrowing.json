@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:api.growingio.com","full:tags.growingio.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:data.mistat.india.xiaomi.com","full:data.mistat.intl.xiaomi.com","full:data.mistat.rus.xiaomi.com","full:data.mistat.xiaomi.com","full:sentry.d.mi.com","full:sentry.d.xiaomi.net","full:stats.music.xiaomi.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

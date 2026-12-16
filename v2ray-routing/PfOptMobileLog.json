@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:adashx.ut.amap.com","full:dualstack-logs.amap.com","full:fclog.baidu.com","full:logs.amap.com","full:pimlog.baidu.com","full:stat.m.jd.com","full:v6-adashx.ut.amap.com","full:v6-adashx.ut.cainiao.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

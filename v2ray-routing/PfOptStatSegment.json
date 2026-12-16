@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:api.segment.io","full:cdn.segment.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

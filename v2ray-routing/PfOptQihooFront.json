@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:sd.360.cn","full:weishi.360.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

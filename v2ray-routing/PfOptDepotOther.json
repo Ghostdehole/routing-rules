@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:www.downkr.com","full:www.piaodown.com","full:www.uzzf.com","full:www.wfdown.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:adobestats.io","full:dc.services.visualstudio.com","full:rt.services.visualstudio.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

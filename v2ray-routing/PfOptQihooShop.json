@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:baoku.360.cn","full:open.soft.360.cn","full:soft-api-sim.qihoo.net","full:soft.360.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,5 @@
+domain_set:
+  - "settings-win.data.microsoft.com"
+  - "v10.events.data.microsoft.com"
+  - "v20.events.data.microsoft.com"
+  - "watson.telemetry.microsoft.com"

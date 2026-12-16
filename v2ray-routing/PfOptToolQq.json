@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:guanjia.qq.com","full:soft.qq.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

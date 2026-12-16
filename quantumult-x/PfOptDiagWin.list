@@ -1,0 +1,4 @@
+HOST,settings-win.data.microsoft.com,proxy
+HOST,v10.events.data.microsoft.com,proxy
+HOST,v20.events.data.microsoft.com,proxy
+HOST,watson.telemetry.microsoft.com,proxy

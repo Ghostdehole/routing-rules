@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:2345.cn","full:2345.com","full:www.2345.cn","full:www.2345.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

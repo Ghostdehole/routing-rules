@@ -130,6 +130,7 @@ HOST-SUFFIX,envato.com,proxy
 HOST-SUFFIX,envatousercontent.com,proxy
 HOST-SUFFIX,flow.google,proxy
 HOST-SUFFIX,flow.google.com,proxy
+HOST-SUFFIX,g.ai,proxy
 HOST-SUFFIX,gateway.ai.cloudflare.com,proxy
 HOST-SUFFIX,geller-pa.googleapis.com,proxy
 HOST-SUFFIX,gemini.google,proxy
@@ -228,6 +229,7 @@ HOST-SUFFIX,trae.ai,proxy
 HOST-SUFFIX,tripo3d.ai,proxy
 HOST-SUFFIX,turn.livekit.cloud,proxy
 HOST-SUFFIX,typesafe.ai,proxy
+HOST-SUFFIX,undetectable.ai,proxy
 HOST-SUFFIX,vibes.ai,proxy
 HOST-SUFFIX,windsurf.build,proxy
 HOST-SUFFIX,windsurf.com,proxy

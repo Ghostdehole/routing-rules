@@ -1,21 +1,21 @@
 # Diff Report · 发布差异
 
-从 rules-202612132204-f1299e0bca9b 到 rules-202612132204-c4e25d0c3525
+从 rules-202612132204-c4e25d0c3525 到 rules-202612152204-59d134cc90ef
 
 | 核心文件 | 旧组数 | 新组数 | 丢失 ID | 原有选择内容变更 |
 |---|---:|---:|---:|---:|
-| policy.json | 95 | 95 | 0 | 0 |
-| catalog.json | 1068 | 1068 | 0 | 0 |
+| policy.json | 95 | 95 | 0 | 2 |
+| catalog.json | 1068 | 1202 | 0 | 0 |
 
 新增启用项为 无。
-GeoIP 地址并集一致的分组有 262 个，变动 0 个。中美 IPv4 及 IPv6 交叠分别为 0、0 段。
-GeoSite 语义变动 0 组。
+GeoIP 地址并集一致的分组有 260 个，变动 2 个。中美 IPv4 及 IPv6 交叠分别为 0、0 段。
+GeoSite 语义变动 30 组。
 
 | 直链集合 | 新增 | 删除 | SRS 字节一致 |
 |---|---:|---:|---|
-| ads | 0 | 0 | True |
-| education-direct | 0 | 0 | True |
-| cn-supplement | 0 | 0 | True |
+| ads | 0 | 602 | False |
+| education-direct | 0 | 1 | False |
+| cn-supplement | 41 | 1 | False |
 
 旧版启用组及候选组的比较忽略重新编号，完整哈希与顺序另见 JSON。
 下表列出代表样本命中变化，分组改变时实际出口可以相同。

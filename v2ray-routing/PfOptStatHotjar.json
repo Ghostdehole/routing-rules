@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:in.hotjar.com","full:insights.hotjar.com","full:script.hotjar.com","full:static.hotjar.com","full:vars.hotjar.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

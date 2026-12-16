@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:mydown.yesky.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

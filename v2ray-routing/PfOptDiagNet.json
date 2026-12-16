@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:analytics.163.com","full:crash.163.com","full:crashlytics.163.com","full:sentry.music.163.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

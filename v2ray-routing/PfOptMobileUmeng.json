@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:alog.umeng.com","full:alog.umengcloud.com","full:alogs.umeng.com","full:alogus.umeng.com","full:cnlogs.umeng.com","full:cnlogs.umengcloud.com","full:plbslog.umeng.com","full:ulogs.umeng.com","full:ulogs.umengcloud.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

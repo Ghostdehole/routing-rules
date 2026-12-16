@@ -1,0 +1,4 @@
+HOST,browser-intake-datadoghq.com,proxy
+HOST,copilot-telemetry-service.githubusercontent.com,proxy
+HOST,copilot-telemetry.githubusercontent.com,proxy
+HOST,http-intake.logs.us5.datadoghq.com,proxy
