@@ -242,7 +242,7 @@ def stage(core,out,cache,revision,offline=False,refresh=False):
            'shard_limit_bytes':LIMIT,'groups':groups,'presets':PRESETS,'exclusive':EXCLUSIVE,
            'aliases':ALIASES,'platform_before_region':REGIONS,
            'policy':'policy.json','checksums':'SHA256SUMS','archive':'clients.tar.gz',
-           'licenses':'NOTICES.txt','source':'source.tar.gz'}
+           'licenses':'NOTICES.txt','source':'source.tar.gz','subscriptions':'subscriptions.json'}
     program = indexed(core.base,core.groups)
     write(root/'policy.json',compact({**program,'extension_slots':slot_map(groups)})+'\n')
     write(root/'strict-policy.json',compact({**indexed(core.strict,core.groups),

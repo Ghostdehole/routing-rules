@@ -2,7 +2,7 @@
 from collections import defaultdict
 import re
 
-from routing_rules.clients.feeds import REPO, write
+from routing_rules.clients.feeds import REPO, read, write
 
 
 SECTIONS = {
@@ -38,7 +38,16 @@ def landing(root,tag,groups,*,extensions=False):
                   '[路由策略](policy.json) · [DNS](dns.json) · [网络选项](options.json) · '
                   '[原生选择器](native-selectors.json) · [变更记录](diff.md) · '
                   f'[路由器包]({repo}/releases/download/{tag}/router.tar.gz)','']
-    lines += ['## 文件入口','','| 目录 | 文件数 |','| --- | ---: |']
+    directory=read(root/'subscriptions.json')
+    lines += ['## 按客户端订阅','','[全部客户端索引](subscriptions.json) · 选择客户端查看每组直链和实际精度。'
+              '多个客户端共用同一文件时只存放一份。','',
+              '| 客户端 | 可用分组 | 原生完整组 | 部分匹配组 | 清单 |','| --- | ---: | ---: | ---: | --- |']
+    for client in directory['clients'].values():
+        lines.append(f"| [{client['name']}]({client['list']}) | {client['count']} | {client['exact']} | "
+                     f"{client['count']-client['exact']} | [JSON]({client['index']}) |")
+    lines += ['','跨端一致模式使用相同的域名和 IP 条件。未支持的正则另列，不会自动扩大匹配。' if not extensions else
+              '扩展包可直接订阅各格式分片。分片只包含匹配条件，使用广告包请同时处理广告例外。','',
+              '## 文件入口','','| 目录 | 文件数 |','| --- | ---: |']
     for path in sorted(p for p in root.iterdir() if p.is_dir()):
         count=sum(p.is_file() for p in path.rglob('*'))
         if count:

@@ -30,6 +30,7 @@ jobs:
           set -euo pipefail
           python3 -m routing_rules.checks.feeds_check export --canonical dist --sing-box "$PWD/.cache/p2tools/sing-box"
           python3 -m routing_rules.checks.validate dist export
+          python3 -m routing_rules.checks.subscriptions export/clients
           cat export/data/coverage.md export/data/diff.md >> "$GITHUB_STEP_SUMMARY"
       - name: route_dns_consistency
         run: python3 -m routing_rules.checks.route_dns_consistency export/clients

@@ -456,6 +456,8 @@ def export(src, out, sing_box, expected_tag=None, previous=None):
     shutil.copyfile(clients / "NOTICES.txt", bulk / "NOTICES.txt")
     from routing_rules.delivery.bundle import finish
     finish(src, clients, bulk, tag, catalog, scenes, providers, previous)
+    from routing_rules.clients.subscriptions import catalog as subscriptions
+    subscriptions(clients,tag,groups,sing_box=sing_box)
     from routing_rules.delivery.navigation import landing
     landing(clients,tag,groups)
     # Include a byte-level checksum for every exported output, including catalogs.
@@ -466,7 +468,7 @@ def export(src, out, sing_box, expected_tag=None, previous=None):
     feed_tag = f"feeds-{tag[6:]}-{revision}"
     write(clients / "index.json", compact({"schema": 1, "canonical_tag": tag, "feed_tag": feed_tag,
           "counts": counts, "catalog": "catalog.json", "client_formats": "client-formats.json",
-          "coverage": "format-coverage.json", "manifest": "manifest.json",
+          "coverage": "format-coverage.json", "manifest": "manifest.json", "subscriptions": "subscriptions.json",
           **({"university_viewer": f"https://github.com/{REPO}/releases/download/{tag}/universities-coverage.html"}
              if "universities" in manifest else {}),
           "stable": f"https://raw.githubusercontent.com/{REPO}/feeds/",

@@ -206,6 +206,8 @@ def finish(core,out):
         for p in g['shards']:
             if any(portable.get(v['path'])!=v['sha256'] for v in p['archive'].values()):
                 raise ValueError('Missing archive text')
+    from routing_rules.clients.subscriptions import catalog as subscriptions
+    subscriptions(root,index['core']['canonical_tag'],index['groups'],portable=out/'portable')
     from routing_rules.delivery.navigation import landing
     landing(root,index['core']['canonical_tag'],index['groups'],extensions=True)
     index.update({'checksums_sha256':seal(root),'archives_sha256':{n:digest(bulk/n) for n in ARCHIVES}})

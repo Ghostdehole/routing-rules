@@ -8,7 +8,9 @@ from re import _parser
 
 NATIVE = {"domain": "HOST", "domain_suffix": "HOST-SUFFIX", "domain_keyword": "HOST-KEYWORD",
           "ipv4": "IP-CIDR", "ipv6": "IP6-CIDR"}
-MAX_TERMS = 512
+# Bound both each expression and cumulative work. Numeric families such as a
+# zero-to-five digit suffix have 111,111 exact spellings. No guesses for '+'.
+MAX_TERMS = 120_000
 MAX_HOST = 253
 
 
@@ -74,6 +76,8 @@ def _finite(nodes):
                     raise Unrepresentable("character class lacks a proven native equivalent")
         elif typ in (op.MAX_REPEAT, op.MIN_REPEAT):
             low, high, body = arg
+            if high!=op.MAXREPEAT and high>MAX_HOST:
+                raise Unrepresentable("finite repeat exceeds DNS length bound")
             if high == op.MAXREPEAT:
                 raise Unrepresentable("unbounded repetition lacks a proven native equivalent")
             if high > MAX_HOST:
