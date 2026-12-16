@@ -32,7 +32,7 @@ def previous(canonical, expected):
     if index['canonical_tag']!=tag:
         raise ValueError('Mixed publication baseline')
     # Only this exact independently verified pre-migration snapshot is eligible.
-    archived=sha(raw)=='d9c321396314e9ae82cac04a144c4f7ebdb4d3907efd2ba147a2c5e34f47ae3d'
+    archived=sha(raw)=='e130e32b72b4131e0a301ec02bddff08bd0adaa337e773f04891e569c707c7bc'
     if not archived:
         validate_index(index)
         if index['manifest']!='manifest.json':
@@ -40,7 +40,7 @@ def previous(canonical, expected):
     sums=checksums(fetch(base+'SHA256SUMS',4*MIB),index['client_checksums_sha256'])
     name='coverage.json'
     if archived:
-        name,=[n for n,h in sums.items() if h=='6e2f4ecd5e47fe9c9f65808b24b869a96000bb3e4a2ba7765366ec94af773f7a']
+        name,=[n for n,h in sums.items() if h=='2a0cba2d524e26d5e44218edaa78dc97cad6e90a541db209c521dfc36d6cc659']
     payload=fetch(base+name,4*MIB)
     if sha(payload)!=sums[name] or json.loads(payload)['canonical_tag']!=index['canonical_tag']:
         raise ValueError('Unverified coverage baseline')
