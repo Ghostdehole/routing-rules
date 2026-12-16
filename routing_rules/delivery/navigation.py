@@ -38,8 +38,11 @@ def landing(root,tag,groups,*,extensions=False):
                   '[路由策略](policy.json) · [DNS](dns.json) · [网络选项](options.json) · '
                   '[原生选择器](native-selectors.json) · [变更记录](diff.md) · '
                   f'[路由器包]({repo}/releases/download/{tag}/router.tar.gz)','']
+        lines += ['[工信部应用通报与处置记录](security/miit/README.md) · '
+                  '[Android 与 Windows 终端可选规则](security/terminal/README.md)（默认关闭）','']
     directory=read(root/'subscriptions.json')
-    lines += ['## 按客户端订阅','','[全部客户端索引](subscriptions.json) · 选择客户端查看每组直链和实际精度。'
+    lines += ['## 按客户端订阅','',f'[下载可搜索的离线目录]({repo}/releases/download/{tag}/subscriptions.html) · '
+              '[全部客户端索引](subscriptions.json) · 选择客户端查看每组直链和实际精度。'
               '多个客户端共用同一文件时只存放一份。','',
               '| 客户端 | 可用分组 | 原生完整组 | 部分匹配组 | 清单 |','| --- | ---: | ---: | ---: | --- |']
     for client in directory['clients'].values():

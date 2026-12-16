@@ -1,7 +1,8 @@
 name: Refresh routing rules
 on:
   schedule:
-    - cron: '27 1 * * *'
+    # Beijing 13:30 (UTC+08). The device checks for a verified release at 14:00.
+    - cron: '30 5 * * *'
   workflow_dispatch:
   push:
     branches: [main, 'verify/**']
@@ -49,6 +50,7 @@ jobs:
       - name: Verify source authentication, country routing and release recovery
         run: |
           set -euo pipefail
+          node --check templates/subscriptions.js
           python3 -m unittest discover -s tests -t .
       - name: Verify the university roster
         run: python3 -m routing_rules.education.roster --check-source
@@ -61,6 +63,15 @@ jobs:
           tag=$(python3 -m routing_rules.delivery.canonical_latest)
           [[ "$tag" =~ ^rules-[0-9]{12}-[0-9a-f]{12}$ ]]
           python3 -m routing_rules.delivery.baseline "$tag" --download
+      - name: Refresh MIIT APP rights and anti-fraud notices (read only)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --no-deps --only-binary=:all: --require-hashes \
+            --target "$RUNNER_TEMP/miit-python" -r sources/miit/requirements.txt
+          args=()
+          if [[ -f previous-miit.json ]]; then args+=(--previous previous-miit.json); fi
+          PYTHONPATH="$RUNNER_TEMP/miit-python" python3 -m routing_rules.security.miit "${args[@]}" \
+            --output .cache/miit.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Refresh homepage candidates with an exact replay check on outages
         run: python3 -m routing_rules.education.directory --refresh
       - name: Refresh official public university directories using the verified previous snapshot
@@ -96,7 +107,7 @@ jobs:
       - name: Bundle only the verified canonical release and required public evidence
         run: |
           set -euo pipefail
-          files=(dist previous-release .cache/ads-cn.txt .cache/ads-light.txt .cache/anti-ad-license.txt .cache/accelerated-domains.china.conf)
+          files=(dist previous-release .cache/miit.json .cache/ads-cn.txt .cache/ads-light.txt .cache/anti-ad-license.txt .cache/accelerated-domains.china.conf)
           if [[ -f previous-coverage.json ]]; then files+=(previous-coverage.json); fi
           tar cf "$RUNNER_TEMP/inputs.tar" "${files[@]}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -136,6 +147,8 @@ jobs:
     needs: [build, feeds, wechat, extensions]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      receipt: ${{ steps.seal.outputs.receipt }}
     permissions:
       contents: read
     steps:
@@ -151,6 +164,7 @@ jobs:
           name: staged-extensions
           path: ${{ runner.temp }}
       - name: Reject mixed snapshots, missing client data and oversized releases
+        id: seal
         run: |
           set -euo pipefail
           tar xzf "$RUNNER_TEMP/feeds.tar.gz"
@@ -177,6 +191,7 @@ jobs:
       - name: Seal the core, router and extensions in one verified release
         env:
           GH_TOKEN: ${{ github.token }}
+          VERIFIED_RECEIPT: ${{ needs.preview.outputs.receipt }}
         run: |
           set -euo pipefail
           tar xzf "$RUNNER_TEMP/feeds.tar.gz"

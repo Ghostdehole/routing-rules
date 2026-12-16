@@ -11,6 +11,7 @@ from routing_rules.clients.feeds import read, digest, REPO, verified_release
 from routing_rules.delivery.feeds_publish import latest, publish, publish_tree, remote_ref, run, verify
 from routing_rules.delivery.publish import assemble, release
 from routing_rules.delivery.router_package import verify_combined
+from routing_rules.clients.guide import build, html
 
 
 def guard(revision,previous,tag):
@@ -57,13 +58,20 @@ def promote(*, preview=False):
         check()
     with tempfile.TemporaryDirectory() as work:
         target=Path(work)/'release'
+        refs={'canonical':tag,'feed':index['feed_tag'],'extensions':extension['tag'],'commit':revision,
+              'feed_index_sha256':digest(export/'clients/index.json'),
+              'extensions_index_sha256':digest(edition/'direct/index.json')}
+        guide=build(export/'clients',edition/'direct',refs)
         files=assemble(target,{'core':canonical,'feed':export/'data','extensions':edition/'data'},
-                       {'canonical':tag,'feed':index['feed_tag'],'extensions':extension['tag'],'commit':revision,
-                        'feed_index_sha256':digest(export/'clients/index.json'),
-                        'extensions_index_sha256':digest(edition/'direct/index.json')})
+                       refs,directory=html(guide))
         if preview:
+            if 'GITHUB_OUTPUT' in os.environ:
+                with Path(os.environ['GITHUB_OUTPUT']).open('a',encoding='utf8') as log:
+                    print('receipt='+files['release.json'],file=log)
             print('Read-only preview verified',tag,len(files),'files',sum(p.stat().st_size for p in target.iterdir()),'bytes')
             return
+        if os.environ.get('VERIFIED_RECEIPT')!=files['release.json']:
+            raise ValueError('The staged publication differs from the read-only verification job')
         commits={'feeds':publish(export,sealed,stage_only=True),
                  'extensions':publish_tree('extensions',extension['tag'],(edition/'direct').resolve(),
                          (edition/'data').resolve(),checks,sealed,lambda:True,stage_only=True)}

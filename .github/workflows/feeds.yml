@@ -24,7 +24,12 @@ jobs:
           set -euo pipefail
           tar xf "$RUNNER_TEMP/inputs.tar"
           python3 -m routing_rules.delivery.toolchain --only sing-box --only sing-box-compat --only mihomo --only xray
-          python3 -m routing_rules.clients.feeds dist export --previous previous-release --sing-box "$PWD/.cache/p2tools/sing-box"
+          python3 -m routing_rules.clients.feeds dist export --miit .cache/miit.json --previous previous-release --sing-box "$PWD/.cache/p2tools/sing-box"
+      - name: Verify MIIT evidence and terminal-only rules with both sing-box versions and Mihomo
+        run: |
+          set -euo pipefail
+          cmp .cache/miit.json export/clients/security/miit/records.json
+          python3 -m routing_rules.clients.terminal export/clients
       - name: Cross-check projections, real cores, proxy DNS failures and PAC
         run: |
           set -euo pipefail

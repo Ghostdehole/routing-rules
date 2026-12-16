@@ -47,6 +47,14 @@ def previous(canonical, expected):
             or len(report.get('group_sizes',{}))!=index['counts']['client_groups']):
         raise ValueError('Unverified coverage baseline')
     Path('previous-coverage.json').write_bytes(payload)
+    from routing_rules.security.miit import ENTITY
+    if ENTITY in sums:
+        records=fetch(base+ENTITY,8*MIB)
+        if sha(records)!=sums[ENTITY]:
+            raise ValueError('Unverified Ministry notice history')
+        Path('previous-miit.json').write_bytes(records)
+    elif index.get('miit') or not archived:
+        raise ValueError('Missing Ministry history on the previous feed')
     print('Pinned stable feed',index['feed_tag'])
 
 

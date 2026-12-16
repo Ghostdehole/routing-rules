@@ -27,7 +27,7 @@ def asset_name(scope,name):
     return name
 
 
-def assemble(dest, groups, refs):
+def assemble(dest, groups, refs, *, directory=None):
     if set(groups)!={'core','feed','extensions'} or dest.exists():
         raise ValueError('New, complete staging directory required')
     dest.mkdir()
@@ -43,6 +43,11 @@ def assemble(dest, groups, refs):
                 shutil.copyfile(folder/name,dest/final)
             hashes[final]=value
             paths[scope][name]=final
+    if directory is not None:
+        if 'subscriptions.html' in hashes:
+            raise ValueError('Reserved subscription filename')
+        write(dest/'subscriptions.html',directory)
+        hashes['subscriptions.html']=digest(dest/'subscriptions.html')
     write(dest/'release.json',compact({'schema':1,'refs':refs,'files':paths,'sha256':hashes})+'\n')
     hashes['release.json']=digest(dest/'release.json')
     if budget(dest)!=len(hashes):
@@ -73,8 +78,11 @@ def release(folder,tag,hashes,guard):
     prior=find()
     if prior is None:
         gh('release','create',tag,'--draft','--target',os.environ['GITHUB_SHA'],'--title',tag,'--notes',
-           'One checked set of core, client, router and optional files. See release.json for links and hashes, '
-           'coverage.md for scope, and all three NOTICES files for attribution. IP Geolocation by [DB-IP](https://db-ip.com).')
+           f'[下载离线订阅目录](https://github.com/{repo}/releases/download/{tag}/subscriptions.html) · '
+           f'[基础分组](https://github.com/{repo}/tree/feeds) · [可选扩展](https://github.com/{repo}/tree/extensions)\n\n'
+           '请在下载后打开目录，选择客户端和服务。使用多片组时请完整导入，时效包须检查到期时间。'
+           '同一次发布的文件和摘要见 release.json，覆盖范围见 coverage.md 和 extensions-coverage.md。'
+           '各部分归属见随附的三份 NOTICES。IP Geolocation by [DB-IP](https://db-ip.com).')
     if prior is None or prior['draft']:
         gh('release','upload',tag,*[str(folder/n) for n in hashes],'--clobber')
         staged=find()

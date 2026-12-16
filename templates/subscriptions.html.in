@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>订阅目录 · Routing Rules</title>
+<style>
+:root{color-scheme:light;--ink:#172e30;--paper:#fff;--edge:#dce4e2;--soft:#eff4f3;--muted:#526967;--accent:#006b57;--tint:#e2f3eb;--amber:#8a480a;--alert:#fff1dc}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,"Microsoft Yahei",sans-serif;color:var(--ink);background:var(--soft)}
+main{max-width:1240px;margin:auto;padding:34px 32px 56px}header,.spread,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:29px;letter-spacing:-.6px;line-height:1.3;margin:7px 0 12px}.brand{font:700 12px/1.2 system-ui;letter-spacing:1.5px;color:var(--accent)}.logo{width:14px;height:14px;display:inline-block;margin-right:9px;border:4px solid;border-radius:4px;transform:rotate(45deg);vertical-align:text-bottom}
+code,.path{font:13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:var(--muted)}p{margin:0;color:var(--muted)}
+article,.options{background:var(--paper);border:1px solid var(--edge);border-radius:13px;overflow:hidden}
+.options{margin:22px 0 18px;padding:18px 20px;display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px}
+label{display:block;font-weight:600;font-size:13px}select,input,button,textarea{color:inherit;font:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:7px;padding:9px 12px;min-height:41px;max-width:100%}
+select,input{display:block;width:100%;font-size:15px;font-weight:400;margin-top:6px;text-overflow:ellipsis}
+button{cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}button:disabled{opacity:.46;cursor:default}button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}:focus-visible{outline:3px solid #23a78e;outline-offset:2px}
+.bar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:18px 20px 12px}.bar label{flex:1 1 180px}.bar .query{flex:2 1 240px}
+#result{padding:0 20px 14px;font-size:13px}.hint{background:var(--tint);padding:10px 20px;color:var(--accent);font-size:14px}
+table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed}th,td{padding:13px 20px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}th{background:var(--soft);font-weight:500;color:var(--muted);font-size:13px}
+th:first-child{width:37%}th:nth-child(2){width:21%}th:nth-child(3){width:22%}th:last-child,td:last-child{text-align:right}
+small{font-size:13px;color:var(--muted);display:block;margin-top:3px}.pill{font-size:13px;background:var(--tint);color:var(--accent);border-radius:5px;padding:3px 8px;display:inline-block}
+.warn{color:var(--amber);background:var(--alert);padding:3px 8px;border-radius:5px;display:inline-block;font-size:13px}
+footer{padding:14px 20px;justify-content:center}#empty{padding:36px;text-align:center}.primary{background:var(--accent);color:var(--paper);border-color:var(--accent)}button.primary:hover:not(:disabled){color:var(--paper);filter:brightness(1.1)}
+dialog{color:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:14px;max-width:min(93vw,720px);width:100%;padding:22px}dialog::backdrop{background:#021b2255}h2{margin:0;font-size:21px;overflow-wrap:anywhere}textarea{margin:18px 0 10px;width:100%;min-height:145px;background:var(--soft);font:14px/1.6 Consolas,monospace;word-break:break-all}#info{margin-top:12px}#feedback{font-size:14px}#footnote{margin-top:17px;font-size:13px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#ecf2f1;--paper:#192625;--soft:#101b1a;--edge:#384846;--accent:#80ddbe;--muted:#aac1bc;--tint:#123e32;--amber:#ffcb85;--alert:#482c11}}
+@media(max-width:750px){main{padding:19px 12px}.options{grid-template-columns:1fr 1fr;padding:14px}.options label:first-child{grid-column:1/-1}
+.bar{padding:14px;gap:9px}.bar label{flex:1 1 36%;min-width:0}.bar .query{flex-basis:100%}
+thead{display:none}tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:13px 14px;gap:6px;align-items:center;border-bottom:1px solid var(--edge)}td{display:block;border:0;padding:0}td:first-child{grid-column:1/-1}td:nth-child(2){grid-column:1}td:nth-child(3){grid-column:1}td:last-child{grid-area:2 / 2 / 4 / 3}small{font-size:12px}header{gap:3px}.hint{padding:10px 14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand"><span class="logo"></span>ROUTING RULES</div><h1>订阅目录</h1></div><code id="edition"></code></header>
+<p>先选客户端，再按服务查找。这里只提供匹配规则，出站节点、DNS 和执行顺序由客户端配置。</p>
+<section class="options" aria-label="订阅方式">
+<label>客户端<select id="client"></select></label>
+<label>匹配精度<select id="mode"><option value="native">原生优先</option><option value="common">跨端一致</option></select></label>
+<label>更新方式<select id="link"><option value="latest">订阅最新发布</option><option value="pinned">锁定本次快照</option></select></label>
+</section>
+<article>
+<div class="bar">
+<label class="query">搜索<input id="query" type="search" placeholder="输入服务名、分组 ID 或关键词" autocomplete="off"></label>
+<label>规则范围<select id="area"><option value="">全部</option><option value="feeds">基础规则</option><option value="extensions">可选扩展</option></select></label>
+<label>按用途筛选<select id="family"></select></label>
+<button id="clear">重置筛选</button>
+</div>
+<p id="result" role="status"></p>
+<div class="hint" id="hint"></div>
+<table aria-label="可订阅规则"><thead><tr><th>服务与分组</th><th>分类与建议动作</th><th>匹配情况</th><th>订阅文件</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="empty" hidden>没有匹配的分组，请更换关键词或重置筛选。</p>
+<footer><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></footer>
+</article>
+<p id="footnote">可选扩展默认关闭。启用多个分片时请完整导入。跨端一致只对齐域名和 IP 条件。更新后的分片数和时效以最新目录为准。</p>
+<noscript>请启用本地 JavaScript，或打开 feeds 和 extensions 分支下的 subscriptions 目录查看纯文本链接。</noscript>
+</main>
+<dialog id="detail" aria-labelledby="title"><div class="spread"><h2 id="title"></h2><button id="close">关闭</button></div>
+<p id="info"></p><textarea readonly id="urls" aria-label="订阅链接" wrap="soft"></textarea>
+<div class="spread"><span role="status" id="feedback"></span><button id="copy" class="primary">复制全部链接</button></div></dialog>
+<script>__CATALOG_SCRIPT__</script>
+</body>
+</html>

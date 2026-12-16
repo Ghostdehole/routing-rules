@@ -1,4 +1,5 @@
 """Publication must be replayable, isolated, and fail before discarding a good pair."""
+from base64 import b64encode
 import hashlib
 import os
 import tempfile
@@ -9,6 +10,7 @@ from unittest.mock import patch
 from routing_rules.clients.feeds import digest, read
 from routing_rules.delivery.promote import advance, guard
 from routing_rules.delivery.publish import assemble, release
+from routing_rules.clients.guide import html
 
 
 class Publication(unittest.TestCase):
@@ -45,6 +47,18 @@ class Publication(unittest.TestCase):
         self.sample('feed',{'shared.dat':'different'})
         with self.assertRaisesRegex(ValueError,'Conflicting'):
             assemble(self.root/'new',self.folders,{})
+
+    def test_directory_is_local_hashed_and_does_not_evaluate_labels(self):
+        page=html({'name':'</script><script>alert(1)</script><img src=x>'})
+        self.assertNotIn('<img src=x>',page)
+        self.assertEqual(page.count('<script>'),1)
+        blob=page.split('<script>')[1].split('</script>')[0]
+        self.assertIn('sha256-'+b64encode(hashlib.sha256(blob.encode()).digest()).decode(),page)
+        dest=self.root/'complete'
+        hashes=assemble(dest,self.folders,{},directory=page)
+        self.assertEqual(hashes['subscriptions.html'],read(dest/'release.json')['sha256']['subscriptions.html'])
+        self.assertEqual(hashes['subscriptions.html'],digest(dest/'subscriptions.html'))
+        self.assertRaises(ValueError,html,{'name':'a'*(4*1024**2)})
 
     def test_reject_changes_after_staging(self):
         dest=self.root/'release'

@@ -112,3 +112,12 @@ https://github.com/PhishIndex/phishindex-blocklist/tree/1732847ef2434ae4ff283e18
 Data/IP Logger Domains/ip_logger_domains.txt, last changed 2026-07-23.
 Only the publisher's 51 manually maintained hosts are used as literal matches.
 No automatic subdomain expansion, hosting-provider list or mixed threat feed.
+
+MIIT, China. Public APP and SDK notices and anti-fraud bulletins
+https://wap.miit.gov.cn/jgsj/xgj/APPqhyhqyzxzzxd/tzgg/index.html
+https://www.miit.gov.cn/gyhxxhb/jgsj/wlaqglj/ffzldxwlzpy1/index.html
+Structured factual observations and identifiers only. Original notices, icons,
+and PDF tables are not redistributed. Per-notice links, dates, SHA-256 and row
+citations are recorded in feeds/security/miit/records.json. No endorsement.
+The optional HP notification process name is an observation, not a malware verdict.
+https://www.windowsdigitals.com/turn-off-hp-sponsored-ad-notifications/

@@ -1,0 +1,18 @@
+[
+  {
+    "date": "2026-12-04",
+    "primary": "https://wap.miit.gov.cn/jgsj/xgj/APPqhyhqyzxzzxd/tzgg/art/2026/art_09706c7d061348c899224a2eaa3529df.html",
+    "original": "https://wap.miit.gov.cn/xwfb/gxdt/sjdt/art/2026/art_92120dbc526e484dbf04b213fb99d1f0.html",
+    "other_pdf": "https://wap.miit.gov.cn/cms_files/filemanager/1226211233/attach/202611/a50a858db1004a4ca125d52e83c39c94.pdf",
+    "other_sha256": "0fe1f469caede4e751bd876de1532e80e0fb8cb5e0b1976bb60f67390adacf4e",
+    "discrepancies": [
+      {
+        "batch": 8,
+        "number": 18,
+        "fields": [
+          "company"
+        ]
+      }
+    ]
+  }
+]

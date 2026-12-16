@@ -235,7 +235,7 @@ def format_coverage(clients, tag, groups):
             "missing_groups": gaps}
 
 
-def export(src, out, sing_box, expected_tag=None, previous=None):
+def export(src, out, sing_box, expected_tag=None, previous=None, miit=None):
     tag, manifest = verified_release(src)
     if expected_tag and tag != expected_tag:
         raise ValueError("Canonical input does not match the pinned release")
@@ -458,6 +458,8 @@ def export(src, out, sing_box, expected_tag=None, previous=None):
     finish(src, clients, bulk, tag, catalog, scenes, providers, previous)
     from routing_rules.clients.subscriptions import catalog as subscriptions
     subscriptions(clients,tag,groups,sing_box=sing_box)
+    from routing_rules.clients.terminal import export as export_terminal
+    export_terminal(clients,sing_box,miit)
     from routing_rules.delivery.navigation import landing
     landing(clients,tag,groups)
     # Include a byte-level checksum for every exported output, including catalogs.
@@ -469,6 +471,7 @@ def export(src, out, sing_box, expected_tag=None, previous=None):
     write(clients / "index.json", compact({"schema": 1, "canonical_tag": tag, "feed_tag": feed_tag,
           "counts": counts, "catalog": "catalog.json", "client_formats": "client-formats.json",
           "coverage": "format-coverage.json", "manifest": "manifest.json", "subscriptions": "subscriptions.json",
+          "miit": "security/miit/records.json", "terminal": "security/terminal/index.json",
           **({"university_viewer": f"https://github.com/{REPO}/releases/download/{tag}/universities-coverage.html"}
              if "universities" in manifest else {}),
           "stable": f"https://raw.githubusercontent.com/{REPO}/feeds/",
@@ -487,5 +490,6 @@ if __name__ == "__main__":
     parser.add_argument("--sing-box", default="sing-box")
     parser.add_argument("--tag")
     parser.add_argument("--previous", type=Path, help="Directory containing a verified prior release")
+    parser.add_argument("--miit", type=Path, help="Validated MIIT ledger from the read-only refresh job")
     args = parser.parse_args()
-    export(args.source, args.output, args.sing_box, args.tag, args.previous)
+    export(args.source, args.output, args.sing_box, args.tag, args.previous, args.miit)
