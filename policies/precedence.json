@@ -24,7 +24,7 @@
     "reject": "reject",
     "inherit": "selected"
   },
-  "legacy": [
+  "passwall": [
     {
       "key": "google-connectivity",
       "label": "Google 联网检测",

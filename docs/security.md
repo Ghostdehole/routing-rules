@@ -36,7 +36,7 @@
 **按需加载**。发布后依照 [扩展验证与下载流程](extensions.md) 固定配套核心与扩展版本，再选择需要的项。以下示例只创建本地文件，不会应用到路由器。输出目录必须不存在。
 
 ```sh
-python3 scripts/extension.py render --core .cache/core --direct .cache/edition/direct \
+python3 -m routing_rules.extensions.cli render --core .cache/core --direct .cache/edition/direct \
   --slot PfOptPuaDown=reject --slot PfOptStatBaidu=reject \
   --choose phishing-active=reject --out .cache/selected-security
 ```
@@ -106,7 +106,7 @@ python3 scripts/extension.py render --core .cache/core --direct .cache/edition/d
 ```
 
 ```sh
-python3 scripts/security_events.py local-events/events.csv
+python3 -m routing_rules.security.security_events local-events/events.csv
 ```
 
 脚本只读取指定 CSV，在本机输出合并后的复核建议。重复记录、厂商别名不会变成独立证据；没有自动放行、封禁或公开上传。不接受原始厂商数据库。域名过滤覆盖不了漏洞修复、文件扫描、证书校验、进程防护和登录安全，请保留终端安全防护。
@@ -116,7 +116,7 @@ python3 scripts/security_events.py local-events/events.csv
 已备妥[通过验证的扩展目录](extensions.md)时，可以同时检查所有域名过滤包。请从经核验的发行清单取出对应 `index.json` 的 SHA-256，保存在环境变量 `INDEX_SHA256`。只在电脑运行，使用本地绝对路径或当前目录下的路径。无需在路由器下载额外文件。
 
 ```sh
-python3 scripts/security_events.py local-events/events.csv \
+python3 -m routing_rules.security.security_events local-events/events.csv \
   --compare .cache/edition/direct --index-sha256 "$INDEX_SHA256"
 ```
 

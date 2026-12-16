@@ -4,7 +4,7 @@
 
 360、2345、下载器链路、整站、网页跟踪和设备遥测可独立拦截。活跃钓鱼、短链接、动态域名与博彩通过独立的可选包选择。新增限制默认关闭，正常服务例外精确到主机名。
 
-[云端预编译和按需下载](docs/native.md) · [订阅入口](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [原生规则清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2/manifest.json)
+[云端预编译和按需下载](docs/native.md) · [订阅入口](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [原生规则清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/manifest.json)
 
 sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本配套规则。PassWall2 的外置适配器按标签复用规则包内的 SRS，仅在准备 Xray 时另取同一发布的两份 DAT。原有订阅地址继续有效。
 
@@ -12,7 +12,7 @@ sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本�
 
 按平台独立选择出口、将游戏账号与下载分开，或单独选用隐私与威胁情报包。全部扩展默认关闭。现有 PassWall2 订阅可保持原地址，无需改 ADG。
 
-[V2 订阅与构建](docs/v2.md) · [设备验收与恢复](docs/phase3-validation.md) · [本次差异](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2/diff-v2.md) · [覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2/coverage-v2.md)
+[分流订阅与构建](docs/router.md) · [设备验收与恢复](docs/phase3-validation.md) · [本次差异](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/diff.md) · [覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/coverage.md)
 
 为 PassWall2、sing-box 和其他兼容客户端提供可订阅的全球域名、IP 地址库及直连补集。每个版本附带可选平台目录、数据来源和 SHA-256 校验值。[查看最新版本](https://github.com/Ghostdehole/routing-rules/releases/latest)
 
@@ -79,7 +79,7 @@ GitHub Actions 每天 UTC 01:27（北京时间 09:27）运行，也可在 **Acti
 
 工作流固定 sing-box 编译器版本与校验值，校验上游发布摘要、类别数量、样例、所有可选平台的匹配优先级及上一版规模。全部检查通过后上传草稿，逐个比对 GitHub 端 SHA-256，再发布整版。失败时原有最新版仍可使用。
 
-本地使用 Python 3.11+、锁定版本的 Go 和官方工具链。用 sing-box 1.14.9 编译，另用 1.14.7 校验兼容性。首次构建请按 [V2 构建步骤](docs/v2.md) 准备基线与依赖。再次构建同一输入可用 `--cached`，并以 `--previous previous-manifest.json` 对比前一版。`.cache/` 保留各次输入的本地快照，`dist/` 为本次产物。
+本地使用 Python 3.11+、锁定版本的 Go 和官方工具链。用 sing-box 1.14.9 编译，另用 1.14.7 校验兼容性。首次构建请按 [构建步骤](docs/router.md) 准备基线与依赖。再次构建同一输入可用 `--cached`，并以 `--previous previous-manifest.json` 对比前一版。`.cache/` 保留各次输入的本地快照，`dist/` 为本次产物。
 
 ## 数据来源
 

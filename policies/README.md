@@ -1,6 +1,6 @@
 # 分流策略
 
-[场景清单](scenarios.json) 与 [网络策略](network.json) 用于生成 V2 订阅。[微信保护](wechat.json) 覆盖关键直连名称和地址。[V2 使用说明](../docs/v2.md) 列出了默认行为、可选开关、各客户端限制和恢复方案。
+[场景清单](scenarios.json) 与 [网络策略](network.json) 用于生成分流订阅。[微信保护](wechat.json) 覆盖关键直连名称和地址。[使用说明](../docs/router.md) 列出了默认行为、可选开关、各客户端限制和恢复方案。
 
 ## 北信科与超星学习通
 

@@ -59,10 +59,10 @@
 使用 Python 3.11+ 和 sing-box 1.14.7。在仓库根目录运行以下命令，替换编译器的本地路径。
 
 ```sh
-python -m unittest discover -s scripts -p 'audit_test_mainland_*.py'
-python scripts/mainland_audit.py --check-candidate dist
-python scripts/mainland_audit.py --sing-box /path/to/sing-box --refresh-directory
-python scripts/mainland_audit.py --sing-box /path/to/sing-box --offline
+python -m unittest discover -s tests -t . -p 'audit_test_mainland_*.py'
+python -m routing_rules.mainland.audit --check-candidate dist
+python -m routing_rules.mainland.audit --sing-box /path/to/sing-box --refresh-directory
+python -m routing_rules.mainland.audit --sing-box /path/to/sing-box --offline
 ```
 
 报告生成于 `.cache/mainland/report/`，原始差集仅写入 `.cache/mainland/local-only/`。离线复核使用上次下载的同版输入，不会刷新网页。缺少或损坏输入时须恢复匹配的完整快照。观察测试和正式发布测试使用不同文件名前缀。

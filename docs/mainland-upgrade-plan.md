@@ -15,14 +15,14 @@
 | 主规则 | [主工作流](../.github/workflows/rules.yml)按北京时间每天 09:27 计划运行。现有 GeoSite、GeoIP、国内补集、教育和广告各自有输入及检查 | 在正式发布之前加入官方规则差异检查 |
 | sing-box 官方域名 | [SagerNet/sing-geosite](https://github.com/SagerNet/sing-geosite/tree/2c9e1a63fdf5170a0c7c11cd4bf8ed1e33e217fe) 索引 2,016 份 SRS，例检 `geosite-youtube.srs` | 每日比较中国大陆分类、区域例外及重点平台，按内容哈希增量检查其他组 |
 | sing-box 官方 IP | [SagerNet/sing-geoip](https://github.com/SagerNet/sing-geoip/tree/66c864fcfe1535549e0658569cb514dbd35756ba) 索引 238 份 SRS，例检 `geoip-cn.srs` | IPv4、IPv6 分别比较地址区间，单列争议地址 |
-| 订阅导出 | [订阅工作流](../.github/workflows/feeds.yml)在主流程成功后运行。[索引器](../scripts/feeds_extra.py#L115-L152)保存提交、文件名、长度和 Git 对象摘要，并实际取每仓各一份样本 | 两个流程读取同一份锁定输入，避免主规则和订阅报告使用不同日期的证据 |
+| 订阅导出 | [订阅工作流](../.github/workflows/feeds.yml)在主流程成功后运行。[索引器](../routing_rules/clients/feeds_extra.py#L115-L152)保存提交、文件名、长度和 Git 对象摘要，并实际取每仓各一份样本 | 两个流程读取同一份锁定输入，避免主规则和订阅报告使用不同日期的证据 |
 | 客户端文件 | 本仓库以 sing-box 1.14.7 编译自身 SRS。此快照有 1,165 个本仓库订阅组，Quantumult X 有 1,152 个 | 保留稳定 ID，按组解释 13 个差异。索引的 2,254 份上游文件不计作本仓库新增分组 |
 
 **接入程度**　已接入官方目录并抽验二进制。目前主规则发布前没有逐条使用这两套官方规则核对出站。验证文件来源、验证格式、验证分流效果需要分别报告。
 
 ### 离线抽查发现
 
-取固定版的 `policy.json`、`geosite.dat`、`geoip.dat` 等文件，按发布摘要核验。按官方索引的提交、文件长度和 Git 对象摘要核对两份 CN SRS。用[项目的域名优先级逻辑](../scripts/check.py#L30-L65)和 sing-box 二进制匹配器分别判定。下表只反映默认域名策略和分类命中，未登录任何办事系统，也未测路由器实际出口。
+取固定版的 `policy.json`、`geosite.dat`、`geoip.dat` 等文件，按发布摘要核验。按官方索引的提交、文件长度和 Git 对象摘要核对两份 CN SRS。用[项目的域名优先级逻辑](../routing_rules/checks/check.py#L30-L65)和 sing-box 二进制匹配器分别判定。下表只反映默认域名策略和分类命中，未登录任何办事系统，也未测路由器实际出口。
 
 | 用例 | 本仓库默认策略 | 官方 `geosite-cn.srs` | 解释 |
 |---|---|---|---|

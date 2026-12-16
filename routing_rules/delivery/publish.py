@@ -1,0 +1,94 @@
+"""One public release. Stage the whole file set, verify remote digests, then publish."""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+from routing_rules.delivery.bundle import budget
+from routing_rules.clients.feeds import compact, digest, write
+from routing_rules.delivery.feeds_publish import verify
+
+
+def gh(*args):
+    return subprocess.check_output(['gh',*args],text=True).strip()
+
+
+def asset_name(scope,name):
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]+',name):
+        raise ValueError('Invalid asset name')
+    if scope=='feed' and name in ('SHA256SUMS','NOTICES.txt'):
+        return 'feed-'+name
+    if scope=='extensions' and name not in ('source.tar.gz','clients.tar.gz'):
+        return 'extensions-'+name
+    if scope not in ('core','feed','extensions'):
+        raise ValueError('Unknown release component')
+    return name
+
+
+def assemble(dest, groups, refs):
+    if set(groups)!={'core','feed','extensions'} or dest.exists():
+        raise ValueError('New, complete staging directory required')
+    dest.mkdir()
+    hashes={}
+    paths={}
+    for scope,folder in groups.items():
+        paths[scope]={}
+        for name,value in sorted(verify(folder).items()):
+            final=asset_name(scope,name)
+            if final=='release.json' or (final in hashes and hashes[final]!=value):
+                raise ValueError('Conflicting release asset '+final)
+            if final not in hashes:
+                shutil.copyfile(folder/name,dest/final)
+            hashes[final]=value
+            paths[scope][name]=final
+    write(dest/'release.json',compact({'schema':1,'refs':refs,'files':paths,'sha256':hashes})+'\n')
+    hashes['release.json']=digest(dest/'release.json')
+    if budget(dest)!=len(hashes):
+        raise ValueError('Inconsistent asset budget')
+    return hashes
+
+
+def release(folder,tag,hashes,guard):
+    if (not re.fullmatch('rules-[0-9]{12}-[0-9a-f]{12}',tag)
+            or set(p.name for p in folder.iterdir())!=set(hashes)
+            or any((folder/n).is_symlink() or digest(folder/n)!=v for n,v in hashes.items())):
+        raise ValueError('Release drift')
+    repo=os.environ['GITHUB_REPOSITORY']
+    def find():
+        pages=json.loads(gh('api','--paginate','--slurp',f'repos/{repo}/releases?per_page=100'))
+        found=[r for page in pages for r in page if r['tag_name']==tag]
+        if len(found)>1:
+            raise ValueError('Duplicate release tag')
+        return found[0] if found else None
+
+    def matches(r):
+        return (r and not r['prerelease'] and len(r['assets'])==len(hashes) and
+                {a['name']:a['digest'] for a in r['assets']}=={k:'sha256:'+v for k,v in hashes.items()})
+
+    def current():
+        return gh('api',f'repos/{repo}/releases/latest','--jq','.tag_name')
+    guard()
+    prior=find()
+    if prior is None:
+        gh('release','create',tag,'--draft','--target',os.environ['GITHUB_SHA'],'--title',tag,'--notes',
+           'One checked set of core, client, router and optional files. See release.json for links and hashes, '
+           'coverage.md for scope, and all three NOTICES files for attribution. IP Geolocation by [DB-IP](https://db-ip.com).')
+    if prior is None or prior['draft']:
+        gh('release','upload',tag,*[str(folder/n) for n in hashes],'--clobber')
+        staged=find()
+        if not matches(staged) or not staged['draft']:
+            raise ValueError('Remote draft verification failed')
+        guard()
+        gh('release','edit',tag,'--draft=false','--latest')
+    else:
+        if not matches(prior):
+            raise ValueError('Published tag conflict')
+        if current()!=tag:
+            guard()
+            gh('release','edit',tag,'--latest')
+    final=find()
+    if not matches(final) or final['draft'] or current()!=tag:
+        raise ValueError('Latest release not verified')
+    print('Verified release',tag,len(hashes),'files')

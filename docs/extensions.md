@@ -8,7 +8,7 @@
 
 - [查看每个包的条数、大小、启用前后出口和核验结果](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md)
 - [机器可读清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [实际命中](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/coverage.json) · [对比上一版](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/diff.json)
-- [默认和可选策略顺序](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/v2/policy.json) · [逐文件出处](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/upstream.json) · [使用条款](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/NOTICES.txt)
+- [默认和可选策略顺序](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/policy.json) · [逐文件出处](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/upstream.json) · [使用条款](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/NOTICES.txt)
 
 ## 从一项需求开始
 
@@ -65,7 +65,7 @@ git fetch --no-tags --depth=1 "https://github.com/$repo.git" "refs/tags/$feed"
 git archive FETCH_HEAD | tar xf - -C .cache/core/export/clients
 gh release download "$tag" --repo "$repo" --dir .cache/core/dist
 gh release download "$feed" --repo "$repo" --dir .cache/core/export/data
-python3 scripts/extension.py render --core .cache/core --download \
+python3 -m routing_rules.extensions.cli render --core .cache/core --download \
   --out .cache/selection --preset balanced --preset messaging \
   --slot PfAppleUpdate=hy2 --choose games-steam-download-cn=direct \
   --choose games-steam-download=hy2 --choose games-psn-download=default
@@ -91,16 +91,16 @@ python3 scripts/extension.py render --core .cache/core --download \
 
 - [28 项来源审计及同源关系](../sources/extension-review.json)记录可用边界。[逐文件许可锁](../sources/extensions.json)只选获准的数据。HaGeZi 各强度属于同一家族，秋风及 V2Fly 的输入也不作为默认过滤新增票数。未获明确再分发许可、受限或条款不适配的来源只用于分类参考。未复制 Spamhaus 或 FireHOL 的原始列表。
 - 每包的 `attribution` 指向原文件、许可与核心组，`source` 标示业务参考或过滤输入。引用运营方公开说明仅用于确认单项事实。见 [NOTICES.txt](../NOTICES.txt) 与 [licenses](../licenses/)。GPL 分包随同一标签提供原始可读输入、构建脚本和修改说明。保留上游署名和授权条款。Misaka 只生成与核心 CN 已有范围的交集，不能用来扩大直连。中国补集仍须同时通过 APNIC 和运营商 BGP，不使用 CN-WITHOUT-BGP。
-- [一致性检查](../scripts/route_dns_consistency.py)读取导出的路由和 DNS 两份实际决策，先比对执行顺序与最终动作，再检验[固定域名样本](../policies/route-dns-cases.json)。已确认的直连组用 127.0.0.1:3053，代理组和未知域名的主、备用 DoH 都走代理，拦截组返回 NXDOMAIN。备用解析不能抢在国内例外前执行。该检查不枚举全网，也不代表路由器已经执行这些配置。
+- [一致性检查](../routing_rules/checks/route_dns_consistency.py)读取导出的路由和 DNS 两份实际决策，先比对执行顺序与最终动作，再检验[固定域名样本](../policies/route-dns-cases.json)。已确认的直连组用 127.0.0.1:3053，代理组和未知域名的主、备用 DoH 都走代理，拦截组返回 NXDOMAIN。备用解析不能抢在国内例外前执行。该检查不枚举全网，也不代表路由器已经执行这些配置。
 - [CI](../.github/workflows/extensions.yml)记录原有文件、选择项、真实引用和样本胜出四项状态。两个 sing-box 版本分别解码每片并比对内容，另用真实内核检查组合、Mihomo 校验提供者、Node.js 校验并执行 PAC。微信独立验收任务检查七条链路及每个过滤包。离线验证不测真实通话、延迟或物理出口。
 - 每次更新使用同一上游的单一提交。上游许可变化、文件缺失、规则数骤变、命中误差、分片超限或前置版本改变均会阻止更新扩展分支。发布时先校验不可变标签与全部附件，再快进分支。扩展以独立预发布版提供，不占用核心的 latest 入口。
 
 ~~~bash
-python3 scripts/toolchain.py --only sing-box --only sing-box-compat --only mihomo
-python3 scripts/extension.py build --core .cache/core --out .cache/edition --refresh
-python3 scripts/extension.py verify --core .cache/core --out .cache/edition --check dns
-python3 scripts/extension.py verify --core .cache/core --out .cache/edition --check safety
-python3 scripts/extension.py render --core .cache/core --direct .cache/edition/direct \
+python3 -m routing_rules.delivery.toolchain --only sing-box --only sing-box-compat --only mihomo
+python3 -m routing_rules.extensions.cli build --core .cache/core --out .cache/edition --refresh
+python3 -m routing_rules.extensions.cli verify --core .cache/core --out .cache/edition --check dns
+python3 -m routing_rules.extensions.cli verify --core .cache/core --out .cache/edition --check safety
+python3 -m routing_rules.extensions.cli render --core .cache/core --direct .cache/edition/direct \
   --out .cache/example --preset games --choose media-hk=default --slot PfTvb=hy2
 ~~~
 

@@ -1,0 +1,69 @@
+"""Publication must be replayable, isolated, and fail before discarding a good pair."""
+import hashlib
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from routing_rules.clients.feeds import digest, read
+from routing_rules.delivery.promote import advance, guard
+from routing_rules.delivery.publish import assemble, release
+
+
+class Publication(unittest.TestCase):
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root=Path(tmp.name)
+        self.folders={k:self.root/k for k in ('core','feed','extensions')}
+        for k,f in self.folders.items():
+            f.mkdir()
+            self.sample(k,{'NOTICES.txt':k,'shared.dat':'same'})
+
+    def sample(self,k,values):
+        f=self.folders[k]
+        for n,s in values.items():
+            (f/n).write_bytes(s.encode())
+        sums=''.join(f'{digest(p)}  {p.name}\n' for p in f.iterdir() if p.name!='SHA256SUMS')
+        (f/'SHA256SUMS').write_bytes(sums.encode())
+
+    def test_unique_attachments(self):
+        dest=self.root/'release'
+        hashes=assemble(dest,self.folders,{})
+        data=read(dest/'release.json')
+        self.assertEqual({**data['sha256'],'release.json':digest(dest/'release.json')},hashes)
+        self.assertIn('feed-SHA256SUMS',hashes)
+        self.assertIn('extensions-SHA256SUMS',hashes)
+        self.assertEqual(data['files']['feed']['shared.dat'],'shared.dat')
+        self.assertEqual(data['files']['core']['shared.dat'],'shared.dat')
+        for k,mapping in data['files'].items():
+            for src,name in mapping.items():
+                self.assertEqual(digest(self.folders[k]/src),hashes[name])
+
+    def test_two_assets_cannot_silently_replace_each_other(self):
+        self.sample('feed',{'shared.dat':'different'})
+        with self.assertRaisesRegex(ValueError,'Conflicting'):
+            assemble(self.root/'new',self.folders,{})
+
+    def test_reject_changes_after_staging(self):
+        dest=self.root/'release'
+        hashes=assemble(dest,self.folders,{})
+        (dest/'NOTICES.txt').write_bytes(b'drift')
+        with self.assertRaisesRegex(ValueError,'drift'):
+            release(dest,'rules-202612150000-123456789abc',hashes,lambda:None)
+
+    def test_stale_builder_cannot_advance(self):
+        with patch('routing_rules.delivery.promote.remote_ref',return_value='moved'),patch('routing_rules.delivery.promote.latest',return_value='now'):
+            with self.assertRaises(RuntimeError):
+                guard('old','then','next')
+            with self.assertRaises(RuntimeError):
+                guard('moved','then','next')
+
+    def test_advance_both_or_neither(self):
+        with patch('routing_rules.delivery.promote.run') as invoke,patch('routing_rules.delivery.promote.remote_ref',side_effect=['A','B']):
+            with self.assertRaises(ValueError):
+                advance({'feeds':'A'})
+            invoke.assert_not_called()
+            advance({'feeds':'A','extensions':'B'})
+            invoke.assert_called_once_with('git','push','--atomic','origin','A:refs/heads/feeds','B:refs/heads/extensions')

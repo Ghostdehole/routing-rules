@@ -4,13 +4,14 @@ on:
     - cron: '27 1 * * *'
   workflow_dispatch:
   push:
-    branches: [main, 'phase2/**']
+    branches: [main, 'verify/**']
     paths:
       - 'policies/**'
       - 'government/*.json'
       - 'universities/*.json'
       - 'universities/coverage.html'
-      - 'scripts/**'
+      - 'routing_rules/**'
+      - 'tests/**'
       - 'domains/**'
       - 'sources/**'
       - 'licenses/**'
@@ -44,45 +45,43 @@ jobs:
           curl -fsSL --retry 3 --max-time 120 https://go.dev/dl/go1.26.12.linux-amd64.tar.gz -o "$RUNNER_TEMP/go.tar.gz"
           echo "625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f  $RUNNER_TEMP/go.tar.gz" | sha256sum --check
           tar xzf "$RUNNER_TEMP/go.tar.gz" -C "$RUNNER_TEMP"
-          PATH="$RUNNER_TEMP/go/bin:$PATH" python3 scripts/toolchain.py
+          PATH="$RUNNER_TEMP/go/bin:$PATH" python3 -m routing_rules.delivery.toolchain
       - name: Verify source authentication, country routing and release recovery
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s scripts -p 'test_*.py'
-          python3 -m unittest discover -s scripts -p 'audit_test_mainland_*.py'
+          python3 -m unittest discover -s tests -t .
       - name: Verify the university roster
-        run: python3 scripts/university_roster.py --check-source
+        run: python3 -m routing_rules.education.roster --check-source
       - name: Verify all previous assets and pin the coverage baseline
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_API_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag=$(python3 scripts/canonical_latest.py)
+          tag=$(python3 -m routing_rules.delivery.canonical_latest)
           [[ "$tag" =~ ^rules-[0-9]{12}-[0-9a-f]{12}$ ]]
-          gh release download "$tag" --dir previous-release
-          python3 scripts/baseline.py "$tag"
+          python3 -m routing_rules.delivery.baseline "$tag" --download
       - name: Refresh homepage candidates with an exact replay check on outages
-        run: python3 scripts/university_directory.py --refresh
+        run: python3 -m routing_rules.education.directory --refresh
       - name: Refresh official public university directories using the verified previous snapshot
-        run: python3 scripts/university_public_directories.py --refresh
+        run: python3 -m routing_rules.education.public_directories --refresh
       - name: Cross-check domestic university homepages against the published ROR registry
-        run: python3 scripts/university_ror.py --refresh
+        run: python3 -m routing_rules.education.ror --refresh
       - name: Refresh the report-only CARSI membership list with verified fallback
-        run: python3 scripts/university_federation.py
+        run: python3 -m routing_rules.education.federation
       - name: Recheck the reviewed Wikidata school IDs and public websites
-        run: python3 scripts/university_crosscheck.py
+        run: python3 -m routing_rules.education.crosscheck
       - name: Download, compile and check complete release
         env:
           GITHUB_API_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 scripts/build.py --sing-box "$PWD/.cache/p2tools/sing-box" \
+          python3 -m routing_rules.core.build --sing-box "$PWD/.cache/p2tools/sing-box" \
             --previous previous-manifest.json --previous-ads previous-release/ads.json
           echo "Ad candidates held for independent review: $(jq 'length' .cache/ad-review.json)" >> "$GITHUB_STEP_SUMMARY"
           mkdir "$RUNNER_TEMP/ad-review"
           cp .cache/ad-review.json .cache/ads-light.txt dist/manifest.json dist/NOTICES.txt \
-            scripts/advertising.py scripts/admission.py licenses/Loyalsoldier-GPL-3.0.txt "$RUNNER_TEMP/ad-review/"
+            routing_rules/core/advertising.py routing_rules/core/admission.py licenses/Loyalsoldier-GPL-3.0.txt "$RUNNER_TEMP/ad-review/"
       - name: Keep unreviewed aggregate changes out of client feeds
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -92,13 +91,13 @@ jobs:
           retention-days: 7
       - name: Verify mainland services, every sourced university route and compiled education assets
         run: |
-          python3 scripts/mainland_audit.py --check-candidate dist \
+          python3 -m routing_rules.mainland.audit --check-candidate dist \
             --candidate-compiler "$PWD/.cache/p2tools/sing-box"
       - name: Bundle only the verified canonical release and required public evidence
         run: |
           set -euo pipefail
           files=(dist previous-release .cache/ads-cn.txt .cache/ads-light.txt .cache/anti-ad-license.txt .cache/accelerated-domains.china.conf)
-          if [[ -f previous-coverage-v2.json ]]; then files+=(previous-coverage-v2.json); fi
+          if [[ -f previous-coverage.json ]]; then files+=(previous-coverage.json); fi
           tar cf "$RUNNER_TEMP/inputs.tar" "${files[@]}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -127,13 +126,11 @@ jobs:
         run: |
           set -euo pipefail
           tar xzf "$RUNNER_TEMP/feeds.tar.gz"
-          python3 scripts/toolchain.py --only sing-box --only sing-box-compat
-          python3 scripts/check_wechat.py export
+          python3 -m routing_rules.delivery.toolchain --only sing-box --only sing-box-compat
+          python3 -m routing_rules.checks.check_wechat export
   extensions:
     needs: feeds
     uses: ./.github/workflows/extensions.yml
-    with:
-      published: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[extensions-only]') }}
   release:
     needs: [build, feeds, wechat, extensions]
     if: github.ref == 'refs/heads/main' && github.repository == 'Ghostdehole/routing-rules'
@@ -147,29 +144,20 @@ jobs:
         with:
           name: verified-feeds
           path: ${{ runner.temp }}
-      - name: Stage immutable feeds, verify both releases and advance stable pointers
-        if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message, '[extensions-only]') }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: staged-extensions
+          path: ${{ runner.temp }}
+      - name: Seal the core, router and extensions in one verified release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           tar xzf "$RUNNER_TEMP/feeds.tar.gz"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python3 scripts/promote.py
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: staged-extensions
-          path: ${{ runner.temp }}
-      - name: Publish immutable sidecars after verifying both public pointers
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
           mkdir -p .cache/edition
           tar xzf "$RUNNER_TEMP/edition.tar.gz" -C .cache/edition
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python3 scripts/extension.py publish --out .cache/edition --revision "$GITHUB_SHA"
-          tag=$(jq -er .tag .cache/edition/direct/index.json)
-          echo "[Verified optional release](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag)" >> "$GITHUB_STEP_SUMMARY"
+          python3 -m routing_rules.delivery.promote
+          tag=$(jq -er .canonical_tag export/clients/index.json)
+          echo "[Verified release](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag)" >> "$GITHUB_STEP_SUMMARY"

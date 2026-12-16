@@ -1,6 +1,6 @@
 # 按平台订阅规则与读取公开数据
 
-日常订阅使用 `feeds` 分支。它保存从同一份正式路由器规则导出的客户端文件。路由器继续从 17 个正式版附件中取原有 7 项。新格式及部署边界见 [V2 指南](v2.md)。[订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [服务目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/catalog.json) · [路由器正式版](https://github.com/Ghostdehole/routing-rules/releases/latest)
+日常订阅使用 `feeds` 分支。它保存从同一份正式路由器规则导出的客户端文件。路由器继续从 17 个正式版附件中取原有 7 项。新格式及部署边界见 [路由器指南](router.md)。[订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [服务目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/catalog.json) · [路由器正式版](https://github.com/Ghostdehole/routing-rules/releases/latest)
 
 ## 选择服务
 

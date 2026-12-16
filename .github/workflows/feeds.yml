@@ -23,20 +23,20 @@ jobs:
         run: |
           set -euo pipefail
           tar xf "$RUNNER_TEMP/inputs.tar"
-          python3 scripts/toolchain.py --only sing-box --only sing-box-compat --only mihomo --only xray
-          python3 scripts/feeds.py dist export --previous previous-release --sing-box "$PWD/.cache/p2tools/sing-box"
+          python3 -m routing_rules.delivery.toolchain --only sing-box --only sing-box-compat --only mihomo --only xray
+          python3 -m routing_rules.clients.feeds dist export --previous previous-release --sing-box "$PWD/.cache/p2tools/sing-box"
       - name: Cross-check projections, real cores, proxy DNS failures and PAC
         run: |
           set -euo pipefail
-          python3 scripts/feeds_check.py export --canonical dist --sing-box "$PWD/.cache/p2tools/sing-box"
-          python3 scripts/validate_v2.py dist export
-          cat export/data/coverage-v2.md export/data/diff-v2.md >> "$GITHUB_STEP_SUMMARY"
+          python3 -m routing_rules.checks.feeds_check export --canonical dist --sing-box "$PWD/.cache/p2tools/sing-box"
+          python3 -m routing_rules.checks.validate dist export
+          cat export/data/coverage.md export/data/diff.md >> "$GITHUB_STEP_SUMMARY"
       - name: route_dns_consistency
-        run: python3 scripts/route_dns_consistency.py export/clients
+        run: python3 -m routing_rules.checks.route_dns_consistency export/clients
       - name: Replay both DATs and every cloud SRS using the 1.14.7 decoder
         run: |
           set -euo pipefail
-          python3 scripts/check_native.py dist export | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -m routing_rules.checks.check_native dist export | tee -a "$GITHUB_STEP_SUMMARY"
           jq '{geoip,geosite,attributes,srs,mrs,classical,only_classical,selectors}' export/data/native-coverage.json
       - name: Compare the staged client data with the exact release and pinned SagerNet archives
         env:
@@ -48,7 +48,7 @@ jobs:
           cp -r dist "$inputs/canonical"
           cp -r export/data "$inputs/bulk"
           cp export/clients/index.json "$inputs/index.json"
-          python3 scripts/mainland_audit.py --staged --refresh-directory --sing-box "$PWD/.cache/p2tools/sing-box-compat"
+          python3 -m routing_rules.mainland.audit --staged --refresh-directory --sing-box "$PWD/.cache/p2tools/sing-box-compat"
           cmp export/data/universities-coverage.html .cache/mainland/report/universities-coverage.html
       - name: Verify the mainland report and show the comparison
         if: always() && hashFiles('.cache/mainland/report/SHA256SUMS') != ''
