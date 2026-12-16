@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:apps-huorong.com.cn","full:www.huorongcn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

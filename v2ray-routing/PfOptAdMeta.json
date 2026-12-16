@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:analytics.facebook.com","full:facebookads.com","full:pixel.facebook.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:download.pchome.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

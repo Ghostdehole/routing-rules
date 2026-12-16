@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:advertising.apple.com","full:api-adservices.apple.com","full:iad.apple.com","full:iadsdk.apple.com","full:qwapi.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

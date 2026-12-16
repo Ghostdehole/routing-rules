@@ -423,6 +423,7 @@ HOST-SUFFIX,docs.new,proxy
 HOST-SUFFIX,doubleclick-cn.net,proxy
 HOST-SUFFIX,doubleclick.cn,proxy
 HOST-SUFFIX,doubleclick.com,proxy
+HOST-SUFFIX,doubleclick.ne.jp,proxy
 HOST-SUFFIX,doubleclick.net,proxy
 HOST-SUFFIX,episodic.com,proxy
 HOST-SUFFIX,fastlane.ci,proxy
@@ -443,6 +444,7 @@ HOST-SUFFIX,foofle.com,proxy
 HOST-SUFFIX,froogle.com,proxy
 HOST-SUFFIX,fuchsia.dev,proxy
 HOST-SUFFIX,g-tun.com,proxy
+HOST-SUFFIX,g.ai,proxy
 HOST-SUFFIX,g.cn,proxy
 HOST-SUFFIX,g.co,proxy
 HOST-SUFFIX,g.dev,proxy
@@ -917,6 +919,7 @@ HOST-SUFFIX,xn--qcka1pmc,proxy
 HOST-SUFFIX,xplr.co,proxy
 HOST-SUFFIX,youtu.be,proxy
 HOST-SUFFIX,youtube,proxy
+HOST-SUFFIX,youtube-3rd-party.com,proxy
 HOST-SUFFIX,youtube-nocookie.com,proxy
 HOST-SUFFIX,youtube.ae,proxy
 HOST-SUFFIX,youtube.al,proxy

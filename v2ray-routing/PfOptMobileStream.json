@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:apilog-web.acfun.cn","full:crash2.zhihu.com","full:ifacelog.iqiyi.com","full:log-sdk.gifshow.com","full:mbdlog.iqiyi.com","full:wlog.kuaishou.com","full:zhihu-web-analytics.zhihu.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

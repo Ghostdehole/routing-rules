@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:downxia.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

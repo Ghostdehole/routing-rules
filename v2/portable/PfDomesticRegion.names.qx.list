@@ -80,6 +80,7 @@ HOST,cdn-cn4.apple-mapkit.com,direct
 HOST,cdn.ampproject.org,direct
 HOST,cdn.apple-mapkit.com,direct
 HOST,cdn.globalsigncdn.com.cdn.cloudflare.net,direct
+HOST,cdn.opstatics.com,direct
 HOST,cdn1.apple-mapkit.com,direct
 HOST,cdn2.apple-mapkit.com,direct
 HOST,cdn3.apple-mapkit.com,direct
@@ -119,15 +120,18 @@ HOST,cn.download.nvidia.com,direct
 HOST,cn.unionpay.com,direct
 HOST,cn.widevine.com,direct
 HOST,cn.windowssearch.com,direct
+HOST,cnkiopen.net,direct
 HOST,collaborate.download.prss.microsoft.com,direct
 HOST,collaborateppe.download.prss.microsoft.com,direct
 HOST,communities.apple.com,direct
+HOST,competition.openatom.tech,direct
 HOST,configuration.apple.com,direct
 HOST,configuration.apple.com.akadns.net,direct
 HOST,configuration.ls.apple.com,direct
 HOST,connectivitycheck.gstatic.com,direct
 HOST,course.ougd.cn,direct
 HOST,course.ujn.edu.cn,direct
+HOST,coursehub.polymas.com,direct
 HOST,cqrec.edu.cn,direct
 HOST,cqzhxy.cn,direct
 HOST,crashlyticsreports-pa.googleapis.com,direct
@@ -354,6 +358,7 @@ HOST,jiaowuchu.huayu.edu.cn,direct
 HOST,jiaowuchu.jzhxy.edu.cn,direct
 HOST,jiaowuchu.xcu.edu.cn,direct
 HOST,jjxy.ujs.edu.cn,direct
+HOST,jlc-ext.com,direct
 HOST,jnvc.edu.cn,direct
 HOST,jpkc.gdcvi.edu.cn,direct
 HOST,js-cdn.music.apple.com,direct
@@ -561,6 +566,7 @@ HOST,ksn-verdict.geoksn.kaspersky.com,direct
 HOST,kspvtc.edu.cn,direct
 HOST,kwxy.jsnu.edu.cn,direct
 HOST,lazyjsxy.net,direct
+HOST,lcsc.com,direct
 HOST,lcxy.hebmu.edu.cn,direct
 HOST,lex.download.prss.microsoft.com,direct
 HOST,lexuat.download.prss.microsoft.com,direct
@@ -859,6 +865,7 @@ HOST,ntp6.aliyun.com,direct
 HOST,ntp7.aliyun.com,direct
 HOST,nyxy.hynu.edu.cn,direct
 HOST,o.pki.goog,direct
+HOST,oasis.opstatics.com,direct
 HOST,ocsp.apple.com,direct
 HOST,ocsp.pki.goog,direct
 HOST,ocsp2.apple.com,direct
@@ -915,6 +922,7 @@ HOST,pki-goog.l.google.com,direct
 HOST,play-edge.itunes.apple.com,direct
 HOST,play.itunes.apple.com,direct
 HOST,play.music.apple.com,direct
+HOST,podcast.tuna.moe,direct
 HOST,podcasts.apple.com,direct
 HOST,podcasts.itunes.apple.com,direct
 HOST,probe.siri.apple.com,direct
@@ -1013,6 +1021,7 @@ HOST,staging-controlbe.floonet.goog,direct
 HOST,staging-databe.floonet.goog,direct
 HOST,staging.databe.floonet.goog,direct
 HOST,static.gc.apple.com,direct
+HOST,static.wisweb.com,direct
 HOST,statics.teams.cdn.office.net,direct
 HOST,status.alibabacloud.com,direct
 HOST,stc.ysu.edu.cn,direct
@@ -1131,6 +1140,7 @@ HOST,tsg.zjkptc.edu.cn,direct
 HOST,tsg.zkwl.edu.cn,direct
 HOST,tsg.zykj.edu.cn,direct
 HOST,tsxxzx.zjabc.edu.cn,direct
+HOST,tuna.moe,direct
 HOST,tushu.sfc.edu.cn,direct
 HOST,tushuguan.jzhxy.edu.cn,direct
 HOST,tushuguan.nwpu.edu.cn,direct
@@ -1450,6 +1460,7 @@ HOST,www.cqpc.edu.cn,direct
 HOST,www.cqrk.edu.cn,direct
 HOST,www.cqsczy.cn,direct
 HOST,www.cqsdzy.edu.cn,direct
+HOST,www.cqskl.com,direct
 HOST,www.cqsxzy.edu.cn,direct
 HOST,www.cqtbi.edu.cn,direct
 HOST,www.cqu.edu.cn,direct
@@ -1463,6 +1474,8 @@ HOST,www.cqvcs.cn,direct
 HOST,www.cqvie.edu.cn,direct
 HOST,www.cqvist.net,direct
 HOST,www.cqvtu.edu.cn,direct
+HOST,www.cqwl.org,direct
+HOST,www.cqwriter.com,direct
 HOST,www.cqwu.edu.cn,direct
 HOST,www.cqwyp.edu.cn,direct
 HOST,www.cqydxy.com,direct
@@ -1605,6 +1618,7 @@ HOST,www.fjbu.edu.cn,direct
 HOST,www.fjcpc.edu.cn,direct
 HOST,www.fjdy.net,direct
 HOST,www.fjipe.cn,direct
+HOST,www.fjjfypt.com,direct
 HOST,www.fjjxu.edu.cn,direct
 HOST,www.fjlzy.com,direct
 HOST,www.fjmu.edu.cn,direct
@@ -1613,6 +1627,7 @@ HOST,www.fjny.edu.cn,direct
 HOST,www.fjou.edu.cn,direct
 HOST,www.fjpit.edu.cn,direct
 HOST,www.fjpsc.edu.cn,direct
+HOST,www.fjszgjj.com,direct
 HOST,www.fjtcm.edu.cn,direct
 HOST,www.fjut.edu.cn,direct
 HOST,www.fjvcb.cn,direct
@@ -1706,6 +1721,7 @@ HOST,www.gfxy.com,direct
 HOST,www.ggxy.com,direct
 HOST,www.ghgy.com.cn,direct
 HOST,www.ghu.edu.cn,direct
+HOST,www.gigadevice.com,direct
 HOST,www.gingkoc.edu.cn,direct
 HOST,www.gipc.edu.cn,direct
 HOST,www.gist.edu.cn,direct
@@ -2026,7 +2042,6 @@ HOST,www.hju.net.cn,direct
 HOST,www.hkc.edu.cn,direct
 HOST,www.hkust-gz.edu.cn,direct
 HOST,www.hkvts.cn,direct
-HOST,www.hkxy.edu.cn,direct
 HOST,www.hlbec.edu.cn,direct
 HOST,www.hlbrzy.com,direct
 HOST,www.hljit.edu.cn,direct
@@ -2247,6 +2262,9 @@ HOST,www.jlai.edu.cn,direct
 HOST,www.jlart.edu.cn,direct
 HOST,www.jlau.edu.cn,direct
 HOST,www.jlbtc.edu.cn,direct
+HOST,www.jlc-fm.com,direct
+HOST,www.jlc-ycs.com,direct
+HOST,www.jlc-yx.com,direct
 HOST,www.jlcsxy.com,direct
 HOST,www.jlemcc.edu.cn,direct
 HOST,www.jlenu.edu.cn,direct
@@ -2693,6 +2711,7 @@ HOST,www.nystvc.edu.cn,direct
 HOST,www.nytdc.edu.cn,direct
 HOST,www.nyvc.edu.cn,direct
 HOST,www.oit.edu.cn,direct
+HOST,www.openatom.org,direct
 HOST,www.ordossthjzyxy.cn,direct
 HOST,www.ordosvc.cn,direct
 HOST,www.oucc.edu.cn,direct
@@ -2709,6 +2728,7 @@ HOST,www.peizheng.edu.cn,direct
 HOST,www.peu.edu.cn,direct
 HOST,www.pfc.edu.cn,direct
 HOST,www.pjzy.net.cn,direct
+HOST,www.pkuef.org,direct
 HOST,www.plvtc.cn,direct
 HOST,www.polus.edu.cn,direct
 HOST,www.ppsuc.edu.cn,direct
@@ -2773,6 +2793,7 @@ HOST,www.qust.edu.cn,direct
 HOST,www.qut.edu.cn,direct
 HOST,www.qvc.edu.cn,direct
 HOST,www.qvtu.edu.cn,direct
+HOST,www.qxcbs.com,direct
 HOST,www.qypt.edu.cn,direct
 HOST,www.qyvtc.cn,direct
 HOST,www.qzct.net,direct
@@ -2926,6 +2947,7 @@ HOST,www.shengda.edu.cn,direct
 HOST,www.shenyangcu.edu.cn,direct
 HOST,www.shfilmart.com,direct
 HOST,www.shghxy.org.cn,direct
+HOST,www.shiac.org,direct
 HOST,www.shiep.edu.cn,direct
 HOST,www.shisu.edu.cn,direct
 HOST,www.shjgu.edu.cn,direct
@@ -2938,6 +2960,7 @@ HOST,www.shtivc.edu.cn,direct
 HOST,www.shtvu.edu.cn,direct
 HOST,www.shufe.edu.cn,direct
 HOST,www.shutcm.edu.cn,direct
+HOST,www.shwomen.org,direct
 HOST,www.shxj.edu.cn,direct
 HOST,www.shxy.edu.cn,direct
 HOST,www.shzhc.edu.cn,direct
@@ -3658,6 +3681,9 @@ HOST,www.zsthc.com,direct
 HOST,www.zstp.edu.cn,direct
 HOST,www.zstu.edu.cn,direct
 HOST,www.ztbu.edu.cn,direct
+HOST,www.zto-airlines.com,direct
+HOST,www.ztocc.com,direct
+HOST,www.ztocwst.com,direct
 HOST,www.ztu.edu.cn,direct
 HOST,www.ztwzy.cn,direct
 HOST,www.ztzyxy.cn,direct
@@ -3707,6 +3733,7 @@ HOST,www.zzyedu.cn,direct
 HOST,www.zzyyxy.com,direct
 HOST,www.zzyyzy.edu.cn,direct
 HOST,www3.xzmu.edu.cn,direct
+HOST,wza.hingecloud.com,direct
 HOST,xhxy.cumt.edu.cn,direct
 HOST,xianke.hebau.edu.cn,direct
 HOST,xinhua.nxu.edu.cn,direct
@@ -3725,12 +3752,12 @@ HOST,yhgj.hbmu.edu.cn,direct
 HOST,ynqfzyxy.cn,direct
 HOST,ypc.edu.cn,direct
 HOST,ys.sdufe.edu.cn,direct
+HOST,yuanquxing.openatom.tech,direct
 HOST,zhujiang.tjufe.edu.cn,direct
 HOST,zj.njust.edu.cn,direct
 HOST,zltvc.cn,direct
 HOST,zycest.edu.cn,direct
 HOST,zyz.edu.cn,direct
-HOST-SUFFIX,zh.okaapps.com,direct
 HOST-SUFFIX,0033.cn,direct
 HOST-SUFFIX,00cdn.com,direct
 HOST-SUFFIX,0123456789.com,direct
@@ -4103,7 +4130,6 @@ HOST-SUFFIX,88y.cn,direct
 HOST-SUFFIX,8btc.com,direct
 HOST-SUFFIX,8m2.net,direct
 HOST-SUFFIX,8uri.cn,direct
-HOST-SUFFIX,900.la,direct
 HOST-SUFFIX,900cha.com,direct
 HOST-SUFFIX,91.com,direct
 HOST-SUFFIX,917.com,direct
@@ -4282,7 +4308,6 @@ HOST-SUFFIX,aldwx.com,direct
 HOST-SUFFIX,alexafund.cn,direct
 HOST-SUFFIX,alexafund.com.cn,direct
 HOST-SUFFIX,ali213.net,direct
-HOST-SUFFIX,alicloudccp.com,direct
 HOST-SUFFIX,aligames.com,direct
 HOST-SUFFIX,alipan.com,direct
 HOST-SUFFIX,alittle-tea.com,direct
@@ -10473,6 +10498,7 @@ HOST-SUFFIX,zgsydw.com,direct
 HOST-SUFFIX,zgxytc.com,direct
 HOST-SUFFIX,zgzcw.com,direct
 HOST-SUFFIX,zgzsa.com,direct
+HOST-SUFFIX,zh.okaapps.com,direct
 HOST-SUFFIX,zhan.com,direct
 HOST-SUFFIX,zhanbuba.com,direct
 HOST-SUFFIX,zhangyoubao.com,direct

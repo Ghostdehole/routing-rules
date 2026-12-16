@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:browser-intake-datadoghq.com","full:copilot-telemetry-service.githubusercontent.com","full:copilot-telemetry.githubusercontent.com","full:http-intake.logs.us5.datadoghq.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

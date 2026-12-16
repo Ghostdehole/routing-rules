@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:browser.qq.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

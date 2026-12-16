@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:qnchrome.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

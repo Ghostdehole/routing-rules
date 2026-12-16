@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:settings-win.data.microsoft.com","full:v10.events.data.microsoft.com","full:v20.events.data.microsoft.com","full:watson.telemetry.microsoft.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

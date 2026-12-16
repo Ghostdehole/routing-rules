@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:dl.360safe.com","full:dl.360scdn.com","full:down.360safe.com","full:js.softdl.360tpcdn.com","full:msedown.360safe.com","full:sedl.360tpcdn.com","full:softdl6.360tpcdn.com","full:wsdl.360safe.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

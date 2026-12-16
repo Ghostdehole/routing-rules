@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:pingfore.qq.com","full:pingjs.qq.com","full:pingtas.qq.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

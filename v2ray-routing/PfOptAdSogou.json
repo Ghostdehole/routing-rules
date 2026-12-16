@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:inte.sogou.com","full:inte.sogoucdn.com","full:lu.sogou.com","full:lu.sogoucdn.com","full:pb.i.sogou.com","full:theta.sogoucdn.com","full:uranus.sogou.com","full:wuliao.epro.sogou.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

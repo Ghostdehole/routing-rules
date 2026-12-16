@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:haozip.2345.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

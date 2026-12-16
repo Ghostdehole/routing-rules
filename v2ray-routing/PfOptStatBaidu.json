@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:hm.baidu.com","full:hmma.baidu.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

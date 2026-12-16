@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:dl.2345.com","full:download.2345.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

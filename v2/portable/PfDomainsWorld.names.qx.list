@@ -7094,6 +7094,7 @@ HOST-SUFFIX,alexa.com,proxy
 HOST-SUFFIX,alexanderstreet.com,proxy
 HOST-SUFFIX,alfa.me,proxy
 HOST-SUFFIX,alfabank.ru,proxy
+HOST-SUFFIX,alfabank.sale,proxy
 HOST-SUFFIX,alfabank.st,proxy
 HOST-SUFFIX,alfadirect.ru,proxy
 HOST-SUFFIX,alfera.com.hk,proxy
@@ -27630,6 +27631,7 @@ HOST-SUFFIX,t-msedge.net,proxy
 HOST-SUFFIX,t-ofp.ru,proxy
 HOST-SUFFIX,t-pulse.ru,proxy
 HOST-SUFFIX,t-splines.com,proxy
+HOST-SUFFIX,t-static-wv.ru,proxy
 HOST-SUFFIX,t-static.ru,proxy
 HOST-SUFFIX,t-stekovka.ru,proxy
 HOST-SUFFIX,t-tech.dev,proxy
@@ -27741,6 +27743,7 @@ HOST-SUFFIX,taylorandfrancis.com,proxy
 HOST-SUFFIX,taylorfrancis.com,proxy
 HOST-SUFFIX,tb-esim.ru,proxy
 HOST-SUFFIX,tb.pro,proxy
+HOST-SUFFIX,tb.ru,proxy
 HOST-SUFFIX,tbank-online.com,proxy
 HOST-SUFFIX,tbank.ru,proxy
 HOST-SUFFIX,tbcollege.org,proxy
@@ -28267,6 +28270,7 @@ HOST-SUFFIX,timesofindia.indiatimes.com,proxy
 HOST-SUFFIX,timestalks.com,proxy
 HOST-SUFFIX,timeweb.cloud,proxy
 HOST-SUFFIX,timeweb.com,proxy
+HOST-SUFFIX,timeweb.org,proxy
 HOST-SUFFIX,timeweb.tech,proxy
 HOST-SUFFIX,timewebcloud.kz,proxy
 HOST-SUFFIX,timi1.me,proxy
@@ -28731,11 +28735,14 @@ HOST-SUFFIX,tvunetworks.com,proxy
 HOST-SUFFIX,tw-blog.com,proxy
 HOST-SUFFIX,tw.jiepang.com,proxy
 HOST-SUFFIX,tw01.org,proxy
+HOST-SUFFIX,tw1.ru,proxy
+HOST-SUFFIX,tw1.su,proxy
 HOST-SUFFIX,tw985.com,proxy
 HOST-SUFFIX,twapperkeeper.com,proxy
 HOST-SUFFIX,twaud.io,proxy
 HOST-SUFFIX,twavking.com,proxy
 HOST-SUFFIX,twblogger.com,proxy
+HOST-SUFFIX,twc1.net,proxy
 HOST-SUFFIX,twca.com.tw,proxy
 HOST-SUFFIX,twcomix.com,proxy
 HOST-SUFFIX,twcstorage.ru,proxy
@@ -28986,6 +28993,7 @@ HOST-SUFFIX,uncyclopedia.tw,proxy
 HOST-SUFFIX,underhentai.net,proxy
 HOST-SUFFIX,underlords.com,proxy
 HOST-SUFFIX,underwoodammo.com,proxy
+HOST-SUFFIX,undetectable.ai,proxy
 HOST-SUFFIX,unext-info.jp,proxy
 HOST-SUFFIX,unext.co.jp,proxy
 HOST-SUFFIX,unext.jp,proxy
@@ -30334,6 +30342,7 @@ HOST-SUFFIX,websdr.org,proxy
 HOST-SUFFIX,webshare.io,proxy
 HOST-SUFFIX,website-files.com,proxy
 HOST-SUFFIX,website.new,proxy
+HOST-SUFFIX,webtm.ru,proxy
 HOST-SUFFIX,webtoons.com,proxy
 HOST-SUFFIX,webtoonscorp.com,proxy
 HOST-SUFFIX,webtype.com,proxy
@@ -31852,6 +31861,7 @@ HOST-SUFFIX,youtrack.cloud,proxy
 HOST-SUFFIX,youtrannytube.com,proxy
 HOST-SUFFIX,youtu.be,proxy
 HOST-SUFFIX,youtube,proxy
+HOST-SUFFIX,youtube-3rd-party.com,proxy
 HOST-SUFFIX,youtube-nocookie.com,proxy
 HOST-SUFFIX,youtube.ae,proxy
 HOST-SUFFIX,youtube.al,proxy

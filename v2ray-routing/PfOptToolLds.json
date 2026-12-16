@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:ludashi.com","full:www.ludashi.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:api-eu.mixpanel.com","full:api.mixpanel.com","full:cdn.mxpnl.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

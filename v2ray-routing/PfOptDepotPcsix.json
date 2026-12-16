@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pc6.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

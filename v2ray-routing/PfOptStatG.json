@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:analytics.google.com","domain:google-analytics.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

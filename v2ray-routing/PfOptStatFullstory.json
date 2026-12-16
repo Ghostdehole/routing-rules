@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:edge.fullstory.com","full:rs.fullstory.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

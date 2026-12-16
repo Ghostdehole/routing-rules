@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pcsoft.com.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,5 @@
+domain_set:
+  - "events.appsflyer.com"
+  - "t.appsflyer.com"
+domain_suffix_set:
+  - "appsflyersdk.com"

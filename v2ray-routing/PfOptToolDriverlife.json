@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:drivers.160.com","full:stardll.160.com","full:www.160.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

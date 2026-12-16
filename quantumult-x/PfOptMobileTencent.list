@@ -1,0 +1,17 @@
+HOST,beacon.cdn.qq.com,proxy
+HOST,beacon.qq.com,proxy
+HOST,beaconcdn.qq.com,proxy
+HOST,btrace.qq.com,proxy
+HOST,bugly.qq.com,proxy
+HOST,htrace.wetvinfo.com,proxy
+HOST,log.tbs.qq.com,proxy
+HOST,monitor.music.qq.com,proxy
+HOST,monitor.uu.qq.com,proxy
+HOST,mtrace.qq.com,proxy
+HOST,report.qqweb.qq.com,proxy
+HOST,report.tencentmusic.com,proxy
+HOST,rmonitor.qq.com,proxy
+HOST,sngmta.qq.com,proxy
+HOST,stat.y.qq.com,proxy
+HOST,tpstelemetry.tencent.com,proxy
+HOST,trace.qq.com,proxy

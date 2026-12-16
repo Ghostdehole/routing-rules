@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:android.bugly.qq.com","full:astat.bugly.qq.com","full:ios.bugly.qq.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:bigdata.downza.com","full:zenstats.yzhy19.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

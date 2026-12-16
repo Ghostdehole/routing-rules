@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:down.sandai.net","full:www.xunlei.com","full:xmp.down.sandai.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

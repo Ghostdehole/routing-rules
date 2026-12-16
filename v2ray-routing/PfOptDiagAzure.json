@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:dc.applicationinsights.azure.com","full:in.applicationinsights.azure.com","full:live.applicationinsights.azure.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

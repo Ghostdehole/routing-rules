@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:bingads.com","full:browser.events.data.msn.cn","full:browser.events.data.msn.com","full:microsoftads.com","full:msads.net","full:nelreports.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

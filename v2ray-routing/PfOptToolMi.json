@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:app.mi.com","full:zhushou.xiaomi.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

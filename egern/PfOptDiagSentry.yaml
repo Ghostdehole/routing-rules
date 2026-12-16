@@ -1,0 +1,4 @@
+domain_suffix_set:
+  - "ingest.de.sentry.io"
+  - "ingest.sentry.io"
+  - "ingest.us.sentry.io"

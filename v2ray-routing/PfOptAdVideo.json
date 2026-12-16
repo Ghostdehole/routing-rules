@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:ad.m.iqiyi.com","full:afp.iqiyi.com","full:c.uaa.iqiyi.com","full:cloudpush.iqiyi.com","full:cupid.iqiyi.com","full:msg.video.qiyi.com","full:msg2.video.qiyi.com","full:policy.video.iqiyi.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

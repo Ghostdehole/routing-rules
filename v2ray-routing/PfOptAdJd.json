@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:ads-union.jd.com","full:ads.union.jd.com","full:c-nfa.jd.com","full:cps.360buy.com","full:gia.jd.com","full:img-x.jd.com","full:jzt.jd.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -33,6 +33,7 @@ HOST-SUFFIX,deepmind.com,proxy
 HOST-SUFFIX,deepmind.google,proxy
 HOST-SUFFIX,flow.google,proxy
 HOST-SUFFIX,flow.google.com,proxy
+HOST-SUFFIX,g.ai,proxy
 HOST-SUFFIX,geller-pa.googleapis.com,proxy
 HOST-SUFFIX,gemini.google,proxy
 HOST-SUFFIX,gemini.google.com,proxy

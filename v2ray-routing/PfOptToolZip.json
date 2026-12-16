@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:kuaizip.com","full:www.kuaizip.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}
