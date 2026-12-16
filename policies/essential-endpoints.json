@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-12-16",
+  "scope": "exact-service-endpoints-only",
+  "evidence": [
+    {
+      "group": "developer-console",
+      "url": "https://sentry.io/auth/login/",
+      "hosts": ["sentry.io"]
+    },
+    {
+      "group": "developer-reference",
+      "url": "https://docs.sentry.io/",
+      "hosts": ["docs.sentry.io"]
+    },
+    {
+      "group": "research",
+      "url": "https://docs.altmetric.com/explorer-api/getting-started/",
+      "hosts": ["docs.altmetric.com"]
+    },
+    {
+      "group": "academic-portal",
+      "url": "https://www.altmetric.com/",
+      "hosts": ["www.altmetric.com"]
+    },
+    {
+      "group": "analytics-sign-in",
+      "url": "https://app.amplitude.com/login",
+      "hosts": ["app.amplitude.com"]
+    },
+    {
+      "group": "analytics-docs",
+      "url": "https://www.amplitude.com/docs/",
+      "hosts": ["www.amplitude.com"]
+    },
+    {
+      "group": "analytics-status",
+      "url": "https://status.amplitude.com/",
+      "hosts": ["status.amplitude.com"]
+    },
+    {
+      "group": "apple-activation",
+      "url": "https://support.apple.com/en-us/101555",
+      "hosts": [
+        "albert.apple.com",
+        "gs.apple.com",
+        "humb.apple.com",
+        "static.ips.apple.com",
+        "time-ios.apple.com",
+        "time.apple.com",
+        "time-macos.apple.com",
+        "deviceenrollment.apple.com",
+        "deviceservices-external.apple.com",
+        "gdmf.apple.com",
+        "identity.apple.com",
+        "setup.icloud.com"
+      ]
+    },
+    {
+      "group": "github",
+      "url": "https://docs.github.com/en/copilot/reference/allowlist-reference",
+      "hosts": [
+        "github.com",
+        "api.github.com",
+        "github.githubassets.com",
+        "avatars.githubusercontent.com",
+        "copilot-proxy.githubusercontent.com"
+      ]
+    },
+    {
+      "group": "openai",
+      "url": "https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps",
+      "hosts": [
+        "help.openai.com",
+        "status.openai.com",
+        "android.chat.openai.com",
+        "auth0.openai.com",
+        "cdn.platform.openai.com",
+        "cdn.workos.com",
+        "challenges.cloudflare.com",
+        "chat.openai.com",
+        "desktop.chat.openai.com",
+        "frontend-apps-multi-region.workos.com",
+        "images.workoscdn.com",
+        "ios.chat.openai.com",
+        "setup.auth.openai.com",
+        "setup.workos.com",
+        "ws.chatgpt.com",
+        "files.oaiusercontent.com"
+      ]
+    }
+  ]
+}

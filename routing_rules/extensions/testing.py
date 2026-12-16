@@ -277,6 +277,17 @@ def coverage(core,root,groups):
                             raise ValueError('Ad exception changed existing selection for '+h)
                     tested+=1
             results['ad_guard_replay']={'positive_pairs':tested,'negative_pairs':len(BILI_ROLES)}
+            # Verify each independently selectable variant, not only the
+            # combined preset. Exact guard hits must preserve the winner.
+            from routing_rules.security.ad_guards import AD_PROFILES
+            for key in sorted(AD_PROFILES):
+                selected=render_program(core,groups,{**simultaneous(groups),'phishing-active':'reject',key:'reject'})
+                for guard in guards(groups):
+                    for kind,h in curated_rows(read(root/guard['files']['sing-box']['path'])):
+                        for dns in (True,False):
+                            if matcher.evaluate(selected,host=h,dns=dns)!=matcher.evaluate(baseline,host=h,dns=dns):
+                                raise ValueError('Single-profile guard changed '+key+' '+h)
+            results['ad_guard_replay']['independent_profiles']=sorted(AD_PROFILES)
         n=0
         if extended:
             for k in simultaneous(groups):

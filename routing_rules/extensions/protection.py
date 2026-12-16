@@ -224,7 +224,7 @@ def block_sets(inputs,guard):
         # never silently bypass an upstream threat finding on a future build.
         if name in ('threat-mini','threat-medium','fraud','badware-hoster','phishing-active'):
             check_blockers(name,data,PRE_AD)
-        if name in ('global-pro','global-pro-plus','cn-app-lite','popup') or name.startswith('native-'):
+        if name=='popup' or name.startswith('native-'):
             check_blockers(name,data,ad_hosts())
         if name in COMBO:
             before+=len(data)

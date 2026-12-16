@@ -163,13 +163,17 @@ def catalog(root,tag,groups,*,portable=None,sing_box=None):
     branch='extensions' if extensions else 'feeds'
     raw='https://raw.githubusercontent.com/'+REPO+'/'+branch+'/'
     if extensions:
+        from routing_rules.clients.guarded import protected_deny_lists
         mirror_portable(root,portable,groups)
+        replacements,profiles=protected_deny_lists(root,groups)
         shared,losses={},{}
         items=[]
         for k,g in sorted(groups.items(),key=lambda p:(p[1]['family'],p[0])):
-            parts=[{fmt:a['path'] for fmt,a in {**s['files'],**s['archive']}.items()} for s in g['shards']]
+            parts=[replacements.get(s['id'],{fmt:a['path'] for fmt,a in {**s['files'],**s['archive']}.items()})
+                   for s in g['shards']]
             items.append((k,k,g['policy'],g['family'],parts))
     else:
+        profiles={}
         shared,losses=build_shared(root,groups,sing_box or tool('sing-box'))
         items=[(g['id'],g.get('label',g['id']),g['outbound'],g['program'],[g['files']]) for g in groups]
     signature=hashlib.sha256(compact([row[:4] for row in items]).encode()).hexdigest()
@@ -183,8 +187,8 @@ def catalog(root,tag,groups,*,portable=None,sing_box=None):
         lines=['# '+label,'','[订阅首页](../README.md) · [机器可读清单]('+key+'.json)','',
                '各链接指向规则文件。分组顺序仅用于查找，执行优先级以 [policy.json](../policy.json) 为准。'
                '同组有多片须一起使用。跨端一致列仅对齐域名和地址条件，协议、DNS、进程与动作仍由客户端执行。','']
-        lines += (['扩展默认关闭。带有广告例外或时效的包请核对 [索引](../index.json)，'
-                   '裸拦截文件不包含例外和过期处理。',''] if extensions else
+        lines += (['扩展默认关闭。正向拦截表已剔除与[广告例外](../ad-exceptions.json)冲突的项。'
+                   '精确豁免请用原生逻辑模板。时效包需按[索引](../index.json)到期停用。',''] if extensions else
                   ['[精度差异](../parity.json) 逐项记录未表达的条件。原生列保留设备支持的附加匹配。',''])
         lines+=['| 服务 / ID | 建议 | 原生 | 跨端一致 | 差异条数 |','|---|---|---|---|---:|']
         def md(paths):
@@ -200,12 +204,17 @@ def catalog(root,tag,groups,*,portable=None,sing_box=None):
                 raise ValueError('Missing '+key+' subscription '+id_)
             loss=losses.get(id_,{})
             gap=len(loss.get('surge_excluded',[])) if fmt=='surge' else 0 if original else len(loss.get('excluded',[]))
+            over=profiles.get(id_,{}).get('suffix_losses',0)
             row={'id':id_,'label':name,'action':action,'family':family,'files':exact,'common':same,
-                 'omitted':gap,'common_omitted':len(loss.get('excluded',[]))}
+                 'omitted':gap+over,'common_omitted':len(loss.get('excluded',[]))+over}
+            if id_ in profiles:
+                row['ad_exceptions']='ad-exceptions.json'
+            if extensions and groups[id_].get('validity'):
+                row['validity']=groups[id_]['validity']
             rows.append(row)
             labeltext=(name+' · '+id_ if name!=id_ else name).replace('|',' ').replace('\n',' ')
             lines.append('| '+labeltext+' | '+ACTIONS[action]+' | '+md(exact)+' | '+
-                         ('同左' if same==exact else md(same))+' | '+str(gap)+' |')
+                         ('同左' if same==exact else md(same))+' | '+str(row['omitted'])+' |')
         if signature!=hashlib.sha256(compact([(g['id'],g['label'],g['action'],g['family']) for g in rows]).encode()).hexdigest():
             raise ValueError('Cross-client identity or action mismatch')
         target='subscriptions/'+key

@@ -1,0 +1,70 @@
+"""Independently check positive-only client files against the full logical ad policy."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from routing_rules.clients.feeds import compact, curated_rows, read, write
+from routing_rules.clients.native import run
+from routing_rules.clients.subscriptions import CLIENTS, resolve, verify_text
+from routing_rules.clients.guarded import subtract
+from routing_rules.delivery.toolchain import tool
+from routing_rules.extensions.native_check import decode
+from routing_rules.extensions.build import file_info
+from routing_rules.security.ad_guards import AD_PROFILES, guards
+from routing_rules.security.ad_review import predicates
+
+
+def verify(root):
+    root=root.resolve()
+    groups=read(root/'index.json')['groups']
+    clients={name:{g['id']:g for g in read(root/'subscriptions'/(name+'.json'))['groups']}
+             for name in CLIENTS}
+    hosts={h for a in guards(groups) for k,h in curated_rows(read(root/a['files']['sing-box']['path']))}
+    changes=read(root/'ad-exceptions.json')
+    if changes['hosts']!=len(hosts) or set(changes['profiles'])!=AD_PROFILES:
+        raise ValueError('Invalid client ad inventory')
+    providers={}
+    high=0
+    with TemporaryDirectory() as stage:
+        tmp=Path(stage)
+        for name in sorted(AD_PROFILES):
+            expected={n:[] for n in CLIENTS}
+            count=0
+            for shard in groups[name]['shards']:
+                id_=shard['id']
+                files={k:v['path'] for k,v in {**shard['files'],**shard['archive']}.items()}
+                raw=curated_rows(read(root/files['sing-box']))
+                safe,removed=subtract(raw,hosts)
+                if removed:
+                    files={k:'shared/'+path for k,path in files.items()}
+                    match=predicates(safe)
+                    if any(match(h) for h in hosts):
+                        raise ValueError('Protected client host denied '+id_)
+                    verify_text(files,root,safe,'reject')
+                    part={'id':id_,'files':{n:file_info(root,files[n]) for n in ('srs','sing-box')},
+                          'count':len(safe)}
+                    for engine in ('sing-box','sing-box-compat'):
+                        decode(root,part,engine,tmp)
+                    providers[id_]={'type':'file','behavior':'domain','format':'mrs','path':'./'+files['mrs']}
+                    count+=sum(k=='domain_suffix' for k,v in removed)
+                    high+=1
+                for client,(_,fmt) in CLIENTS.items():
+                    expected[client].extend(resolve(files,fmt))
+            for client,rows in clients.items():
+                item=rows[name]
+                if (item['files']!=expected[client] or item['common']!=expected[client]
+                        or item['action']!='reject' or item['omitted']!=count
+                        or item.get('validity')!=groups[name].get('validity')):
+                    raise ValueError('Unsafe ad link or policy '+name+' '+client)
+        if providers:
+            file=tmp/'check.yaml'
+            write(file,compact({'mode':'rule','rule-providers':providers,
+                  'rules':['RULE-SET,'+k+',REJECT' for k in providers]+['MATCH,DIRECT']}))
+            log=run(tool('mihomo'),'-t','-d',root,'-f',file,cwd=tmp,timeout=150).lower()
+            if 'successful' not in log or 'level=error' in log:
+                raise ValueError('Invalid guarded MRS')
+    print('Verified PRO exception handling',len(hosts),'hosts',high,'changed shards',len(CLIENTS),'clients')
+
+
+if __name__=='__main__':
+    import sys
+    verify(Path(sys.argv[1]))

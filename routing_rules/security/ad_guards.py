@@ -50,7 +50,9 @@ def validate(doc):
 
 @cache
 def regions():
-    return validate(json.loads((ROOT/'policies/ad-guards.json').read_bytes()))
+    from routing_rules.security.guard_evidence import inventory
+    hosts=inventory()
+    return {k:frozenset(h for h,e in hosts.items() if e['region']==k) for k in REGIONS}
 
 
 def bili_rows(doc=None):

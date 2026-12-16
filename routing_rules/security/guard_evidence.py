@@ -1,0 +1,99 @@
+"""Reviewed, local, positive evidence. No URL is fetched while building this inventory."""
+from collections import defaultdict
+from datetime import date
+from functools import cache
+import json
+import re
+from urllib.parse import urlsplit
+
+from routing_rules.core.sources import ROOT
+from routing_rules.security.ad_guards import BILI_ROLES, REGIONS, valid, validate
+
+UNSUITABLE = re.compile(r'(^|\.)(?:ad[sx]?|adserver|analytics|tracking|tracker|telemetry|'
+                        r'copilot-telemetry|metrics|beacon|stats|ingest|log-upload(?:-os)?)(?:[.-]|$)')
+NON_BUSINESS={'mesh-ddns','bulk-tracker-public','bulk-tracker-private',
+              'bulk-pcdn-cn','im-telegram-dc'}
+
+
+def load(rel):
+    return json.loads((ROOT/rel).read_bytes())
+
+
+def exact_host(host):
+    return (valid(host) and not UNSUITABLE.search(host) and host not in BILI_ROLES
+            and not host.endswith(('.example','.test','.local','.invalid','.localhost','.localdomain')))
+
+
+@cache
+def inventory():
+    locations={}
+    sources=defaultdict(set)
+
+    def add(region,h,ref):
+        if not exact_host(h) or region not in REGIONS:
+            raise ValueError('Invalid service witness '+str(h))
+        # CN/world group labels are for review, never used to select an exit.
+        locations.setdefault(h,region)
+        sources[h].add(ref)
+
+    manual=load('policies/ad-guards.json')
+    validate(manual)
+    for region in REGIONS:
+        for topic,values in manual[region].items():
+            for host in values:
+                add(region,host,'policies/ad-guards.json#'+topic)
+    endpoint=load('policies/essential-endpoints.json')
+    date.fromisoformat(endpoint['reviewed_on'])
+    if endpoint['schema']!=1 or endpoint['scope']!='exact-service-endpoints-only':
+        raise ValueError('Unknown evidence scope')
+    for e in endpoint['evidence']:
+        ref=urlsplit(e['url'])
+        if ref.scheme!='https' or not ref.hostname or ref.username or ref.password or (
+                ref.hostname not in ('docs.github.com','help.openai.com','support.apple.com')
+                and e['hosts']!=[ref.hostname]):
+            raise ValueError('Unreviewed source of exceptions')
+        for h in e['hosts']:
+            add('world',h,'policies/essential-endpoints.json#'+e['group'])
+    for path in ('government/services.json','government/industry.json'):
+        for row in load(path)['services']:
+            if len(set(row['sources']))>=2:
+                add('cn',row['host'],path+'#'+row['id'])
+    for row in load('government/cities.json')['records']:
+        host=urlsplit(row['url']).hostname
+        if host.endswith('.gov.cn'):
+            add('cn',host,'government/cities.json')
+    # Confirmed hosts only. A service marked covered_by, a campus suffix, an
+    # IP allocation, a candidate URL, ROR or a guessed login label is not proof.
+    for school,items in load('universities/evidence.json')['schools'].items():
+        for service,entries in items.items():
+            if service not in ('official','library','authentication','vpn','teaching','learning'):
+                continue
+            for row in entries:
+                h=row.get('domain')
+                if h and row.get('checked') and urlsplit(row['source']).hostname and h.endswith('.edu.cn'):
+                    add('cn',h,'universities/evidence.json#'+school+'/'+service)
+    for kind,rows in load('universities/public-directories.json').items():
+        if rows['checked'] and rows['source'].startswith('https://'):
+            for h in rows['entries'].values():
+                if h.endswith('.edu.cn'):
+                    add('cn',h,'universities/public-directories.json#'+kind)
+    from routing_rules.security.web_access import ad_hosts
+    for h in sorted(ad_hosts()):
+        add('cn',h,'policies/cn-web.json')
+    for row in load('policies/route-dns-cases.json')['cases']:
+        for h in row['hosts']:
+            add('cn' if row['direction']=='direct' else 'world',h,
+                'policies/route-dns-cases.json#'+row['group'])
+    for row in load('policies/scenarios.json')['groups']:
+        if row['id'].endswith('-cn') and row.get('refs'):
+            for h in row.get('host',[]):
+                add('cn',h,'policies/scenarios.json#'+row['id'])
+    for path in ('policies/extension-services.json','policies/extension-network.json','policies/extension-games.json'):
+        for row in load(path)['services']:
+            if row['id'] in NON_BUSINESS or not row.get('source','').startswith('https://'):
+                continue
+            region='cn' if row.get('policy')=='direct' or row['family']=='mainland' else 'world'
+            add(region,row['probe'],path+'#'+row['id'])
+    if any(not 100<=list(locations.values()).count(k)<=2048 for k in REGIONS):
+        raise ValueError('Unexpected protected endpoint count')
+    return {h:{'region':locations[h],'evidence':sorted(sources[h])} for h in sorted(locations)}

@@ -47,6 +47,8 @@ def verify_command(args):
         from routing_rules.extensions.overlap import read_sets, summarize
         check(core.pub/'export')
         root=args.out/'direct'
+        from routing_rules.security.ad_review import verify
+        verify(core,root,index)
         if summarize(read_sets(root,index['groups']))!=read(root/'coverage.json')['filter_coverage']:
             raise ValueError('Non-reproducible filter coverage')
         print(compact(safety.audit(core,args.out)))

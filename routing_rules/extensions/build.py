@@ -52,7 +52,8 @@ def compile_part(args):
     rel = outputs.pop('sing-box')
     proto = root/rel
     proto.parent.mkdir(exist_ok=True,parents=True)
-    (portable/rel).replace(proto)
+    if portable!=root:
+        (portable/rel).replace(proto)
     raw = proto.read_bytes()
     native = split_matchers(read(proto))
     modes = [k for k in ('domain','ipcidr') if native[k]]
@@ -193,6 +194,11 @@ def notices(dest,core,revision):
 
 def source_disclosure(root,core,revision):
     notices(root,core,revision)
+    for rel in ('government/services.json','government/industry.json','government/cities.json',
+                'universities/evidence.json','universities/public-directories.json'):
+        dest=root/'build'/rel
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(ROOT/rel,dest)
     for name in ('routing_rules','policies','sources','templates'):
         for p in sorted((ROOT/name).rglob('*')):
             if p.is_file() and p.suffix in ('.py','.json','.js','.cjs','.md','.txt','.sh','.in') and not p.is_symlink():
@@ -247,6 +253,8 @@ def stage(core,out,cache,revision,offline=False,refresh=False):
     write(root/'policy.json',compact({**program,'extension_slots':slot_map(groups)})+'\n')
     write(root/'strict-policy.json',compact({**indexed(core.strict,core.groups),
                                                'extension_slots':slot_map(groups)})+'\n')
+    from routing_rules.security.ad_review import export
+    index['ad_review']=export(core,root,groups)
     write(root/'packs.json',compact(index)+'\n')
     client_templates(portable,groups)
     return index

@@ -1,0 +1,18 @@
+{
+  "sentry.io": {
+    "reference": "https://sentry.io/changelog/ingestion-ip-addresses-are-changing/",
+    "suffixes": [
+      "ingest.sentry.io",
+      "ingest.us.sentry.io",
+      "ingest.de.sentry.io"
+    ]
+  },
+  "amplitude.com": {
+    "reference": "https://www.amplitude.com/docs/apis/analytics/http-v2",
+    "suffixes": [
+      "api.amplitude.com",
+      "api2.amplitude.com",
+      "api.eu.amplitude.com"
+    ]
+  }
+}

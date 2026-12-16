@@ -1,0 +1,68 @@
+"""Pre-subtract exact ad exceptions for clients consuming positive lists only."""
+from routing_rules.clients.feeds import read, curated_rows, compact, write
+from routing_rules.security.ad_guards import AD_PROFILES, guards
+from routing_rules.core.sources import ROOT
+
+
+def subtract(rows,hosts):
+    """Subtract only predicates that actually match a protected host.
+
+    Without a boolean NOT a suffix minus a single label is not a suffix.
+    Keep separately listed children, and report the loss of implicit children.
+    """
+    if any(kind not in ('domain','domain_suffix') for kind,_ in rows):
+        raise ValueError('Unreviewed guard projection')
+    parents={'.'.join(h.split('.')[i:]) for h in hosts for i in range(len(h.split('.')))}
+    removed={(k,v) for k,v in rows if v in (hosts if k=='domain' else parents)}
+    # When a parent must be omitted, explicitly retain its known ingestion
+    # branches. The subset assertion prevents any new blocked destination.
+    safe=rows-removed
+    for kind,name in removed:
+        if kind!='domain_suffix':
+            continue
+        for child in read(ROOT/'policies/collection-services.json').get(name,{}).get('suffixes',[]):
+            if not child.endswith('.'+name) or child in parents:
+                raise ValueError('Collection branch escapes its blocked parent or covers a guard')
+            safe.add(('domain_suffix',child))
+    return safe,removed
+
+
+def protected_deny_lists(root,groups):
+    """Return positive, safe file references. Never rewrite the signed raw data."""
+    from routing_rules.extensions.build import compile_part
+    predicates=guards(groups)
+    hosts=set()
+    for g in predicates:
+        values=curated_rows(read(root/g['files']['sing-box']['path']))
+        if len(values)!=g['count'] or any(k!='domain' for k,_ in values):
+            raise ValueError('Invalid host guard predicate')
+        hosts.update(h for _,h in values)
+    if not hosts or set(groups['balanced-combined']['ad_guard_for'])!=AD_PROFILES:
+        raise ValueError('No ad guard plan')
+    replacements={}
+    report={}
+    for name in sorted(AD_PROFILES):
+        group=groups[name]
+        if group['policy']!='reject' or group['family']!='filter':
+            raise ValueError('Unexpected ad guard target')
+        edits=[]
+        for p in group['shards']:
+            rows=curated_rows(read(root/p['files']['sing-box']['path']))
+            safe,removed=subtract(rows,hosts)
+            if not removed:
+                continue
+            if not safe:
+                raise ValueError('Empty protected ad shard')
+            derived=compile_part((root/'shared',root/'shared',p['id'],safe,'reject'))
+            files={k:'shared/'+v['path'] for k,v in {**derived['files'],**derived['archive']}.items()}
+            if curated_rows(read(root/files['sing-box']))!=safe or subtract(safe,hosts)[1]:
+                raise ValueError('Ad exceptions lost on export')
+            replacements[p['id']]=files
+            edits.extend({'shard':p['id'],'kind':k,'value':v,'includes_children':k=='domain_suffix',
+                          'preserved_children':sorted(q for t,q in safe-rows if q.endswith('.'+v))}
+                         for k,v in sorted(removed))
+        report[name]={'removed':edits,'suffix_losses':sum(t['includes_children'] for t in edits)}
+    write(root/'ad-exceptions.json',compact({'scope':'advertising only','hosts':len(hosts),
+          'strategy':'positive lists omit overlapping suffixes; raw logical profiles use exact NOT',
+          'profiles':report})+'\n')
+    return replacements,report

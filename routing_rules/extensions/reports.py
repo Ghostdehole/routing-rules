@@ -59,6 +59,7 @@ def format_report(report,index,delta):
         f"- {tally['packs']} 个可选包，{tally['shards']} 个分片。最大 SRS 为 {tally['max_bytes']['srs']:,} 字节。",
         f"- PRO、TIF Mini、秋风的去重组合含 {tally['combined']['count']:,} 条，SRS 共 {tally['combined']['srs_bytes']:,} 字节。",
         f"- 精确广告例外共 {sum(v['hosts'] for v in tally['ad_guards'].values())} 个主机。命中后继续原有分流，TIF Mini 命中者剔除，仿冒防护单独判断。",
+        f"- 用 {index['ad_review']['checked_service_terms']:,} 个服务域名条件核查 PRO，实际冲突已保护 {len(index['ad_review']['corrected']['global-pro'])} 个主机。另有 {index['ad_review']['unverified']:,} 个重叠候选，仅供复核。详见 ad-review.json。",
         f"- {len(report['slots'])} 个已补策略位和 {len(report['extensions'])} 个扩展均完成四项检查。每个选项另有实际命中记录。",
         f"- {len(report['controls'])} 个可选软件与安全组，{sum(c['conditions'] for c in report['controls'].values())} 条匹配条件，已验证全部同时启用时的路由与 DNS 优先级。",
         '- 海外未命中域名走代理和远程 DNS。路由与 DNS 检查覆盖已知样例，不证明所有域名都正确。',
@@ -143,6 +144,9 @@ def export(core,root,index,report,old=None):
     report['upstream_telemetry']=sorted({host for k in ('ads','ads-cn-extra') for _,host
                                        in core.rows(k) if host in TELEMETRY})
     delta=previous(index['groups'],old)
+    from routing_rules.security.ad_review import delta as ad_delta
+    delta['ad_exceptions']=ad_delta(index['ad_review'],old)
+    report['ad_review']=index['ad_review']
     delta.update({'core':index['core'],'changes_to_active_routes':0,'extra_adg_bytes':0,
                   'optional_slots':len(report['slots'])+len(report['controls']),
                   'security_controls':len(report['controls']),'passwall':list(PASSWALL)})
