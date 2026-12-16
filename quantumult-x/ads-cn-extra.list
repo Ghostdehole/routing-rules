@@ -1,3 +1,6 @@
+HOST,apm-misaka.biliapi.net,reject
+HOST,cm.bilibili.com,reject
+HOST,dataflow.biliapi.com,reject
 HOST-SUFFIX,003store.com,reject
 HOST-SUFFIX,1.07swz.com,reject
 HOST-SUFFIX,1.1010pic.com,reject

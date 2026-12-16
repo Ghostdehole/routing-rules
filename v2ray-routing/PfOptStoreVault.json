@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:securepasswordvault.app","full:securepasswordvault.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

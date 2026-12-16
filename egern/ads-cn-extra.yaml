@@ -1,3 +1,7 @@
+domain_set:
+  - "apm-misaka.biliapi.net"
+  - "cm.bilibili.com"
+  - "dataflow.biliapi.com"
 domain_suffix_set:
   - "003store.com"
   - "1.07swz.com"

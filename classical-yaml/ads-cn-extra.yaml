@@ -1,4 +1,7 @@
 payload:
+  - "DOMAIN,apm-misaka.biliapi.net"
+  - "DOMAIN,cm.bilibili.com"
+  - "DOMAIN,dataflow.biliapi.com"
   - "DOMAIN-SUFFIX,003store.com"
   - "DOMAIN-SUFFIX,1.07swz.com"
   - "DOMAIN-SUFFIX,1.1010pic.com"

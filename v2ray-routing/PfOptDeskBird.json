@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:bizhi.shanhutech.cn","full:wp-front.shanhutech.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

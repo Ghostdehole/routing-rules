@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:dg.fireemulator.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

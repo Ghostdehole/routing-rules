@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:api.cgatgpt.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

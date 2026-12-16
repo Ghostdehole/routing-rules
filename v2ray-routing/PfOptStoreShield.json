@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:privacy-shield.app"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

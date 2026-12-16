@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:cint.solokeeper.online","full:getvault.spassvault.com","full:sdget.safedomainguardian.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

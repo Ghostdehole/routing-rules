@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:extension.tilda.ws","full:perplexity-ai.online"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

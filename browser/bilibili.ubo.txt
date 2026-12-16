@@ -1,0 +1,14 @@
+! Title: Ghostdehole | Bilibili promotion cards (opt-in)
+! Description: Exact advertising link patterns and dedicated ad slots only. Browser filters, not DNS or AdGuard Home.
+! Homepage: https://github.com/Ghostdehole/routing-rules
+! A blocked click destination by itself does not remove an inline card.
+www.bilibili.com,search.bilibili.com##.bili-video-card:has(a[href^="//cm.bilibili.com/cm/"])
+www.bilibili.com,search.bilibili.com##.bili-video-card:has(a[href^="https://cm.bilibili.com/cm/"])
+www.bilibili.com##.feed-card:has(a[href^="//cm.bilibili.com/cm/"])
+www.bilibili.com##.feed-card:has(a[href^="https://cm.bilibili.com/cm/"])
+www.bilibili.com##.video-page-card-small:has(a[href^="//cm.bilibili.com/cm/"])
+www.bilibili.com##.video-page-card-small:has(a[href^="https://cm.bilibili.com/cm/"])
+www.bilibili.com##.video-card-ad-small
+www.bilibili.com###slide_ad
+||cm.bilibili.com/cm/api/fees/$domain=bilibili.com
+||api.bilibili.com/x/v2/dm/ad^$xhr,domain=bilibili.com

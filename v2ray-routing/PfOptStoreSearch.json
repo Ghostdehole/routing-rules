@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:intsbcr.soccerscores.work","full:intsber.sport-results.com","full:stealth-se.app"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

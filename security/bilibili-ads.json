@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-12-16",
+  "hosts": [
+    {"host":"cm.bilibili.com","role":"promotion-click","references":[
+      ["app-commercial-module","https://nkbe.top/posts/bilibili-routing-rules/"],
+      ["independent-browser-review","https://github.com/Rev1a/bilibili-ad-blocker/blob/main/README.md"],
+      ["router-filter-review","https://github.com/Tartarus2014/Surge-Script/blob/master/Bilibili.sgmodule"]
+    ]},
+    {"host":"dataflow.biliapi.com","role":"telemetry","references":[
+      ["domain-catalogue","https://github.com/v2fly/domain-list-community/tree/master/data"],
+      ["network-observation","https://nkbe.top/posts/bilibili-region-detection-analysis/"],
+      ["multi-pro","https://github.com/hagezi/dns-blocklists/blob/main/adblock/pro.txt"]
+    ]},
+    {"host":"apm-misaka.biliapi.net","role":"network-telemetry","references":[
+      ["app-module","https://nkbe.top/posts/bilibili-routing-rules/"],
+      ["reviewed-host","https://github.com/TonyRL/blocklist/blob/master/hosts"]
+    ]}
+  ],
+  "mixed_use": ["data.bilibili.com","api.bilibili.com","api.live.bilibili.com","app.bilibili.com","grpc.biliapi.net","broadcastlv.chat.bilibili.com"],
+  "mixed_use_evidence": ["https://github.com/uBlockOrigin/uAssets/issues/29273"]
+}

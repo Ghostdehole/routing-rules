@@ -1,0 +1,8 @@
+HOST,redirector.c.play.google.com,proxy
+HOST-SUFFIX,googleplay.com,proxy
+HOST-SUFFIX,play-fe.googleapis.com,proxy
+HOST-SUFFIX,play-games.googleusercontent.com,proxy
+HOST-SUFFIX,play-lh.googleusercontent.com,proxy
+HOST-SUFFIX,play.google.com,proxy
+HOST-SUFFIX,play.googleapis.com,proxy
+HOST-SUFFIX,xn--ngstr-lra8j.com,proxy
