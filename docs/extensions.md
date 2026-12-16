@@ -1,5 +1,7 @@
 # 按需订阅扩展
 
+详见[可选控制、活跃钓鱼包、时效与误拦保护](security.md)。下文的 27 个旧策略位只计原有服务，新加入的软件与安全项以本次索引中的 PfOpt 条目为准。
+
 已经使用 PassWall2 默认分流的用户可以保持现状。扩展分开发布，默认选择为空，增加的 ADG 过滤器占用为 0 字节。核心的 7 个旧接口、17 个正式版附件及 feeds 路径均保留，路由器包仍限制为 12 MiB、单个对象 4 MiB。扩展不会被塞进路由器包。
 
 - [查看每个包的条数、大小、启用前后出口和核验结果](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md)

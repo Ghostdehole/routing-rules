@@ -4,6 +4,7 @@ import re
 from urllib.parse import urlsplit
 
 from sources import ROOT
+from web_access import services
 
 
 def service_hosts():
@@ -21,4 +22,5 @@ def service_hosts():
         ids.add(service["id"])
     if not hosts:
         raise ValueError("Empty mainland service policy")
+    hosts.update(services())
     return sorted(hosts)

@@ -1,8 +1,21 @@
 {
   "schema": 1,
-  "reviewed": "2026-12-14",
+  "reviewed": "2026-12-16",
   "scope": "Audit evidence only. Only files listed in extensions.json are extension inputs. No extra independent votes.",
   "reviews": [
+    {
+      "repo": "phishdestroy/destroylist",
+      "gate": "仅限精选内容复核集",
+      "license": "MIT",
+      "archived": false,
+      "commit": "f06441603f6a7ca5f36f5c9c67c5efe94e4f2f03",
+      "decision": "只读同一提交的 dns/content_active.txt 和 allow/allowlist.json。上游负责核验，本站只做静态校验、精确主机匹配和排除。不导入 Community 聚合或主动访问可疑网址，不充当独立广告票。",
+      "home": "https://github.com/phishdestroy/destroylist/tree/f06441603f6a7ca5f36f5c9c67c5efe94e4f2f03",
+      "evidence": [
+        "https://github.com/phishdestroy/destroylist/blob/f06441603f6a7ca5f36f5c9c67c5efe94e4f2f03/LICENSE",
+        "https://github.com/phishdestroy/destroylist/blob/f06441603f6a7ca5f36f5c9c67c5efe94e4f2f03/README.md"
+      ]
+    },
     {
       "repo": "hagezi/dns-blocklists",
       "gate": "分包候选",

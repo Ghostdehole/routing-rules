@@ -30,7 +30,10 @@ def process(cmd, raw, cwd, env=None):
 
 
 def check_policy(clients, groups, scenes):
+    from web_controls import replay
+    from replay_v2 import Matcher
     base = read(clients/'v2/policy.json')
+    replay(clients, groups, base, Matcher(clients, groups))
     for name,doc,opts in (('policy','sing-box',{}),
             ('strict-policy','strict',{'block_foreign_quic':True,'reject_foreign_stun':True})):
         stored=read(clients/('v2/'+name+'.json'))
@@ -148,6 +151,8 @@ def validate(src,out):
     groups=read(clients/'catalog.json')['groups']
     scenes=read(bulk/'scenario-sources.json')['groups']
     base=check_policy(clients,groups,scenes)
+    from web_controls import verify_delivery
+    controls=verify_delivery(clients,bulk,groups)
     if len(groups)<PRECEDENCE['limits']['minimum_srs_groups']:
         raise ValueError('SRS group floor violated')
     with tempfile.TemporaryDirectory() as tmp:
@@ -161,7 +166,7 @@ def validate(src,out):
     for path,field,extra in ((clients,'client_checksums_sha256',('index.json',)),(bulk,'data_checksums_sha256',())):
         if verify(path,extra)['SHA256SUMS']!=index[field]:
             raise ValueError('Feed hashes changed after native checks')
-    print(compact({'sing_box':native,'mihomo_providers':provider_count,'xray':core,'pac':pac,
+    print(compact({'sing_box':native,'controls':controls,'mihomo_providers':provider_count,'xray':core,'pac':pac,
                    'release_files':manifest['budget'],'router_bytes':manifest['router']['bytes']}),flush=True)
 
 

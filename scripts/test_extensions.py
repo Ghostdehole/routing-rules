@@ -9,7 +9,7 @@ from unittest.mock import patch, Mock
 
 from extension import pairs, export_selection
 from extensions import build, catalog, inputs, policy, release, reports, safety, testing
-from extensions.protection import parse_list, PrefixGuard
+from extensions.protection import parse_list, PrefixGuard, active_phishing
 from feeds import read, compact, write
 from router_package import check_sizes
 from route_dns_consistency import directions, check, validate_cases, CHECKS
@@ -18,6 +18,27 @@ from slots import insert, rule, indexed, activate, SLOTS
 from telegram_proof import dc_proof, union_hash
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class ActivePhishingTests(unittest.TestCase):
+    def test_exceptions_and_exact_only(self):
+        good = ['host%d.example.org'%i for i in range(9)]
+        guard = Mock()
+        guard.overlaps.side_effect = lambda h: h=='service.example.org'
+        spec = dict(id='phishing-active',count=12,exceptions={'count':2})
+        raw = good + ['service.example.org','account.example.net','updates.microsoft']
+        actual, stats = active_phishing(spec,raw,['.microsoft','example.net'],guard)
+        self.assertEqual(actual,{('domain',v) for v in good})
+        self.assertEqual(stats['source_exceptions'],2)
+        self.assertEqual(stats['protected_domain'],1)
+        for invalid in ['https://host.example.org/c','*.example.org','127.0.0.1','foo.local']:
+            with self.assertRaises(ValueError):
+                active_phishing(spec,raw+[invalid],['.microsoft','example.net'],guard)
+        for invalid in [[],['*.example.org'],['example.net',None],{}]:
+            with self.assertRaises(ValueError):
+                active_phishing(spec,raw,invalid,guard)
+        self.assertEqual(build.attribution('phishing-active')['inputs'],
+                         ['pd/dns/content_active.txt','pd/allow/allowlist.json'])
 
 
 def sample():
@@ -120,11 +141,12 @@ class DnsTests(unittest.TestCase):
 class RegistryTests(unittest.TestCase):
     def test_license_files_and_inventory(self):
         records=inputs.check_files()
-        self.assertEqual(len(inputs.LOCK['blocklists']),24)
+        self.assertEqual(len(inputs.LOCK['blocklists']),28)
+        self.assertIn(('pd','allow/allowlist.json'), records)
         self.assertTrue(all(len(item['sha256'])==64 for item in records.values()))
         for name in ('Misaka-CC-BY-SA-4.0','Loyalsoldier-CC-BY-SA-4.0','AWAvenue-GPL-3.0'):
             self.assertGreater((ROOT/('licenses/'+name+'.txt')).stat().st_size,10000)
-        self.assertEqual(set(inputs.SOURCES),{'dlc','awa','hagezi'})
+        self.assertEqual(set(inputs.SOURCES),{'dlc','awa','hagezi','pd'})
 
     def test_license_drift(self):
         with self.assertRaisesRegex(ValueError,'terms'):
@@ -160,6 +182,27 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(rows,{('ipv4','8.8.4.8/31')})
         self.assertEqual(counts['protected_ip'],2)
         self.assertEqual(counts['not_public_v4'],3)
+
+    def test_doh_ip_empty_header_is_not_an_address(self):
+        spec = dict(next(x for x in inputs.LOCK['blocklists'] if x['id']=='doh-ip'), count=1)
+        guard = Mock()
+        guard.ip = PrefixGuard([])
+        body = ['||8.8.4.4^']
+        plain, _ = parse_list(spec, body, guard)
+        rows, counts = parse_list(spec, ['||^', *body], guard)
+        self.assertEqual(rows, plain)
+        self.assertEqual(rows, {('ipv4', '8.8.4.4/32')})
+        self.assertEqual(counts['source_rows'], 1)
+        self.assertEqual(counts['empty_doh_ip_header'], 1)
+        for bad in (['||^'], ['||^','||^',*body], [*body,'||^'], ['@@||^',*body],
+                    ['||0.0.0.0/0^',*body], ['||*^',*body], ['||example.org^',*body]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                parse_list(spec, bad, guard)
+        for override in ({'id':'other'}, {'file':'other'}, {'origin':'other'}, {'format':'abp'}):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                parse_list({**spec, **override}, ['||^', *body], guard)
+        with self.assertRaises(ValueError):
+            parse_list(dict(spec, count=2), ['||^', *body], guard)
 
     def test_allowlist_and_wildcard(self):
         guard=Mock()

@@ -80,7 +80,8 @@ def audit(core,out):
             if hits:
                 raise ValueError('Blocklist hits a protected game, DC, WeChat or resolver: '+k+' '+str(sorted(hits)[:4]))
             records+=len(rows)
-    if filters!=25:
+    from extensions.inputs import LOCK
+    if filters!=len(LOCK['blocklists'])+1:
         raise ValueError('Unexpected protection matrix')
     cases=list(wechat_cases())
     if len({k for k,_,_ in cases})!=7:

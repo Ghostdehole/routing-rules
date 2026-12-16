@@ -1,5 +1,9 @@
 # Routing Rules
 
+[软件、下载站与安全防护](docs/security.md) · [分类来源](policies/optional-controls.json) · [正常服务保护](policies/cn-web.json) · [安全厂商证据审计](sources/security-audit.json)
+
+360、2345、下载器链路、整站、网页跟踪和设备遥测可独立拦截。活跃钓鱼、短链接、动态域名与博彩通过独立的可选包选择。新增限制默认关闭，正常服务例外精确到主机名。
+
 [云端预编译和按需下载](docs/native.md) · [订阅入口](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [原生规则清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2/manifest.json)
 
 sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本配套规则。PassWall2 的外置适配器按标签复用规则包内的 SRS，仅在准备 Xray 时另取同一发布的两份 DAT。原有订阅地址继续有效。

@@ -11,6 +11,7 @@ from replay_v2 import Matcher, wechat_cases
 from route_dns_consistency import check as dns_check
 from routing_v2 import render
 from slots import SLOTS, activate, indexed
+from web_controls import replay
 from supplement import intervals, intersection
 
 FAMILIES = {
@@ -236,6 +237,7 @@ def coverage(core,root,groups):
             or render(render_program(core,groups,strict=True))!=read(core.clients/'v2/strict.json')):
         raise ValueError('Off profile changed')
     results={'telegram':telegram_check(core),'slots':slots(core,matcher),
+             'controls':replay(core.clients,core.groups,core.base,matcher),
              'extensions':test_services(core,matcher,groups),'profiles':{}}
     # Also exercise every restored slot together without changing the base.
     together=activate(indexed(core.base,core.groups),{s['id']:s['choices'][-1] for s in SLOTS})

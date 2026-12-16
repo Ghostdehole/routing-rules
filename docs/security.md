@@ -1,0 +1,79 @@
+# 软件、跟踪和风险防护
+
+选规则时先区分「不想用的产品」与「存在风险的具体地址」。两者都能单独拦截，下载站整站和统计平台尤其容易影响正常功能。任何产品出现在目录中都不表示产品或公司被认定为恶意。
+
+## 从哪里选择
+
+在装有配套独立视图的 LuCI 打开「服务 → 平台出站目录」，选择「软件与安全」。新目录只提供「沿用现有规则」和「拦截」。可以按品牌、产品、用途、域名搜索。每项都能展开查看域名条件，「含子域」包括根域和子域。保存前切到「本次修改」确认范围，恢复时改回「沿用现有规则」。已有 PRO、TIF 和秋风仍然有效，撤销单项不会成为强制放行。
+
+| 系列 | 项数 | 用途与范围 |
+| --- | ---: | --- |
+| `PfOptQihoo*` | 16 | 分开处理 360 官网、软件、浏览器、驱动、导航、推广、统计和下载主机。保留共享根域。 |
+| `PfOptNav*` | 13 | 分开处理 2345 导航、联盟、浏览器、好压、看图、输入法、文件与静态资源。 |
+| `PfOptTool*` | 16 | 按产品控制工具、压缩、驱动、应用商店、下载软件等入口。 |
+| `PfOptPua*` | 5 | 先小范围处理下载分发、统计、推广素材主机。分发主机也可能服务普通下载。 |
+| `PfOptDepot*` | 23 | 独立下载站和厂商下载子站。只有完全不用该站时才考虑整站拦截。 |
+| `PfOptStat*` | 18 | 网页统计、会话回放、网页指纹与归因。 |
+| `PfOptMobile*` | 16 | 移动 SDK、渠道安装、电视与流媒体统计。可能影响深链接。 |
+| `PfOptDiag*` | 9 | 系统和应用遥测、异常上报。关闭上报可能影响故障分析。 |
+| `PfOptAd*` | 16 | 分平台广告增强。复用已有广告或遥测标记时仅纳入逐条通过约束的精确主机。 |
+| `PfOptAlert*` | 1 | [火绒公开通报](https://huorong.cn/document/info/classroom/1888)中的两个历史仿冒下载主机。用于自选防护，不断言当前归属。 |
+
+目录来自[分类和来源](../policies/optional-controls.json)。每次构建还会检查同源、重复项、命名、允许的后缀范围与优先级。所有条目均为正向的额外限制，不能把新规则用作直连例外。宽泛的统计服务可能已命中默认广告包。此类重叠不计作新的独立威胁发现。
+
+**按需加载**。发布后依照 [扩展验证与下载流程](extensions.md) 固定配套核心与扩展版本，再选择需要的项。以下示例只创建本地文件，不会应用到路由器。输出目录必须不存在。
+
+```sh
+python3 scripts/extension.py render --core .cache/core --direct .cache/edition/direct \
+  --slot PfOptPuaDown=reject --slot PfOptStatBaidu=reject \
+  --choose phishing-active=reject --out .cache/selected-security
+```
+
+`feeds` 分支的 `security/controls.json` 提供每组各客户端的实际文件路径。二进制编译后，CI 核对路由器包内对象摘要，用两版 sing-box 逐组解码，再同时打开全部软件选择验证每个域名的路由和 DNS。默认不激活这些选择。打开整站与其子站两个选项时，精确链路先于整站；两者都拦截。
+
+## 威胁与隐私分级
+
+各类独立包存放在 `extensions` 分支，分片名和有效期以该版 `index.json` 为准。与平台目录的 133 项分开计数。配套 LuCI 的三合一开关仍只控制原组合。
+
+| 可选包 | 建议 |
+|---|---|
+| `balanced-combined` | 保留 PRO、TIF Mini、秋风组合，按域名覆盖关系去重。 |
+| `phishing-active` | [PhishDestroy](https://github.com/phishdestroy/destroylist) Primary Content 的精确主机。只读取同次提交的 `dns/content_active.txt` 与 `allow/allowlist.json`，不导入 Community。名单中的排除只作用于该包，绝不生成放行规则。按文件最后变动时间计算，8 小时建议刷新，48 小时后重新生成时剔除。 |
+| `threat-mini`、`threat-medium`、`gateway-threat-ipv4` | 按需选择威胁域名强度，恶意 IP 单独开关。保护共享边缘、代理解析、微信及联机端点。动态 IP 有重分配风险。 |
+| `fraud`、`badware-hoster`、`popup` | 欺诈、风险托管和弹窗。托管平台可能同时承载正常内容。 |
+| `short-links`、`dynamic-hosts`、`betting-mini` | 短链接、动态域名、博彩分别选择。短链接和 DDNS 具有正常用途，可能影响分享、自建服务及远程访问。 |
+| `doh-names`、`doh-ip`、`bypass-strict` | 加密解析与旁路管理。严格档可能干扰 VPN 和自建网络，不能代替防火墙。 |
+| `global-pro`、`global-pro-plus`、`cn-app-lite`、`native-*` | 广告与设备遥测分级，设备包按实际终端选。 |
+
+[HaGeZi](https://github.com/hagezi/dns-blocklists) 各档和设备包属于同源。安全研究、镜像、上游再聚合、同一个终端反复命中都不能各计一个独立来源。所有时效均以源文件为准。已在内核中加载的静态文件不能自动撤销，渲染时才应用失效策略。新快照不完整、校验不通过或突变时保持上一次有效发布。
+
+## 哪些可以放行
+
+[网站证据](../policies/cn-web.json)只含公开页面来源、精确主机、用途和资源角色。指向其他网站的普通链接、本机 DNS 超时或下载失败都不能单独证明应放行。不会按解析 IP 或共享 CDN 给整站放行。
+
+- 63 个已知正常入口用于预防误拦，29 个确认的大陆服务主机进入直连补充。广告校验不允许扩大到父域，遇到冲突需要复核。
+- 同程首页的 `file`、`js`、`pic3`、`pic4`、`pic5` 五个 `40017.cn` 资源主机按完整主机名优先直连。兄弟域名仍受原过滤约束。后续如有威胁源命中这五项则阻止发布并复核。
+- 收录的公开首页及其 HTML 引用只证明当时观察到了链接。外链、预连接提示和实际嵌入的脚本、图片分别记录，不能据此保证交易流程或软件内容安全。
+
+## 「高速下载」按钮
+
+域名规则无法区分同一主机的 URL 路径、按钮和安装包内容。需要时可把[独立浏览器规则](../templates/download-buttons.ubo.txt)的内容粘贴到支持程序化元素过滤的 [uBlock Origin 的 My filters](https://github.com/gorhill/uBlock/wiki/Dashboard:-My-filters)，点「应用更改」。也可在发布后使用 `feeds/browser/download-buttons.ubo.txt`。撤销时删除对应两条再应用。
+
+这组过滤限于列出的 12 个站点或子站，按[按钮文字](https://github.com/gorhill/uBlock/wiki/Procedural-cosmetic-filters)或输入按钮的值隐藏。图片、画布、非标准文案、自动跳转和内嵌安装器可能不适用。**没有自动点击、重写地址或下载文件**。浏览器规则不能放进 ADG 的 DNS 过滤列表。
+
+## 安全软件和事件核对
+
+[公开来源审计](../sources/security-audit.json)记录了 Talos、Volexity、ESET、Microsoft、HaGeZi NRD 和 NoCoin 的文件版本、许可指针和汇总统计。仅用可核实的主机名做离线比对。历史指标、已过期事件、广泛使用的共享 IP、新注册高熵域名和单独文件哈希保留在审计层。报告中重合的条目不得重复加权。未抓取终端私有病毒库或上传浏览记录。来源的发布日期和样本覆盖范围随快照变化。
+
+如需核对本地厂商告警，手工整理 UTF-8 CSV 放在被 Git 忽略的 `local-events/` 下。仅支持以下三列，避免填写用户名、私有主机名、路径、完整 URL 或任何令牌。国际域名使用 ASCII 形式。无需关闭终端防护，更不需要重访告警网站。
+
+```csv
+厂商,域名,类别
+火绒,example.org,恶意网址拦截
+```
+
+```sh
+python3 scripts/security_events.py local-events/events.csv
+```
+
+脚本只读取指定 CSV，在本机输出合并后的复核建议。重复记录、厂商别名不会变成独立证据；没有自动放行、封禁或公开上传。不接受原始厂商数据库。域名过滤覆盖不了漏洞修复、文件扫描、证书校验、进程防护和登录安全，请保留终端安全防护。

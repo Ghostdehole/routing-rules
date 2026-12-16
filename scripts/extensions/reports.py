@@ -56,6 +56,7 @@ def format_report(report,index,delta):
         f"- {tally['packs']} 个可选包，{tally['shards']} 个分片。最大 SRS 为 {tally['max_bytes']['srs']:,} 字节。",
         f"- PRO、TIF Mini、秋风的去重组合含 {tally['combined']['count']:,} 条，SRS 共 {tally['combined']['srs_bytes']:,} 字节。",
         f"- {len(report['slots'])} 个已补策略位和 {len(report['extensions'])} 个扩展均完成四项检查。每个选项另有实际命中记录。",
+        f"- {len(report['controls'])} 个可选软件与安全组，{sum(c['conditions'] for c in report['controls'].values())} 条匹配条件，已验证全部同时启用时的路由与 DNS 优先级。",
         '- 海外未命中域名走代理和远程 DNS。路由与 DNS 检查覆盖已知样例，不证明所有域名都正确。',
         '- 本报告只含离线验证。UDP 测试不代表真实游戏会话、语音或 IPv6 出口测试。','',
         '## 改造前的真实覆盖','',
@@ -116,7 +117,8 @@ def export(core,root,index,report,old=None):
                                        in core.rows(k) if host in TELEMETRY})
     delta=previous(index['groups'],old)
     delta.update({'core':index['core'],'changes_to_active_routes':0,'extra_adg_bytes':0,
-                  'optional_slots':len(report['slots']),'legacy':list(LEGACY)})
+                  'optional_slots':len(report['slots'])+len(report['controls']),
+                  'security_controls':len(report['controls']),'legacy':list(LEGACY)})
     write(root/'coverage.json',compact(report)+'\n')
     write(root/'diff.json',compact(delta)+'\n')
     write(root/'coverage.md',format_report(report,index,delta))

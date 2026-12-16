@@ -7,6 +7,8 @@ import re
 from adapter import HERE, ReleaseCatalog
 from sources import ROOT, DIST
 from mainland import service_hosts
+from web_access import PRE_AD
+from web_controls import controls
 
 catalog = ReleaseCatalog()
 source = json.loads((HERE / 'source-tags.json').read_text(encoding='utf8'))['files']
@@ -137,7 +139,7 @@ def early(key, label, domains, rank=0):
     return row(key,label,domains,'before_world',rank=rank)
 
 local_names = (ROOT / 'domains/direct.txt').read_text(encoding='utf8').splitlines()
-row('local-direct','自定义直连',['domain:'+s for s in local_names],
+row('local-direct','自定义直连',['domain:'+s for s in local_names]+['full:'+s for s in sorted(PRE_AD)],
     'before_world','direct',rank=-100000)['locked'] = True
 education=json.loads((ROOT/'policies/education.json').read_text(encoding='utf8'))['groups']
 for key,group in education.items():
@@ -155,6 +157,9 @@ for offset, service in enumerate(PRECEDENCE['legacy']):
         service['outbound'], addresses, rank=-500 + offset)
 row('ads-safe','广告与跟踪', ['rule-set:local:/usr/share/routing-rules/current/ads.srs'],
     'before_world','reject',rank=-99000)
+
+for offset, (key, label, domains_, aliases_) in enumerate(controls(catalog)):
+    row(key, label, domains_, 'before_world', 'inherit', rank=-99300+offset,aliases=aliases_)
 
 # Depot CDN hosts only. Shared Akamai, Steam web, community and login endpoints
 # continue to use their own group. CN service aliases must precede steamcontent.com.

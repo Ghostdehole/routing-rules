@@ -91,6 +91,8 @@ def attribution(key):
     else:
         ids=COMBO if key==COMBINED else (key,)
         origins=[s['origin']+'/'+s['file'] for s in LOCK['blocklists'] if s['id'] in ids]
+        origins.extend(s['origin']+'/'+s['exceptions']['file'] for s in LOCK['blocklists']
+                       if s['id'] in ids and 'exceptions' in s)
         refs=[]
     licenses={name.split('/')[0] for name in origins}
     return {'notice':'NOTICES.txt','inputs':origins,'core_groups':refs,

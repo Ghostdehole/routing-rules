@@ -15,6 +15,8 @@ from extensions import validity
 from feeds import REPO, compact, digest, read, verified_release, write
 from feeds_publish import verify, latest, remote_ref, run, publish_tree, archive
 from router_package import LEGACY, verify_combined
+from slots import SLOTS
+from web_controls import selector_ids
 
 # Full provenance stays available in the pinned tree and source archive.
 DIRECT_REPORTS=('coverage.md','coverage.json','diff.json','NOTICES.txt')
@@ -124,9 +126,16 @@ def verify_package(out):
             for name,ref in part['files'].items():
                 if ref!=file_info(root,ref['path']):
                     raise ValueError('Corrupt extension shard '+name)
+    base_ids = [s['id'] for s in SLOTS]
+    more = read(root/'coverage.json').get('controls',{})
+    if more and set(more)!=set(selector_ids()):
+        raise ValueError('Incomplete protection report')
     for name in ('policy','strict-policy'):
         edition=read(root/f'v2/{name}.json')
-        if edition['extension_slots']!=slot_map(index['groups']) or len(edition['optional_slots'])!=27:
+        if (edition['extension_slots']!=slot_map(index['groups']) or
+                [s['id'] for s in edition['optional_slots']]!=base_ids+(selector_ids() if more else []) or
+                any(s['enabled'] is not False or s['choices']!=['reject']
+                    for s in edition['optional_slots'][len(base_ids):])):
             raise ValueError('Incomplete slot metadata')
     return index,sums
 

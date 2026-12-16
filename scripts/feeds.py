@@ -343,14 +343,16 @@ def export(src, out, sing_box, expected_tag=None, previous=None):
                               "country_routing": manifest.get("country_routing")},
                 "cn-bgp-agreement.json": {"provenance_file": "cn-bgp-provenance.json"},
                 "gov-direct.json": {"provenance_file": "gov-direct-provenance.json"},
-                "policy.json": {"description": "Canonical active platform rules; literal matchers"},
-                "catalog.json": {"description": "Canonical optional platform rules; literal matchers"},
-                "ads.json": {"source_files": ["geosite.dat", "ads-light.txt"], "local_paths": ["policies/ads.json"]},
+                "policy.json": {"description": "Canonical active platform rules; literal matchers",
+                                "local_paths": ["policies/cn-web.json","policies/mainland-services.json","domains/direct.txt"]},
+                "catalog.json": {"description": "Canonical optional platform rules; literal matchers",
+                                 "local_paths": ["policies/optional-controls.json","policies/subservices.json"]},
+                "ads.json": {"source_files": ["geosite.dat", "ads-light.txt"], "local_paths": ["policies/ads.json","policies/cn-web.json"]},
                 "education-direct.json": {"source_files": ["geosite.dat"], "local_paths": ["policies/education.json"]},
                 "cn-supplement.json": {"source_files": ["apnic.txt", "china.txt", "china6.txt", "geosite.dat",
                     "accelerated-domains.china.conf", "geoip-only-cn-private.dat"],
                     "also_includes": "education-direct.json", "local_paths": ["domains/direct.txt",
-                    "domains/independent-evidence.json", "policies/mainland-services.json"]}}
+                    "domains/independent-evidence.json", "policies/mainland-services.json","policies/cn-web.json"]}}
     if "universities" in manifest:
         evidence["education-direct.json"].update(coverage_report="universities-coverage.json")
         evidence["education-direct.json"]["local_paths"].extend([
@@ -418,6 +420,18 @@ def export(src, out, sing_box, expected_tag=None, previous=None):
         elif kind not in ("ipv4", "ipv6"):
             raise ValueError("Review unsupported DNS filter type")
     write(clients / "adguard/ads.txt", "\n".join(ads) + "\n")
+    # Browser-only cosmetic filters are neither ADG DNS rules nor router assets.
+    source = Path(__file__).resolve().parents[1]
+    write(clients/'browser/download-buttons.ubo.txt',
+          (source/'templates/download-buttons.ubo.txt').read_text(encoding='utf-8'))
+    from web_controls import is_control
+    controls = [g for g in groups if is_control(g['id'])]
+    if controls:
+        write(clients/'security/controls.json', compact({
+            'schema':1,'canonical_tag':tag,'enabled':False,'choices':['reject'],
+            'groups':controls})+'\n')
+        write(clients/'security/reviewed-web.json',
+              (source/'policies/cn-web.json').read_text(encoding='utf-8'))
     next(g for g in groups if g["id"] == "ads")["files"]["adguard-domains"] = "adguard/ads.txt"
     counts["client_groups"] = len(groups)
     counts["formats"] = dict(Counter(k for group in groups for k in group["files"]))

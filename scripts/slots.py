@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from feeds import read
+from web_controls import is_control
 
 ROOT = Path(__file__).resolve().parents[1]
 SLOTS = read(ROOT / 'policies/extension-slots.json')['slots']
@@ -29,6 +30,15 @@ def indexed(program, groups):
         slots.append({'id':key, 'choices':actions, 'enabled':False, 'part':part,
                       'file':group['files'].get('srs-'+part,group['files']['srs']),
                       'before':slot['before'], 'base_priority':anchors[0]})
+    # Selective restrictions are separate from routing choices. Turning an
+    # optional reject off resumes the existing policy, including earlier blocks.
+    anchor = next((r for r in program['order'] if r['id']=='PfAdsSafe' and r['part']=='names'), None)
+    for g in sorted((g for g in groups if is_control(g['id'])), key=lambda g:g['rank']):
+        if (not anchor or g['outbound']!='inherit' or not g['has_names'] or g.get('has_ranges')
+                or any(r['id']==g['id'] for r in program['order'])):
+            raise ValueError('Unsafe or enabled optional control: '+g['id'])
+        slots.append({'id':g['id'],'choices':['reject'],'enabled':False,'part':'names',
+                      'file':g['files']['srs'],'before':'PfAdsSafe','base_priority':anchor['priority']})
     return {**program, 'optional_slots':slots}
 
 

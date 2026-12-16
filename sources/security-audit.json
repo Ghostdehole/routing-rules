@@ -1,0 +1,440 @@
+{
+  "reviewed": "2026-12-16",
+  "scope": "aggregate-only",
+  "votes": 0,
+  "default_enabled": false,
+  "website_visits": false,
+  "baseline": "Pinned inputs in sources/extensions.json and audited public core inputs. Counts may change when rebuilt.",
+  "method": "Talos and Volexity indicators use a 90-day window through review day. Each match is a comparison against a compiled set, not an independent vote. This audit adds no routes, rules or outbound queries to reported hosts.",
+  "sources": [
+    {
+      "source": "talos",
+      "repo": "Cisco-Talos/IOCs",
+      "commit": "2d8f2e0b47c399c882ef6a94cd38154deba607e3",
+      "license": "CC0-1.0",
+      "license_sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "terms": "https://github.com/Cisco-Talos/IOCs/blob/2d8f2e0b47c399c882ef6a94cd38154deba607e3/LICENSE",
+      "scope": "2026 年 9–12 月的公开 STIX 文件中结构明确的 domain-name 指标。只读单一精确主机，排除 URL、已撤销项和超期标记。",
+      "state": "evidence",
+      "reason": "部分样本可能是失陷的正常网站或共享主机。无持续有效性证据时仅供复核。",
+      "files": [
+        {
+          "path": "2026/09/clearfake-webdav-infection-chain.json",
+          "git_blob": "496fe93b0e3270b17a91032a7503470ec20a1345"
+        },
+        {
+          "path": "2026/09/clickfix-moves-into-the-browser.json",
+          "git_blob": "3df4eee4f8f93e7ae53f1b9af8991849b1630225"
+        },
+        {
+          "path": "2026/09/ongoing-fmc-exploitation.json",
+          "git_blob": "3425131f56ccff2c18af07a3cd8c8131d3e74f3e"
+        },
+        {
+          "path": "2026/09/uat-11587-targets-gov.json",
+          "git_blob": "aceb7d0e8349560d92538155fe29d8e10d2502a0"
+        },
+        {
+          "path": "2026/10/ai-anti-analysis-malware.json",
+          "git_blob": "ebf8b8562ce6106a42e3766cc2d49edf94c0e98b"
+        },
+        {
+          "path": "2026/10/nik-c2-new-ai-enabled-framework.json",
+          "git_blob": "c0d04f403f07b061ef4535c54dce8c2155fabc10"
+        },
+        {
+          "path": "2026/10/uat-11985.json",
+          "git_blob": "84ed718c00364b9898e2763f64fb1382894beb06"
+        },
+        {
+          "path": "2026/10/uat-6275-silent-lynx.json",
+          "git_blob": "09396782bb943b6d86c77950b8836d6279978bef"
+        },
+        {
+          "path": "2026/11/artex-and-beyond.json",
+          "git_blob": "15438a6a33d8ef0d735a8c0436d94365404917bc"
+        },
+        {
+          "path": "2026/11/uat-12643-suspected-north-korea-aligned-actor-blends-blockchain-resilience-with-targeted-infostealing.json",
+          "git_blob": "96b980cabceda4caa8fb96ac4b2166d7ac8d16e7"
+        },
+        {
+          "path": "2026/12/nemesIIS-exploitation.json",
+          "git_blob": "901598a79d9781076f9f085b473fe536f8062856"
+        },
+        {
+          "path": "2026/12/uat-10147.json",
+          "git_blob": "d9f459c0bd69b6a8c223ff859f3d8380c66ab5d3"
+        }
+      ],
+      "counts": {
+        "documents": 12,
+        "unique": 150,
+        "eligible": 104,
+        "fresh_reports": 4,
+        "matches": {
+          "global-pro": 3,
+          "balanced-combined": 3,
+          "global-pro-plus": 3,
+          "threat-mini": 3,
+          "threat-medium": 3
+        }
+      }
+    },
+    {
+      "source": "volexity",
+      "repo": "volexity/threat-intel",
+      "commit": "0cac0a16fff34618ee975e1dec0cf3c85741141d",
+      "license": "BSD-2-Clause",
+      "license_sha256": "ada32b3747ce108d5e8bab7918af94abbd03f2fe2a46304f74c6333bbfd914ed",
+      "terms": "https://github.com/volexity/threat-intel/blob/0cac0a16fff34618ee975e1dec0cf3c85741141d/LICENSE.txt",
+      "scope": "2026 年按日期归档的公开 iocs.csv，限定 hostname。",
+      "state": "evidence",
+      "reason": "安全研究和事件归因不代表域名永久有害。排除 URL、IP、邮箱和文件。",
+      "files": [
+        {
+          "path": "2026/2026-06-04 VerdantBamboo/iocs.csv",
+          "git_blob": "8f1fba2671fde832d604bacf2eb2ee98e4c23e2b"
+        },
+        {
+          "path": "2026/2026-09-09 Chrome/iocs.csv",
+          "git_blob": "7c1b3ac13d24c79b52a2f73b9ff8bb8c6890e3e0"
+        },
+        {
+          "path": "2026/2026-09-21 Chrome-part-2/iocs.csv",
+          "git_blob": "20fd474ca5e9e539e28938f0996c969a620dc05a"
+        },
+        {
+          "path": "2026/2026-10-13 Ivanti/iocs.csv",
+          "git_blob": "6c694c0e43d0833a9c0b5ab281246cb1ac01388d"
+        },
+        {
+          "path": "2026/2026-12-10 StormBamboo/iocs.csv",
+          "git_blob": "6e07f68d4a3bb19cbb6a3f0d0ecd14764c5f66cb"
+        }
+      ],
+      "counts": {
+        "documents": 5,
+        "unique": 52,
+        "eligible": 25,
+        "fresh_reports": 2,
+        "matches": {
+          "balanced-combined": 1,
+          "threat-mini": 1,
+          "threat-medium": 1
+        }
+      }
+    },
+    {
+      "source": "mstic",
+      "repo": "microsoft/mstic",
+      "commit": "32b5d4ef0c75daa969c7a7127369bfc7fc5c9039",
+      "license": "CC-BY-4.0",
+      "license_sha256": "d6239afa918961b465b07bf7411cbe34ff6685854f58553db7966f4881a0211f",
+      "terms": "https://github.com/microsoft/mstic/blob/32b5d4ef0c75daa969c7a7127369bfc7fc5c9039/LICENSE",
+      "scope": "RapidReleaseTI/Indicators.csv 的 domainname，限定明确公开、标记有效的行，再按到期日过滤。",
+      "state": "expired",
+      "reason": "本次快照中日期已过，即使标志仍为 TRUE 也不进入黑名单。",
+      "files": [
+        {
+          "path": "RapidReleaseTI/Indicators.csv",
+          "git_blob": "0597f10abc48b3a0b4b1aec4521aebc8ce52f20e"
+        }
+      ],
+      "counts": {
+        "documents": 1,
+        "unique": 167,
+        "eligible": 0,
+        "fresh_reports": 0,
+        "matches": {}
+      }
+    },
+    {
+      "source": "eset",
+      "repo": "eset/malware-ioc",
+      "commit": "1889c1d8eecdf4cf2b4e936a380d5d8ceceda281",
+      "license": "BSD-2-Clause",
+      "license_sha256": "995182e185856186fbbe49f150409ae026aa4cda7e94f83c6ed737cbb77fa9c7",
+      "terms": "https://github.com/eset/malware-ioc/blob/1889c1d8eecdf4cf2b4e936a380d5d8ceceda281/LICENSE",
+      "scope": "抽样 51 个文件名含 MISP 的 JSON，仅看 domain / hostname 且 to_ids 为 true 的属性。",
+      "state": "historical",
+      "reason": "该子样本的事件日期最晚为 2023 年。不以仓库提交时间代替事件时间。",
+      "files": [
+        {
+          "path": "backdoordiplomacy/misp.event_2021-06-10_backdoordiplomacy.json",
+          "git_blob": "9cfebc3d18b9926dcefba66a96a519d5523994ce"
+        },
+        {
+          "path": "cloudmensis/cloudmensis.misp.json",
+          "git_blob": "43abbad588e9859f6f032bbe20961154ea362a3c"
+        },
+        {
+          "path": "dukes/misp-dukes-operation-ghost-event.json",
+          "git_blob": "f442e496262cf8a64358bdf8a8f8f8d8e5126224"
+        },
+        {
+          "path": "gelsemium/misp.event_2021-06-09_gelsemium-when-threat-actors-go-gardening.json",
+          "git_blob": "e421a667e2287a4fbd09ac934201c5151c78ca64"
+        },
+        {
+          "path": "glupteba/glupteba.misp-event.json",
+          "git_blob": "3bf38710dda4a0e05fe28aa45e8de90971d692ce"
+        },
+        {
+          "path": "invisimole/misp_invisimole.json",
+          "git_blob": "8b3ba9edd43a422d108478907c9849d0840cef1d"
+        },
+        {
+          "path": "kryptocibule/misp-kryptocibule.json",
+          "git_blob": "8b3d19154b53ebf470617e2fa35bb03482e9807f"
+        },
+        {
+          "path": "machete/misp-machete-event.json",
+          "git_blob": "a1b0a3c559a3de88f9d9075cedbafb304b88d66f"
+        },
+        {
+          "path": "moustachedbouncer/misp-moustachedbouncer.event.json",
+          "git_blob": "aa259405f71cead39228b4c9edb4e71408fa59b8"
+        },
+        {
+          "path": "mozi/mozi.misp-event.json",
+          "git_blob": "88f6c1c12ff8e487de52c22da561019446747300"
+        },
+        {
+          "path": "oceanlotus/oceanlotus-macOS.misp.event.json",
+          "git_blob": "9c39f2830ef5e49d17b0160914df7658e6e8e418"
+        },
+        {
+          "path": "oceanlotus/oceanlotus-rtf_ocx_campaigns.misp.event.json",
+          "git_blob": "74221c9ababa750db85d6d7fc1c2ae9fe2ee28ee"
+        },
+        {
+          "path": "oceanlotus/oceanlotus-wateringhole-2018.misp.event.json",
+          "git_blob": "249d45be1b4bfd8bf29f9f170ebe1430c6393d65"
+        },
+        {
+          "path": "oceanlotus/oceanlotus.misp.event.json",
+          "git_blob": "bbf0c296e4b1165561a2ef7f7ddd388360439917"
+        },
+        {
+          "path": "powerpool/misp-powerpool.json",
+          "git_blob": "fe518bd86989361e16cb8d3fb642a9a270ad0fad"
+        },
+        {
+          "path": "ramsay/misp-ramsay.json",
+          "git_blob": "3bdc96dfd4e7c3e432731e68545d592db677f2c3"
+        },
+        {
+          "path": "signsight/signsight-misp-event.json",
+          "git_blob": "33fa65931a145230eebd811fe9a1314bc76719fe"
+        },
+        {
+          "path": "sshdoor/misp-events/abafar.json",
+          "git_blob": "4ede8649894699005d609bee0079a239cc48d78c"
+        },
+        {
+          "path": "sshdoor/misp-events/akiva.json",
+          "git_blob": "b4b238ebfa7cb7081ecb4def4ae98a1699917b60"
+        },
+        {
+          "path": "sshdoor/misp-events/alderaan.json",
+          "git_blob": "c015a700511d2002577de076f39089e8885b96da"
+        },
+        {
+          "path": "sshdoor/misp-events/ando.json",
+          "git_blob": "d3ba4bc756a001deacaf44c7a62bb75b241b00b1"
+        },
+        {
+          "path": "sshdoor/misp-events/anoat.json",
+          "git_blob": "c9028191a9ad86bc25fbae1560c1e92130be27e4"
+        },
+        {
+          "path": "sshdoor/misp-events/atollon.json",
+          "git_blob": "93954103e234dd6f8762304bd555a3c8bf9b5ccf"
+        },
+        {
+          "path": "sshdoor/misp-events/batuu.json",
+          "git_blob": "1b84cc6b137f4736b6bb7678571788f1cabf7a5e"
+        },
+        {
+          "path": "sshdoor/misp-events/bespin.json",
+          "git_blob": "26805e570ba2d77322c45c6d815126882c5508f5"
+        },
+        {
+          "path": "sshdoor/misp-events/bonadan.json",
+          "git_blob": "7ddb17851158088efce7c918b6f2a0f5f42f8915"
+        },
+        {
+          "path": "sshdoor/misp-events/borleias.json",
+          "git_blob": "2ddb2241b06d428d05d109c8850fa708259b3282"
+        },
+        {
+          "path": "sshdoor/misp-events/chandrila.json",
+          "git_blob": "38d585297a3a2378c25c2eeff3d65b32257365dd"
+        },
+        {
+          "path": "sshdoor/misp-events/coruscant.json",
+          "git_blob": "7a50a1beeb78994307a906b5b60409d94937fdfb"
+        },
+        {
+          "path": "sshdoor/misp-events/crait.json",
+          "git_blob": "a2666b8c17217123a356b2318e3112210944383e"
+        },
+        {
+          "path": "sshdoor/misp-events/endor.json",
+          "git_blob": "c0dbe7bd508080f81a2bb83eb126c529b399124a"
+        },
+        {
+          "path": "sshdoor/misp-events/jakku.json",
+          "git_blob": "20bbc925cf3f8a8020115e3c52f90b3c011ba58f"
+        },
+        {
+          "path": "sshdoor/misp-events/kamino.json",
+          "git_blob": "2050e6a77a29bba42f8f4b4746e67026023a0d1f"
+        },
+        {
+          "path": "sshdoor/misp-events/kessel.json",
+          "git_blob": "9db75e804bc8384ab722d133d42010171c9cb6ca"
+        },
+        {
+          "path": "sshdoor/misp-events/mimban.json",
+          "git_blob": "bf08c3e0c150e5a28fc13a28595c7afef65fb90c"
+        },
+        {
+          "path": "sshdoor/misp-events/onderon.json",
+          "git_blob": "8ba1a54e78e4348fc566538505744470acc6b94d"
+        },
+        {
+          "path": "sshdoor/misp-events/polismassa.json",
+          "git_blob": "36eab0fe63ade652b9f7c86f7285e575938a32c8"
+        },
+        {
+          "path": "sshdoor/misp-events/quarren.json",
+          "git_blob": "f4baa6a98d14a6986f65274f289b4f2a432c86cf"
+        },
+        {
+          "path": "stantinko/stantinko.misp-event.json",
+          "git_blob": "f23b357004f10ca751c3ff28415c856ac9367354"
+        },
+        {
+          "path": "swc-candiru/swc-candiru_misp.json",
+          "git_blob": "aafda9f1164f8d89d4a2d987c0f3d40d724f9ebb"
+        },
+        {
+          "path": "telebots/misp-telebots.json",
+          "git_blob": "4bce0c9b962847d64564b89f2d691fbe55392cdb"
+        },
+        {
+          "path": "turla/misp-mosquito-event.json",
+          "git_blob": "ec3c99c6a0facf8b485804a1171076cd46aff386"
+        },
+        {
+          "path": "turla/misp-turla-comrat-v4-event.json",
+          "git_blob": "2b12d2bb7eecef3434d78e034a93c0f25ec57ef6"
+        },
+        {
+          "path": "turla/misp-turla-crutch-event.json",
+          "git_blob": "828994161ba7f00fe868af3db7576cb30613380c"
+        },
+        {
+          "path": "turla/misp-turla-lightneuron-event.json",
+          "git_blob": "b8b8b9096de2ecca9891939b105c0ae538969bb2"
+        },
+        {
+          "path": "turla/misp-turla-outlook-event.json",
+          "git_blob": "beb95c568250d1600ccbb4635f3e07c55345cffc"
+        },
+        {
+          "path": "turla/misp-turla-powershell-event.json",
+          "git_blob": "d475dd93454b607343c923436e2b2e495a7f60a0"
+        },
+        {
+          "path": "turla/misp-turla-wateringhole-armenia-event.json",
+          "git_blob": "bccf3c3a020911eb0bd108da04bafa07e900161a"
+        },
+        {
+          "path": "winnti_group/gaming_supply_chain.misp_event.json",
+          "git_blob": "5d56cf688027d13a216a543d34a4ef0497ebbfe5"
+        },
+        {
+          "path": "winter_vivern/misp-wintervivern.event.json",
+          "git_blob": "d8e55b0133f2dd2915ef1eb3b6f76effa524a6d3"
+        },
+        {
+          "path": "xdspy/misp-xdspy-event.json",
+          "git_blob": "c748851e99b3816533fd2a3ee4397260be0a21d3"
+        }
+      ],
+      "counts": {
+        "documents": 51,
+        "unique": 280,
+        "eligible": 0,
+        "fresh_reports": 0,
+        "matches": {}
+      }
+    },
+    {
+      "source": "nrd",
+      "repo": "hagezi/nrd",
+      "commit": "23681e33db066304cf3a51fb1345abcc6f1b7c1f",
+      "license": "GPL-3.0-only",
+      "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "terms": "https://github.com/hagezi/nrd/blob/23681e33db066304cf3a51fb1345abcc6f1b7c1f/LICENSE",
+      "scope": "adblock/dga7.txt，过去七天的高熵新注册域名样本。",
+      "state": "context",
+      "reason": "高熵本身不是恶意证据。和 HaGeZi TIF 只算同一家族，保留重合统计，不当作独立投票。",
+      "files": [
+        {
+          "path": "adblock/dga7.txt",
+          "sha256": "97fce692a20240021acc0520b8831c6015c180fdc30a2f3fe057b6c2167d0d62"
+        }
+      ],
+      "counts": {
+        "unique": 605230,
+        "matches": {
+          "global-pro": 485,
+          "balanced-combined": 1291,
+          "global-pro-plus": 491,
+          "threat-mini": 982,
+          "threat-medium": 2572,
+          "popup": 288,
+          "betting-mini": 4344,
+          "phishing-active": 70,
+          "badware-hoster": 7,
+          "fraud": 6,
+          "dynamic-hosts": 2
+        }
+      }
+    },
+    {
+      "source": "nocoin",
+      "repo": "hoshsadiq/adblock-nocoin-list",
+      "commit": "4b6482588ed108f53366c0855335e50f85efaa5e",
+      "license": "MIT",
+      "license_sha256": "583796c1e7ee1bc8e56517bcd3c3f5fc70ae45b6aa3125a8ae6d6e9414fb8614",
+      "terms": "https://github.com/hoshsadiq/adblock-nocoin-list/blob/4b6482588ed108f53366c0855335e50f85efaa5e/LICENSE",
+      "scope": "hosts.txt 的浏览器挖矿域名。",
+      "state": "historical",
+      "reason": "列表头部日期为 2025-03-05。仅历史核对，不定期导入旧清单。",
+      "files": [
+        {
+          "path": "hosts.txt",
+          "sha256": "41c0e875b48dc65282c9aee579ae315eb557f115be654d6a9e4fccac7db9a2d1"
+        }
+      ],
+      "counts": {
+        "unique": 312,
+        "matches": {
+          "global-pro": 135,
+          "balanced-combined": 146,
+          "global-pro-plus": 136,
+          "threat-mini": 64,
+          "threat-medium": 64,
+          "popup": 6,
+          "short-links": 10,
+          "badware-hoster": 2
+        }
+      }
+    }
+  ]
+}

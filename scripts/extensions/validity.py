@@ -5,7 +5,7 @@ import re
 from extensions.catalog import COMBINED
 from extensions.inputs import LOCK
 
-LIMITS={'threat-mini':72,'threat-medium':72,'gateway-threat-ipv4':48}
+LIMITS={'threat-mini':72,'threat-medium':72,'gateway-threat-ipv4':48,'phishing-active':48}
 IP_PACK='gateway-threat-ipv4'
 
 
@@ -33,7 +33,7 @@ def lifetime(key,stamp):
     start=utc(stamp)
     return {'source_utc':iso(start),'refresh_utc':iso(start+timedelta(hours=8)),
             'expires_utc':iso(start+timedelta(hours=LIMITS[origin])),
-            'timestamp_basis':'last_file_commit' if key==IP_PACK else 'upstream_last_modified',
+            'timestamp_basis':'last_file_commit' if key in (IP_PACK,'phishing-active') else 'upstream_last_modified',
             'on_expiry':['global-pro','cn-app-lite'] if key==COMBINED else []}
 
 

@@ -97,3 +97,11 @@ described above. It is not a client subscription or a source of new votes.
 Its modified candidate list is under GPL-3.0. The artifact includes the LIGHT
 source, license and transformation. The pinned GeoSite URL and digest are
 recorded in its manifest; the project source is the matching workflow commit.
+
+Optional phishing-active only
+Copyright (c) 2019 PhishDestroy. MIT, reproduced in licenses/PhishDestroy-MIT.txt.
+https://github.com/phishdestroy/destroylist
+Modified by Ghostdehole/routing-rules. The Primary Content hosts are filtered
+against the same revision's allowlist and local protected services, exported as
+exact hosts, with expiry based on source time. No Community data is imported.
+The licensed inputs and their revision are recorded in the extension release.

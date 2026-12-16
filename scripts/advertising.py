@@ -6,6 +6,7 @@ from datetime import date
 from urllib.parse import urlsplit
 from geo import domains
 from sources import CACHE, ROOT
+from web_access import filter_ads
 
 HOST=r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}'
 BLOCK=re.compile(r'\|\|('+HOST+r')\^', re.I)
@@ -58,6 +59,9 @@ def build_ads(site,education):
     excluded_exact=suffixes|protected
     exact -= ancestor_exemptions
     exact={h for h in exact if any(p in light for p in parents(h)) and not any(p in excluded_exact for p in parents(h))}
+    reviewed = filter_ads({('domain_suffix',v) for v in suffixes} |
+                          {('domain',v) for v in exact}, 'ads')
+    exact = {v for k,v in reviewed if k=='domain'}
     rules=[{'domain_suffix':sorted(suffixes)}]
     if exact: rules.append({'domain':sorted(exact)})
     dedicated=[]

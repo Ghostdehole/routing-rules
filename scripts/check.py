@@ -9,6 +9,7 @@ from adapter import ReleaseCatalog
 from geo import cidrs
 from sources import DIST, ROOT
 from mainland import service_hosts
+from web_access import PRE_AD
 
 db=ReleaseCatalog()
 def load(name):
@@ -60,6 +61,10 @@ def choose(host, enabled=None):
     for r in (rows if enabled is None else enabled):
         if any(hit(e,host) for e in r['domains']): return r['id']
     return 'Default'
+
+for host in PRE_AD:
+    if choose(host)!='PfLocalDirect' or choose('child.'+host)=='PfLocalDirect':
+        raise ValueError('Priority exception was lost or widened: '+host)
 
 for host in service_hosts():
     if choose(host) != 'PfDomesticRegion':

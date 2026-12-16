@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LOCK = read(ROOT / 'sources/extensions.json')
 LIMIT = 32 << 20
 ORIGINS = {'hagezi':'hagezi/dns-blocklists', 'awa':'TG-Twilight/AWAvenue-Ads-Rule',
-           'dlc':'v2fly/domain-list-community'}
+           'dlc':'v2fly/domain-list-community','pd':'phishdestroy/destroylist'}
 SOURCES = {k:LOCK['origins'][k] for k in ORIGINS}
 
 
@@ -52,7 +52,9 @@ def check_files():
     if len({s['id'] for s in LOCK['blocklists']})!=len(LOCK['blocklists']):
         raise ValueError('Duplicated pack')
     return {**{('dlc','data/'+name):data for name,data in LOCK['community'].items()},
-            **{(s['origin'],s['file']):s for s in LOCK['blocklists']}}
+            **{(s['origin'],s['file']):s for s in LOCK['blocklists']},
+            **{(s['origin'],s['exceptions']['file']):s['exceptions']
+               for s in LOCK['blocklists'] if 'exceptions' in s}}
 
 
 def terms(origin, name, data):
@@ -64,9 +66,13 @@ def terms(origin, name, data):
             raise ValueError('Review changed list redistribution notice')
         return
     if name=='README.md':
+        if origin=='pd' and ('badge/license-MIT' not in text or
+                'dns/content_active.txt' not in text or 'allow/allowlist.json' not in text or
+                re.search(r'(?i)no redistribution|redistribution (?:is )?prohibited|all rights reserved',text)):
+            raise ValueError('Review DestroyList distribution terms')
         return
     expected = 'https://github.com/'+ORIGINS[origin]+'/blob/main/LICENSE'
-    if origin!='dlc' and name not in ('ips/tif.txt','adblock/doh-ips.txt'):
+    if origin not in ('dlc','pd') and name not in ('ips/tif.txt','adblock/doh-ips.txt'):
         if re.findall(r'(?im)^!\s*license:\s*(.*)$', text)!=[expected]:
             raise ValueError('Review source terms for '+name)
     elif re.search(r'(?im)^[#!].*(?:licen[cs]e|copyright|redistribut|禁止转载)',text):
@@ -152,7 +158,7 @@ def acquire(cache, dest, *, offline=False, refresh=False):
         if k=='hagezi' and name in ('adblock/tif.mini.txt','adblock/tif.medium.txt'):
             from extensions.validity import header
             record['modified_utc']=header(data[:2048].decode('utf-8-sig',errors='replace'))
-        if k=='hagezi' and name=='ips/tif.txt':
+        if task in (('hagezi','ips/tif.txt'),('pd','dns/content_active.txt')):
             # There is no timestamp header in the plain address file. A commit
             # affecting other files in the repository must not renew this list.
             if sig==spec[task]['sha256']:
@@ -160,9 +166,9 @@ def acquire(cache, dest, *, offline=False, refresh=False):
                 stamp=spec[task]['file_commit_utc']
             else:
                 changes=json.loads(fetch('https://api.github.com/repos/'+src['repo']+
-                                          '/commits?sha='+rev+'&path=ips/tif.txt&per_page=1'))
+                                          '/commits?sha='+rev+'&path='+name+'&per_page=1'))
                 if not changes or not re.fullmatch('[a-f0-9]{40}',changes[0]['sha']):
-                    raise ValueError('Missing TIF address modification time')
+                    raise ValueError('Missing threat data modification time for '+name)
                 commit=changes[0]['sha']
                 stamp=changes[0]['commit']['committer']['date']
             record.update(file_commit=commit,modified_utc=stamp)

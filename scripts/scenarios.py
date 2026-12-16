@@ -135,7 +135,9 @@ def ad_extension(manifest, site, curated, protected):
         allow.update(v for k, v in curated[name] if k in DNS_NAMES)
     cn = {'cn'} | {v for k, v in geo_group(site, 'geolocation-cn') if k in DNS_NAMES}
     cn.update(re.findall(r'^server=/([^/]+)/', verified_input(manifest, 'accelerated-domains.china.conf'), re.M))
-    return qualify_ads(legal, geo_group(site, 'category-ads-all'), allow, cn, curated['ads'])
+    from web_access import filter_ads
+    return filter_ads(qualify_ads(legal, geo_group(site, 'category-ads-all'), allow, cn, curated['ads']),
+                      'ads-cn-extra')
 
 
 def resolve(manifest, site, ips, curated):

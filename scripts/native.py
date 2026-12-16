@@ -10,12 +10,14 @@ import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from threading import Lock
 from toolchain import tool, VERSIONS
 
 WORKERS = max(1, min(6, int(os.getenv('ROUTING_JOBS', os.cpu_count() or 2))))
 ENV = {**os.environ, 'GOMAXPROCS':'1'}
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / '.cache' / 'compiled'
+_CACHE_LOCKS = tuple(Lock() for _ in range(256))
 
 
 def run(*args, cwd=None, timeout=90):
@@ -36,6 +38,14 @@ def compile_file(exe, mode, raw, target):
     # Reuse only byte-identical local builds verified against their receipt.
     # CI starts with an empty cache. Never restore binaries from an untrusted job.
     key = hashlib.sha256(fingerprint(exe).encode() + b'/' + mode.encode() + b'/' + raw).hexdigest()
+    # Identical core and vendor matchers can be compiled concurrently. A reader
+    # on Windows prevents replacement of its open receipt. Keep independent
+    # keys parallel, but compile and verify an identical input only once.
+    with _CACHE_LOCKS[int(key[:2], 16)]:
+        _compile_cached(exe, mode, raw, target, key)
+
+
+def _compile_cached(exe, mode, raw, target, key):
     dest = CACHE / key[:2] / key
     dest.parent.mkdir(exist_ok=True, parents=True)
     target.parent.mkdir(exist_ok=True, parents=True)

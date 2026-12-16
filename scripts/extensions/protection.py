@@ -2,6 +2,7 @@
 import bisect
 import collections
 import ipaddress
+import json
 import re
 
 from advertising import parents
@@ -10,6 +11,7 @@ from extensions.inputs import LOCK
 from geo import tags, cidrs
 from protected_services import wechat, protected_hosts
 from scenarios import NETWORK
+from web_access import ad_hosts, check_blockers, PRE_AD
 
 IMPORTANT = ('payment-cn','net-check-cn','PfGoogleConnectivity','PfMicrosoftCopilot','PfGooglefcm',
              'rtc-cn','rtc-world','education-direct','gov-direct','ai-cn','mirrors-cn',
@@ -93,9 +95,16 @@ def parse_list(spec, lines, guard):
     address = spec['format'] in ('ip','abp-ip')
     stats = collections.Counter()
     values = set()
-    for raw in lines:
+    for lineno, raw in enumerate(lines, 1):
         text = raw.strip()
         if not text or text.startswith(('!','#')) or text=='[Adblock Plus]':
+            continue
+        # HaGeZi's DoH IP export can start with an empty ABP entry. A blank
+        # target is never an address or a wildcard. Do not count it as input.
+        if (lineno == 1 and text == '||^' and spec['format'] == 'abp-ip'
+                and spec['id'] == 'doh-ip' and spec.get('origin') == 'hagezi'
+                and spec.get('file') == 'adblock/doh-ips.txt'):
+            stats['empty_doh_ip_header'] += 1
             continue
         stats['source_rows']+=1
         if spec['format']!='ip':
@@ -150,13 +159,53 @@ def minimal_hosts(names):
             yield v
 
 
+def active_phishing(spec, lines, exceptions, guard):
+    """Exact hosts only. Do not visit URLs or reuse these exceptions for other feeds."""
+    if not isinstance(exceptions, list) or any(
+            not isinstance(x, str) or not (valid_domain(x.removeprefix('.')) or
+                re.fullmatch(r'\.[a-z][a-z0-9-]{1,62}', x)) for x in exceptions):
+        raise ValueError('Invalid phishing exceptions')
+    allowed = {x.removeprefix('.') for x in exceptions}
+    stable(spec['id']+' exceptions', len(allowed), spec['exceptions']['count'])
+    stats = collections.Counter(exception_entries=len(allowed))
+    rows = set()
+    for raw in lines:
+        h = raw.strip()
+        if not h:
+            continue
+        if not valid_domain(h) or h.endswith(('.local','.internal','.invalid','.arpa','.localhost','.test')):
+            raise ValueError('Review phishing list host syntax')
+        stats['source_rows'] += 1
+        if not allowed.isdisjoint(parents(h)):
+            stats['source_exceptions'] += 1
+        elif guard.overlaps(h):
+            stats['protected_domain'] += 1
+        elif ('domain',h) in rows:
+            stats['duplicates'] += 1
+        else:
+            rows.add(('domain',h))
+    stable(spec['id'],stats['source_rows'],spec['count'])
+    stable(spec['id']+' accepted',len(rows),spec['count'])
+    return rows,dict(stats)
+
+
 def block_sets(inputs,guard):
     union = set()
     before = 0
     for r in LOCK['blocklists']:
         name = r['id']
         with (inputs/r['origin']/r['file']).open('r',encoding='utf-8-sig') as f:
-            data,stat = parse_list(r,f,guard)
+            if name=='phishing-active':
+                rules = json.loads((inputs/r['origin']/r['exceptions']['file']).read_bytes())
+                data,stat = active_phishing(r,f,rules,guard)
+            else:
+                data,stat = parse_list(r,f,guard)
+        # A named business endpoint may take precedence over ads but should
+        # never silently bypass an upstream threat finding on a future build.
+        if name in ('threat-mini','threat-medium','fraud','badware-hoster','phishing-active'):
+            check_blockers(name,data,PRE_AD)
+        if name in ('global-pro','global-pro-plus','cn-app-lite','popup') or name.startswith('native-'):
+            check_blockers(name,data,ad_hosts())
         if name in COMBO:
             before+=len(data)
             union.update(v for _,v in data)

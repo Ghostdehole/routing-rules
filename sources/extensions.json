@@ -1,8 +1,18 @@
 {
   "schema": 1,
-  "reviewed": "2026-12-14",
+  "reviewed": "2026-12-16",
   "approval": "Reviewed file paths only. New licenses, files, significant size shifts or distribution terms require a fresh review.",
   "origins": {
+    "pd": {
+      "repo": "phishdestroy/destroylist",
+      "ref": "main",
+      "reviewed_commit": "f06441603f6a7ca5f36f5c9c67c5efe94e4f2f03",
+      "license": "MIT",
+      "file": "licenses/PhishDestroy-MIT.txt",
+      "license_sha256": "362a139d27061c725cdaad49d3ba2e61501cdfb33bcdf640c153aa259c8716f4",
+      "license_git": "81617465bced2d7cb499562384c16a9bf988be73",
+      "readme_sha256": "54bc02887678457c8cda0415e172de7e27a68516164719559adfe4d3388e7fc6"
+    },
     "hagezi": {
       "repo": "hagezi/dns-blocklists",
       "ref": "main",
@@ -35,6 +45,45 @@
     }
   },
   "blocklists": [
+    {
+      "id": "short-links",
+      "origin": "hagezi",
+      "file": "adblock/urlshortener.txt",
+      "format": "abp",
+      "count": 9411,
+      "sha256": "5cf6792bbe99d607c4be875e9284a8ceb582936de60d2bae39bc74f1c33abae3"
+    },
+    {
+      "id": "betting-mini",
+      "origin": "hagezi",
+      "file": "adblock/gambling.mini.txt",
+      "format": "abp",
+      "count": 58120,
+      "sha256": "44d54a4d187a530db4aff06b483ab73ecad54e80f2fc1e6f94de93c5a52e9f45"
+    },
+    {
+      "id": "dynamic-hosts",
+      "origin": "hagezi",
+      "file": "adblock/dyndns.txt",
+      "format": "abp",
+      "count": 1905,
+      "sha256": "14539d9758a25c75f532d68d303c46fa48a3ac9171cbd1a685c7fdcddb7e70c4"
+    },
+    {
+      "id": "phishing-active",
+      "origin": "pd",
+      "file": "dns/content_active.txt",
+      "format": "exact",
+      "count": 27427,
+      "sha256": "5aa8c623239b9c872da3ade320ac65b26d03eb4b884eb8dd114f7c26ced88e3c",
+      "file_commit": "900ec571fedef43cdcb786941e17c6ff6c997241",
+      "file_commit_utc": "2026-12-16T00:49:55Z",
+      "exceptions": {
+        "file": "allow/allowlist.json",
+        "count": 14750,
+        "sha256": "e67c4bed364a7ef979bef5742e3754f6ac5dbb451821f018f61a6c6ec5c5eedd"
+      }
+    },
     {
       "id": "doh-ip",
       "origin": "hagezi",

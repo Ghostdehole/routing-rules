@@ -4,6 +4,7 @@ from feeds import compact, write
 from native import compile_file
 from scenarios import NETWORK
 from toolchain import tool
+from web_controls import is_control
 
 SPECIAL = {
     'dns-public-cn','dns-public-world','firefox-canary','rtc-cn','rtc-world','rtc-world-reject',
@@ -45,6 +46,8 @@ def ordered(groups, scenes, overrides=None):
             return
         if chosen not in ('direct','hy2','default','reject'):
             raise ValueError('Unknown action '+chosen)
+        if is_control(key) and chosen!='reject':
+            raise ValueError('Control can only add a block: '+key)
         if key in ('PfWechat','rtc-cn','local-net','PfLocalDirect','education-direct',
                    'PfEducationBistu','PfEducationChaoxing') and chosen != 'direct':
             raise ValueError('Cannot override protected service '+key)
@@ -55,6 +58,9 @@ def ordered(groups, scenes, overrides=None):
     for key in FRONT:
         add(key, 'default' if key in PROMOTED else None)
     # Ads must never override protected or domestic signalling.
+    for g in groups:
+        if is_control(g['id']):
+            add(g['id'])
     add('PfAdsSafe')
     for g in groups:
         if g.get('position') == 'before_world':

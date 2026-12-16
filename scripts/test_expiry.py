@@ -17,6 +17,12 @@ class ExpiryTests(unittest.TestCase):
         validate(self.groups)
         self.assertEqual(active(self.groups,self.picks,self.at),(self.picks,{}))
 
+    def test_phishing_expiry_does_not_disable_balanced(self):
+        picks={'phishing-active':'reject',COMBINED:'reject'}
+        self.assertEqual(self.groups['phishing-active']['validity']['timestamp_basis'],'last_file_commit')
+        self.assertEqual(active(self.groups,picks,self.at+timedelta(hours=48)),
+                         ({COMBINED:'reject'},{'phishing-active':'expired',COMBINED:'refresh_due'}))
+
     def test_due_not_expired(self):
         choices,warnings=active(self.groups,self.picks,self.at+timedelta(hours=8))
         self.assertEqual(choices,self.picks)
