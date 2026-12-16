@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:wa.me","domain:whatsapp.com","domain:whatsapp.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

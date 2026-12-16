@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:coinbase.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

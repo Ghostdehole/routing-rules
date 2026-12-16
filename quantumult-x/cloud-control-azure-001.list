@@ -1,0 +1,4 @@
+HOST,management.azure.com,proxy
+HOST,management.core.windows.net,proxy
+HOST,portal.azure.com,proxy
+HOST,portal.azure.net,proxy

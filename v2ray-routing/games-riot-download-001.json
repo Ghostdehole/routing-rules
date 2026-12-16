@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:lol.dyn.riotcdn.net","full:lol.secure.dyn.riotcdn.net","full:riot-client.dyn.riotcdn.net","full:riot-client.secure.dyn.riotcdn.net","full:valorant.dyn.riotcdn.net","full:valorant.secure.dyn.riotcdn.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

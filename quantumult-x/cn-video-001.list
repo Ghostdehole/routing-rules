@@ -1,0 +1,11 @@
+HOST,v.qq.com,direct
+HOST,video.qq.com,direct
+HOST-SUFFIX,bilibili.com,direct
+HOST-SUFFIX,bilivideo.cn,direct
+HOST-SUFFIX,bilivideo.com,direct
+HOST-SUFFIX,douyin.com,direct
+HOST-SUFFIX,hdslb.com,direct
+HOST-SUFFIX,iqiyi.com,direct
+HOST-SUFFIX,miguvideo.com,direct
+HOST-SUFFIX,qiyi.com,direct
+HOST-SUFFIX,youku.com,direct

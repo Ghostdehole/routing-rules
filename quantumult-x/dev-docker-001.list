@@ -1,0 +1,6 @@
+HOST,docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com,proxy
+HOST,docker-pinata-support.s3.amazonaws.com,proxy
+HOST-SUFFIX,compose-spec.io,proxy
+HOST-SUFFIX,docker.com,proxy
+HOST-SUFFIX,docker.io,proxy
+HOST-SUFFIX,dockerstatic.com,proxy

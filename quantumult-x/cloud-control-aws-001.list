@@ -1,0 +1,5 @@
+HOST,aws.amazon.com,proxy
+HOST,iam.amazonaws.com,proxy
+HOST,signin.aws.amazon.com,proxy
+HOST,sts.amazonaws.com,proxy
+HOST-SUFFIX,console.aws.amazon.com,proxy

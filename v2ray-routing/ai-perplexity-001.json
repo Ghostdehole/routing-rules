@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:ppl-ai-file-upload.s3.amazonaws.com","full:pplx-res.cloudinary.com","domain:perplexity.ai","domain:perplexity.com","domain:pplx.ai"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

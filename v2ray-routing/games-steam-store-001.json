@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:store.steampowered.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

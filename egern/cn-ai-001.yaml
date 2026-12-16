@@ -1,0 +1,14 @@
+domain_set:
+  - "api.moonshot.cn"
+  - "dashscope.aliyuncs.com"
+  - "kimi.moonshot.cn"
+  - "qianwen.com"
+  - "tongyi.aliyun.com"
+  - "www.doubao.com"
+  - "www.kimi.com"
+  - "www.qianwen.com"
+  - "yuanbao.tencent.com"
+domain_suffix_set:
+  - "chatglm.cn"
+  - "deepseek.com"
+  - "zhipuai.cn"

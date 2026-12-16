@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:api.moonshot.cn","full:dashscope.aliyuncs.com","full:kimi.moonshot.cn","full:qianwen.com","full:tongyi.aliyun.com","full:www.doubao.com","full:www.kimi.com","full:www.qianwen.com","full:yuanbao.tencent.com","domain:chatglm.cn","domain:deepseek.com","domain:zhipuai.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

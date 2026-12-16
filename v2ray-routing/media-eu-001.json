@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:ardmediathek.de","domain:arte.tv","domain:france.tv","domain:npo.nl","domain:raiplay.it","domain:rtp.pt","domain:rtve.es","domain:zdf.de"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

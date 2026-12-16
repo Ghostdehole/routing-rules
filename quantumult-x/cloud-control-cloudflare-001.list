@@ -1,0 +1,4 @@
+HOST,api.cloudflare.com,proxy
+HOST,dash.cloudflare.com,proxy
+HOST,developers.cloudflare.com,proxy
+HOST,mcp.cloudflare.com,proxy

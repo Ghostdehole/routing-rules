@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:steamcommunity-a.akamaihd.net","domain:steamcommunity.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

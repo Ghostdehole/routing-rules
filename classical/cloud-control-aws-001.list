@@ -1,0 +1,5 @@
+DOMAIN,aws.amazon.com
+DOMAIN,iam.amazonaws.com
+DOMAIN,signin.aws.amazon.com
+DOMAIN,sts.amazonaws.com
+DOMAIN-SUFFIX,console.aws.amazon.com

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:tapapks.com","domain:tapimg.com","domain:tapimg.net","domain:taptap.cn","domain:taptap.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

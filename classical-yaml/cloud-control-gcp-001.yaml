@@ -1,0 +1,8 @@
+payload:
+  - "DOMAIN,cloud.google.com"
+  - "DOMAIN,cloudresourcemanager.googleapis.com"
+  - "DOMAIN,compute.googleapis.com"
+  - "DOMAIN,console.cloud.google.com"
+  - "DOMAIN,console.developers.google.com"
+  - "DOMAIN,iam.googleapis.com"
+  - "DOMAIN,serviceusage.googleapis.com"

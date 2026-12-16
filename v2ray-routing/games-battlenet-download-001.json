@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:blizzard.gcdn.cloudn.co.kr","full:blzddist1-a.akamaihd.net","full:blzddistkr1-a.akamaihd.net","full:eu.cdn.blizzard.com","full:kr.cdn.blizzard.com","full:level3.blizzard.com","full:level3.ssl.blizzard.com","full:us.cdn.blizzard.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

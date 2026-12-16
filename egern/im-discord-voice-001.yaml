@@ -1,0 +1,5 @@
+domain_set:
+  - "cdn.discordapp.com"
+  - "media.discordapp.net"
+domain_suffix_set:
+  - "discord.media"

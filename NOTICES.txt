@@ -45,7 +45,7 @@ Advertising data incorporates HaGeZi's Multi LIGHT by Gerd HaGeZi under the GNU
 General Public License v3.0. The ads.json and ads.srs datasets are distributed
 under GPL-3.0. The identical GPL text distributed by HaGeZi and Loyalsoldier is
 included in licenses/Loyalsoldier-GPL-3.0.txt and in the release NOTICES.txt.
-The readable JSON, scripts/advertising.py, policies/ads.json and manifest.json
+The readable JSON, routing_rules/core/advertising.py, policies/ads.json and manifest.json
 provide the source and transformation for this modified list. It intersects
 host-level advertising filters and removes exceptions. The release tag identifies
 the snapshot. Upstream: https://github.com/hagezi/dns-blocklists
@@ -113,7 +113,23 @@ Data/IP Logger Domains/ip_logger_domains.txt, last changed 2026-07-23.
 Only the publisher's 51 manually maintained hosts are used as literal matches.
 No automatic subdomain expansion, hosting-provider list or mixed threat feed.
 
+MIIT, China. Public APP and SDK notices and anti-fraud bulletins
+https://wap.miit.gov.cn/jgsj/xgj/APPqhyhqyzxzzxd/tzgg/index.html
+https://www.miit.gov.cn/gyhxxhb/jgsj/wlaqglj/ffzldxwlzpy1/index.html
+Structured factual observations and identifiers only. Original notices, icons,
+and PDF tables are not redistributed. Per-notice links, dates, SHA-256 and row
+citations are recorded in feeds/security/miit/records.json. No endorsement.
+The optional HP notification process name is an observation, not a malware verdict.
+https://www.windowsdigitals.com/turn-off-hp-sponsored-ad-notifications/
 
-Optional extension source revision 4d5b4b169264f0c6c796da724516d79892e839d3
+Opt-in desktop software, store and extension controls
+Manually selected, exact host observations. Attribution and links for each
+decision are in policies/optional-controls.json. Sources include Huorong,
+Microsoft Security, Socket, HivePro, BleepingComputer, PCrisk and product
+documentation. No third-party blocklist, logos or article text reproduced.
+Related mirrors do not supply independent votes to the advertising model.
+
+
+Optional extension source revision 06cd0ea88e1b30a1837410a13e1330ed3a2e8880
 Modified by Ghostdehole/routing-rules: reviewed subset, normalization, safety exclusions, deduplication, sharding and client translation. No additional independent vote. The corresponding source, headers, build code and input licenses are distributed in source.tar.gz of the same extensions tag. The reviewed selector mapping is in index.json. Core-derived records retain the original credits.
-Core data version: feeds-v1-202612152204-fa225188374e-2cbd6848a7e4b3e8
+Core data version: feeds-202612152204-260eb078e6af-40bcee2c4d24e750

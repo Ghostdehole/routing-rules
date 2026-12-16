@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:wegame.qq.com","domain:wegame.com","domain:wegame.com.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

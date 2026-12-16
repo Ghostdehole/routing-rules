@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:www.12306.cn","domain:alipay.com","domain:jd.com","domain:taobao.com","domain:tmall.com","domain:unionpay.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

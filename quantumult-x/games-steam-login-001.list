@@ -1,0 +1,5 @@
+HOST,api.steampowered.com,proxy
+HOST,login.steampowered.com,proxy
+HOST-SUFFIX,steam-chat.com,proxy
+HOST-SUFFIX,steamconnecttest.com,proxy
+HOST-SUFFIX,steamserver.net,proxy

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:wiley-vch.de","domain:wiley.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

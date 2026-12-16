@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:hulu.playback.edge.bamgrid.com","domain:cbs.com","domain:hulu.com","domain:hulu.tv","domain:hulu.us","domain:huluim.com","domain:hulustream.com","domain:nbc.com","domain:paramountplus.com","domain:peacocktv.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

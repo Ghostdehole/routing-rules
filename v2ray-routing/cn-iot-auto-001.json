@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:home.mi.com","full:iot.mi.com","full:www.tesla.cn","full:www.xiaopeng.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

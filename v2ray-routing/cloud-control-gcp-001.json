@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:cloud.google.com","full:cloudresourcemanager.googleapis.com","full:compute.googleapis.com","full:console.cloud.google.com","full:console.developers.google.com","full:iam.googleapis.com","full:serviceusage.googleapis.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,5 @@
+payload:
+  - "DOMAIN,management.azure.com"
+  - "DOMAIN,management.core.windows.net"
+  - "DOMAIN,portal.azure.com"
+  - "DOMAIN,portal.azure.net"

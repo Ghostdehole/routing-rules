@@ -1,0 +1,9 @@
+payload:
+  - "DOMAIN,cloudflare.epicgamescdn.com"
+  - "DOMAIN,download.epicgames.com"
+  - "DOMAIN,download2.epicgames.com"
+  - "DOMAIN,download3.epicgames.com"
+  - "DOMAIN,download4.epicgames.com"
+  - "DOMAIN,epicgames-download1.akamaized.net"
+  - "DOMAIN,fastly-download.epicgames.com"
+  - "DOMAIN-SUFFIX,egdownload.fastly-edge.com"

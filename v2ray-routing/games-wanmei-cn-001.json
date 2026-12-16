@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:pwesports.cn","domain:pwrd.com","domain:wanmei.com","domain:wmsj.cn","domain:wmupd.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

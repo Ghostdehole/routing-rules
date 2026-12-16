@@ -1,0 +1,5 @@
+HOST,gitlab-assets.oss-cn-hongkong.aliyuncs.com,proxy
+HOST-SUFFIX,gitlab-static.net,proxy
+HOST-SUFFIX,gitlab.com,proxy
+HOST-SUFFIX,gitlab.io,proxy
+HOST-SUFFIX,gitlab.net,proxy

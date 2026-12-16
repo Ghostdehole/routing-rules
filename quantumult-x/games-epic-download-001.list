@@ -1,0 +1,8 @@
+HOST,cloudflare.epicgamescdn.com,proxy
+HOST,download.epicgames.com,proxy
+HOST,download2.epicgames.com,proxy
+HOST,download3.epicgames.com,proxy
+HOST,download4.epicgames.com,proxy
+HOST,epicgames-download1.akamaized.net,proxy
+HOST,fastly-download.epicgames.com,proxy
+HOST-SUFFIX,egdownload.fastly-edge.com,proxy

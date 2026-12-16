@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:origin-a.akamaihd.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

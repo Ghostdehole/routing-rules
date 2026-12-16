@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:www.icourse163.org","domain:bistu.edu.cn","domain:chaoxing.com","domain:cnki.com.cn","domain:cnki.net","domain:xueyinonline.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

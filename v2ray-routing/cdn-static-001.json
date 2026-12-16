@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:cdn.skypack.dev","full:cdnjs.cloudflare.com","full:esm.sh","full:fonts.googleapis.com","full:fonts.gstatic.com","full:unpkg.com","domain:esm.run","domain:jsdelivr.com","domain:jsdelivr.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

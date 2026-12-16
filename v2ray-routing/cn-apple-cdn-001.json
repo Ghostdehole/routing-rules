@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:appldnld.apple.com","full:mesu.apple.com","full:oscdn.apple.com","full:swcdn.apple.com","full:updates-http.cdn-apple.com","full:updates.cdn-apple.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:quickconnect.cn","domain:quickconnect.to"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

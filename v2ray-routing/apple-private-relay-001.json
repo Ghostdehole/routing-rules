@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:mask-api.icloud.com","domain:mask-h2.icloud.com","domain:mask.icloud.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

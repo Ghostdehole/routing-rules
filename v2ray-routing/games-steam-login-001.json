@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:api.steampowered.com","full:login.steampowered.com","domain:steam-chat.com","domain:steamconnecttest.com","domain:steamserver.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

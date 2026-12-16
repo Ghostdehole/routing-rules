@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:management.azure.com","full:management.core.windows.net","full:portal.azure.com","full:portal.azure.net"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

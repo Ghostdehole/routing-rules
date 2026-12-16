@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:v.qq.com","full:video.qq.com","domain:bilibili.com","domain:bilivideo.cn","domain:bilivideo.com","domain:douyin.com","domain:hdslb.com","domain:iqiyi.com","domain:miguvideo.com","domain:qiyi.com","domain:youku.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

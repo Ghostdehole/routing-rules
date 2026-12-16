@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:disney.api.edge.bamgrid.com","domain:disney-plus.net","domain:disneyplus.com","domain:disneyplus.disney.co.jp"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:battlenet.com.cn","domain:blizzard.cn"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

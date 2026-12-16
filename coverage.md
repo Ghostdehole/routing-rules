@@ -2,12 +2,14 @@
 
 所有扩展默认关闭。原始数量按分组计数，分级包有重叠，不能相加当作全网去重总量。
 
-- 核心版本 `rules-202612152204-fa225188374e`，订阅快照 `feeds-v1-202612152204-fa225188374e-2cbd6848a7e4b3e8`。
-- 保留 7 项旧接口及 17 个核心附件。ADG 过滤器新增 0 字节。
+- 核心版本 `rules-202612152204-260eb078e6af`，订阅快照 `feeds-202612152204-260eb078e6af-40bcee2c4d24e750`。
+- 保留 7 项PassWall 核心接口及 17 个核心附件。ADG 过滤器新增 0 字节。
 - 151 个可选包，181 个分片。最大 SRS 为 358,149 字节。
 - PRO、TIF Mini、秋风的去重组合含 326,611 条，SRS 共 2,751,560 字节。
+- 精确广告例外共 865 个主机。命中后继续原有分流，TIF Mini 命中者剔除，仿冒防护单独判断。
+- 用 210,775 个服务域名条件核查 PRO，实际冲突已保护 9 个主机。另有 1,329 个重叠候选，仅供复核。详见 ad-review.json。
 - 27 个已补策略位和 151 个扩展均完成四项检查。每个选项另有实际命中记录。
-- 134 个可选软件与安全组，699 条匹配条件，已验证全部同时启用时的路由与 DNS 优先级。
+- 168 个可选软件与安全组，744 条匹配条件，已验证全部同时启用时的路由与 DNS 优先级。
 - 海外未命中域名走代理和远程 DNS。路由与 DNS 检查覆盖已知样例，不证明所有域名都正确。
 - 本报告只含离线验证。UDP 测试不代表真实游戏会话、语音或 IPv6 出口测试。
 
@@ -30,13 +32,14 @@
 | baseline | 100 | 65 | 0 |
 | strict | 100 | 65 | 0 |
 | balanced | 100 | 193 | 122 |
+| balanced-cn | 100 | 193 | 122 |
 | balanced-strict | 100 | 193 | 122 |
 | heavy-strict | 100 | 193 | 122 |
 
 每个内核都只向本地模拟上游发包，使用合成结果测试正常查询、主备切换和两路同时失败。
 
-- sing-box 1.14.9 完成 555 项本地解析，意外进入模拟 ADG 的请求为 0。
-- sing-box 1.14.7 完成 555 项本地解析，意外进入模拟 ADG 的请求为 0。
+- sing-box 1.14.9 完成 680 项本地解析，意外进入模拟 ADG 的请求为 0。
+- sing-box 1.14.7 完成 680 项本地解析，意外进入模拟 ADG 的请求为 0。
 
 - 8 个单平台优先于所属地区的组合通过验证。同时启用 27 个旧策略位时，各自样例均命中。
 - Telegram 专用段仅作代理选择。官方地址并集与 8 个直连地址组无重叠，另有 14 个 IPv4 / IPv6 地址样例分别验证 TCP 和 UDP。
@@ -121,7 +124,7 @@
 | `ai-gemini` | proxy | 58 | +0 | 1 | 677 |
 | `ai-grok` | proxy | 5 | +0 | 1 | 87 |
 | `ai-huggingface` | proxy | 3 | +0 | 1 | 69 |
-| `ai-openai` | proxy | 23 | +1 | 1 | 390 |
+| `ai-openai` | proxy | 23 | +0 | 1 | 390 |
 | `ai-perplexity` | proxy | 5 | +0 | 1 | 144 |
 | `apple-intelligence` | proxy | 4 | +0 | 1 | 125 |
 | `apple-private-relay` | proxy | 3 | +0 | 1 | 76 |
@@ -244,7 +247,7 @@
 | `payments-paypal` | proxy | 5 | +0 | 1 | 119 |
 | `payments-stripe` | proxy | 5 | +0 | 1 | 101 |
 | `payments-wise` | proxy | 2 | +0 | 1 | 53 |
-| `phishing-active` | reject | 27,524 | +103 | 1 | 198,823 |
+| `phishing-active` | reject | 27,524 | +0 | 1 | 198,823 |
 | `popup` | reject | 70,964 | +0 | 2 | 545,390 |
 | `short-links` | reject | 9,337 | +0 | 1 | 46,403 |
 | `speedtest` | proxy | 21 | +0 | 1 | 315 |
@@ -300,5 +303,5 @@
 | `PfAbema` | default, hy2 | `abema.tv` |
 | `PfHulu` | default, hy2 | `www.hulu.com` |
 | `PfBbc` | default, hy2 | `www.bbc.co.uk` |
-| `ads-cn-extra` | reject | `003store.com` |
+| `ads-cn-extra` | reject | `apm-misaka.biliapi.net` |
 | `cn-bgp-agreement` | direct | `1.1.8.0` |

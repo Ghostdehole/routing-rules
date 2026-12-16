@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:ec.nintendo.co.jp","full:ec.nintendo.com","full:store-jp.nintendo.com","full:store.nintendo.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

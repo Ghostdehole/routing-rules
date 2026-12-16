@@ -1,0 +1,7 @@
+HOST,cloud.google.com,proxy
+HOST,cloudresourcemanager.googleapis.com,proxy
+HOST,compute.googleapis.com,proxy
+HOST,console.cloud.google.com,proxy
+HOST,console.developers.google.com,proxy
+HOST,iam.googleapis.com,proxy
+HOST,serviceusage.googleapis.com,proxy

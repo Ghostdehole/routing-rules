@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:blzdist-d3.necdn.leihuo.netease.com","full:blzdist-di.necdn.leihuo.netease.com","full:blzdist-hs.necdn.leihuo.netease.com","full:blzdist-ow.necdn.leihuo.netease.com","full:blzdist-phx.necdn.leihuo.netease.com","full:blzdist-wow.necdn.leihuo.netease.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

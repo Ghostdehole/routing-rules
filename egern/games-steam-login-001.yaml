@@ -1,0 +1,7 @@
+domain_set:
+  - "api.steampowered.com"
+  - "login.steampowered.com"
+domain_suffix_set:
+  - "steam-chat.com"
+  - "steamconnecttest.com"
+  - "steamserver.net"

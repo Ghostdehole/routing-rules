@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:signal.art","domain:signal.group","domain:signal.link","domain:signal.me","domain:signal.org","domain:signal.tube","domain:signalusers.org","domain:whispersystems.org"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

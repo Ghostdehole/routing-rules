@@ -1,0 +1,5 @@
+HOST-SUFFIX,stripe.com,proxy
+HOST-SUFFIX,stripe.dev,proxy
+HOST-SUFFIX,stripe.events,proxy
+HOST-SUFFIX,stripe.network,proxy
+HOST-SUFFIX,stripecdn.com,proxy

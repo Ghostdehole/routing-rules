@@ -1,0 +1,12 @@
+HOST,api.moonshot.cn,direct
+HOST,dashscope.aliyuncs.com,direct
+HOST,kimi.moonshot.cn,direct
+HOST,qianwen.com,direct
+HOST,tongyi.aliyun.com,direct
+HOST,www.doubao.com,direct
+HOST,www.kimi.com,direct
+HOST,www.qianwen.com,direct
+HOST,yuanbao.tencent.com,direct
+HOST-SUFFIX,chatglm.cn,direct
+HOST-SUFFIX,deepseek.com,direct
+HOST-SUFFIX,zhipuai.cn,direct

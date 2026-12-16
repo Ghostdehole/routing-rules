@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:braintreegateway.com","domain:braintreepayments.com","domain:paypal.com","domain:paypal.me","domain:paypalobjects.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

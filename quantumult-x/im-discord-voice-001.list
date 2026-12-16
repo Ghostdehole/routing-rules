@@ -1,0 +1,3 @@
+HOST,cdn.discordapp.com,proxy
+HOST,media.discordapp.net,proxy
+HOST-SUFFIX,discord.media,proxy

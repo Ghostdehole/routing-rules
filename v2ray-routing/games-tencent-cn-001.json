@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:cf.qq.com","full:dnf.qq.com","full:game.gtimg.cn","full:game.gtimg.com","full:game.qq.com","full:lol.qq.com","full:pvp.qq.com","full:speed.qq.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

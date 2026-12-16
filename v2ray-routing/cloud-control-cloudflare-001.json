@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:api.cloudflare.com","full:dash.cloudflare.com","full:developers.cloudflare.com","full:mcp.cloudflare.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:cdn.discordapp.com","full:media.discordapp.net","domain:discord.media"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

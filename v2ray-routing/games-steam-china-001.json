@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:gstore.val.manlaxy.com","domain:csgo.com.cn","domain:dota2.com.cn","domain:steamchina.com","domain:wmsjsteam.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

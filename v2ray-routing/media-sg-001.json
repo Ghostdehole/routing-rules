@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:channelnewsasia.com","domain:mediacorp.sg","domain:mewatch.sg"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

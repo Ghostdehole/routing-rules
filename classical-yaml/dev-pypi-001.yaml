@@ -1,0 +1,4 @@
+payload:
+  - "DOMAIN-SUFFIX,pypi.io"
+  - "DOMAIN-SUFFIX,pypi.org"
+  - "DOMAIN-SUFFIX,pythonhosted.org"

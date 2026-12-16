@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:aws.amazon.com","full:iam.amazonaws.com","full:signin.aws.amazon.com","full:sts.amazonaws.com","domain:console.aws.amazon.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,7 @@
+domain_set:
+  - "aws.amazon.com"
+  - "iam.amazonaws.com"
+  - "signin.aws.amazon.com"
+  - "sts.amazonaws.com"
+domain_suffix_set:
+  - "console.aws.amazon.com"

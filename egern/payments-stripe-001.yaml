@@ -1,0 +1,6 @@
+domain_suffix_set:
+  - "stripe.com"
+  - "stripe.dev"
+  - "stripe.events"
+  - "stripe.network"
+  - "stripecdn.com"

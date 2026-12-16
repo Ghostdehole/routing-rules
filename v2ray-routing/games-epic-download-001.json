@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:cloudflare.epicgamescdn.com","full:download.epicgames.com","full:download2.epicgames.com","full:download3.epicgames.com","full:download4.epicgames.com","full:epicgames-download1.akamaized.net","full:fastly-download.epicgames.com","domain:egdownload.fastly-edge.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

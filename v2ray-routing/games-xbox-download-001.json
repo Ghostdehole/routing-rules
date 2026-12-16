@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:assets1.xboxlive.com","full:assets2.xboxlive.com","full:xvcf1.xboxlive.com","full:xvcf2.xboxlive.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,6 @@
+domain_suffix_set:
+  - "braintreegateway.com"
+  - "braintreepayments.com"
+  - "paypal.com"
+  - "paypal.me"
+  - "paypalobjects.com"

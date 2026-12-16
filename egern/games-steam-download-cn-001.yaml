@@ -1,0 +1,12 @@
+domain_set:
+  - "alibaba.cdn.steampipe.steamcontent.com"
+  - "lv.queniujq.cn"
+  - "xz.pphimalayanrt.com"
+domain_suffix_set:
+  - "client-update.queniuqe.com"
+  - "content.steamchina.com"
+  - "dl.steam.clngaa.com"
+  - "st.dl.bscstorage.net"
+  - "st.dl.eccdnx.com"
+  - "st.dl.pinyuncloud.com"
+  - "steampipe.steamcontent.tnkjmec.com"

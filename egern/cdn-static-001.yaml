@@ -1,0 +1,11 @@
+domain_set:
+  - "cdn.skypack.dev"
+  - "cdnjs.cloudflare.com"
+  - "esm.sh"
+  - "fonts.googleapis.com"
+  - "fonts.gstatic.com"
+  - "unpkg.com"
+domain_suffix_set:
+  - "esm.run"
+  - "jsdelivr.com"
+  - "jsdelivr.net"

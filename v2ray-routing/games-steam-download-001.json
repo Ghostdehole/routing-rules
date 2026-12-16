@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:steampipe-kr.akamaized.net","full:steampipe-partner.akamaized.net","full:steampipe.akamaized.net","domain:steam.cdn.on.net","domain:steam.cdn.orcon.net.nz","domain:steam.cdn.slingshot.co.nz","domain:steam.cdn.webra.ru","domain:steamcontent.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

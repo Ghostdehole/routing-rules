@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:ubisoftconnect.cdn.ubi.com","full:uplaypc-s-ubisoft-ww.cdn.ubi.com","full:uplaypc-s-ubisoft.cdn.ubi.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

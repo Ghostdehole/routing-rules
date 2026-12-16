@@ -1,0 +1,9 @@
+HOST,cdn.skypack.dev,proxy
+HOST,cdnjs.cloudflare.com,proxy
+HOST,esm.sh,proxy
+HOST,fonts.googleapis.com,proxy
+HOST,fonts.gstatic.com,proxy
+HOST,unpkg.com,proxy
+HOST-SUFFIX,esm.run,proxy
+HOST-SUFFIX,jsdelivr.com,proxy
+HOST-SUFFIX,jsdelivr.net,proxy

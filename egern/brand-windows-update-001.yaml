@@ -1,0 +1,7 @@
+domain_set:
+  - "dl.delivery.mp.microsoft.com"
+  - "download.microsoft.com"
+  - "tlu.dl.delivery.mp.microsoft.com"
+domain_suffix_set:
+  - "windowsupdate.com"
+  - "windowsupdate.microsoft.com"
