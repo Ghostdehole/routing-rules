@@ -1,11 +1,15 @@
+HOST,alipayhk.com,proxy
 HOST,alt1-mtalk.google.com,proxy
 HOST,alt2-mtalk.google.com,proxy
 HOST,alt3-mtalk.google.com,proxy
 HOST,alt4-mtalk.google.com,proxy
 HOST,alt5-mtalk.google.com,proxy
 HOST,alt6-mtalk.google.com,proxy
+HOST,bytesim.com,proxy
 HOST,community.oneplus.com,proxy
 HOST,mtalk.google.com,proxy
+HOST,www.alipayhk.com,proxy
+HOST,www.bytesim.com,proxy
 HOST-SUFFIX,ae-ad-1.myhuaweicloud.com,proxy
 HOST-SUFFIX,af-east-201.myhuaweicloud.com,proxy
 HOST-SUFFIX,af-north-1.myhuaweicloud.com,proxy
@@ -212,3 +216,4 @@ HOST-SUFFIX,tr-west-1.myhuaweicloud.com,proxy
 HOST-SUFFIX,trip.com,proxy
 HOST-SUFFIX,us-east-1.myhuaweicloud.com,proxy
 HOST-SUFFIX,vivoglobal.com,proxy
+HOST-SUFFIX,voovmeeting.com,proxy
