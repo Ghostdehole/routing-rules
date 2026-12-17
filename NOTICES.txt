@@ -130,6 +130,6 @@ documentation. No third-party blocklist, logos or article text reproduced.
 Related mirrors do not supply independent votes to the advertising model.
 
 
-Optional extension source revision d5e443578c1561b49e40bf020ad643c27b913f73
+Optional extension source revision e29fd0dfecd5a79f753cfa830bd3207436e2a89f
 Modified by Ghostdehole/routing-rules: reviewed subset, normalization, safety exclusions, deduplication, sharding and client translation. No additional independent vote. The corresponding source, headers, build code and input licenses are distributed in source.tar.gz of the same extensions tag. The reviewed selector mapping is in index.json. Core-derived records retain the original credits.
-Core data version: feeds-202612162203-4ecca036992d-3368a35ade92a75e
+Core data version: feeds-202612162203-f6af1eaeb3b8-a993b75897dd7064
