@@ -192,6 +192,7 @@ HOST,dnl-18.geo.kaspersky.com,direct
 HOST,dnl-19.geo.kaspersky.com,direct
 HOST,doubleclick-cn.net,direct
 HOST,doubleclick.net,direct
+HOST,down.edgeless.top,direct
 HOST,download.developer.apple.com,direct
 HOST,download.microsoft.com,direct
 HOST,download.mlcc.google.com,direct
@@ -209,6 +210,7 @@ HOST,end-api.shallow.ink,direct
 HOST,end.shallow.ink,direct
 HOST,entitlements-edge.itunes.apple.com,direct
 HOST,eol.qchm.edu.cn,direct
+HOST,epcdiy.org,direct
 HOST,experiments.apple.com,direct
 HOST,f.c2r.ts.cdn.office.net,direct
 HOST,fides-pol.apple.com,direct
@@ -292,6 +294,7 @@ HOST,hljnkzy.edu.cn,direct
 HOST,hljnzy.edu.cn,direct
 HOST,hnieyy.hnie.edu.cn,direct
 HOST,hnjt.edu.cn,direct
+HOST,home.edgeless.top,direct
 HOST,hospital.pku.edu.cn,direct
 HOST,hs.nufe.edu.cn,direct
 HOST,huihua.hebtu.edu.cn,direct
@@ -1767,6 +1770,7 @@ HOST,www.guat.edu.cn,direct
 HOST,www.guc.edu.cn,direct
 HOST,www.gues.edu.cn,direct
 HOST,www.guet.edu.cn,direct
+HOST,www.guishiyun.com,direct
 HOST,www.guit.edu.cn,direct
 HOST,www.gupt.edu.cn,direct
 HOST,www.gwng.edu.cn,direct
@@ -3597,6 +3601,7 @@ HOST,www.ywicc.edu.cn,direct
 HOST,www.yxnu.edu.cn,direct
 HOST,www.yxnzy.net,direct
 HOST,www.yxzyjsxy.cn,direct
+HOST,www.yyai8.com,direct
 HOST,www.yyu.edu.cn,direct
 HOST,www.yyvtc.cn,direct
 HOST,www.yyxdfwzy.com,direct
@@ -3757,6 +3762,8 @@ HOST,ynqfzyxy.cn,direct
 HOST,ypc.edu.cn,direct
 HOST,ys.sdufe.edu.cn,direct
 HOST,yuanquxing.openatom.tech,direct
+HOST,yyai8.com,direct
+HOST,zfile.edgeless.top,direct
 HOST,zhujiang.tjufe.edu.cn,direct
 HOST,zj.njust.edu.cn,direct
 HOST,zltvc.cn,direct

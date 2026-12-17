@@ -1,10 +1,10 @@
 # Diff Report · 发布差异
 
-从 rules-202612162203-1d12a8823e7d 到 rules-202612162203-470927ff7f0d
+从 rules-202612162203-470927ff7f0d 到 rules-202612162203-0dc93c1c76d9
 
 | 核心文件 | 旧组数 | 新组数 | 丢失 ID | 原有选择内容变更 |
 |---|---:|---:|---:|---:|
-| policy.json | 95 | 95 | 0 | 0 |
+| policy.json | 95 | 95 | 0 | 1 |
 | catalog.json | 1236 | 1236 | 0 | 0 |
 
 新增启用项为 无。
@@ -15,7 +15,7 @@ GeoSite 语义变动 0 组。
 |---|---:|---:|---|
 | ads | 0 | 0 | True |
 | education-direct | 0 | 0 | True |
-| cn-supplement | 0 | 0 | True |
+| cn-supplement | 7 | 0 | False |
 
 旧版启用组及候选组的比较忽略重新编号，完整哈希与顺序另见 JSON。
 下表列出代表样本命中变化，分组改变时实际出口可以相同。
