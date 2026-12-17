@@ -1202,9 +1202,9 @@
 | Spotify · PfSpotify | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfSpotify.list) | 同左 | 0 |
 | cbs · PfCbs | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfCbs.list) | 同左 | 0 |
 | illusion-nonofficial · PfIllusionNonofficial | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfIllusionNonofficial.list) | 同左 | 0 |
-| OpenAI · ChatGPT · PfOpenai | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/quantumult-x/PfOpenai.list) | 同左 | 1 |
 | oup · PfOup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfOup.list) | 同左 | 0 |
 | group-ib · PfGroupIb | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfGroupIb.list) | 同左 | 0 |
+| OpenAI · ChatGPT · PfOpenai | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/quantumult-x/PfOpenai.list) | 同左 | 1 |
 | rakuten · PfRakuten | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfRakuten.list) | 同左 | 0 |
 | rferl · PfRferl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfRferl.list) | 同左 | 0 |
 | sankei · PfSankei | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfSankei.list) | 同左 | 0 |

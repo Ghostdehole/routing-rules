@@ -1202,9 +1202,9 @@
 | Spotify · PfSpotify | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfSpotify.json) | 同左 | 0 |
 | cbs · PfCbs | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfCbs.json) | 同左 | 0 |
 | illusion-nonofficial · PfIllusionNonofficial | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfIllusionNonofficial.json) | 同左 | 0 |
-| OpenAI · ChatGPT · PfOpenai | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfOpenai.json) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/v2ray-routing/PfOpenai.json) | 0 |
 | oup · PfOup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfOup.json) | 同左 | 0 |
 | group-ib · PfGroupIb | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfGroupIb.json) | 同左 | 0 |
+| OpenAI · ChatGPT · PfOpenai | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfOpenai.json) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/v2ray-routing/PfOpenai.json) | 0 |
 | rakuten · PfRakuten | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfRakuten.json) | 同左 | 0 |
 | rferl · PfRferl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfRferl.json) | 同左 | 0 |
 | sankei · PfSankei | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfSankei.json) | 同左 | 0 |

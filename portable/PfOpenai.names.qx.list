@@ -22,6 +22,7 @@ HOST-SUFFIX,oaiusercontent.com,proxy
 HOST-SUFFIX,openai.com,proxy
 HOST-SUFFIX,openai.com.cdn.cloudflare.net,proxy
 HOST-SUFFIX,openai.org,proxy
+HOST-SUFFIX,openaifoundation.org,proxy
 HOST-SUFFIX,openaimerge.com,proxy
 HOST-SUFFIX,searchgpt.com,proxy
 HOST-SUFFIX,sora.com,proxy

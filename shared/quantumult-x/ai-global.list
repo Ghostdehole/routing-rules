@@ -197,6 +197,7 @@ HOST-SUFFIX,opal.google.com,proxy
 HOST-SUFFIX,openai.com,proxy
 HOST-SUFFIX,openai.com.cdn.cloudflare.net,proxy
 HOST-SUFFIX,openai.org,proxy
+HOST-SUFFIX,openaifoundation.org,proxy
 HOST-SUFFIX,openaimerge.com,proxy
 HOST-SUFFIX,openart.ai,proxy
 HOST-SUFFIX,openclaw.ai,proxy
@@ -222,6 +223,7 @@ HOST-SUFFIX,sora.com,proxy
 HOST-SUFFIX,spicywriter.com,proxy
 HOST-SUFFIX,stitch.withgoogle.com,proxy
 HOST-SUFFIX,syntx.ai,proxy
+HOST-SUFFIX,tabbit.ai,proxy
 HOST-SUFFIX,talkai.info,proxy
 HOST-SUFFIX,tapnow.ai,proxy
 HOST-SUFFIX,themeforest.net,proxy
