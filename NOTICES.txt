@@ -129,7 +129,20 @@ Microsoft Security, Socket, HivePro, BleepingComputer, PCrisk and product
 documentation. No third-party blocklist, logos or article text reproduced.
 Related mirrors do not supply independent votes to the advertising model.
 
+Public allowlist comparisons
+See sources/allowlists.json for each project, immutable revision, source
+path, copyright notice, license and SHA-256. License texts for the reviewed
+inputs are under licenses/allowlists/. The publication reports aggregate
+overlap with independently documented service records and local PRO leads.
+No upstream list, wildcard, script or browser exception is redistributed
+as a permission. Matching third-party entries do not grant any exemptions.
+The retired Pi-hole source uses a fixed set of host fingerprints only.
+The precise business exceptions and their evidence are recorded in
+policies/essential-endpoints.json, policies/search-services.json and
+docs/allowlist-sources.md. The AdGuard DNS, web and regional projects
+share one evidence family.
 
-Optional extension source revision e29fd0dfecd5a79f753cfa830bd3207436e2a89f
+
+Optional extension source revision c29e938cac65e9cf3bd90aa34392cbc436d902d8
 Modified by Ghostdehole/routing-rules: reviewed subset, normalization, safety exclusions, deduplication, sharding and client translation. No additional independent vote. The corresponding source, headers, build code and input licenses are distributed in source.tar.gz of the same extensions tag. The reviewed selector mapping is in index.json. Core-derived records retain the original credits.
-Core data version: feeds-202612162203-f6af1eaeb3b8-a993b75897dd7064
+Core data version: feeds-202612162203-ed8e412cb330-b9c71483becdb770
