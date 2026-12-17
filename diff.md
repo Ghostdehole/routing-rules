@@ -1,6 +1,6 @@
 # Diff Report · 发布差异
 
-从 rules-202612162203-4ecca036992d 到 rules-202612162203-f6af1eaeb3b8
+从 rules-202612162203-f6af1eaeb3b8 到 rules-202612162203-ed8e412cb330
 
 | 核心文件 | 旧组数 | 新组数 | 丢失 ID | 原有选择内容变更 |
 |---|---:|---:|---:|---:|
@@ -13,7 +13,7 @@ GeoSite 语义变动 0 组。
 
 | 直链集合 | 新增 | 删除 | SRS 字节一致 |
 |---|---:|---:|---|
-| ads | 0 | 15 | False |
+| ads | 0 | 0 | True |
 | education-direct | 0 | 0 | True |
 | cn-supplement | 0 | 0 | True |
 

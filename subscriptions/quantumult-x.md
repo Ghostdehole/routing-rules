@@ -1148,7 +1148,6 @@
 | oracle · PfOracle | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfOracle.list) | 同左 | 0 |
 | xhamster · PfXhamster | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfXhamster.list) | 同左 | 0 |
 | xingkongwuxianmedia · PfXingkongwuxianmedia | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfXingkongwuxianmedia.list) | 同左 | 0 |
-| google-registry-tld · PfGoogleRegistryTld | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfGoogleRegistryTld.list) | 同左 | 0 |
 | harpercollins · PfHarpercollins | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfHarpercollins.list) | 同左 | 0 |
 | ibm · PfIbm | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfIbm.list) | 同左 | 0 |
 | kindle · PfKindle | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfKindle.list) | 同左 | 0 |
@@ -1255,7 +1254,6 @@
 | verisign-pki · PfVerisignPki | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfVerisignPki.list) | 同左 | 0 |
 | roblox · PfRoblox | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfRoblox.list) | 同左 | 0 |
 | 18comic · Pf18comic | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/Pf18comic.list) | 同左 | 0 |
-| activision-blizzard · PfActivisionBlizzard | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfActivisionBlizzard.list) | 同左 | 0 |
 | pinterest · PfPinterest | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfPinterest.list) | 同左 | 0 |
 | vk · PfVk | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfVk.list) | 同左 | 0 |
 | iCloud · PfIcloud | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfIcloud.list) | 同左 | 0 |
@@ -1269,7 +1267,6 @@
 | ozon · PfOzon | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfOzon.list) | 同左 | 0 |
 | hbo · PfHbo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfHbo.list) | 同左 | 0 |
 | GitHub · PfGithub | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfGithub.list) | 同左 | 0 |
-| nvidia · PfNvidia | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfNvidia.list) | 同左 | 0 |
 | starbucks · PfStarbucks | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfStarbucks.list) | 同左 | 0 |
 | epochmediagroup · PfEpochmediagroup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfEpochmediagroup.list) | 同左 | 0 |
 | canon · PfCanon | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfCanon.list) | 同左 | 0 |
@@ -1294,7 +1291,6 @@
 | rt · PfRt | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfRt.list) | 同左 | 0 |
 | tbank-ru · PfTbankRu | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfTbankRu.list) | 同左 | 0 |
 | wildberries · PfWildberries | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfWildberries.list) | 同左 | 0 |
-| sony · PfSony | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfSony.list) | 同左 | 0 |
 | cisco · PfCisco | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfCisco.list) | 同左 | 0 |
 | Nintendo · PfNintendo | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfNintendo.list) | 同左 | 0 |
 | falungong · PfFalungong | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfFalungong.list) | 同左 | 0 |
@@ -1329,14 +1325,18 @@
 | bmw · PfBmw | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfBmw.list) | 同左 | 0 |
 | Google · PfGoogle | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfGoogle.list) | 同左 | 0 |
 | Apple · PfApple | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfApple.list) | 同左 | 0 |
-| fastly · PfFastly | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfFastly.list) | 同左 | 0 |
 | Cloudflare · PfCloudflare | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfCloudflare.list) | 同左 | 0 |
 | Amazon Web Services · PfAws | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/quantumult-x/PfAws.list) | 同左 | 3 |
-| akamai · PfAkamai | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfAkamai.list) | 同左 | 0 |
 | Azure · PfAzure | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfAzure.list) | 同左 | 0 |
 | Amazon · PfAmazon | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/quantumult-x/PfAmazon.list) | 同左 | 3 |
 | Microsoft · PfMicrosoft | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfMicrosoft.list) | 同左 | 0 |
+| activision-blizzard · PfActivisionBlizzard | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfActivisionBlizzard.list) | 同左 | 0 |
+| nvidia · PfNvidia | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfNvidia.list) | 同左 | 0 |
+| sony · PfSony | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfSony.list) | 同左 | 0 |
 | alphabet · PfAlphabet | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfAlphabet.list) | 同左 | 0 |
+| fastly · PfFastly | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfFastly.list) | 同左 | 0 |
+| akamai · PfAkamai | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfAkamai.list) | 同左 | 0 |
+| google-registry-tld · PfGoogleRegistryTld | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/PfGoogleRegistryTld.list) | 同左 | 0 |
 | 国内域名兜底 · PfDomainsCn | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/quantumult-x/PfDomainsCn.list) | 同左 | 4 |
 | 海外域名兜底 · PfDomainsWorld | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/quantumult-x/PfDomainsWorld.list) | 同左 | 7 |
 | education-direct | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/quantumult-x/education-direct.list) | 同左 | 0 |
