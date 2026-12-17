@@ -94,9 +94,15 @@ def format_report(report,index,delta):
             lines.append(f"| {k} | {t['source_utc']} | {t['refresh_utc']} | {t['expires_utc']} |")
     lines+=['', '## 共享服务复核','',
             '暂缓下列来源中的冲突条件，不给域名新增放行或指定出站。独立威胁来源仍生效。','']
-    for k in ('phishing-active','badware-hoster'):
+    for k in ('phishing-active','badware-hoster','bypass-strict'):
         n=index['groups'][k]['stats'].get('review_held',0)
         lines.append(f"- `{k}` 本轮暂缓 {n} 条。")
+    from routing_rules.security.ad_guards import ad_suffixes
+    lines+=['', '广告后缀例外在威胁包合并前生效，按 DNS 标签覆盖主域和子域。']
+    lines.append(' · '.join(f'`{s}`' for s in sorted(ad_suffixes())))
+    for k,g in sorted(index['groups'].items()):
+        if n:=g.get('stats',{}).get('ad_suffix_excluded'):
+            lines.append(f"- `{k}` 从原始广告源扣除 {n} 条。")
     u=report['filter_coverage']
     lines+=['','## 可选防护的实际重合范围','',
             f"- {u['domain_groups']} 个域名包共有 {u['raw_domains']:,} 条，按类型和值去重后有 {u['distinct_domains']:,} 条。"

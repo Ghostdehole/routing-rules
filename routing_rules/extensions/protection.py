@@ -36,13 +36,14 @@ SHARED = ('private','telegram','cloudflare','cloudfront','fastly','google','goog
           'github-family','facebook','netflix','twitter')
 ADDRESS = ('ipv4','ipv6')
 
-# Conflicts observed on 2026-12-16, reviewed in docs/security.md. Hold just
+# Source-specific conflicts are reviewed in docs/security.md. Hold just
 # the named source matcher *before* minimisation, never emit an ALLOW and
 # never exempt a child, another pack or a new, more specific indicator.
 HELD = {
     ('phishing-active','pd','dns/content_active.txt','domain'):{
         'store.steamchina.queniuam.com'},
     ('badware-hoster','hagezi','adblock/hoster.txt','domain_suffix'):{'126.com'},
+    ('bypass-strict','hagezi','adblock/doh-vpn-proxy-bypass.txt','domain_suffix'):{'iproyal.com'},
 }
 
 

@@ -35,9 +35,15 @@ class Review(unittest.TestCase):
             subtract({('domain_regex','login')},hosts)
 
     def test_asset_roles_and_excluded_trackers(self):
-        for region,hosts in {'cn':['piccache.cnki.net','wx.gtimg.com','gw.alipayobjects.com'],
-                             'world':['static.figma.com','store.fastly.steamstatic.com','aadcdn.msauth.net']}.items():
+        for region,hosts in {'cn':['piccache.cnki.net','wx.gtimg.com','gw.alipayobjects.com',
+                                    'imimage.meeting.tencent.com','recordimg.meeting.tencent.com'],
+                             'world':['static.figma.com','store.fastly.steamstatic.com','aadcdn.msauth.net',
+                                      'production.cloudfront.docker.com','cdn.registry.gitlab-static.net',
+                                      'pkg-containers.githubusercontent.com']}.items():
             self.assertTrue(set(hosts)<=regions()[region])
+        for h in ('rum.meeting.tencent.com','report.meeting.tencent.com','storage.googleapis.com',
+                  's3.amazonaws.com','notify.bugsnag.com'):
+            self.assertNotIn(h,inventory())
         for host in ('hm.baidu.com','www.googletagmanager.com','cm.bilibili.com',
                      'telemetry.office.com','*.steamstatic.com','static.cloudflareinsights.com'):
             doc={'scope':'reviewed-exact-assets-only','schema':1,'observed_on':'2026-12-17',

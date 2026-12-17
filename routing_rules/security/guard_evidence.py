@@ -13,6 +13,9 @@ UNSUITABLE = re.compile(r'(^|\.)(?:ad[sx]?|adserver|analytics|tracking|tracker|t
                         r'copilot-telemetry|metrics|beacon|stats|ingest|log-upload(?:-os)?)(?:[.-]|$)')
 NON_BUSINESS={'mesh-ddns','bulk-tracker-public','bulk-tracker-private',
               'bulk-pcdn-cn','im-telegram-dc'}
+GUIDES={'docs.github.com':'world','docs.gitlab.com':'world','docs.docker.com':'world',
+        'help.openai.com':'world','support.apple.com':'world','learn.microsoft.com':'world',
+        'meeting.tencent.com':'cn'}
 
 
 def load(rel):
@@ -72,12 +75,11 @@ def inventory():
         raise ValueError('Unknown evidence scope')
     for e in endpoint['evidence']:
         ref=urlsplit(e['url'])
-        if ref.scheme!='https' or not ref.hostname or ref.username or ref.password or (
-                ref.hostname not in ('docs.github.com','help.openai.com','support.apple.com','learn.microsoft.com')
-                and e['hosts']!=[ref.hostname]):
+        if (ref.scheme!='https' or not ref.hostname or ref.netloc!=ref.hostname or ref.query or ref.fragment
+                or (ref.hostname not in GUIDES and e['hosts']!=[ref.hostname])):
             raise ValueError('Unreviewed source of exceptions')
         for h in e['hosts']:
-            add('world',h,'policies/essential-endpoints.json#'+e['group'])
+            add(GUIDES.get(ref.hostname,'world'),h,'policies/essential-endpoints.json#'+e['group'])
     for path in ('government/services.json','government/industry.json'):
         for row in load(path)['services']:
             if len(set(row['sources']))>=2:

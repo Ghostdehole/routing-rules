@@ -1,5 +1,7 @@
 # 规则来源与维护状态
 
+2026 年 12 月 17 日新增[广告误拦与白名单来源目录](allowlist-sources.md)，覆盖官网资源、厂商文档、维护项目和社区反馈。下文保留此前的基础来源审查记录。
+
 截至 2026 年 12 月 4 日，目录登记了 64 个数据源、分发位置和历史项目，保留了 11 个发现渠道的核查记录。日常维护应先查构建实际使用了哪些输入，再看候选来源能否填补具体缺口。每次发行所用数据的准确版本和摘要以该次发行的 manifest 和来源记录为准。[机器可读目录](../sources/discovery.json) · [路由制品输入](../routing_rules/core/inputs.py) · [增补订阅输入](../routing_rules/clients/feeds_extra.py) · [数据归属](../NOTICES.txt)
 
 | 如何使用 | 条目数 | JSON 中的 disposition |

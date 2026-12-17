@@ -58,3 +58,19 @@ class Suffixes(TestCase):
             self.assertTrue(merged('www.compromised.iproyal.com'))
             self.assertFalse(merged('cms.iproyal.com'))
             self.assertTrue(merged('notiproyal.com'))
+
+    def test_strict_pack_holds_only_reviewed_parent(self):
+        spec={'id':'bypass-strict','file':'adblock/doh-vpn-proxy-bypass.txt',
+              'origin':'hagezi','format':'abp','count':4}
+        lines=['||iproyal.com^','||resolver.iproyal.com^','||notiproyal.com^','||iproyal.com.example.org^']
+        rows,stats=parse_list(spec,lines,IgnoreNone())
+        self.assertEqual(stats['review_held'],1)
+        match=predicates(rows)
+        for h in ('iproyal.com','cms.iproyal.com','cdn-apid.iproyal.com'):
+            self.assertFalse(match(h))
+        for h in ('resolver.iproyal.com','notiproyal.com','iproyal.com.example.org'):
+            self.assertTrue(match(h))
+        for change in ({'origin':'other'},{'file':'other.txt'},{'id':'doh-names'},{'id':'threat-mini'}):
+            rows,stats=parse_list({**spec,**change},lines,IgnoreNone())
+            self.assertTrue(predicates(rows)('cms.iproyal.com'))
+            self.assertNotIn('review_held',stats)

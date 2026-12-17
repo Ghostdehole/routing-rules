@@ -4,6 +4,38 @@
   "scope": "exact-service-endpoints-only",
   "evidence": [
     {
+      "group": "tencent-meeting",
+      "url": "https://meeting.tencent.com/support/topic/1929/",
+      "hosts": [
+        "meeting.tencent.com", "cdn.meeting.tencent.com", "conn.wemeet.tencent.com", "meeting.qq.com",
+        "recordimg.meeting.tencent.com", "recordvideo.meeting.tencent.com", "ws-mercury.meeting.tencent.com",
+        "offlineproc.meeting.tencent.com", "imimage.meeting.tencent.com", "cgi.corp.meeting.tencent.com",
+        "bizsetting.meeting.tencent.com", "sso.media.meeting.tencent.com",
+        "fast-record-image-prod-1258344699.cos.ap-guangzhou.myqcloud.com"
+      ]
+    },
+    {
+      "group": "gitlab-registry",
+      "url": "https://docs.gitlab.com/user/gitlab_com/",
+      "hosts": ["registry.gitlab.com", "cdn.registry.gitlab-static.net"]
+    },
+    {
+      "group": "docker-images",
+      "url": "https://docs.docker.com/desktop/enterprise/allow-list/",
+      "hosts": [
+        "auth.docker.io", "login.docker.com", "auth.docker.com", "desktop.docker.com",
+        "hub.docker.com", "registry-1.docker.io", "production.cloudfront.docker.com", "api.docker.com"
+      ]
+    },
+    {
+      "group": "github-downloads",
+      "url": "https://docs.github.com/en/enterprise-cloud%40latest/actions/reference/runners/github-hosted-runners",
+      "hosts": [
+        "objects-origin.githubusercontent.com", "github-registry-files.githubusercontent.com",
+        "pkg-containers.githubusercontent.com", "github-cloud.s3.amazonaws.com"
+      ]
+    },
+    {
       "group": "developer-console",
       "url": "https://sentry.io/auth/login/",
       "hosts": ["sentry.io"]
