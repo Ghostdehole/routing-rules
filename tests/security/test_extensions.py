@@ -73,8 +73,8 @@ class ActivePhishingTests(unittest.TestCase):
 
 def sample():
     p={'options':{'block_foreign_quic':False},'order':[],'final':'default','dns_final':'remote'}
-    for i,(k,out) in enumerate([('PfWechat','direct'),('PfGoogleConnectivity','default'),
-                               ('PfAdsSafe','reject'),('PfGoogle','hy2'),('PfDomesticRegion','direct')],1):
+    for i,(k,out) in enumerate([('PfWechat','direct'),('PfAdsSafe','reject'),
+                               ('PfGoogleConnectivity','default'),('PfGoogle','hy2'),('PfDomesticRegion','direct')],1):
         p['order'].append(dict(rule(k,'names',k+'.srs',out,p),priority=i))
     return p
 
@@ -99,7 +99,7 @@ class DnsTests(unittest.TestCase):
 
     def test_pair_including_hy2(self):
         self.assertEqual(directions(self.config,self.p),
-            [('PfWechat','adg'),('PfGoogleConnectivity','remote'),('PfAdsSafe','reject'),
+            [('PfWechat','adg'),('PfAdsSafe','reject'),('PfGoogleConnectivity','remote'),
              ('PfGoogle','remote'),('PfDomesticRegion','adg')])
 
     def test_proxy_host_accidentally_sent_to_adg(self):
@@ -125,7 +125,7 @@ class DnsTests(unittest.TestCase):
             directions(self.config,self.p)
 
     def test_consistent_but_wrong_google_direction(self):
-        self.p['order'][1].update({'outbound':'direct','dns':'adg'})
+        next(r for r in self.p['order'] if r['id']=='PfGoogleConnectivity').update({'outbound':'direct','dns':'adg'})
         m=Mock()
         m.evaluate.return_value=('PfGoogleConnectivity','direct')
         m.dataset.return_value.matches.return_value=True

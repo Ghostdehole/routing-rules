@@ -10,12 +10,12 @@ from routing_rules.clients.native import check_mrs, split_matchers
 from routing_rules.policy.protected_services import PRECEDENCE, wechat, terms
 from routing_rules.delivery.reports import guard_groups, upstream_guard, MIN_SIZE
 from routing_rules.delivery.router_package import ARCHIVE, build_archive, validate_archive
-from routing_rules.policy.routing import policy, render, FINAL, EARLY_IP, FRONT, LOCAL_SERVICE, REGIONS, NETWORK
+from routing_rules.policy.routing import policy, render, FINAL, EARLY_IP, FRONT, PLATFORM_FRONT, LOCAL_SERVICE, REGIONS, NETWORK
 from routing_rules.policy.scenarios import merge, qualify_ads, SCENES
 
 
 def fixture():
-    ids=set((*FINAL,*EARLY_IP,*FRONT,*LOCAL_SERVICE,*REGIONS,
+    ids=set((*FINAL,*EARLY_IP,*FRONT,*PLATFORM_FRONT,*LOCAL_SERVICE,*REGIONS,'PfSteam',
              'PfAdsSafe','PfDomesticRegion','academic-ieee','academic-global','academic-license',
              'rtc-world-reject','ads-cn-extra','PfGoogle','PfGooglePlay','PfYoutube',
              'rtc-world','firefox-canary','dns-public-world','dns-public-cn','cn-ip','ex-one','ex-two'))
@@ -37,6 +37,29 @@ def fixture():
 
 
 class RoutingPolicy(unittest.TestCase):
+    def test_platforms_never_preempt_filtering_or_their_own_children(self):
+        from routing_rules.checks.route_dns_consistency import check_ad_order
+        for extra in (False, True):
+            rows=policy(*fixture(),options={'extra_ads':extra})['order']
+            check_ad_order(rows)
+            names=[r['id'] for r in rows if r['part']=='names']
+            anchor=names.index('PfAdsSafe')
+            self.assertLess(names.index('education-direct'),anchor)
+            for key in ('PfGoogleConnectivity','PfMicrosoftCopilot','PfAppleIntelligence',
+                        'PfSteamDownloadCn','PfSteamDownloadWorld','PfSteamStore','PfSteamCommunity'):
+                with self.subTest(key=key,extra=extra):
+                    self.assertGreater(names.index(key),anchor)
+                    if key.startswith('PfSteam'):
+                        self.assertLess(names.index(key),names.index('PfSteam'))
+                    svc=next(r for r in rows if r['id']==key and r['part']=='names')
+                    # Isolate each boundary. Moving the worldwide rule alone in
+                    # the complete program also inverts the two download rules.
+                    for deny in (r for r in rows if r['id'] in ('PfAdsSafe','ads-cn-extra')
+                                 and r['part']=='names'):
+                        with self.assertRaisesRegex(ValueError,'Unsafe advertising precedence'):
+                            check_ad_order([svc,deny])
+            self.assertLess(names.index('PfSteamDownloadCn'),names.index('PfSteamDownloadWorld'))
+
     def test_no_early_campus_or_registry_match(self):
         from routing_rules.checks.route_dns_consistency import check_ad_order
         groups,scenes,ts=fixture()

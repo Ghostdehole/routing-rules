@@ -96,7 +96,9 @@ def check_ad_order(rows):
             stage=5
         elif key=='PfAdsSafe':
             stage=6
-        elif key in ('PfDomesticRegion','PfDomainsCn','PfDomainsWorld'):
+        elif key.startswith('Pf'):
+            # A platform-specific proxy or direct rule must not swallow an
+            # earlier reject. Enforce this even when both projections agree.
             stage=7
         else:
             continue

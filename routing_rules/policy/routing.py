@@ -15,8 +15,9 @@ SPECIAL = {
 PROMOTED = ('PfAppleIntelligence','PfSteamStore','PfSteamCommunity')
 FRONT = ('PfLocalDirect','PfWechat','rtc-cn','PfEducationBistu','PfEducationChaoxing',
          'education-direct','gov-direct','gov-city-cn','gov-provinces-cn','gov-social-cn',
-         'net-check-cn','payment-cn','PfGoogleConnectivity','PfMicrosoftCopilot',
-         'PfSteamDownloadCn','PfSteamDownloadWorld', *PROMOTED)
+         'net-check-cn','payment-cn')
+PLATFORM_FRONT = ('PfGoogleConnectivity','PfMicrosoftCopilot','PfSteamDownloadCn',
+                  'PfSteamDownloadWorld', *PROMOTED)
 LOCAL_SERVICE = ('microsoft-download-cn','tesla-cn','apple-cn','game-launch-cn','feishu-cn',
                  'game-mihoyo-cn','game-tencent-cn','game-netease-cn','anticheat-cn')
 FINAL = ('PfDomainsCn', 'PfDomainsWorld', 'cn-supplement','cn-ip','non-mainland')
@@ -59,12 +60,16 @@ def ordered(groups, scenes, overrides=None):
 
     add('local-net')
     for key in FRONT:
-        add(key, 'default' if key in PROMOTED else None)
+        add(key)
     # Ads must never override protected or domestic signalling.
     for g in groups:
         if is_control(g['id']):
             add(g['id'])
     add('PfAdsSafe')
+    # Keep service exceptions ahead of their parents, but below the security
+    # and ad insertion point shared by the client exports and the router.
+    for key in PLATFORM_FRONT:
+        add(key, 'default' if key in PROMOTED else None)
     for g in groups:
         if g.get('position') == 'before_world':
             add(g['id'])
