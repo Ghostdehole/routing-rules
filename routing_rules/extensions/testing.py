@@ -239,10 +239,12 @@ def transport(m,p,groups,extended):
 
 def coverage(core,root,groups):
     matcher=matcher_for(core,root,groups)
+    from routing_rules.security.search_services import check as search_check
     if (render(render_program(core,groups))!=read(core.clients/'sing-box.json')
             or render(render_program(core,groups,strict=True))!=read(core.clients/'strict.json')):
         raise ValueError('Off profile changed')
     results={'telegram':telegram_check(core),'slots':slots(core,matcher),
+             'search_services':search_check(core,groups,matcher),
              'controls':replay(core.clients,core.groups,core.base,matcher),
              'extensions':test_services(core,matcher,groups),'profiles':{}}
     # Also exercise every restored slot together without changing the base.

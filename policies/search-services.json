@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-12-17",
+  "scope": "exact-ad-exceptions-and-regression",
+  "services": [
+    {
+      "id": "baidu",
+      "source": "https://tg.baidu.com/m/wiki/help/12185.html",
+      "direction": "direct",
+      "hosts": [
+        "www.baidu.com",
+        "m.baidu.com",
+        "suggestion.baidu.com",
+        "image.baidu.com"
+      ]
+    },
+    {
+      "id": "so",
+      "source": "https://e.360.cn/static/help/list.html?n=5-1",
+      "direction": "direct",
+      "hosts": [
+        "www.so.com",
+        "m.so.com",
+        "image.so.com",
+        "pic.360.com"
+      ]
+    },
+    {
+      "id": "sogou",
+      "source": "https://help.sogou.com/h5/pages/help/result",
+      "direction": "direct",
+      "hosts": [
+        "www.sogou.com",
+        "m.sogou.com",
+        "pic.sogou.com",
+        "search.sogoucdn.com",
+        "weixin.sogou.com"
+      ]
+    },
+    {
+      "id": "shenma",
+      "source": "https://so.m.sm.cn/service",
+      "direction": "direct",
+      "hosts": [
+        "m.sm.cn",
+        "so.m.sm.cn"
+      ]
+    },
+    {
+      "id": "toutiao",
+      "source": "https://www.oceanengine.com/faq/toutiao-guanggao-jieda.html",
+      "direction": "direct",
+      "hosts": [
+        "so.toutiao.com",
+        "www.toutiao.com"
+      ]
+    },
+    {
+      "id": "chinaso",
+      "source": "https://www.chinaso.com/wyss/index.html",
+      "direction": "direct",
+      "hosts": [
+        "www.chinaso.com",
+        "m.chinaso.com"
+      ]
+    },
+    {
+      "id": "quark",
+      "source": "https://www.quark.cn/documents/help/know-the-ui",
+      "direction": "direct",
+      "hosts": [
+        "www.quark.cn",
+        "quark.sm.cn"
+      ]
+    },
+    {
+      "id": "bing-cn",
+      "source": "https://cn.bing.com/",
+      "direction": "direct",
+      "hosts": [
+        "cn.bing.com"
+      ]
+    },
+    {
+      "id": "bing-global",
+      "source": "https://support.microsoft.com/en-us/bing/how-bing-delivers-search-results",
+      "direction": "proxy",
+      "hosts": [
+        "www.bing.com"
+      ]
+    },
+    {
+      "id": "wechat",
+      "source": "https://weixin.qq.com/",
+      "direction": "direct",
+      "hosts": [
+        "weixin.qq.com",
+        "mp.weixin.qq.com",
+        "search.weixin.qq.com",
+        "weixin110.qq.com",
+        "wx.qlogo.cn"
+      ]
+    },
+    {
+      "id": "bilibili",
+      "source": "https://www.bilibili.com/",
+      "direction": "direct",
+      "hosts": [
+        "www.bilibili.com",
+        "api.bilibili.com",
+        "i0.hdslb.com",
+        "i1.hdslb.com",
+        "i2.hdslb.com",
+        "api.live.bilibili.com",
+        "s1.hdslb.com"
+      ]
+    }
+  ],
+  "observe_only": [
+    "bzclk.baidu.com",
+    "image-ad.sm.cn",
+    "bat.bing.com",
+    "bat.bing.net",
+    "sugs.m.sm.cn"
+  ]
+}

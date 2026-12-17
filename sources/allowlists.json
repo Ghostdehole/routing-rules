@@ -1,0 +1,973 @@
+{
+  "schema": 1,
+  "review_date": "2026-12-17",
+  "purpose": "evidence-only",
+  "sources": [
+    {
+      "id": "045200-ad-filter",
+      "project": "045200/ad-filter",
+      "host": "github",
+      "family": "goodbyeads",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-3e27c01191fb.txt",
+      "license_sha256": "3e27c01191fbc9f46f43735d65b6563f4cab41a654a8b337be2edd84a2ddcee6",
+      "reviewed": "253a343ac507825ebd4771626f1228d7ab4e44f9",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "data/mod/whitelist.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "fcf467bb81105b9e99980ada4379f4413e733eb049019124b681cb5a560a7ca4",
+          "bytes": 5374,
+          "names": 69
+        }
+      ]
+    },
+    {
+      "id": "217heidai-adblockfilters",
+      "project": "217heidai/adblockfilters",
+      "host": "github",
+      "family": "cn-filter",
+      "license": "GPL-3.0",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/gpl-3.0-3972dc9744f6.txt",
+      "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "reviewed": "9a1ecabb4c141a1e636282cf0b86d907b67dca01",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "rules/white.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "d50bdc2c4d0fd128284e3bfe9773830242cbafa4e9b4087958ce5d90def4365d",
+          "bytes": 10624,
+          "names": 185
+        }
+      ]
+    },
+    {
+      "id": "8680-goodbyeads",
+      "project": "8680/GOODBYEADS",
+      "host": "github",
+      "family": "goodbyeads",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-3e27c01191fb.txt",
+      "license_sha256": "3e27c01191fbc9f46f43735d65b6563f4cab41a654a8b337be2edd84a2ddcee6",
+      "reviewed": "b0dcb76dc426bc4940944eac6341007de694b2cc",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "data/mod/whitelist.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "a3f66be5fbc8f3145b603ff3790b5fed4bdcd69564e5a3ba465f44e39280c8e5",
+          "bytes": 1184,
+          "names": 26
+        }
+      ]
+    },
+    {
+      "id": "abclq-home-dns-adblock",
+      "project": "abclq/home-dns-adblock",
+      "host": "github",
+      "family": "cn-filter",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-565755ddffb6.txt",
+      "license_sha256": "565755ddffb65c893896846399d14c4cdad2fbe557b6f09a9fa6184ebfd74aa5",
+      "reviewed": "a804bc396f612acd5a391c630cd09b8a6e51854a",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "config/whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "fa2de464f40a8f6bbd9974b3c7edbc748395556017a3cfb1fbc46b469e1099ab",
+          "bytes": 1039,
+          "names": 16
+        }
+      ]
+    },
+    {
+      "id": "adguardteam-adguardfilters",
+      "project": "AdguardTeam/AdguardFilters",
+      "host": "github",
+      "family": "adguard",
+      "license": "GPL-3.0",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/gpl-3.0-3972dc9744f6.txt",
+      "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "reviewed": "3f533c390e2c249b9c625aa630bdc6aacaad6a31",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "BaseFilter/sections/allowlist.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "249772503872d764f91b89ea53cf120832d87407b1aa303b50e58e7a67bc43c8",
+          "bytes": 333210,
+          "names": 19
+        },
+        {
+          "path": "CyrillicFilters/RussianFilter/sections/allowlist.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "76f0d300b32528064c076090feff3c7ce629ea63de32a243fa81afe52c7243cf",
+          "bytes": 52839,
+          "names": 5
+        },
+        {
+          "path": "FrenchFilter/sections/allowlist.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "188cfe95aedab6ce2e829e93cc54c64d64c19b7e1aa90782d17b7fecdf6acceb",
+          "bytes": 79808,
+          "names": 1
+        },
+        {
+          "path": "MobileFilter/sections/allowlist_web.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "18a71042b731a33ca89233352bee7f095282fa0fd10f5da57b62b6399bf0b6f8",
+          "bytes": 21178,
+          "names": 1
+        },
+        {
+          "path": "SpywareFilter/sections/allowlist.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "e95f70d6059e59bd6bf6ad74f084daeb7e90ac0419a259f35b78dbabbef33b5f",
+          "bytes": 302761,
+          "names": 11
+        }
+      ]
+    },
+    {
+      "id": "adguardteam-adguardsdnsfilter",
+      "project": "AdguardTeam/AdGuardSDNSFilter",
+      "host": "github",
+      "family": "adguard",
+      "license": "GPL-3.0",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/gpl-3.0-589ed823e9a8.txt",
+      "license_sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+      "reviewed": "2ccc54f7c5676cba7d892072cc721cd0bd3574c3",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "Filters/exceptions.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "f6953e2333f0f6def760c87f3d594f2ca82d40c9487673876e337433b0f3ac9f",
+          "bytes": 19237,
+          "names": 197
+        }
+      ]
+    },
+    {
+      "id": "aidenmitchell-dns-allowlists",
+      "project": "aidenmitchell/dns-allowlists",
+      "host": "github",
+      "family": "dns-allowlists",
+      "license": "GPL-3.0",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/gpl-3.0-3972dc9744f6.txt",
+      "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "reviewed": "f84949556d5687ad15871b02dfd49dcff3d4753d",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "support-chat-widgets/domains.txt",
+          "syntax": "exception",
+          "purpose": "observe",
+          "sha256": "2322eb6ffd36aa542922d4037c907c0d0c4539dab941e0c4a325c23bf104a744",
+          "bytes": 16,
+          "names": 1
+        },
+        {
+          "path": "unsubscribe-links/domains.txt",
+          "syntax": "exception",
+          "purpose": "observe",
+          "sha256": "14f2e7df0049709a2c0c55f109eca733cc5b90d0cce243ac0a5bbcff12ca7f11",
+          "bytes": 131,
+          "names": 1
+        }
+      ]
+    },
+    {
+      "id": "anudeepnd-whitelist",
+      "project": "anudeepND/whitelist",
+      "host": "github",
+      "family": "pihole",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-83db4f05b33a.txt",
+      "license_sha256": "83db4f05b33afcaadfe74ded81e6db851e2b518a9ba33b86350b85dbf73f5635",
+      "reviewed": "30c75868f56a4d46b3cf164e184cd888ee254fe2",
+      "mode": "archive",
+      "files": [
+        {
+          "path": "domains/optional-list.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "2b351469e2e03e49f9224b21a84c2b2a44b21d5457da43f7d7008a6d7da0588f",
+          "bytes": 4706,
+          "names": 143
+        },
+        {
+          "path": "domains/referral-sites.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "142d231f24df94290a38e756d1d8b41643cf00ea58d5bc1519139ec8986c3ffb",
+          "bytes": 1232,
+          "names": 76
+        },
+        {
+          "path": "domains/whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "0231b454e6103a67766af96a6332245b4109db0af903c280cd8448cb23147f19",
+          "bytes": 3678,
+          "names": 189
+        }
+      ]
+    },
+    {
+      "id": "badmojr-1hosts",
+      "project": "badmojr/1Hosts",
+      "host": "github",
+      "family": "1hosts",
+      "license": "MPL-2.0",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mpl-2.0-1f256ecad192.txt",
+      "license_sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "reviewed": "7a4588e87bcf7e86e0b8169d391b8422bd3c5d36",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "-data/lists/exclude_for_all.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "2cb9a7c4915ac896480c3b7a9978a4e49d3de5da8114287d5560fefc644c3cde",
+          "bytes": 140402,
+          "names": 3178
+        },
+        {
+          "path": "-data/lists/exclude_for_mini_Lite_only.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "d3fd6febd93bf1ea2345f1be5acb6889a0dc9d9e1f3335e3bdd45cc66096d934",
+          "bytes": 2574,
+          "names": 38
+        }
+      ]
+    },
+    {
+      "id": "blueskyxn-adguardhomerules",
+      "project": "BlueSkyXN/AdGuardHomeRules",
+      "host": "github",
+      "family": "cn-filter",
+      "license": "Apache-2.0",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/apache-2.0-c71d239df917.txt",
+      "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "reviewed": "df44b31f090fc05ab21869c727288c2923b8a5cd",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "ok.txt",
+          "syntax": "exception",
+          "purpose": "observe",
+          "sha256": "89135857ccb78d77f6fb1a08ad646a34c2d9e270460e5be587c3fd3085b62024",
+          "bytes": 5265,
+          "names": 195
+        }
+      ]
+    },
+    {
+      "id": "celenityy-badblock",
+      "project": "celenityy/BadBlock",
+      "host": "gitlab",
+      "family": "hagezi",
+      "license": "GPL-3.0",
+      "license_path": "COPYING.txt",
+      "notice": "licenses/allowlists/gpl-3.0-3972dc9744f6.txt",
+      "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "reviewed": "ab58b46ad48893c916f34f56d7b4f9ac254a0dbb",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "base/android_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "f66f08c63e98018ef9dda6d371cf9835f57113d7ea72af98224346e855b08642",
+          "bytes": 2081,
+          "names": 47
+        },
+        {
+          "path": "base/apple_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "f17d007d33d7784de7265a47e6a50d96e4dc313c12f717ba2a4924014f9ce8a9",
+          "bytes": 11797,
+          "names": 213
+        },
+        {
+          "path": "base/browser_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "d1f679d7f06e063f446d24c9df579f9b63f87a11b5ca9bc90dcd807930beaf3e",
+          "bytes": 3917,
+          "names": 73
+        },
+        {
+          "path": "base/captcha_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "02a51cca6d2499402ab962c2ee3909446e48c94803ec4be2020df6d3b3e786ab",
+          "bytes": 1103,
+          "names": 24
+        },
+        {
+          "path": "base/captive_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "4ce58010e170ab145af3ebfce1b731a08675991e3546aac50edab460f83a717c",
+          "bytes": 35990,
+          "names": 446
+        },
+        {
+          "path": "base/certs_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "04f6b6d5d8c3ce7944cdb0b420a90460ab469701b34a3b5c661e0f888aa4cce0",
+          "bytes": 22990,
+          "names": 1080
+        },
+        {
+          "path": "base/content-blocking_whitelist.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "5e9136d888f1c31bed05ba7aea5a240aafff4e2a6cc6344b59ab335aea01b78a",
+          "bytes": 2027,
+          "names": 105
+        },
+        {
+          "path": "base/emergency_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "8c1fa4dafeb5b8925e3ddd31899dcfaea7fda251734625122636aca8f18941c6",
+          "bytes": 13715,
+          "names": 761
+        },
+        {
+          "path": "base/ethical_whitelist.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "63d4fd8458186b8cd5374fc3e918c0999a7f129664dd28755962ec2757e55deb",
+          "bytes": 5699,
+          "names": 196
+        },
+        {
+          "path": "base/lan_whitelist.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "3bb8657cb8905cad366468ebcf16326eefe85be633bfd7507a4bad3d6cfbb8b7",
+          "bytes": 1114,
+          "names": 67
+        },
+        {
+          "path": "base/linux_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "10efe2d58b241a21338d79848434718b3a422b2935df71aec3112c9540008f36",
+          "bytes": 6689,
+          "names": 272
+        },
+        {
+          "path": "base/microsoft_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "e13a1b22382b579697c8d5f17afd58e91500a6eaac11e7100874d6358a550560",
+          "bytes": 5412,
+          "names": 110
+        },
+        {
+          "path": "base/misc_whitelist.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "c45152c2fbd755412906718cf93cf9698f96fb6c742106cf9635cf8f92adaeb1",
+          "bytes": 29766,
+          "names": 760
+        },
+        {
+          "path": "base/mobile_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "c9c49bc8cf47bdddda96b4fdaea48ee83a704c5f3ce2635b2e22e7cb837452e6",
+          "bytes": 33083,
+          "names": 1901
+        },
+        {
+          "path": "base/mozilla_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "f0efa375831c566dfb5a7cd548062dca5c2ddac91b1687f89bde5ff329f13a0b",
+          "bytes": 6996,
+          "names": 132
+        },
+        {
+          "path": "base/nintendo_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "e37e11ba2199cc703bce1fab329bfbdaa27cb756502d818bb7dfdb303314b340",
+          "bytes": 2216,
+          "names": 43
+        },
+        {
+          "path": "base/push_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "dc60aa2eb142b978d94131ad05842f21de8ff7b00b7803a25e488adf187ce17f",
+          "bytes": 5386,
+          "names": 158
+        },
+        {
+          "path": "base/safe-browsing_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "aafa249d2e54e3772220eb7817b066c69b8615e2c0cf413da1c49dee339fffc0",
+          "bytes": 1078,
+          "names": 34
+        },
+        {
+          "path": "base/time_whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "c5490359adbefdfe6887538203c02be04f2c53e0727cb7804066c79c36e19199",
+          "bytes": 4613,
+          "names": 160
+        }
+      ]
+    },
+    {
+      "id": "goodnessjson-pihole-whitelist",
+      "project": "GoodnessJSON/PiHole-Whitelist",
+      "host": "github",
+      "family": "pihole",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-3bed3331b704.txt",
+      "license_sha256": "3bed3331b7048bac17cf50e249d560ccc9508c970da8d7b9283bf4f2e633a91d",
+      "reviewed": "34e78c76a8f37a9541b9a0e6f17f7227c9e3551e",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "lists/optional-list.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "aebae401801dc33b4255a4f2c9cb40d062175b27d7eaa64db885c4b4b5d3bbc2",
+          "bytes": 4891,
+          "names": 144
+        },
+        {
+          "path": "lists/referral-sites.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "76ade9f6bb6babe0b078fd1ce49bc2c0697a4acbf2ad7923f9075ad53df6165b",
+          "bytes": 1536,
+          "names": 76
+        },
+        {
+          "path": "lists/whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "0c248bc8d6c09b7e17b77db960a9614cb956f7cebb005a02cc0efac04d9788ee",
+          "bytes": 4139,
+          "names": 192
+        }
+      ]
+    },
+    {
+      "id": "hagezi-dns-blocklists",
+      "project": "hagezi/dns-blocklists",
+      "host": "github",
+      "family": "hagezi",
+      "license": "GPL-3.0",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/gpl-3.0-3972dc9744f6.txt",
+      "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "reviewed": "de32df1caef2ceacb1b7d0587aa8b4d2881e818a",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "adblock/spam-tlds-adblock-allow.txt",
+          "syntax": "exception",
+          "purpose": "observe",
+          "sha256": "30e73250469ec35d163224854c1883d650c8f945cc5efa87f5c228daade62fd8",
+          "bytes": 19587,
+          "names": 1086
+        },
+        {
+          "path": "adblock/whitelist-referral-native.txt",
+          "syntax": "exception",
+          "purpose": "observe",
+          "sha256": "7c1b2483a75a893fe504cf9cd7e138a04c8e51a3a03c3abff32e39721eccad95",
+          "bytes": 33004,
+          "names": 1325
+        },
+        {
+          "path": "adblock/whitelist-referral.txt",
+          "syntax": "exception",
+          "purpose": "observe",
+          "sha256": "e340686c048f97d1acf474c582f09122495b76e43d973e88c409e458da04492f",
+          "bytes": 22077,
+          "names": 893
+        },
+        {
+          "path": "adblock/whitelist-urlshortener.txt",
+          "syntax": "exception",
+          "purpose": "observe",
+          "sha256": "2427797acaaef1f084a9851870e8d599ea6c9f4ffcc3167d057c9fa20410d2ee",
+          "bytes": 148681,
+          "names": 9232
+        }
+      ]
+    },
+    {
+      "id": "liuzq2002-shiyi",
+      "project": "liuzq2002/shiyi",
+      "host": "github",
+      "family": "goodbyeads",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-d741203ef6bf.txt",
+      "license_sha256": "d741203ef6bfce93a1a2eace091a13fa8cda2e6188d5426cc87b260c916f996e",
+      "reviewed": "95ce08587837cb51173976d6cc635efd08aac69c",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "shiyi-allow.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "face0f5a83dea850254ceccc1b7759ba76879d63b548b3a403344f9a2ecfa635",
+          "bytes": 6113,
+          "names": 105
+        }
+      ]
+    },
+    {
+      "id": "m2aadhil-magentatv-whitelist",
+      "project": "m2aadhil/magentatv-whitelist",
+      "host": "github",
+      "family": "tv-exact",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-f9a9581ce58c.txt",
+      "license_sha256": "f9a9581ce58cd20f1654cb6f7c5ac7fb8ebec15771c6809e6956825939a10fc3",
+      "reviewed": "c8e315152dce7602eeea9f66dac2ab5a4127b7e0",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "domains.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "cf5975d9e42156589a74790730ca65057022805213a60b342ca402283385c049",
+          "bytes": 1049,
+          "names": 48
+        }
+      ]
+    },
+    {
+      "id": "m2aadhil-twitch-whitelist",
+      "project": "m2aadhil/twitch-whitelist",
+      "host": "github",
+      "family": "tv-exact",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-f9a9581ce58c.txt",
+      "license_sha256": "f9a9581ce58cd20f1654cb6f7c5ac7fb8ebec15771c6809e6956825939a10fc3",
+      "reviewed": "0449b89d7985ff9b44d9d01aca3eeed72fdcba33",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "domains.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "06001db593e7c3394b72ed531ecb20af95fb1720069aa962849a903634eeafb4",
+          "bytes": 627,
+          "names": 31
+        }
+      ]
+    },
+    {
+      "id": "miaoermua-adguardfilter",
+      "project": "miaoermua/AdguardFilter",
+      "host": "github",
+      "family": "cn-filter",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-864a5b086f54.txt",
+      "license_sha256": "864a5b086f5436cc38a78c316f1b36845b0d8679429fe37e94333724666ee60e",
+      "reviewed": "82d6efb629443c85c7cc5e43c2c97e8bc76070c4",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "whitelist.txt",
+          "syntax": "exception",
+          "purpose": "observe",
+          "sha256": "b6bec91df60e92721431d898143b13109ab497eea16549c76d15eaab74d46df3",
+          "bytes": 30294,
+          "names": 541
+        }
+      ]
+    },
+    {
+      "id": "neodevpro-neodevhost",
+      "project": "neodevpro/neodevhost",
+      "host": "github",
+      "family": "neodev",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-42755ef18ca0.txt",
+      "license_sha256": "42755ef18ca0e022d68e7a3ff6320273ff977dd667f9d307177c1aed1a1093ef",
+      "reviewed": "6e83d9135725aacc9b719751197aad4074c7dab0",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "ownallowlist",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "304169b26766481fb3a8b3c420b4557573a79dc76b271f23c3d532827014a478",
+          "bytes": 1417,
+          "names": 87
+        }
+      ]
+    },
+    {
+      "id": "network-security-toolkit-dns-allowlists",
+      "project": "network-security-toolkit/dns-allowlists",
+      "host": "github",
+      "family": "dns-allowlists",
+      "license": "GPL-3.0",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/gpl-3.0-3972dc9744f6.txt",
+      "license_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "reviewed": "9ab810719d1134c8193513a30756f8cfe3531f8f",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "hosts/multi.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "0931bc0e3dce25e37a34fb237d05c83f39a2ee761858a71a0e5c967c1a6a245f",
+          "bytes": 383,
+          "names": 13
+        }
+      ]
+    },
+    {
+      "id": "okazakee-tv-dns-blocklist",
+      "project": "Okazakee/tv-dns-blocklist",
+      "host": "github",
+      "family": "tv-dns",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-9df162169e7a.txt",
+      "license_sha256": "9df162169e7a44f7f30037100cdeb47a42b9ef97fa9ff5be9305cc74840bb5c7",
+      "reviewed": "a92d590a4be1ccb61ba01098822531f373637129",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "pihole/allow.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "81474ee0d732e2121475e2f941d3b917dd2871371bf67588684b7a983b00bec8",
+          "bytes": 5534,
+          "names": 135
+        }
+      ]
+    },
+    {
+      "id": "privacy-protection-tools-anti-ad",
+      "project": "privacy-protection-tools/anti-AD",
+      "host": "github",
+      "family": "anti-ad",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-e38459549a64.txt",
+      "license_sha256": "e38459549a64f11ecf1477053768ef89eb2939a9aa5573f51a31461086357a34",
+      "reviewed": "b351862e46929a1e72549b94460ab46b752d7abf",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "anti-ad-adguard.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "bf22981dc7034001415ac06f708064efe623cb23b386e2d5c2885ed154bd4574",
+          "bytes": 2260037,
+          "names": 48
+        }
+      ]
+    },
+    {
+      "id": "qq5460168-666",
+      "project": "qq5460168/666",
+      "host": "github",
+      "family": "goodbyeads",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-6f8ba5616e7a.txt",
+      "license_sha256": "6f8ba5616e7a28b38f4f743e9f2f36a54837548eb0c52cc1f3dad089354dcf4b",
+      "reviewed": "ea95c4d4333e65c475d847e9727c32bb9e0e297d",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "data/rules/whitelist.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "270d687f5df4cd75c1fb0938449969151ae19ae0ddeaa086a5125e8409ea029c",
+          "bytes": 12204,
+          "names": 304
+        }
+      ]
+    },
+    {
+      "id": "shiqianwei0508-adhosts-block",
+      "project": "shiqianwei0508/Adhosts-block",
+      "host": "github",
+      "family": "cn-filter",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-f8926453a40f.txt",
+      "license_sha256": "f8926453a40f59a53352c1e56eaa823faac474bab9e985a41aae37f581f6bc46",
+      "reviewed": "177e91d674007d6c3d797b8aaee1952f557c9a8f",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "hosts_allow",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "511d1669d5641b188bda04f60106986c1a2e84a03aa591e2286a0b4b85227cb8",
+          "bytes": 1535,
+          "names": 48
+        }
+      ]
+    },
+    {
+      "id": "swetoast-adguardhome-lists",
+      "project": "swetoast/adguardhome-lists",
+      "host": "github",
+      "family": "adguard-helpers",
+      "license": "CC-BY-4.0",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/cc-by-4.0-cc1f8a83a5f5.txt",
+      "license_sha256": "cc1f8a83a5f5d01f5da3fcbaff01ca97aefb6428fac8d7c47e60524f3b5faf80",
+      "reviewed": "2b062aa3cf2d7273a9f8e6d88e42442b2bed30a9",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "whitelist.txt",
+          "syntax": "literal-regex",
+          "purpose": "observe",
+          "sha256": "f0a3242605d61a7e0b3f42471d903911262fd44bf45dd690850818747eb232f8",
+          "bytes": 22895,
+          "names": 117
+        }
+      ]
+    },
+    {
+      "id": "thesmashy-o365whitlist",
+      "project": "TheSmashy/O365Whitlist",
+      "host": "github",
+      "family": "office",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-30eae4d1531a.txt",
+      "license_sha256": "30eae4d1531a640facbf79e1938a492cd6be43937d25cffaf1422003fd69f317",
+      "reviewed": "e0a02b1dd2d4bcb0bbb79b447343471eb607d5a0",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "domains/whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "feac9c5e337531330f6cc325430a334950f2896daff214b367d5101447fbda4c",
+          "bytes": 2210,
+          "names": 58
+        },
+        {
+          "path": "Manual/ExactDomains.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "17ad4f4488d5bd445d61d1870a119f7dcf339fe7bd5f7c5c26e4ca818d866ae8",
+          "bytes": 1492,
+          "names": 58
+        }
+      ]
+    },
+    {
+      "id": "tsutsman-tsutsman-pihole-whitelist",
+      "project": "tsutsman/tsutsman-pihole-whitelist",
+      "host": "github",
+      "family": "pihole-devices",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-75486ea0af93.txt",
+      "license_sha256": "75486ea0af9309140ca6e2c401d7e67bea8f4892344e5707f6394dc5e83dfc44",
+      "reviewed": "373b86b16431511bd3bc242531e007d693f4cdeb",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "categories/apple.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "678881a9169c60ee5a4e11c9f574b1f91d7e080139561c515606cf0926c84af1",
+          "bytes": 4817,
+          "names": 116
+        },
+        {
+          "path": "categories/gaming.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "356b44760c11d3ff35e610ebfcec3adfbdc56f3faa04ce5da87920775f03bc1b",
+          "bytes": 2108,
+          "names": 31
+        },
+        {
+          "path": "categories/messengers.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "da94f8b707b769e745c3399c27321668e6eb7071a7ce2b53b17e37e3d243fdcf",
+          "bytes": 2617,
+          "names": 32
+        },
+        {
+          "path": "categories/microsoft_onedrive.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "84e041453e74c583225443719dfc196e51441c2eb43f1f04104ec3cf33c7c013",
+          "bytes": 3371,
+          "names": 32
+        },
+        {
+          "path": "categories/ntp_servers.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "2008d72488c581853e1112b4e5eb7369d7f7dfe2d2eb74a7454456b951b5cb3e",
+          "bytes": 1052,
+          "names": 12
+        },
+        {
+          "path": "categories/office_collaboration.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "65402a7686fe87c2c5d2e0f7c708686d57fcad1bd8e5565b6d8912ecd7b30d2e",
+          "bytes": 532,
+          "names": 3
+        },
+        {
+          "path": "categories/smart_home_devices.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "17531db88754e560ee6118f02f537b54241c93047a5048c1ccbaa6bc59fb2175",
+          "bytes": 3989,
+          "names": 38
+        },
+        {
+          "path": "categories/wearables.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "4a3523af7084e153a37f6dc63beaa035787e14931a257db9df63a0db14f9de32",
+          "bytes": 3080,
+          "names": 32
+        }
+      ]
+    },
+    {
+      "id": "ultimate-hosts-blacklist-whitelist",
+      "project": "Ultimate-Hosts-Blacklist/whitelist",
+      "host": "github",
+      "family": "ultimate",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-840395d19970.txt",
+      "license_sha256": "840395d199706a625ae0f8462f842233e905f272eb856028c3e8a9e170ca7e13",
+      "reviewed": "ad19248fbdccf86d09e5ca0fca558e2c48ed7b94",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "domains.list",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "90990aa50282be54e09bb07a33636266f51554f3bdd01b046d7d401115f4370b",
+          "bytes": 11395,
+          "names": 705
+        }
+      ]
+    },
+    {
+      "id": "websheriff-dns-whitelist",
+      "project": "websheriff/DNS-Whitelist",
+      "host": "github",
+      "family": "pihole",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-3bed3331b704.txt",
+      "license_sha256": "3bed3331b7048bac17cf50e249d560ccc9508c970da8d7b9283bf4f2e633a91d",
+      "reviewed": "34e78c76a8f37a9541b9a0e6f17f7227c9e3551e",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "lists/optional-list.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "aebae401801dc33b4255a4f2c9cb40d062175b27d7eaa64db885c4b4b5d3bbc2",
+          "bytes": 4891,
+          "names": 144
+        },
+        {
+          "path": "lists/referral-sites.txt",
+          "syntax": "host",
+          "purpose": "observe",
+          "sha256": "76ade9f6bb6babe0b078fd1ce49bc2c0697a4acbf2ad7923f9075ad53df6165b",
+          "bytes": 1536,
+          "names": 76
+        },
+        {
+          "path": "lists/whitelist.txt",
+          "syntax": "host",
+          "purpose": "review",
+          "sha256": "0c248bc8d6c09b7e17b77db960a9614cb956f7cebb005a02cc0efac04d9788ee",
+          "bytes": 4139,
+          "names": 192
+        }
+      ]
+    },
+    {
+      "id": "xiaolei7172-ads",
+      "project": "xiaolei7172/ADS",
+      "host": "github",
+      "family": "goodbyeads",
+      "license": "MIT",
+      "license_path": "LICENSE",
+      "notice": "licenses/allowlists/mit-e1f21bf4cb52.txt",
+      "license_sha256": "e1f21bf4cb523827bf25f15c3f93384995f4d960f5abf3cf568e3a65e90929d3",
+      "reviewed": "d43f2c81f98dc9d99f100d4ef81c62a4f8a0f8a8",
+      "mode": "daily",
+      "files": [
+        {
+          "path": "data/mod/whitelist.txt",
+          "syntax": "exception",
+          "purpose": "review",
+          "sha256": "ab1a3d2c1848a94b4df7464c6c5498c2350976a4c94cc067ed4dad6629be9399",
+          "bytes": 21134,
+          "names": 254
+        }
+      ]
+    }
+  ]
+}

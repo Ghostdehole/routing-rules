@@ -317,6 +317,14 @@ for entries, names in sorted(groups.items(), key=lambda t: (len(t[0]),t[1][0])):
 row('domains-cn','国内域名兜底',['geosite:cn'],'before_cn','direct',rank=1000)
 row('domains-world','海外域名兜底',['geosite:geolocation-!cn'],'before_cn','default',rank=2000)
 order = {key:i for i,key in enumerate(['before_world','before_directfront','before_proxyfront','before_cn'])}
+# A registry, group company or shared CDN can subsume multiple independently
+# selected products. Keep these optional selectors behind the products.
+late = PRECEDENCE['late_services']
+for r in rows:
+    if r['id'] in late:
+        if r['position']!='before_proxyfront' or r['outbound']!='inherit':
+            raise ValueError('Review broad service scope '+r['id'])
+        r['rank']=100000000+late.index(r['id'])
 rows.sort(key=lambda r:(order[r['position']],r['rank'],r['id']))
 seen = set()
 for i,r in enumerate(rows):

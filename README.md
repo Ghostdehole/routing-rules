@@ -1,5 +1,7 @@
 # Routing Rules
 
+[固定策略、动态数据与接手续做](docs/maintenance.md) · [优先级](policies/precedence.json) · [例外来源](docs/allowlist-sources.md)
+
 [下载可搜索的客户端订阅目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/subscriptions.html) · [单次发布清单](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json) · [工信部通报与终端控制](docs/miit.md)
 
 每天北京时间 13:30 计划构建。配套更新器在 14:00 检查当日发布，关机错过时开机补查。若 Actions 排队或网络暂时不可用，之后每小时补查，成功后当天不重复下载。校验通过前沿用当前规则。

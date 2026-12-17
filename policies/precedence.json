@@ -17,6 +17,15 @@
     "other-ip",
     "fallback"
   ],
+  "late_services": [
+    "PfActivisionBlizzard",
+    "PfNvidia",
+    "PfSony",
+    "PfAlphabet",
+    "PfFastly",
+    "PfAkamai",
+    "PfGoogleRegistryTld"
+  ],
   "dns": {
     "direct": "adg",
     "default": "remote",

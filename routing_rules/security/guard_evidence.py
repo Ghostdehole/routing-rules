@@ -19,6 +19,7 @@ GUIDES={'docs.github.com':'world','docs.gitlab.com':'world','docs.docker.com':'w
         'meeting.tencent.com':'cn','opendoc.jd.com':'cn','cloud.tencent.com':'cn',
         'www.epicgames.com':'world','code.claude.com':'world','code.visualstudio.com':'world',
         'docs.bugsnag.com':'world','support.signal.org':'world',
+        'www.meiqia.com':'cn',
         'help.dropbox.com':'world','doc.rust-lang.org':'world','support.mozilla.org':'world'}
 # Co-occurrence on a vendor page is not a reason to exempt SDKs, collection,
 # experiments or entire cloud storage services. Check every import path.
@@ -100,6 +101,9 @@ def inventory():
             for host in values:
                 add(region,host,'policies/ad-guards.json#'+topic)
     for record in reviewed_assets(load('policies/asset-evidence.json')):
+        add(*record)
+    from routing_rules.security.search_services import evidence
+    for record in evidence():
         add(*record)
     endpoint=load('policies/essential-endpoints.json')
     date.fromisoformat(endpoint['reviewed_on'])

@@ -37,6 +37,27 @@ def fixture():
 
 
 class RoutingPolicy(unittest.TestCase):
+    def test_no_early_campus_or_registry_match(self):
+        from routing_rules.checks.route_dns_consistency import check_ad_order
+        groups,scenes,ts=fixture()
+        for key in ('PfEducationBistu','PfWechat'):
+            next(g for g in groups if g['id']==key)['has_ranges']=True
+        groups.insert(0, dict(id='PfGoogleRegistryTld',position='before_proxyfront',
+                             outbound='inherit',has_names=True,files={'srs':'tld.srs'}))
+        p=policy(groups,scenes,ts,overrides={'PfGoogleRegistryTld':'default'})
+        rows=p['order']
+        check_ad_order(rows)
+        def pos(k,part='names'):
+            return next(i for i,r in enumerate(rows) if (r['id'],r['part'])==(k,part))
+        self.assertLess(pos('PfWechat'),pos('education-direct','ranges'))
+        self.assertLess(pos('stun-turn-ports','transport'),pos('PfLocalDirect'))
+        self.assertLess(pos('PfGoogle'),pos('PfGoogleRegistryTld'))
+        self.assertLess(pos('PfGoogleRegistryTld'),pos('PfDomainsCn'))
+        i,j=pos('PfWechat'),pos('PfEducationBistu','ranges')
+        rows[i],rows[j]=rows[j],rows[i]
+        with self.assertRaisesRegex(ValueError,'Campus address'):
+            check_ad_order(rows)
+
     def test_do_not_depend_on_object_order(self):
         groups,scenes,ts=fixture()
         self.assertEqual(policy(groups,scenes,ts),policy(groups,dict(reversed(list(scenes.items()))),ts))

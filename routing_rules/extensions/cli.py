@@ -49,6 +49,8 @@ def verify_command(args):
         root=args.out/'direct'
         from routing_rules.security.ad_review import verify
         verify(core,root,index)
+        from routing_rules.security.allowlists import review
+        review.verify(args.out,index)
         if summarize(read_sets(root,index['groups']))!=read(root/'coverage.json')['filter_coverage']:
             raise ValueError('Non-reproducible filter coverage')
         print(compact(safety.audit(core,args.out)))
@@ -56,6 +58,9 @@ def verify_command(args):
         groups=index['groups']
         report=read(args.out/'direct/coverage.json')
         matcher=testing.matcher_for(core,args.out/'direct',groups)
+        from routing_rules.security.search_services import check as search_check
+        if report['search_services']!=search_check(core,groups,matcher):
+            raise ValueError('Non-reproducible search and media checks')
         for label,p in testing.profiles(core,groups):
             results=dns_check(p,render(p),matcher)
             if report['profiles'][label]['route_dns']!=results:

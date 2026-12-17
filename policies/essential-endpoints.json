@@ -4,6 +4,21 @@
   "scope": "exact-service-endpoints-only",
   "evidence": [
     {
+      "group": "meiqia-support",
+      "url": "https://www.meiqia.com/help/article/ticket-reply/",
+      "hosts": ["meiqia.com", "www.meiqia.com"]
+    },
+    {
+      "group": "meiqia-login",
+      "url": "https://www.meiqia.com/help/article/single_sign_on/",
+      "hosts": ["app.meiqia.com"]
+    },
+    {
+      "group": "statcounter-public-reports",
+      "url": "https://gs.statcounter.com/faq",
+      "hosts": ["gs.statcounter.com"]
+    },
+    {
       "group": "meeting-auth-media",
       "url": "https://meeting.tencent.com/support/topic/1929/",
       "hosts": [

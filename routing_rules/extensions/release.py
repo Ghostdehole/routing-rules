@@ -117,6 +117,8 @@ def verify_package(out):
         raise ValueError('Cannot publish a new edition without guards')
     if digest(root/'ad-review.json')!=index['ad_review']['sha256']:
         raise ValueError('PRO review integrity error')
+    if digest(root/'allowlists.json')!=index['public_allowlists']['sha256']:
+        raise ValueError('Public allowlist integrity error')
     if any(x.is_symlink() for d in (root,bulk) for x in d.rglob('*')):
         raise ValueError('No symbolic links')
     root_sums=verify(root,('index.json',))

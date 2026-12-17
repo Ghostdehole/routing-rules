@@ -57,6 +57,21 @@ def check_retries(rows):
 
 def check_ad_order(rows):
     """Enforce first-match policy even if both generated projections drift together."""
+    positions={(r['id'],r['part']):i for i,r in enumerate(rows)}
+    for before,after in [
+        ('PfWechat','PfEducationBistu'),('PfWechat','PfEducationChaoxing'),
+        ('PfWechat','education-direct'),('PfLocalDirect','education-direct'),
+        ('PfSteamDownloadCn','PfSteamDownloadWorld'),('PfSteamDownloadWorld','PfSteam'),
+        ('PfYoutube','PfGoogle'),('PfGoogle','PfAlphabet'),('PfPlaystation','PfSony'),
+        ('PfBlizzard','PfActivisionBlizzard'),('PfHuggingface','PfNvidia')]:
+        if (before,'names') in positions and (after,'names') in positions:
+            if positions[before,'names']>=positions[after,'names']:
+                raise ValueError('First-match order inverted: '+before+' / '+after)
+    for area in ('education-direct','PfEducationBistu','PfEducationChaoxing'):
+        for part in ('names','ranges'):
+            if ('PfWechat',part) in positions and (area,'ranges') in positions:
+                if positions['PfWechat',part]>=positions[area,'ranges']:
+                    raise ValueError('Campus address precedes WeChat')
     previous=0
     for row in rows:
         key=row['id']
@@ -65,7 +80,7 @@ def check_ad_order(rows):
         if row['part']!='names':
             continue
         group=key.rsplit('-',1)[0]
-        if key in ('PfWechat','rtc-cn'):
+        if key in ('PfWechat','rtc-cn','PfLocalDirect','PfEducationBistu','PfEducationChaoxing','education-direct'):
             if (row['outbound'],row['dns'])!=('direct','adg'):
                 raise ValueError('Protected messaging direction changed')
             stage=1

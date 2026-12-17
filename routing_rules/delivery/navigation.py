@@ -33,6 +33,8 @@ def landing(root,tag,groups,*,extensions=False):
                   '广告例外仅对索引中指定的广告包有效，命中后沿用原先的路由与 DNS。仿冒网站防护独立执行。','',
                   '[路由策略](policy.json) · [变更记录](diff.json) · [来源](upstream.json) · '
                   f'[使用说明]({repo}/blob/main/docs/extensions.md)','']
+        if (root/'allowlists.json').exists():
+            lines += ['[广告例外与候选](ad-review.json) · [公开白名单核对](allowlists.json)','']
     else:
         lines += ['先读 [清单](manifest.json) 和 [分组目录](catalog.json)。自动更新请锁定索引中的 pinned 地址，再核对文件摘要。','',
                   '[路由策略](policy.json) · [DNS](dns.json) · [网络选项](options.json) · '

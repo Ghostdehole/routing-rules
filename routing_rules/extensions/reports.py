@@ -68,6 +68,13 @@ def format_report(report,index,delta):
         '## 改造前的真实覆盖','',
         '| 专项 | 相关组 | 有单文件 | 进入默认顺序 | 旧样例胜出 |',
         '|---|---:|---:|---:|---:|']
+    if public:=index.get('public_allowlists'):
+        lines.insert(5,f"- 公开白名单核查 {public['projects']} 个项目，读到 {public['files']} 份文件，"
+                       f"合并为 {public['exact_names']:,} 个不同主机名。与 PRO 待核项重合 {public['pro_leads']} 个，自动放行 0 个。"
+                       f"各源状态见 allowlists.json。{compact(public['status'])}")
+    if search:=report.get('search_services'):
+        lines.insert(6,f"- 搜索与视频验收覆盖 {search['normal']} 个正常主机、{search['ad_controls']} 个广告或上报主机，"
+                       f"{len(search['observe_only'])} 个仅观察。对比 {len(search['profiles'])} 种组合的路由与 DNS。")
     for name,s in report['before'].items():
         lines.append(f"| {name} | {s['count']} | {s['with_file']} | {s['with_order']} | {s['with_winner']} |")
     lines+=['','同一服务可能属于多个专项。旧样例按默认配置的最终胜出者计，不能用它推断是否有文件。','',
@@ -153,6 +160,11 @@ def export(core,root,index,report,old=None):
     from routing_rules.security.ad_review import delta as ad_delta
     delta['ad_exceptions']=ad_delta(index['ad_review'],old)
     report['ad_review']=index['ad_review']
+    if public:=index.get('public_allowlists'):
+        report['public_allowlists']=public
+        prior=(old or {}).get('public_allowlists')
+        delta['public_allowlists']={k:{'from':prior.get(k) if prior else None,'to':public[k]}
+            for k in ('projects','files','families','status','exact_names','matched','pro_leads')}
     delta.update({'core':index['core'],'changes_to_active_routes':0,'extra_adg_bytes':0,
                   'optional_slots':len(report['slots'])+len(report['controls']),
                   'security_controls':len(report['controls']),'passwall':list(PASSWALL)})

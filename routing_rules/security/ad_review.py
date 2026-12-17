@@ -61,7 +61,16 @@ def compare(core,root,groups):
             for h in sorted(hits)]
     if len(review)>50000:
         raise ValueError('Sudden PRO collision growth, manual review required')
+    # A lead can be covered by a stronger, independently selectable package.
+    # Expose that fact without changing the semantics of the Mini-only preset.
+    security={}
+    for profile in ('threat-mini','threat-medium','phishing-active'):
+        check=threat if profile=='threat-mini' else predicates(entries(root,groups[profile]))
+        security[profile]=sorted(h for h in known.keys() | hits.keys() if check(h))
+    if set(security['threat-mini']) & deployed:
+        raise ValueError('TIF Mini exception leaked into advertising guards')
     data={'schema':1,'checked_service_terms':checked,'evidence':known,
+          'security_overlap':security,
           'ad_only_domain_suffix':sorted(ad_suffixes()),
           'excluded_before_threat_union':{k:g['stats']['ad_suffix_excluded']
               for k,g in groups.items() if g.get('stats',{}).get('ad_suffix_excluded')},

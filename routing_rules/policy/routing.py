@@ -4,6 +4,7 @@ from copy import deepcopy
 from routing_rules.clients.feeds import compact, write
 from routing_rules.clients.native import compile_file
 from routing_rules.policy.scenarios import NETWORK
+from routing_rules.policy.protected_services import PRECEDENCE
 from routing_rules.delivery.toolchain import tool
 from routing_rules.security.web_controls import is_control
 
@@ -12,7 +13,7 @@ SPECIAL = {
     'ads-cn-extra','local-net','hong-kong','macao','taiwan','non-mainland',
 }
 PROMOTED = ('PfAppleIntelligence','PfSteamStore','PfSteamCommunity')
-FRONT = ('PfWechat','rtc-cn','PfLocalDirect','PfEducationBistu','PfEducationChaoxing',
+FRONT = ('PfLocalDirect','PfWechat','rtc-cn','PfEducationBistu','PfEducationChaoxing',
          'education-direct','gov-direct','gov-city-cn','gov-provinces-cn','gov-social-cn',
          'net-check-cn','payment-cn','PfGoogleConnectivity','PfMicrosoftCopilot',
          'PfSteamDownloadCn','PfSteamDownloadWorld', *PROMOTED)
@@ -22,6 +23,7 @@ FINAL = ('PfDomainsCn', 'PfDomainsWorld', 'cn-supplement','cn-ip','non-mainland'
 EARLY_IP = ('local-net','PfWechat','PfEducationBistu','education-direct')
 REGIONS = ('hong-kong','macao','taiwan')
 DEFAULTS = NETWORK['defaults']
+LATE = tuple(PRECEDENCE['late_services'])
 
 
 def ordered(groups, scenes, overrides=None):
@@ -73,7 +75,7 @@ def ordered(groups, scenes, overrides=None):
         add(key)
     # Child selectors precede general platform groups, including Apple and Google.
     for g in groups:
-        if g.get('outbound')=='inherit' and 'position' in g:
+        if g.get('outbound')=='inherit' and 'position' in g and g['id'] not in LATE:
             add(g['id'])
     for key in ('academic-ieee','academic-global','academic-license'):
         add(key)
@@ -83,14 +85,24 @@ def ordered(groups, scenes, overrides=None):
             add(key)
     add('PfDomesticRegion')
     for g in groups:
-        if 'position' in g and g['id'] not in FINAL:
+        if 'position' in g and g['id'] not in FINAL and g['id'] not in LATE:
             add(g['id'])
     for key in scene_order:
         row = scenes[key]
         if key not in SPECIAL and row['action']=='proxy':
             add(key)
+    for key in LATE:
+        if key in by_id:
+            add(key)
     for key in FINAL:
         add(key)
+    # A change in upstream set size must not put a broad parent before
+    # a selected product, even if the catalogue was regenerated.
+    for child,parent in [('PfYoutube','PfGoogle'),('PfYoutubeMusic','PfYoutube'),
+                         ('PfGooglePlay','PfGoogle'),('PfGithubCopilot','PfGithub')]:
+        ids=[r['id'] for r in order]
+        if parent in ids and child in ids and ids.index(child)>ids.index(parent):
+            order.insert(ids.index(parent),order.pop(ids.index(child)))
     return order
 
 
@@ -131,11 +143,15 @@ def policy(groups, scenes, transports, options=None, overrides=None):
         path = spec['files'].get('srs-'+branch, spec['files']['srs'])
         items.append({'id':key, 'part':branch, 'file':path, 'outbound':action, **conditions})
 
-    # Private addresses and exact operator exceptions are the only early IP matches.
-    for key in EARLY_IP:
+    # Keep the private network first. Both kinds of WeChat match precede
+    # every campus address. Local web hosts still obey the protocol guards
+    # for encrypted DNS and unknown STUN, even on an explicitly allowed site.
+    for key in EARLY_IP[:2]:
         emit(key, 'ranges', 'direct')
     for key in ('PfWechat','rtc-cn'):
         emit(key, 'names','direct')
+    for key in EARLY_IP[2:]:
+        emit(key,'ranges','direct')
     if toggles['firefox_canary']:
         emit('firefox-canary','names','reject',dns_rcode='NXDOMAIN')
     encrypted = 'reject' if toggles['block_encrypted_dns'] else 'default'
@@ -179,6 +195,7 @@ def policy(groups, scenes, transports, options=None, overrides=None):
     return {'schema':2, 'scope':'forwarded-clients', 'options':toggles,'order':items,
             'final':'default','dns_final':'remote','transports':transports,
             'router':{'local_proxy':False,'ipv6':'preserve','adg_filters':'untouched',
+                      'late_services':[k for k in LATE if k in by_id],
                       'download_dir':'/tmp','node_bootstrap':'exact-operator-hosts-only',
                       'on_error':'retain-current','on_proxy_failure':'reject'}}
 

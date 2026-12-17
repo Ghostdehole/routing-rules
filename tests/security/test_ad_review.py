@@ -14,6 +14,7 @@ class Review(unittest.TestCase):
         self.assertEqual(len(links),len(set(links)))
         for filename,section,field in (('asset-evidence','pages','source'),
                                        ('essential-endpoints','evidence','url'),
+                                       ('search-services','services','source'),
                                        ('ad-suffixes','domain_suffix','source')):
             inputs=load('policies/'+filename+'.json')[section]
             self.assertFalse({row[field] for row in inputs}-set(links))

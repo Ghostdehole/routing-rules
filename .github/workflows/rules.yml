@@ -35,6 +35,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Record reviewed inputs before daily refresh
+        run: python3 -m routing_rules.checks.lifecycle snapshot "$RUNNER_TEMP/fixed.json"
       - name: Install the checksum-pinned university workbook reader
         run: |
           python3 -m pip install --no-deps --only-binary=:all: --require-hashes \
@@ -104,6 +106,8 @@ jobs:
         run: |
           python3 -m routing_rules.mainland.audit --check-candidate dist \
             --candidate-compiler "$PWD/.cache/p2tools/sing-box"
+      - name: Reject changes to fixed inputs
+        run: python3 -m routing_rules.checks.lifecycle check "$RUNNER_TEMP/fixed.json"
       - name: Bundle only the verified canonical release and required public evidence
         run: |
           set -euo pipefail

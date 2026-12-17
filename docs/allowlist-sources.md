@@ -1,6 +1,27 @@
 # 广告误拦排查与资料来源
 
-2026 年 12 月 17 日核查。下列 284 个链接已按网址去重，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+2026 年 12 月 17 日核查。下列 298 个链接已按网址去重，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+
+## 新增误拦复核与搜索回归
+
+| 原始证据 | 用途 |
+|---|---|
+| [美洽帮助中心](https://www.meiqia.com/help/article/ticket-reply/) | 官网与支持文档曾由根域、www 两个主机提供。 |
+| [美洽单点登录](https://www.meiqia.com/help/article/single_sign_on/) | 网站登录入口，仅纳入 app 主机。 |
+| [Sider 账号帮助](https://sider.ai/help-center/faqs/sider-account-issue) | 发现与 TIF Medium 的重合，保持待核状态，未加入例外。 |
+| [Statcounter 公开统计](https://gs.statcounter.com/faq) | 仅保护公开报表主机 gs，保留数据采集端的原有策略。 |
+| [百度推广说明](https://tg.baidu.com/m/wiki/help/12185.html) | 搜索页和广告跳转分别验证。 |
+| [360 搜索推广](https://e.360.cn/static/help/list.html?n=5-1) | 只取搜索与图片服务样本。 |
+| [搜狗帮助](https://help.sogou.com/h5/pages/help/result) | 搜索结果和正常业务入口。 |
+| [神马服务](https://so.m.sm.cn/service) | 移动搜索，混合用途建议接口只观察。 |
+| [头条搜索](https://www.oceanengine.com/faq/toutiao-guanggao-jieda.html) | 区分页面入口和商业内容。 |
+| [中国搜索](https://www.chinaso.com/wyss/index.html) | 网页和移动搜索。 |
+| [夸克](https://www.quark.cn/documents/help/know-the-ui) | 产品入口与搜索服务。 |
+| [必应中国](https://cn.bing.com/) | 国内入口。 |
+| [必应搜索说明](https://support.microsoft.com/en-us/bing/how-bing-delivers-search-results) | 全球入口与归因服务分别验证。 |
+| [哔哩哔哩](https://www.bilibili.com/) | 只保护首页、推荐、直播接口和共享静态资源。 |
+
+公开清单及许可见 [sources/allowlists.json](../sources/allowlists.json)。美洽和 Sider 的最初线索分别来自 qq5460168/666 与 217heidai/adblockfilters。公开报表误拦亦见 [AdGuard DNS 原始反馈](https://github.com/AdguardTeam/AdGuardSDNSFilter/issues/1499)。采信理由为服务方业务证据，未继承整站豁免或上游优先级。其余搜索样本见[验收范围](search-ads.md)。
 
 ## 如何核对
 

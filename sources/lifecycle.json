@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "fixed": {
+    "policy": ["policies", "domains/direct.txt", "templates"],
+    "evidence": ["domains/independent-evidence.json", "universities", "government"],
+    "upstream": ["sources"],
+    "attribution": ["licenses", "NOTICES.txt"],
+    "maintenance": ["AGENTS.md", "docs", ".github/workflows", ".gitattributes"]
+  },
+  "dynamic": [".cache", "dist", "export", "previous-release", "previous-manifest.json", "previous-universities.json", "previous-coverage-v2.json"],
+  "publication": ["feeds", "extensions", "release"]
+}

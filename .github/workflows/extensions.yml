@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Record reviewed inputs before daily refresh
+        run: python3 -m routing_rules.checks.lifecycle snapshot "$RUNNER_TEMP/fixed.json"
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: verified-feeds
@@ -36,8 +38,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m routing_rules.checks.ad_projection .cache/edition/direct
+          python3 -m routing_rules.checks.lifecycle check "$RUNNER_TEMP/fixed.json"
           tar czf "$RUNNER_TEMP/edition.tar.gz" -C .cache/edition direct data
-          tar czf "$RUNNER_TEMP/validation.tar.gz" -C .cache core edition/source/inputs/dlc/data
+          tar czf "$RUNNER_TEMP/validation.tar.gz" -C .cache core edition/source/inputs/dlc/data edition/allowlist-evidence.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: staged-extensions

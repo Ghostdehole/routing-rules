@@ -255,6 +255,8 @@ def stage(core,out,cache,revision,offline=False,refresh=False):
                                                'extension_slots':slot_map(groups)})+'\n')
     from routing_rules.security.ad_review import export
     index['ad_review']=export(core,root,groups)
+    from routing_rules.security.allowlists import review
+    index['public_allowlists']=review.export(out,cache,refresh,offline)
     write(root/'packs.json',compact(index)+'\n')
     client_templates(portable,groups)
     return index
