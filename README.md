@@ -1,10 +1,41 @@
 # Routing Rules
 
-[固定策略、动态数据与接手续做](docs/maintenance.md) · [优先级](policies/precedence.json) · [例外来源](docs/allowlist-sources.md)
+**面向中国大陆网络的多客户端分流规则**　[下载订阅目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/subscriptions.html) · [查看最新发布](https://github.com/Ghostdehole/routing-rules/releases/latest) · [查看构建状态](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)
 
-[下载可搜索的客户端订阅目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/subscriptions.html) · [单次发布清单](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json) · [工信部通报与终端控制](docs/miit.md)
+## 规则从哪里来
 
-每天北京时间 13:30 计划构建。配套更新器在 14:00 检查当日发布，关机错过时开机补查。若 Actions 排队或网络暂时不可用，之后每小时补查，成功后当天不重复下载。校验通过前沿用当前规则。
+| 来源 | 在这里做什么 |
+| --- | --- |
+| [Loyalsoldier](https://github.com/Loyalsoldier/v2ray-rules-dat) · [V2Fly](https://github.com/v2fly/domain-list-community) · [Felix Yan](https://github.com/felixonmars/dnsmasq-china-list) | 提供域名库、平台标签和大陆域名候选。新增直连项还要核对[独立证据](domains/independent-evidence.json)。 |
+| [DB-IP Lite](https://db-ip.com/db/download/ip-to-country-lite) · [Loyalsoldier GeoIP](https://github.com/Loyalsoldier/geoip) · [APNIC](https://ftp.apnic.net/stats/apnic/) · [中国运营商路由](https://github.com/gaoyifan/china-operator-ip) | 区分全球地址和大陆路由。大陆 IP 补集只取分配记录与运营商实际通告的交集。 |
+| [SagerNet 域名](https://github.com/SagerNet/sing-geosite) · [SagerNet IP](https://github.com/SagerNet/sing-geoip) · [Misaka](https://github.com/misakaio/chnroutes2) · [服务商公示](docs/sources.md#网络与平台) | 核对官方 SRS、地址边界和平台归属。Misaka 的 IPv4 交集另供选用。 |
+| [教育部及逐校资料](universities/README.md) · [国家政务服务平台](https://gjzwfw.www.gov.cn/) · [工信部通报](docs/miit.md) | 核实学校与政务服务入口。通报供风险复核，不能凭应用名称封禁整个域名。 |
+| [HaGeZi](https://github.com/hagezi/dns-blocklists) · [anti-AD](https://github.com/privacy-protection-tools/anti-AD) · [秋风](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) · [PhishDestroy](https://github.com/phishdestroy/destroylist) | HaGeZi 参与基础广告交叉验证，anti-AD 和秋风补充国内广告线索。威胁与仿冒防护可单独开启。 |
+| [AdGuard](https://github.com/AdguardTeam/AdGuardSDNSFilter) · [BadBlock · GitLab](https://gitlab.com/celenityy/BadBlock) · [公开白名单与社区反馈](docs/allowlist-sources.md) | 发现误拦，核对正常登录、支付、图片和下载。公开白名单里的域名不会自动放行。 |
+
+**[全部来源与用途](docs/sources.md)** · [逐文件输入和摘要](https://github.com/Ghostdehole/routing-rules/releases/latest/download/manifest.json) · [扩展与同源关系](sources/extension-review.json) · [署名与许可](NOTICES.txt)
+
+## 这个项目能帮你做什么
+
+想让 Steam 从大陆节点下载游戏，商店和社区走指定代理，同时保留微信通话和校园登录直连？Routing Rules 把这些选择拆成可以单独订阅的规则组。你在客户端选择出站，GitHub Actions 负责每天核对来源、去重、编译和测试。
+
+- **按需取用。** 可以只订一组 YouTube，也可以给路由器加载完整规则。换客户端时，沿用同一套服务名称与匹配顺序，按[兼容表](docs/client-formats.json)选择对应格式。
+- **看得见覆盖范围。** [逐校查询](https://github.com/Ghostdehole/routing-rules/releases/latest/download/universities-coverage.html)列出教育部名册内 3,196 所高校。官网、统一认证、教务、图书馆、VPN 和两类 IP 分别标记证据与缺口。
+- **能查清误拦。** [广告例外](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/ad-review.json)保留原来的直连或代理方向。仿冒防护与威胁情报独立生效。[本次变更](https://github.com/Ghostdehole/routing-rules/releases/latest/download/diff.md)可以用来排查更新前后的差异。
+
+## 从一个服务开始
+
+1. 下载并打开[可搜索的订阅目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/subscriptions.html)，选择客户端，搜索要用的服务。
+2. 复制该组的跟随更新链接，添加到客户端的规则集或规则提供器，绑定已有的直连、代理或拒绝策略。仓库只提供匹配规则，不提供代理节点。
+3. 使用规则模式，把范围较窄的服务排在平台和兜底规则之前。以 Steam 为例，先匹配大陆下载，再匹配全球下载，最后匹配商店、账号和社区。只想试一条时，先加大陆下载即可。
+
+| 你正在用 | 从这里开始 |
+| --- | --- |
+| sing-box | [Steam 大陆下载 SRS](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfSteamDownloadCn.srs) · [全球下载 SRS](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfSteamDownloadWorld.srs) · [YouTube SRS](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfYoutube.srs) |
+| Mihomo、Clash 系客户端 | [规则提供器示例](docs/feeds.md) · [MRS 与配套文本](docs/native.md) |
+| Surge、Loon、Shadowrocket、Quantumult X、Egern | [订阅与策略绑定](docs/feeds.md) · [Quantumult X 兼容说明](docs/quantumult-compatibility.md) · [Egern 用法](docs/egern.md) |
+| Xray、V2Ray、PassWall2 | [DAT 下载与规则标签](#订阅文件) · [路由器适配](docs/router.md) · [设备验收与恢复](docs/router-verification.md) |
+| 开发者与数据使用者 | [基础索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [扩展索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [单次发布清单](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json) |
 
 ## 三个分支，单次发布
 
@@ -16,45 +47,37 @@
 
 日常下载请使用 [最新发布](https://github.com/Ghostdehole/routing-rules/releases/latest) 或订阅目录的跟随更新链接。每次发布先核对附件，再一起推进两个订阅分支。校验最新清单和两个分支后，旧的自动发布转为草稿。维护者仍能看到草稿和 Git 标签。固定订阅链接读取 Git 标签中的文件，如需长期复现完整压缩包，请同时在本地保存附件和摘要。
 
-[软件、下载站与安全防护](docs/security.md) · [分类来源](policies/optional-controls.json) · [正常服务保护](policies/cn-web.json) · [安全厂商证据审计](sources/security-audit.json)
+**固定策略与动态数据分开管理。** 微信保护、例外范围、服务顺序与用户出站规则需要人工复核。每日构建只刷新上游数据，在构建区生成成品。详见[维护与验收](docs/maintenance.md)、[策略顺序](policies/precedence.json)和[文件分类](sources/lifecycle.json)。
 
-360、2345、下载器链路、整站、网页跟踪和设备遥测可独立拦截。活跃钓鱼、短链接、动态域名与博彩通过独立的可选包选择。新增限制默认关闭，正常服务例外精确到主机名。
+## 选用扩展
 
-[云端预编译和按需下载](docs/native.md) · [订阅入口](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [原生规则清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/manifest.json)
+所有扩展默认关闭。需要时可从[扩展目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json)选包，核对[使用说明](docs/extensions.md)与[本期覆盖](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md)。
 
-sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本配套规则。PassWall2 的外置适配器按标签复用规则包内的 SRS，仅在准备 Xray 时另取同一发布的两份 DAT。当前发布的附件名和各分支版本均以 [release.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json) 为准。
-
-[独立扩展使用说明](docs/extensions.md) · [可选分包索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [逐项实测与变更](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md) · [许可审计与同源关系](sources/extension-review.json)
-
-按平台独立选择出口、将游戏账号与下载分开，或单独选用隐私与威胁情报包。全部扩展默认关闭。PassWall2 使用外置更新器，ADG 保持原状。
-
-[分流订阅与构建](docs/router.md) · [设备验收与恢复](docs/router-verification.md) · [本次差异](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/diff.md) · [覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/coverage.md)
-
-为 PassWall2、sing-box 和其他兼容客户端提供可订阅的全球域名、IP 地址库及直连补集。每个版本附带可选平台目录、数据来源和 SHA-256 校验值。[查看最新版本](https://github.com/Ghostdehole/routing-rules/releases/latest)
+- [软件与下载站](docs/security.md)按下载器、推广链、跟踪和整站拆分。可单独控制 360、2345 等软件的具体行为，先检查[正常服务保护](policies/cn-web.json)和[分类依据](policies/optional-controls.json)。
+- [广告与安全](docs/allowlist-sources.md)将基础过滤、国内增强、PRO、TIF Mini、秋风和活跃仿冒网站分开。使用三合一包时无需再叠加相同的三个分包。
+- [原生规则](docs/native.md)由 Actions 预编译。PassWall2 外置适配器复用 SRS，准备切换到 Xray 时才需另取同一版 DAT。大规则留在分流内核，不占原厂 AdGuard Home 过滤器空间。
 
 ## 中国大陆分流验证
 
-主规则发布前检查[政务及公共服务样本](government/README.md)、高校公开主机、已确认的完整校园网段和平台选择。客户端订阅切换前校验同版数据、逐份比对 SagerNet 官方 SRS，分别统计域名、IPv4 和 IPv6。打开[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)查看摘要或下载 `mainland-report`。详见[升级规划](docs/mainland.md)。
+主规则发布前检查[政务及公共服务样本](government/README.md)、高校公开主机、已确认的完整校园网段和平台选择。客户端订阅切换前校验同版数据、核对 SagerNet 官方 SRS 索引和抽查文件，分别统计域名、IPv4 和 IPv6。打开[订阅构建记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)查看摘要或下载 `mainland-report`。详见[升级规划](docs/mainland.md)。
 
 [政务直连订阅 gov-direct](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/gov-direct.srs) 只列国家政务服务平台公开导航中的精确主机，供单独订阅。已有主规则的路由器无需重复加载。
 
 ## 订阅文件
 
-桌面和手机可以分别订阅 YouTube、GitHub、Steam 大陆下载、Steam 全球下载等服务。每个服务提供 sing-box 源文件和二进制 SRS。Mihomo、Surge 和 Quantumult X 的可用格式列在目录中。开发者和 AI 工具可读取附来源和校验值的域名、IPv4 和 IPv6 数据。[客户端配置与数据说明](docs/feeds.md) · [稳定索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [全部订阅组](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/catalog.json)
-
-需要按程序、格式和验证层级选订阅时，查看[客户端兼容表](docs/client-formats.json)。上游项目的维护状态、许可证和此次检索过的 GitHub 以外渠道见[规则来源调查](docs/source-discovery.md)及[机器可读来源清单](sources/discovery.json)。
+需要选择客户端格式时，查阅[订阅配置](docs/feeds.md)和[规则目录](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/catalog.json)。不同客户端支持的条件有差异，具体组数、配套文本和未支持项以[覆盖报告](https://github.com/Ghostdehole/routing-rules/releases/latest/download/coverage.md)为准。
 
 | 文件 | 用途 |
 | --- | --- |
 | [geosite.dat](https://github.com/Ghostdehole/routing-rules/releases/latest/download/geosite.dat) | 完整的 Loyalsoldier 域名库，字节与该版本上游相同，包含服务、企业、地域和带属性的子集 |
-| [geoip.dat](https://github.com/Ghostdehole/routing-rules/releases/latest/download/geoip.dat) | V2Ray 格式全球国家、地区、服务商和私有地址；国家数据来自 DB-IP Lite，中国大陆采用运营商公布路由 |
+| [geoip.dat](https://github.com/Ghostdehole/routing-rules/releases/latest/download/geoip.dat) | V2Ray 格式全球国家、地区、服务商和私有地址。国家数据来自 DB-IP Lite，中国大陆采用运营商公布路由 |
 | [education-direct.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/education-direct.srs) | 高校有来源的域名和公网地址、北信科与超星学习通，按匹配范围去重 |
 | [高校覆盖报告](https://github.com/Ghostdehole/routing-rules/releases/latest/download/universities-coverage.md) · [逐校 JSON](https://github.com/Ghostdehole/routing-rules/releases/latest/download/universities-coverage.json) | 教育部名单的 3,196 所高校，可按学校标识码查询官网、统一认证、教务、图书馆、VPN、IPv4、IPv6 和在线学习的证据与缺口 |
 | [cn-supplement.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/cn-supplement.srs) | 自定义、教育域名及多源核对后补入的国内域名和 IP 段 |
 | [ads.srs](https://github.com/Ghostdehole/routing-rules/releases/latest/download/ads.srs) · [可读源数据](https://github.com/Ghostdehole/routing-rules/releases/latest/download/ads.json) | 双清单交叉核验的广告与跟踪域名，可绑定独立拒绝出站 |
 | [platform-coverage.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/platform-coverage.json) | 每个分流选项对应的域名条目数、已应用的 IPv4 与 IPv6 前缀数、归属证据，以及仅供参考的共享网段 |
-| [policy.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) | 常用平台、独立出站选项、匹配顺序；含 Steam 大陆下载和 Steam 全球下载 |
-| [catalog.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) | 可以按需启用的长尾服务、Steam 商店及社区；每组独立 ID，按 rank 排序 |
+| [policy.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) | 常用平台、独立出站选项、匹配顺序。含 Steam 大陆下载和 Steam 全球下载 |
+| [catalog.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) | 可以按需启用的长尾服务、Steam 商店及社区。每组独立 ID，按 rank 排序 |
 | [tag-index.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/tag-index.json) | 全部 GeoSite 标签的用途，包括平台映射、地域和组合分类 |
 | [manifest.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/manifest.json) | 版本、各项输入的 URL 与哈希、规模、待核实域名和可校验的产物摘要 |
 
@@ -64,7 +87,7 @@ sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本�
 
 高校名单、各服务的核验标准和按学校标识码查询的例子见[高校目录说明](universities/README.md)。[下载高校覆盖报告](https://github.com/Ghostdehole/routing-rules/releases/latest/download/universities-coverage.html) 后可离线按学校、地区、缺失项目或候选未直连筛选，点校名查看证据，也可导出 CSV。名册收录、服务归属、离线规则命中与网络实际可达性分别统计。
 
-1. 对自定义及教育服务设置前置直连。独立教育集收录经过核对的域名和公开主机地址，以及 GeoSite 的整组超星规则。域名后缀按完整标签匹配。
+1. 国内分流的前四项依次为 **自定义直连 → 微信 → 北信科与超星学习通 → 广告与跟踪**。微信登录、收发消息、支付、小程序和音视频优先受保护。[微信依据](policies/wechat.json) · [规则优先级](policies/precedence.json)
 2. 优先处理已明确区分国内、国际的服务分支。TikTok、哔哩哔哩国际版、国内外 Steam 下载分别匹配。Steam 全球商店、登录及社区继续采用各自的平台策略。共享 CDN 的同一主机可能同时承载多类内容。
 3. 常用全球平台各有选择，其余已识别的平台可在目录中按需启用。按服务细分后再匹配集团、跨业务平台和共享云服务。YouTube 有独立出站建议，具体端点、协议支持及带宽由订阅端决定。
 4. 国内域名和已核实的国内 IP 直连。未知目的地可设置海外代理兜底。仅能看到 IP 的连接、同域多业务以及未公布的新域名仍有判定边界。
@@ -75,23 +98,27 @@ sing-box 使用 Actions 预编译的 SRS，Mihomo 使用 MRS 和必要的文本�
 
 ## 国内增量如何核验
 
-数据构建保留原始 GeoSite 的精确、后缀、正则与关键词含义。Felix Yan 的大陆、Apple 和 Google 表均纳入来源清单。主表中新出现、尚未覆盖的域名须另有独立来源方可自动加入。机构官网的相关证据列于 [域名证据](domains/independent-evidence.json)。Apple、Google 和带中国属性的具体服务按平台规则处理；待核实项可在发布清单查看。
+数据构建保留原始 GeoSite 的精确、后缀、正则与关键词含义。Felix Yan 的大陆、Apple 和 Google 表均纳入来源清单。主表中新出现、尚未覆盖的域名须另有独立来源方可自动加入。机构官网的相关证据列于 [域名证据](domains/independent-evidence.json)。Apple、Google 和带中国属性的具体服务按平台规则处理。待核实项可在发布清单查看。
 
 IP 补集先求 APNIC 中国分配记录与运营商 BGP 前缀的交集，再扣除现有 CN 地址空间。IPv4 与 IPv6 独立计算。APNIC 反映初始登记，BGP 反映网络通告，两项均有地域判定局限。
 
 ## 广告过滤和平台 IP
 
-开启广告组后，广告平台的域名也会按优先级被拒绝。例如，单独为 Taboola 选出口时，需要先关闭广告组才能观察到它走这个出口。构建测试会分别报告开启和关闭广告组时可命中的平台数量。
+基础广告组取 GeoSite 的 `category-ads-all` 与 [HaGeZi Multi LIGHT](https://github.com/hagezi/dns-blocklists) 的交集。两份清单可能引用相同来源。构建时保留域名标签边界，排除受保护服务。启用后，广告规则先于普通平台匹配。关闭广告组，才会继续尝试 Taboola 等平台的出站设置。
 
-「广告与跟踪」在自定义及教育直连之后、平台规则之前匹配。PassWall2 可选拒绝或关闭。上游 GeoSite 的 `category-ads-all` 和 HaGeZi Multi LIGHT 均命中的域名才会入集。两份清单可能引用相同的原始来源。匹配保留子域边界、排除白名单和受保护服务。路径、页面元素和带浏览器上下文的拦截条件仍交给客户端过滤器。可见域名的透明代理流量即使使用远程 DNS，也可按域名拦截；仅有目的 IP 的连接无法识别域名广告。共享视频域名内部的广告和节目可能使用同一连接。[HaGeZi 上游](https://github.com/hagezi/dns-blocklists)
+例外分为[精确主机](policies/ad-guards.json)与[经核准的后缀](policies/ad-suffixes.json)。在 `iproyal.com` 的例子里，主域及 `cms.iproyal.com` 受保护，`notiproyal.com` 不受影响。例外只解除广告误拦，不能跳过威胁防护或改写用户选定的出口。
 
-发布的覆盖报告逐项区分运营方给出的服务地址、集团共用地址、共享基础设施和缺少可信专用地址的情形。Telegram 采用官方 CIDR。Google 集团的 `geoip:google-service` 扣除 Google Cloud 客户地址。GitHub 集团的 `geoip:github-family` 取官方 Web、API、Git 重合地址和 AS36459 通告范围的交集，再扣除第三方托管地址。已知域名优先将 YouTube、Copilot 等业务导向各自出站；同一公司 IP 上的加密流量有时只能识别到集团。CloudFront 和 Cloudflare 租户、Steam 下载及普通广告均可能共享地址。[GitHub IP 官方说明](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-githubs-ip-addresses)
+域名过滤可以拦截独立的广告请求。搜索结果、视频推荐和广告卡片共用同一响应时，拦截点击地址仍可能留下卡片。为保护正常内容，仓库只收录有证据的独立主机。[搜索与视频回归](docs/search-ads.md)
+
+发布的覆盖报告逐项区分运营方给出的服务地址、集团共用地址、共享基础设施和缺少可信专用地址的情形。Telegram 采用官方 CIDR。Google 集团的 `geoip:google-service` 扣除 Google Cloud 客户地址。GitHub 集团的 `geoip:github-family` 取官方 Web、API、Git 重合地址和 AS36459 通告范围的交集，再扣除第三方托管地址。已知域名优先将 YouTube、Copilot 等业务导向各自出站。同一公司 IP 上的加密流量有时只能识别到集团。CloudFront 和 Cloudflare 租户、Steam 下载及普通广告均可能共享地址。[GitHub IP 官方说明](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-githubs-ip-addresses)
 
 广告专用 IP 可在 `policies/ads.json` 的 `dedicated_ips` 增补。一项需给出公网单主机 `cidr`（IPv4 /32 或 IPv6 /128）、`operator`、`reviewed_on` 和由两方独立维护的 HTTPS `sources`。应在人工确认专用于广告后提交。当前配置通过域名过滤广告。
 
 ## 自动更新与复现
 
-GitHub Actions 每天 UTC 05:30（北京时间 13:30）运行，也可在 **Actions → Refresh routing rules → Run workflow** 手动运行。GeoSite 跟踪发布版本，DB-IP Lite 每月更新，运营商和服务商数据按各自的更新周期读取。新域名标签按类型与子集自动映射，发布清单显示与上一版的变化。
+GitHub Actions 每天 UTC 05:30（北京时间 13:30）计划启动，也可在 **Actions → Refresh routing rules → Run workflow** 手动运行。GeoSite 跟踪发布版本，DB-IP Lite 每月更新，运营商和服务商数据按各自的更新周期读取。新域名标签按类型与子集自动映射，发布清单显示与上一版的变化。
+
+配套的[路由器更新器](docs/router.md)从北京时间 14:00 检查当日发布。关机错过后开机补查，构建延迟或下载失败时每小时重试。直连失败后再通过本机代理下载，验证失败保留当前规则，成功后当天不重复下载。
 
 工作流固定 sing-box 编译器版本与校验值，校验上游发布摘要、类别数量、样例、所有可选平台的匹配优先级及上一版规模。全部检查通过后上传草稿，逐个比对 GitHub 端 SHA-256，再发布整版。失败时原有最新版仍可使用。
 
@@ -99,7 +126,9 @@ GitHub Actions 每天 UTC 05:30（北京时间 13:30）运行，也可在 **Acti
 
 ## 数据来源
 
-全球国家与地区分组按地址互斥。大陆路由采用 `geoip:cn`；同一地址若也出现在 DB-IP 的海外地区，就从该海外分组扣除。未冲突的海外地址完整保留，连续的同地区范围尽量合并。服务商、CDN 和私有地址分组可以与地区范围重叠。每版 `manifest.json` 的 `country_routing` 记录按地区、IPv4 和 IPv6 分开的扣除地址数，采用十进制字符串以保留 IPv6 的精度。这是大陆分流策略对归属争议的处理，物理位置仍可能与路由归属不同。
+[完整来源索引](docs/sources.md)按用途标明直接输入、间接来源、交叉核验、误拦线索与历史参考。核对某个版本时，请查看同一次发布的 [manifest.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/manifest.json)、[provenance.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/provenance.json) 和 [扩展清单](https://github.com/Ghostdehole/routing-rules/releases/latest/download/extensions-index.json)。
+
+全球国家与地区分组按地址互斥。大陆路由采用 `geoip:cn`。同一地址若也出现在 DB-IP 的海外地区，就从该海外分组扣除。未冲突的海外地址完整保留，连续的同地区范围尽量合并。服务商、CDN 和私有地址分组可以与地区范围重叠。每版 `manifest.json` 的 `country_routing` 记录按地区、IPv4 和 IPv6 分开的扣除地址数，采用十进制字符串以保留 IPv6 的精度。这是大陆分流策略对归属争议的处理，物理位置仍可能与路由归属不同。
 
 构建器从上游 GeoIP 文件按名称读取 `CN`（大陆路由）和 `PRIVATE`（私有地址）。上游另外提供的 `CN-WITHOUT-BGP` 是已分配但未在 BGP 宣告的大陆地址。它单独出现时不会扩大本仓库的大陆直连范围。新增标签会记入构建日志，所需分组缺失、为空或反向匹配时会中止发布。[上游分组说明](https://github.com/Loyalsoldier/geoip/pull/475)
 
