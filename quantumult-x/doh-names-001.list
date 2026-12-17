@@ -701,10 +701,6 @@ HOST-SUFFIX,ddns.martinmore.online,reject
 HOST-SUFFIX,ddrneckk1.asuscomm.com,reject
 HOST-SUFFIX,dds.wpme.pl,reject
 HOST-SUFFIX,de-adguard.dr3ff1c13nt.com,reject
-HOST-SUFFIX,de-fra-w-f-1.nashkan.net,reject
-HOST-SUFFIX,de-fra-w-f-2.nashkan.net,reject
-HOST-SUFFIX,de-fra-w-f-3.nashkan.net,reject
-HOST-SUFFIX,de-fra-w-p-1.nashkan.net,reject
 HOST-SUFFIX,de-fsn-w-p-1.nashkan.net,reject
 HOST-SUFFIX,de-passage.9273082020.ru,reject
 HOST-SUFFIX,de.deghy.ir,reject
@@ -2196,9 +2192,6 @@ HOST-SUFFIX,fvpn.jarvishome.ru,reject
 HOST-SUFFIX,gaia.plonknet.com,reject
 HOST-SUFFIX,galileo.math.unipd.it,reject
 HOST-SUFFIX,gateway.fomichev.cloud,reject
-HOST-SUFFIX,gb-lon-w-f-1.nashkan.net,reject
-HOST-SUFFIX,gb-lon-w-p-1.nashkan.net,reject
-HOST-SUFFIX,gb-lon-w-p-2.nashkan.net,reject
 HOST-SUFFIX,gc.cyberbeta.cn,reject
 HOST-SUFFIX,gdn01.dnscry.pt,reject
 HOST-SUFFIX,gdns.end.pub,reject
@@ -2642,6 +2635,7 @@ HOST-SUFFIX,nidns.tehnopron.org,reject
 HOST-SUFFIX,nilfheim.asguardian.de,reject
 HOST-SUFFIX,ningyan.top,reject
 HOST-SUFFIX,nitter.ujwie.co,reject
+HOST-SUFFIX,nl-nod2.mineweb.cc,reject
 HOST-SUFFIX,nl.berov.ru,reject
 HOST-SUFFIX,nl.dns.privex.io,reject
 HOST-SUFFIX,nl.dns.shx.su,reject
@@ -2918,8 +2912,6 @@ HOST-SUFFIX,rix01.dnscry.pt,reject
 HOST-SUFFIX,rjaldorau.com,reject
 HOST-SUFFIX,rmdns26.co.uk,reject
 HOST-SUFFIX,ro-bu.foxyfy.net,reject
-HOST-SUFFIX,ro-buc-w-f-1.nashkan.net,reject
-HOST-SUFFIX,ro-buc-w-p-1.nashkan.net,reject
 HOST-SUFFIX,roadesdyn.go.ro,reject
 HOST-SUFFIX,rockstars.netphoenix.ru,reject
 HOST-SUFFIX,rockwell.website,reject
@@ -3162,8 +3154,6 @@ HOST-SUFFIX,us-dal-w-p-1.nashkan.net,reject
 HOST-SUFFIX,us-hil-w-f-1.nashkan.net,reject
 HOST-SUFFIX,us-hil-w-p-1.nashkan.net,reject
 HOST-SUFFIX,us-ny.foxyfy.net,reject
-HOST-SUFFIX,us-nyc-w-f-1.nashkan.net,reject
-HOST-SUFFIX,us-nyc-w-p-1.nashkan.net,reject
 HOST-SUFFIX,us-saj-w-f-1.nashkan.net,reject
 HOST-SUFFIX,us-saj-w-p-1.nashkan.net,reject
 HOST-SUFFIX,us-sj.foxyfy.net,reject
