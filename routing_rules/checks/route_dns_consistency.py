@@ -11,7 +11,10 @@ from routing_rules.security.ad_guards import AD_PROFILES, TAG_PREFIX
 from routing_rules.security.web_controls import is_control
 
 ROOT = Path(__file__).resolve().parents[2]
-CHECKS = read(ROOT/'policies/route-dns-cases.json')['cases']
+# Ad protection consumes only explicitly reviewed 'cases'. General regional
+# regression fixtures must never silently grow an advertising allowlist.
+_CASES = read(ROOT/'policies/route-dns-cases.json')
+CHECKS = _CASES['cases'] + _CASES['route_only']
 CRITICAL = set('connectivitycheck.gstatic.com connectivitycheck.android.com mtalk.google.com '
     'chatgpt.com api.openai.com claude.ai gemini.google.com www.perplexity.ai grok.com '
     'api.githubcopilot.com github.com www.youtube.com www.netflix.com www.tiktok.com '

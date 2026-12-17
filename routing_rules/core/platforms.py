@@ -147,7 +147,7 @@ for key,group in education.items():
     domain_list+=['geosite:'+v for v in group['geosite']]
     row('education-'+key,{'bistu':'BISTU','chaoxing':'超星学习通'}[key],
         domain_list,'before_world','direct',group['ip_cidr'],rank=-99990)['locked']=True
-from routing_rules.policy.protected_services import PRECEDENCE, as_passwall, wechat, terms as protected_terms
+from routing_rules.policy.protected_services import PRECEDENCE, as_passwall, overseas_terms, wechat, terms as protected_terms
 wx_domains, wx_ips = as_passwall(wechat())
 row('wechat', '微信 · 消息、支付与通话', wx_domains, 'before_world',
     'direct', wx_ips, rank=-99995)['locked'] = True
@@ -227,8 +227,12 @@ for r in rows:
         if expression.startswith('geosite:'):
             tag, _, attr = expression[8:].partition('@')
             extra_world -= fingerprint(tag, attr)
-if extra_world:
-    row('overseas-region','其他已标注海外业务',render(extra_world),'before_world',rank=99999)
+# Keep the stable ID and all earlier selectable service routes. These public
+# endpoints otherwise fall through to the broad geosite:cn domain set.
+reviewed_world, _ = as_passwall(overseas_terms())
+world_terms = sorted(set(render(extra_world)).union(reviewed_world))
+if world_terms:
+    row('overseas-region','其他已标注海外业务',world_terms,'before_world',rank=99999)
 
 domestic_exceptions = set()
 for tag in catalog.site:

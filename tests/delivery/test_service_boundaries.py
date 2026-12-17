@@ -1,0 +1,73 @@
+"""A regional correction must not become a trust decision."""
+from copy import deepcopy
+import re
+import unittest
+
+from routing_rules.clients.feeds import read
+from routing_rules.checks.route_dns_consistency import CHECKS, validate_cases
+from routing_rules.core.sources import ROOT
+from routing_rules.mainland.registry import service_hosts
+from routing_rules.policy.protected_services import PRECEDENCE, as_passwall, overseas_terms
+from routing_rules.security.guard_evidence import inventory
+
+
+class ServiceBoundaries(unittest.TestCase):
+    def test_label_boundaries_and_authority(self):
+        rows = PRECEDENCE["overseas_services"]
+        terms = overseas_terms()
+        expressions, addresses = as_passwall(terms)
+        self.assertEqual(addresses, [])
+        self.assertEqual([v for v in expressions if v.startswith("domain:")],
+                         ["domain:voovmeeting.com"])
+        def matches(host):
+            return any(host == value or kind == "domain_suffix" and host.endswith("." + value)
+                       for kind, value in terms)
+        for host in ("conn.voovmeeting.com", "head.image.voovmeeting.com", "voovmeeting.com",
+                     "www.alipayhk.com", "alipayhk.com", "bytesim.com", "www.bytesim.com"):
+            self.assertTrue(matches(host), host)
+            self.assertFalse(matches(host + ".example.invalid"), host)
+        for host in ("www.alipay.com", "www.voovmeeting.com.invalid", "notvoovmeeting.com",
+                     "meeting.tencent.com", "download.bytesim.com", "child.www.alipayhk.com"):
+            self.assertFalse(matches(host), host)
+        voov = next(row for row in rows if row["key"] == "voov-meeting")
+        alipay = next(row for row in rows if row["key"] == "alipay-hk")
+        for edit in ({"ip": ["8.8.8.8"]}, {"suffix": ["qq.com"]},
+                     {"source": "http://meeting.tencent.com/"}, {"suffix": "voovmeeting.com"}):
+            with self.assertRaises(ValueError):
+                overseas_terms([{**voov, **edit}])
+        with self.assertRaises(ValueError):
+            overseas_terms(rows + [deepcopy(voov)])
+        with self.assertRaises(ValueError):
+            overseas_terms([{**alipay, "host": ["www.alipay.com"]}])
+
+    def test_regional_sentinels_do_not_grant_trust(self):
+        validate_cases(CHECKS)
+        by_host = {h: r["direction"] for r in CHECKS for h in r["hosts"]}
+        guards = inventory()
+        self.assertEqual(guards["web.vip.miui.com"]["region"], "cn")
+        self.assertEqual(by_host["web.vip.miui.com"], "direct")
+        for neighbor in ("vip.miui.com", "img.web.vip.miui.com", "cm.bilibili.com"):
+            self.assertNotIn(neighbor, guards)
+        for host in ("www.alipayhk.com", "bytesim.com", "api.voovmeeting.com"):
+            self.assertEqual(by_host[host], "proxy")
+            self.assertNotIn(host, guards)
+        domestic = service_hosts()
+        for host in ("www.bfzks.com", "www.aiwhaler.com", "www.bluefoxforum.com", "www.lizhi.io"):
+            self.assertIn(host, domestic)
+            self.assertNotIn("test." + host, domestic)
+            self.assertEqual(by_host[host], "direct")
+            self.assertNotIn(host, guards)
+
+    def test_source_links(self):
+        doc = (ROOT / "docs/sources.md").read_text(encoding="utf8")
+        urls = set(re.findall(r"\]\((https://[^)]+)\)", doc))
+        for row in PRECEDENCE["overseas_services"]:
+            self.assertIn(row["source"], urls)
+        for row in read(ROOT / "policies/mainland-services.json")["services"]:
+            if row["id"] in {"exam-bfzks", "aiwhaler", "bluefox-community", "lizhi-software"}:
+                self.assertGreaterEqual(len(set(row["sources"])), 2)
+                self.assertLessEqual(set(row["sources"]), urls)
+        evidence = (ROOT / "docs/allowlist-sources.md").read_text(encoding="utf8")
+        for row in CHECKS:
+            if row.get('source'):
+                self.assertIn(row['source'], evidence)

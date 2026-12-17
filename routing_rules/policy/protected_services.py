@@ -1,8 +1,10 @@
 """Shared positive exceptions for the PassWall policy, client exports and ad filters."""
 import ipaddress
 import json
+from datetime import date
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 PRECEDENCE = json.loads((ROOT / "policies/precedence.json").read_bytes())
@@ -24,6 +26,38 @@ def terms(row):
     if not pairs:
         raise ValueError("Empty protected service")
     return pairs
+
+
+def overseas_terms(rows=None):
+    """Direction only. Never treat these service boundaries as ad exceptions."""
+    reviewed = PRECEDENCE["overseas_services"] if rows is None else rows
+    result, seen = set(), set()
+    for row in reviewed:
+        date.fromisoformat(row["reviewed_on"])
+        url = urlsplit(row["source"])
+        key = row["key"]
+        field = "host" if "host" in row else "suffix"
+        if (set(row) != {"key", field, "source", "reviewed_on"}
+                or not isinstance(row[field], list) or not re.fullmatch("[a-z0-9-]+", key)
+                or key in seen or url.scheme != "https" or url.netloc != url.hostname
+                or not url.hostname or url.query or url.fragment):
+            raise ValueError("Invalid regional service evidence")
+        seen.add(key)
+        # Wildcards require an explicit vendor network specification. Ordinary
+        # product homepages can never be promoted to a parent or an IP range.
+        if field == "suffix":
+            if (key, row[field], row["source"]) != (
+                    "voov-meeting", ["voovmeeting.com"], "https://meeting.tencent.com/support/topic/1929/"):
+                raise ValueError("Unreviewed regional wildcard")
+        else:
+            apex = url.hostname.removeprefix("www.")
+            if not set(row[field]) <= {apex, "www." + apex}:
+                raise ValueError("Unrelated regional domain")
+        entries = terms(row)
+        if entries & result or len(entries) != len(row[field]):
+            raise ValueError("Duplicate regional service")
+        result.update(entries)
+    return result
 
 
 def wechat():

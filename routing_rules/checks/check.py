@@ -9,6 +9,7 @@ from routing_rules.policy.adapter import ReleaseCatalog
 from routing_rules.core.geo import cidrs
 from routing_rules.core.sources import DIST, ROOT
 from routing_rules.mainland.registry import service_hosts
+from routing_rules.policy.protected_services import overseas_terms
 from routing_rules.security.web_access import PRE_AD
 from routing_rules.security.web_controls import check_catalog
 
@@ -67,6 +68,12 @@ def choose(host, enabled=None):
 for host in PRE_AD:
     if choose(host)!='PfLocalDirect' or choose('child.'+host)=='PfLocalDirect':
         raise ValueError('Priority exception was lost or widened: '+host)
+
+for kind, name in overseas_terms():
+    for host in [name] + (['conn.' + name] if kind == 'domain_suffix' else []):
+        selected = choose(host)
+        if not any(r['id'] == selected and r['outbound'] in ('default', 'hy2') for r in rows):
+            raise ValueError(f'Overseas service fell through to {selected}: {host}')
 
 for host in service_hosts():
     if choose(host) != 'PfDomesticRegion':

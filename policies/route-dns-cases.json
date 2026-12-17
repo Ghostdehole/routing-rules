@@ -13,6 +13,13 @@
     {"group":"cn_finance","direction":"direct","hosts":["www.12306.cn","kyfw.12306.cn","www.alipay.com","www.icbc.com.cn","www.bankofbeijing.com.cn","pay.weixin.qq.com","www.95516.com"]},
     {"group":"cn_infra","direction":"direct","hosts":["ntp.aliyun.com","mirrors.aliyun.com","mirrors.tuna.tsinghua.edu.cn","mirrors.ustc.edu.cn","pan.baidu.com","pan.quark.cn","iot.mi.com","www.aqara.cn","www.xiaopeng.com","www.byd.com"]},
     {"group":"cn_games","direction":"direct","hosts":["ys.mihoyo.com","game.163.com","www.wegame.com.cn","gamesafe.qq.com","ace.qq.com","www.wanmei.com","www.taptap.cn","wow.blizzard.cn","assets1.xboxlive.cn","alibaba.cdn.steampipe.steamcontent.com"]},
-    {"group":"cn_brand","direction":"direct","hosts":["www.feishu.cn","www.tesla.cn","dl.delivery.mp.microsoft.com","download.windowsupdate.com","officecdn.microsoft.com"]}
+    {"group":"cn_brand","direction":"direct","hosts":["www.feishu.cn","www.tesla.cn","dl.delivery.mp.microsoft.com","download.windowsupdate.com","officecdn.microsoft.com"]},
+    {"group":"cn_community","direction":"direct","hosts":["web.vip.miui.com"],"source":"https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2297"}
+  ],
+  "route_only": [
+    {"group":"cn_meeting","direction":"direct","hosts":["meeting.tencent.com","conn.wemeet.tencent.com","meeting.qq.com"]},
+    {"group":"world_meeting","direction":"proxy","hosts":["voovmeeting.com","conn.voovmeeting.com","api.voovmeeting.com","head.image.voovmeeting.com"]},
+    {"group":"hk_services","direction":"proxy","hosts":["alipayhk.com","www.alipayhk.com","bytesim.com","www.bytesim.com"]},
+    {"group":"cn_public_services","direction":"direct","hosts":["www.bfzks.com","www.aiwhaler.com","www.lizhi.io","www.bluefoxforum.com"]}
   ]
 }

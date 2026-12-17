@@ -19,6 +19,26 @@
         "https://jyb.tlu.edu.cn/2026/0719/c2644a131312/page.htm"
       ]
     },
+    {
+      "id": "exam-bfzks", "category": "education",
+      "url": "https://www.bfzks.com/", "reviewed_on": "2026-12-17",
+      "sources": ["https://www.bfzks.com/", "https://aimarking.five-plus-one.com/platforms/"]
+    },
+    {
+      "id": "aiwhaler", "category": "productivity",
+      "url": "https://www.aiwhaler.com/", "reviewed_on": "2026-12-17",
+      "sources": ["https://www.aiwhaler.com/", "https://www.queke.top/"]
+    },
+    {
+      "id": "bluefox-community", "category": "community",
+      "url": "https://www.bluefoxforum.com/", "reviewed_on": "2026-12-17",
+      "sources": ["https://www.bluefoxforum.com/app/", "https://apps.apple.com/cn/app/id6748054611"]
+    },
+    {
+      "id": "lizhi-software", "category": "software",
+      "url": "https://www.lizhi.io/cn", "reviewed_on": "2026-12-17",
+      "sources": ["https://www.lizhi.io/cn", "https://github.com/felixonmars/dnsmasq-china-list/blob/master/accelerated-domains.china.conf"]
+    },
     {"id": "china-mobile", "category": "telecommunications", "url": "https://www.10086.cn/"},
     {"id": "china-unicom", "category": "telecommunications", "url": "https://www.10010.com/"},
     {"id": "unionpay-mainland", "category": "payment", "url": "https://cn.unionpay.com/"},

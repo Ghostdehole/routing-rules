@@ -58,6 +58,26 @@
       "source": "https://learn.microsoft.com/en-us/copilot/microsoft-365/microsoft-365-copilot-requirements"
     }
   ],
+  "overseas_services": [
+    {
+      "key": "voov-meeting",
+      "suffix": ["voovmeeting.com"],
+      "reviewed_on": "2026-12-17",
+      "source": "https://meeting.tencent.com/support/topic/1929/"
+    },
+    {
+      "key": "alipay-hk",
+      "host": ["alipayhk.com", "www.alipayhk.com"],
+      "reviewed_on": "2026-12-17",
+      "source": "https://www.alipayhk.com/zh/terms-and-conditions/"
+    },
+    {
+      "key": "bytesim",
+      "host": ["bytesim.com", "www.bytesim.com"],
+      "reviewed_on": "2026-12-17",
+      "source": "https://bytesim.com/pages/terms-of-use"
+    }
+  ],
   "limits": {
     "max_release_files": 64,
     "max_file_bytes": 268435456,

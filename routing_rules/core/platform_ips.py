@@ -59,7 +59,9 @@ def coverage(policy,choices,db,ad_stats):
         'PfEducationChaoxing':('no-verified-exclusive-prefix',['policies/education.json']),
         'PfAdsSafe':('no-verified-exclusive-prefix',['policies/ads.json']),
         'PfDomainsCn':('regional-domain-set',['geosite.dat']),
-        'PfDomesticRegion':('published-service-subset',['geosite.dat','universities-coverage.json']),
+        'PfDomesticRegion':('published-service-subset',['geosite.dat','universities-coverage.json',
+                                                         'policies/mainland-services.json','policies/cn-web.json']),
+        'PfOverseasRegion':('regional-domain-set',['geosite.dat','policies/precedence.json']),
         'PfDomainsWorld':('regional-domain-set',['geosite.dat']),
     }
     shared={'PfCloudflare':['cloudflare'],'PfFastly':['fastly'],'PfAws':['cloudfront'],

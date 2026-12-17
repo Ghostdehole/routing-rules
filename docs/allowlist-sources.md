@@ -1,11 +1,13 @@
 # 广告误拦排查与资料来源
 
-2026 年 12 月 17 日核查。下列 298 个链接已按网址去重，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+2026 年 12 月 17 日核查。下列 300 个链接已按网址去重，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
 
 ## 新增误拦复核与搜索回归
 
 | 原始证据 | 用途 |
 |---|---|
+| [小米 Android 17 适配指南](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2297) | 开发者公告和刷机指南指向 `web.vip.miui.com`。只对该完整主机豁免普通广告拦截，保留威胁检查和原有分流。 |
+| [小米 Android 14 适配资源](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1720) | 同一厂商较早的社区公告，佐证用途的延续性，按同一来源计。 |
 | [美洽帮助中心](https://www.meiqia.com/help/article/ticket-reply/) | 官网与支持文档曾由根域、www 两个主机提供。 |
 | [美洽单点登录](https://www.meiqia.com/help/article/single_sign_on/) | 网站登录入口，仅纳入 app 主机。 |
 | [Sider 账号帮助](https://sider.ai/help-center/faqs/sider-account-issue) | 发现与 TIF Medium 的重合，保持待核状态，未加入例外。 |

@@ -30,6 +30,22 @@
 
 ## 校园、政务和日常服务
 
+### 分地区服务的判定
+
+这些记录只使用公开的服务归属和域名事实。固定策略由人工复查，按主机名核验出站和 DNS，不把解析得到的共享 IP 写进直连，也不把新增的分流样本自动加入广告白名单。
+
+| 服务 | 判定与依据 |
+|---|---|
+| VooV Meeting | [腾讯会议网络指引](https://meeting.tencent.com/support/topic/1929/)将 `*.voovmeeting.com` 列为海外版专用域，并单列根域。保留境内会议入口和其他腾讯业务的原有选择。 |
+| AlipayHK | [香港钱包网站条款](https://www.alipayhk.com/zh/terms-and-conditions/)明确网站的服务地区。只覆盖 `alipayhk.com` 和 `www.alipayhk.com`，保留内地支付宝的分流。 |
+| ByteSIM | [服务条款](https://bytesim.com/pages/terms-of-use)、[品牌介绍](https://bytesim.com/zh-hans-cn/blogs/esim/what-is-bytesim)和[联系方式](https://bytesim.com/zh-hans-cn/pages/contact-us)指向同一国际旅行服务，仅核对主站及 www 入口。 |
+| 考试与教学 | [百分智考试服务云平台](https://www.bfzks.com/)标注江西金太阳教育研究有限公司，见[教学平台对照](https://aimarking.five-plus-one.com/platforms/)。 |
+| 社区与工具 | [蓝狐社区](https://www.bluefoxforum.com/app/)与[应用商店](https://apps.apple.com/cn/app/id6748054611)标注相同的深圳运营主体。[鲸鱼 AI 助手](https://www.aiwhaler.com/)与[运营方](https://www.queke.top/)互相核对。[数码荔枝](https://www.lizhi.io/cn)的运营主体说明与 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list/blob/master/accelerated-domains.china.conf)的归类一致。 |
+
+[境内入口](../policies/mainland-services.json)只匹配完整主机。[海外入口](../policies/precedence.json)使用已有的海外业务出口，优先于宽泛的国内集合。域名归属不保证某项业务可用，金融等服务仍需遵守运营方的适用地区与账户要求。[小米社区例外](allowlist-sources.md)只影响广告判定。
+
+### 机构目录与基础服务
+
 | 来源 | 用途 |
 | --- | --- |
 | [教育部高校名单](https://hudong.moe.gov.cn/jyb_xxgk/s5743/s5744/202606/t20260618_1441074.html) · [名册来源与快照](../universities/roster-source.json) | 确定学校标识码、名称和范围。名单收录与七项服务是否核实分开统计。 |
