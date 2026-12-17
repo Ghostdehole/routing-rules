@@ -76,7 +76,10 @@ def activate(program, choices):
     if not isinstance(choices,dict) or choices.keys()-slots.keys():
         raise ValueError('Unknown optional service')
     additions = []
-    for key,s in slots.items():
+    # Multiple slots can share the same anchor. A user deny precedes the
+    # domestic advertising toggle regardless of the order of the choices.
+    for key in sorted(slots,key=lambda k:not is_control(k)):
+        s=slots[key]
         if key not in choices:
             continue
         action = choices[key]
@@ -87,5 +90,8 @@ def activate(program, choices):
             if len(existing)==1 and existing[0]['outbound']==action:
                 continue
             raise ValueError('Cannot override an already selected rule: '+key)
-        additions.append(((s['before'], s['part']), rule(key,s['part'],s['file'],action,program)))
+        before=s['before']
+        if is_control(key) and before=='PfAdsSafe' and any(r['id']=='ads-cn-extra' for r in program['order']):
+            before='ads-cn-extra'
+        additions.append(((before, s['part']), rule(key,s['part'],s['file'],action,program)))
     return insert(program, additions)

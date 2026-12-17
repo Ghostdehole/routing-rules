@@ -181,11 +181,10 @@ def profiles(core,groups):
     yield 'baseline', core.base
     yield 'strict', core.strict
     yield 'balanced',render_program(core,groups,picks,['balanced'])
-    # The appliance's domestic ad toggle is independent of strict QUIC/STUN.
-    from routing_rules.policy.slots import insert, rule
-    profile=render_program(core,groups,{**picks,'phishing-active':'reject'},['balanced'])
-    extra=rule('ads-cn-extra','names',core.by_id['ads-cn-extra']['files']['srs'],'reject',profile)
-    enabled=insert(profile,[(('PfAdsSafe','names'),extra)])
+    # Use the same selector path as the user. The domestic ad toggle is
+    # independent of strict QUIC/STUN.
+    enabled=render_program(core,groups,{**picks,'phishing-active':'reject'},['balanced'],
+                           slots={'ads-cn-extra':'reject'})
     enabled['options']={**enabled['options'],'extra_ads':True}
     yield 'balanced-cn',enabled
     yield 'balanced-strict',render_program(core,groups,picks,['balanced'],strict=True)
@@ -279,10 +278,13 @@ def coverage(core,root,groups):
             results['ad_guard_replay']={'positive_pairs':tested,'negative_pairs':len(BILI_ROLES)}
             # Verify each independently selectable variant, not only the
             # combined preset. Exact guard hits must preserve the winner.
-            from routing_rules.security.ad_guards import AD_PROFILES
+            from routing_rules.security.ad_guards import AD_PROFILES, ad_suffixes
+            witnesses={'cms.iproyal.com','cdn-apid.iproyal.com','images.test.iproyal.com'}
+            for name in ad_suffixes():
+                witnesses.update((name,'sample.business.'+name))
             for key in sorted(AD_PROFILES):
                 selected=render_program(core,groups,{**simultaneous(groups),'phishing-active':'reject',key:'reject'})
-                for h in ('iproyal.com','cms.iproyal.com','cdn-apid.iproyal.com','images.test.iproyal.com'):
+                for h in sorted(witnesses):
                     for dns in (True,False):
                         if matcher.evaluate(selected,host=h,dns=dns)!=matcher.evaluate(baseline,host=h,dns=dns):
                             raise ValueError('Advertising suffix changed routing or DNS '+key+' '+h)
@@ -292,6 +294,21 @@ def coverage(core,root,groups):
                             if matcher.evaluate(selected,host=h,dns=dns)!=matcher.evaluate(baseline,host=h,dns=dns):
                                 raise ValueError('Single-profile guard changed '+key+' '+h)
             results['ad_guard_replay']['independent_profiles']=sorted(AD_PROFILES)
+            results['ad_guard_replay']['suffix_witnesses']=len(witnesses)
+            # Re-render after reversing the input. Reloads, UI ordering and the
+            # order of JSON keys must never decide which filter wins.
+            controls={s['id']:'reject' for s in p['optional_slots'] if s['id'].startswith('PfOpt')}
+            if not controls:
+                raise ValueError('Missing explicit software controls')
+            controls['ads-cn-extra']='reject'
+            picks=dict.fromkeys(('global-pro','threat-mini','cn-app-lite','phishing-active'),'reject')
+            first=render_program(core,groups,picks,slots=controls)
+            again=render_program(core,groups,dict(reversed(picks.items())),slots=dict(reversed(controls.items())))
+            if first['order']!=again['order']:
+                raise ValueError('Filter priority depends on selection order')
+            dns_check(first,render(first),matcher)
+            results['ad_guard_replay']['filter_order']=[
+                r['id'] for r in first['order'] if r.get('dns')=='reject']
         n=0
         if extended:
             for k in simultaneous(groups):

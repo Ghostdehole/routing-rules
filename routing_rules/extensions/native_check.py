@@ -68,7 +68,9 @@ def verify_srs(core,root,groups,tmp):
                               'cms.iproyal.com','cdn-apid.iproyal.com','api.iproyal.com','images.test.iproyal.com']})
             if label=='balanced-cn':
                 cases.append({'direction':'direct','hosts':['api.bilibili.com','live.bilibili.com',
-                    'passport.bilibili.com','pay.bilibili.com','video.cm.bilibili.com']})
+                    'passport.bilibili.com','pay.bilibili.com','video.cm.bilibili.com',
+                    'images.pinduoduo.com','file.elecfans.com']})
+                cases.append({'direction':'proxy','hosts':['docs.bugsnag.com','app.bugsnag.com']})
             lab=probe(core.clients,absolute,engine,cases)
             results[label]={'queries':len(lab['checks']),'adg_unexpected':lab['adg_unexpected'],
                             'remote_failure_cases':sum(s['query'].startswith(('retry.','both-down.'))
@@ -135,6 +137,8 @@ def make_pac(core,out,groups,tmp):
                    'iproyal.com':'PROXY 127.0.0.1:7890','www.iproyal.com':'PROXY 127.0.0.1:7890',
                    'cms.iproyal.com':'PROXY 127.0.0.1:7890','images.test.iproyal.com':'PROXY 127.0.0.1:7890',
                    'cdn-apid.iproyal.com':'PROXY 127.0.0.1:7890',
+                   'app.bugsnag.com':'PROXY 127.0.0.1:7890','images.pinduoduo.com':'DIRECT',
+                   'file.elecfans.com':'DIRECT',
                    'stun.weixin.qq.com':'DIRECT','mini.servicewechat.com':'DIRECT',
                    'adnxs.com':'PROXY 127.0.0.1:9'})
     js=pac+'\nconst tests = '+compact(checks)+';\n'+"""

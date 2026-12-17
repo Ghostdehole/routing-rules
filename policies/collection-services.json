@@ -1,4 +1,12 @@
 {
+  "bugsnag.com": {
+    "reference": "https://docs.bugsnag.com/security/responsible-disclosure/",
+    "suffixes": [
+      "notify.bugsnag.com",
+      "sessions.bugsnag.com",
+      "build.bugsnag.com"
+    ]
+  },
   "sentry.io": {
     "reference": "https://sentry.io/changelog/ingestion-ip-addresses-are-changing/",
     "suffixes": [

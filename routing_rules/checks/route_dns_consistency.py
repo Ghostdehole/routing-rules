@@ -7,6 +7,8 @@ from collections import Counter
 from routing_rules.clients.feeds import compact, read
 from routing_rules.policy.replay import Matcher
 from routing_rules.mainland.policy import suffixes
+from routing_rules.security.ad_guards import AD_PROFILES, TAG_PREFIX
+from routing_rules.security.web_controls import is_control
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKS = read(ROOT/'policies/route-dns-cases.json')['cases']
@@ -53,7 +55,45 @@ def check_retries(rows):
         raise ValueError('Missing final remote-only DNS fallback')
 
 
+def check_ad_order(rows):
+    """Enforce first-match policy even if both generated projections drift together."""
+    previous=0
+    for row in rows:
+        key=row['id']
+        if key.startswith(TAG_PREFIX) or Path(row.get('file','')).name.startswith(TAG_PREFIX):
+            raise ValueError('Advertising exceptions cannot be standalone rules')
+        if row['part']!='names':
+            continue
+        group=key.rsplit('-',1)[0]
+        if key in ('PfWechat','rtc-cn'):
+            if (row['outbound'],row['dns'])!=('direct','adg'):
+                raise ValueError('Protected messaging direction changed')
+            stage=1
+        elif is_control(key):
+            stage=2
+        elif group in ('phishing-active','threat-mini','threat-medium','fraud','badware-hoster'):
+            stage=3
+        elif group in AD_PROFILES:
+            if not row.get('exclude_ad_hosts'):
+                raise ValueError('Unguarded advertising profile '+key)
+            stage=4
+        elif key=='ads-cn-extra':
+            stage=5
+        elif key=='PfAdsSafe':
+            stage=6
+        elif key in ('PfDomesticRegion','PfDomainsCn','PfDomainsWorld'):
+            stage=7
+        else:
+            continue
+        if 2<=stage<=5 and (row['outbound'],row['dns'])!=('reject','reject'):
+            raise ValueError('Non-blocking filter '+key)
+        if stage<previous:
+            raise ValueError('Unsafe advertising precedence at '+key)
+        previous=stage
+
+
 def directions(config,program):
+    check_ad_order(program['order'])
     route,dns = config['route'],config['dns']
     if (route['final']!='proxy' or route['default_domain_resolver']!='remote'
             or dns['final']!='remote' or program['dns_final']!='remote' or program['final']!='default'):
@@ -72,7 +112,6 @@ def directions(config,program):
         raise ValueError('ADG upstream changed')
     paths = {x['tag']:x['path'] for x in route['rule_set']}
     declared = {r['id']+'-'+r['part']:r for r in program['order'] if 'file' in r}
-    from routing_rules.security.ad_guards import AD_PROFILES
     excluded={}
     guards={}
     for tag,item in declared.items():

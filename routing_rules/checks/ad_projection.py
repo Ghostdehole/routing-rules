@@ -10,7 +10,8 @@ from routing_rules.delivery.toolchain import tool
 from routing_rules.extensions.native_check import decode
 from routing_rules.extensions.build import file_info
 from routing_rules.security.ad_guards import AD_PROFILES, guards
-from routing_rules.security.ad_review import predicates
+from routing_rules.security.ad_review import entries, predicates
+from routing_rules.core.advertising import parents
 
 
 def verify(root):
@@ -24,6 +25,8 @@ def verify(root):
         raise ValueError('Invalid client ad inventory')
     providers={}
     high=0
+    threats=set(entries(root,groups['threat-mini']))
+    combined_suffixes=set()
     with TemporaryDirectory() as stage:
         tmp=Path(stage)
         for name in sorted(AD_PROFILES):
@@ -33,9 +36,12 @@ def verify(root):
                 id_=shard['id']
                 files={k:v['path'] for k,v in {**shard['files'],**shard['archive']}.items()}
                 raw=curated_rows(read(root/files['sing-box']))
-                safe,removed=subtract(raw,hosts)
+                combo=name=='balanced-combined'
+                safe,removed=subtract(raw,hosts,threats if combo else ())
                 if removed:
                     files={k:'shared/'+path for k,path in files.items()}
+                    if curated_rows(read(root/files['sing-box']))!=safe:
+                        raise ValueError('Client guard projection drift '+id_)
                     match=predicates(safe)
                     if any(match(h) for h in hosts):
                         raise ValueError('Protected client host denied '+id_)
@@ -47,6 +53,8 @@ def verify(root):
                     providers[id_]={'type':'file','behavior':'domain','format':'mrs','path':'./'+files['mrs']}
                     count+=sum(k=='domain_suffix' for k,v in removed)
                     high+=1
+                if combo:
+                    combined_suffixes.update(h for kind,h in safe if kind=='domain_suffix')
                 for client,(_,fmt) in CLIENTS.items():
                     expected[client].extend(resolve(files,fmt))
             for client,rows in clients.items():
@@ -55,6 +63,9 @@ def verify(root):
                         or item['action']!='reject' or item['omitted']!=count
                         or item.get('validity')!=groups[name].get('validity')):
                     raise ValueError('Unsafe ad link or policy '+name+' '+client)
+        if not threats or any(kind!='domain_suffix' or
+                not any(p in combined_suffixes for p in parents(h)) for kind,h in threats):
+            raise ValueError('Advertising exception removed a TIF Mini destination')
         if providers:
             file=tmp/'check.yaml'
             write(file,compact({'mode':'rule','rule-providers':providers,

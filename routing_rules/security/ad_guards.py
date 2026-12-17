@@ -17,6 +17,21 @@ RESERVED = {'com.cn','org.cn','edu.cn','gov.cn','github.io','pages.dev','cloudfr
 BILI_ROLES = {'cm.bilibili.com':'promotion-click','dataflow.biliapi.com':'telemetry',
               'apm-misaka.biliapi.net':'network-telemetry'}
 
+# Pin each approval to its vendor's published scope. A wildcard is documentation
+# evidence only. Only the bare suffix (with DNS label boundaries) is compiled.
+MEETING = 'https://meeting.tencent.com/support/topic/1929/'
+APPLE = 'https://support.apple.com/en-us/101555'
+DELIVERY = 'https://learn.microsoft.com/en-us/windows/deployment/update/waas-delivery-optimization-setup'
+APPROVED_SUFFIXES = {
+    'iproyal.com': ('world','https://iproyal.com/blog/curl-download-file/','cms.iproyal.com'),
+    **{name:('cn',MEETING,'*.'+name) for name in
+       ('sso.meeting.qq.com','id.meeting.qq.com','sso.tencentmeeting.cn','id.tencentmeeting.cn')},
+    'sso.voovmeeting.com': ('world',MEETING,'*.sso.voovmeeting.com'),
+    'push.apple.com': ('world',APPLE,'*.push.apple.com'),
+    'appattest.apple.com': ('world',APPLE,'*.appattest.apple.com'),
+    'dl.delivery.mp.microsoft.com': ('world',DELIVERY,'*.dl.delivery.mp.microsoft.com'),
+}
+
 
 def valid(h):
     return (isinstance(h,str) and 3<=len(h)<=253 and '.' in h and h not in RESERVED
@@ -30,19 +45,16 @@ def validate_suffixes(doc):
             or doc['scope']!='advertising-only-before-threat-union'):
         raise ValueError('Invalid suffix scope')
     date.fromisoformat(doc['reviewed_on'])
-    approved={'iproyal.com':'world'}
     seen=set()
     for entry in doc['domain_suffix']:
-        name=entry['name']
-        url=urlsplit(entry['source'])
-        witness=entry['witness']
-        if (name not in approved or approved[name]!=entry['region'] or name in seen
-                or not valid(name) or not valid(witness) or not witness.endswith('.'+name)
-                or url.scheme!='https' or url.netloc!=name or not url.path or url.query or url.fragment
-                or not entry['purpose']):
+        name=entry.get('name')
+        if (set(entry)!={'name','region','source','witness','purpose'} or not valid(name)
+                or name in seen or (entry['region'],entry['source'],entry['witness'])!=APPROVED_SUFFIXES.get(name)
+                or not isinstance(entry['purpose'],str) or not entry['purpose'].strip()
+                or any(name.endswith('.'+s) or s.endswith('.'+name) for s in seen)):
             raise ValueError('Unapproved advertising suffix')
         seen.add(name)
-    if seen!=set(approved):
+    if seen!=set(APPROVED_SUFFIXES):
         raise ValueError('Missing reviewed advertising suffix')
     return frozenset(seen)
 

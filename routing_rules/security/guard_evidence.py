@@ -7,6 +7,7 @@ import re
 from urllib.parse import urlsplit
 
 from routing_rules.core.sources import ROOT
+from routing_rules.education.supplements import TRAINING, campus_facts
 from routing_rules.security.ad_guards import BILI_ROLES, REGIONS, valid, validate
 
 UNSUITABLE = re.compile(r'(^|\.)(?:ad[sx]?|adserver|analytics|tracking|tracker|telemetry|'
@@ -15,7 +16,22 @@ NON_BUSINESS={'mesh-ddns','bulk-tracker-public','bulk-tracker-private',
               'bulk-pcdn-cn','im-telegram-dc'}
 GUIDES={'docs.github.com':'world','docs.gitlab.com':'world','docs.docker.com':'world',
         'help.openai.com':'world','support.apple.com':'world','learn.microsoft.com':'world',
-        'meeting.tencent.com':'cn'}
+        'meeting.tencent.com':'cn','opendoc.jd.com':'cn','cloud.tencent.com':'cn',
+        'www.epicgames.com':'world','code.claude.com':'world','code.visualstudio.com':'world',
+        'docs.bugsnag.com':'world','support.signal.org':'world',
+        'help.dropbox.com':'world','doc.rust-lang.org':'world','support.mozilla.org':'world'}
+# Co-occurrence on a vendor page is not a reason to exempt SDKs, collection,
+# experiments or entire cloud storage services. Check every import path.
+NEVER_GUARD=frozenset("""
+    www.googletagmanager.com static.cloudflareinsights.com hm.baidu.com www.google-analytics.com
+    pagead2.googlesyndication.com kunyu.csdn.net static-ssl.mediav.com static.mediav.com
+    vstlog.17usoft.com sdk.51.la browser.sentry-cdn.com js.monitor.azure.com
+    galileotelemetry.tencent.com report.calendar.tencent.com report.meeting.tencent.com
+    rum.meeting.tencent.com rum.hlx.page default.exp-tas.com rink.hockeyapp.net
+    datarouter.ol.epicgames.com notify.bugsnag.com sessions.bugsnag.com build.bugsnag.com
+    api.amplitude.com api2.amplitude.com api.eu.amplitude.com
+    storage.googleapis.com s3.amazonaws.com doh.dns.apple.com
+""".split())
 
 
 def load(rel):
@@ -23,7 +39,7 @@ def load(rel):
 
 
 def exact_host(host):
-    return (valid(host) and not UNSUITABLE.search(host) and host not in BILI_ROLES
+    return (valid(host) and not UNSUITABLE.search(host) and host not in BILI_ROLES and host not in NEVER_GUARD
             and not host.endswith(('.example','.test','.local','.invalid','.localhost','.localdomain')))
 
 
@@ -42,11 +58,27 @@ def reviewed_assets(doc):
         sources.add(origin)
         for host,tags in page['assets'].items():
             if (not exact_host(host) or host==origin or not tags or not isinstance(tags,list)
-                    or set(tags)-{'img','link','source','script','video','picture'}
-                    or host in {'www.googletagmanager.com','static.cloudflareinsights.com',
-                                'hm.baidu.com','www.google-analytics.com','pagead2.googlesyndication.com'}):
+                    or len(set(tags))!=len(tags)
+                    or set(tags)-{'img','link','source','script','video','picture'}):
                 raise ValueError('Unapproved static host')
             yield page['region'],host,'policies/asset-evidence.json#'+origin
+
+
+def campus_hosts(snapshot, roster):
+    """Reuse the dated, hashed campus navigation. Never expand a school zone.
+
+    Only public exact links are read. The optional ownership information used
+    for suffixes and covered_by records cannot grant an advertising exception.
+    """
+    accepted,_=campus_facts(snapshot,roster,{})
+    for code,sections in accepted.items():
+        for category,records in sections.items():
+            if category!='official' and category not in TRAINING:
+                continue
+            for row in records:
+                h=row.get('domain')
+                if h and h.endswith('.edu.cn'):
+                    yield 'cn',h,'universities/campus-references.json#'+code+'/'+category
 
 
 @cache
@@ -73,11 +105,16 @@ def inventory():
     date.fromisoformat(endpoint['reviewed_on'])
     if endpoint['schema']!=1 or endpoint['scope']!='exact-service-endpoints-only':
         raise ValueError('Unknown evidence scope')
+    identifiers=set()
     for e in endpoint['evidence']:
         ref=urlsplit(e['url'])
-        if (ref.scheme!='https' or not ref.hostname or ref.netloc!=ref.hostname or ref.query or ref.fragment
+        if (not re.fullmatch('[a-z0-9-]+',e['group']) or e['group'] in identifiers
+                or not isinstance(e['hosts'],list) or not 1<=len(e['hosts'])<=100
+                or len(set(e['hosts']))!=len(e['hosts'])
+                or ref.scheme!='https' or not ref.hostname or ref.netloc!=ref.hostname or ref.query or ref.fragment
                 or (ref.hostname not in GUIDES and e['hosts']!=[ref.hostname])):
             raise ValueError('Unreviewed source of exceptions')
+        identifiers.add(e['group'])
         for h in e['hosts']:
             add(GUIDES.get(ref.hostname,'world'),h,'policies/essential-endpoints.json#'+e['group'])
     for path in ('government/services.json','government/industry.json'):
@@ -103,6 +140,8 @@ def inventory():
             for h in rows['entries'].values():
                 if h.endswith('.edu.cn'):
                     add('cn',h,'universities/public-directories.json#'+kind)
+    for record in campus_hosts(load('universities/campus-references.json'),load('universities/roster.json')):
+        add(*record)
     from routing_rules.security.web_access import ad_hosts
     for h in sorted(ad_hosts()):
         add('cn',h,'policies/cn-web.json')

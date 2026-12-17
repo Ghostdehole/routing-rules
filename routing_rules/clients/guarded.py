@@ -1,10 +1,11 @@
 """Pre-subtract exact ad exceptions for clients consuming positive lists only."""
 from routing_rules.clients.feeds import read, curated_rows, compact, write
 from routing_rules.security.ad_guards import AD_PROFILES, guards
+from routing_rules.security.ad_review import entries
 from routing_rules.core.sources import ROOT
 
 
-def subtract(rows,hosts):
+def subtract(rows,hosts,threats=()):
     """Subtract only predicates that actually match a protected host.
 
     Without a boolean NOT a suffix minus a single label is not a suffix.
@@ -17,6 +18,15 @@ def subtract(rows,hosts):
     # When a parent must be omitted, explicitly retain its known ingestion
     # branches. The subset assertion prevents any new blocked destination.
     safe=rows-removed
+    # A blocked ads parent can absorb a narrower TIF suffix when the union is
+    # minimized. Restore those children from the independent, unmerged input.
+    tails=tuple('.'+h for kind,h in removed if kind=='domain_suffix')
+    if tails:
+        for kind,name in threats:
+            if kind!='domain_suffix' or name in parents:
+                raise ValueError('Threat incorrectly covered by an exception')
+            if name.endswith(tails):
+                safe.add((kind,name))
     for kind,name in removed:
         if kind!='domain_suffix':
             continue
@@ -39,6 +49,7 @@ def protected_deny_lists(root,groups):
         hosts.update(h for _,h in values)
     if not hosts or set(groups['balanced-combined']['ad_guard_for'])!=AD_PROFILES:
         raise ValueError('No ad guard plan')
+    threats=set(entries(root,groups['threat-mini']))
     replacements={}
     report={}
     for name in sorted(AD_PROFILES):
@@ -48,7 +59,7 @@ def protected_deny_lists(root,groups):
         edits=[]
         for p in group['shards']:
             rows=curated_rows(read(root/p['files']['sing-box']['path']))
-            safe,removed=subtract(rows,hosts)
+            safe,removed=subtract(rows,hosts,threats if name=='balanced-combined' else ())
             if not removed:
                 continue
             if not safe:

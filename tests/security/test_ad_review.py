@@ -1,11 +1,23 @@
+import re
 import unittest
 from routing_rules.clients.guarded import subtract
-from routing_rules.security.guard_evidence import inventory,exact_host,reviewed_assets
+from routing_rules.core.sources import ROOT
+from routing_rules.security.guard_evidence import inventory,exact_host,reviewed_assets,load
 from routing_rules.security.ad_review import delta,predicates
 from routing_rules.security.ad_guards import regions,AD_PROFILES
 
 
 class Review(unittest.TestCase):
+    def test_approved_sources_can_be_traced(self):
+        links=re.findall(r'^\| \[.*?\]\((https://[^)]+)\) \|',
+                         (ROOT/'docs/allowlist-sources.md').read_text(encoding='utf8'),re.M)
+        self.assertEqual(len(links),len(set(links)))
+        for filename,section,field in (('asset-evidence','pages','source'),
+                                       ('essential-endpoints','evidence','url'),
+                                       ('ad-suffixes','domain_suffix','source')):
+            inputs=load('policies/'+filename+'.json')[section]
+            self.assertFalse({row[field] for row in inputs}-set(links))
+
     def test_evidence_is_positive_and_exact(self):
         hosts=inventory()
         self.assertGreaterEqual(len(hosts),800)
@@ -50,6 +62,37 @@ class Review(unittest.TestCase):
                  'pages':[{'region':'cn','source':'https://www.bilibili.com/','assets':{host:['script']}}]}
             with self.subTest(host=host),self.assertRaises(ValueError):
                 list(reviewed_assets(doc))
+
+    def test_public_endpoints_do_not_admit_collectors(self):
+        self.assertTrue({'images.pinduoduo.com','file.elecfans.com','open.work.weixin.qq.com',
+                         'account.tencent.com','img10.360buyimg.com'}<=regions()['cn'])
+        self.assertTrue({'docs.bugsnag.com','app.bugsnag.com','www.bugsnag.com','is1-ssl.mzstatic.com',
+                         's.mzstatic.com','accounts.firefox.com','sfu.voip.signal.org',
+                         'content.dropboxapi.com','api.offload.docker.com'}<=regions()['world'])
+        for h in ('metrics.mzstatic.com','static-ssl.mediav.com','kunyu.csdn.net',
+                  'datarouter.ol.epicgames.com','notify.bugsnag.com','sessions.bugsnag.com',
+                  'build.bugsnag.com','rum.meeting.tencent.com'):
+            self.assertFalse(exact_host(h),h)
+            self.assertNotIn(h,inventory())
+        for name,row in inventory().items():
+            for entry in row['evidence']:
+                if entry.startswith('universities/campus-references.json#'):
+                    self.assertTrue(name.endswith('.edu.cn'))
+                    self.assertIn(entry.rsplit('/',1)[1],('official','library','teaching','learning'))
+
+    def test_positive_only_reinstates_telemetry_and_absorbed_threats(self):
+        # The merged input has already collapsed the malicious child.
+        raw={('domain_suffix','bugsnag.com'),('domain_suffix','elsewhere.org')}
+        threat={('domain_suffix','compromised.bugsnag.com'),('domain_suffix','other.net')}
+        safe,removed=subtract(raw,{'docs.bugsnag.com','www.bugsnag.com','app.bugsnag.com'},threat)
+        self.assertEqual(removed,{('domain_suffix','bugsnag.com')})
+        hit=predicates(safe)
+        for prefix in ('notify','sessions','build','compromised','child.compromised'):
+            self.assertTrue(hit(prefix+'.bugsnag.com'))
+        for h in ('docs.bugsnag.com','app.bugsnag.com','www.bugsnag.com','other.net'):
+            self.assertFalse(hit(h))
+        with self.assertRaises(ValueError):
+            subtract(raw,{'app.bugsnag.com'},{('domain_suffix','bugsnag.com')})
 
     def test_review_threshold_and_delta(self):
         old={'ad_review':{'hosts':100,'corrected':{'global-pro':['before.com']}}}

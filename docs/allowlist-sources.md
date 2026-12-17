@@ -1,6 +1,6 @@
 # 广告误拦排查与资料来源
 
-2026 年 12 月 17 日核查。下列 108 个链接分为业务证据、规则与文档、项目、案例和官网资源。若多个页面来自同一维护者或镜像，来源仍只算一家。官网资源证据表仅列本次采用的 29 个首页，具体 HTML 标签可查 [asset-evidence.json](../policies/asset-evidence.json)。
+2026 年 12 月 17 日核查。下列 284 个链接已按网址去重，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
 
 ## 如何核对
 
@@ -20,7 +20,7 @@
 | [IPRoyal 图片抓取示例](https://iproyal.com/blog/scrape-images-from-websites/) | 用于核实 CMS 主机用途。同一站点的多个页面按同一来源处理。 |
 | [IPRoyal 服务说明](https://docs.iproyal.com/proxies/datacenter/api) | 官网提供 API 服务，单个域名的 DNS 结果仍需实测。 |
 | [Microsoft 365 网络要求](https://learn.microsoft.com/zh-cn/microsoft-365/enterprise/urls-and-ip-address-ranges) | 选取账户、身份验证、办公和更新所需的精确端点。未采用通配符、遥测和整段地址。 |
-| [Apple 企业网络要求](https://support.apple.com/en-us/101555) | 选取 Apple 账户及相关服务主机，保留原有 Apple 地区分流和隐私中继策略。 |
+| [Apple 企业网络要求](https://support.apple.com/en-us/101555) | 核实设备推送、应用验证、证书、更新与静态资源，保留原有 Apple 地区分流。 |
 | [GitHub Copilot 网络要求](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference) | 选取服务端点和下载主机，排除遥测与来源跟踪。 |
 | [OpenAI 网络要求](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps) | 复核已有的登录、上传和图片主机，未按整个云服务商放行。 |
 
@@ -125,47 +125,233 @@
 | [Steam 防火墙帮助](https://help.steampowered.com/en/faqs/view/66C8-4FF1-8470-B666) | 客户端连通性参考。下载节点与账号、联机分开处理。 |
 | [JetBrains Air 网络文档](https://www.jetbrains.com/help/air/environment-network-access.html) | 特定产品适用范围，未推广至整个厂商。 |
 
-## 国内网页资源证据（19）
+## 业务端点补充（22）
 
-| 入口 | 引用的已审核主机 |
+| 入口 | 核对内容 |
 |---|---|
+| [京东商品图片](https://opendoc.jd.com/shop/newisv/docs/dataSource/image) | 选取开放文档列出的两个图片主机。 |
+| [腾讯云 WorkBuddy](https://cloud.tencent.com/document/product/1831/134363) | 核实编程助手、微信认证和专用下载主机。 |
+| [Visual Studio Code](https://code.visualstudio.com/docs/setup/network) | 核实更新、下载与设置同步。排除遥测和试验服务。 |
+| [Claude Code](https://code.claude.com/docs/en/network-config) | 选取登录、验证、文档与工具下载。 |
+| [Microsoft 365 网络要求英文版](https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges) | 补充 Office、身份验证、Teams 和文件同步。与中文版同源。 |
+| [Windows 11 系统端点](https://learn.microsoft.com/en-us/windows/privacy/manage-windows-11-endpoints) | 信任列表与 OneNote 资源。 |
+| [Epic 游戏启动器](https://www.epicgames.com/help/c-36624475/a15422130) | 登录、商店、好友、账户授权和下载。不纳入事件上报。 |
+| [BugSnag 服务说明](https://docs.bugsnag.com/security/responsible-disclosure/) | 区分帮助、主页、控制台和三类上报服务。 |
+| [Signal 网络要求](https://support.signal.org/hc/en-us/articles/360007320291-Firewall-and-Internet-settings) | 通话中继和分享链接。保留海外 STUN 选择。 |
+| [OneDrive 个人版](https://learn.microsoft.com/en-us/sharepoint/required-urls-and-ports) | 文件、照片、登录与同步。排除崩溃上报和遥测。 |
+| [Dropbox 官方域名](https://help.dropbox.com/security/official-domains) | 文件传输、验证码和文件签署。排除试验、邮件跟踪和共享云服务父域。 |
+| [Cargo 注册表](https://doc.rust-lang.org/cargo/reference/registry-index.html) | 确认官方软件包索引主机。 |
+| [Firefox 自动连接说明](https://support.mozilla.org/en-US/kb/how-stop-firefox-making-automatic-connections) | 账号、扩展和联网检测。不改变 DoH 策略。 |
+| [Sentry 登录](https://sentry.io/auth/login/) | 核实登录入口。错误采集端点另行判断。 |
+| [Sentry 文档](https://docs.sentry.io/) | 精确保护文档入口。 |
+| [Altmetric 开发文档](https://docs.altmetric.com/explorer-api/getting-started/) | 学术研究产品说明。 |
+| [Altmetric 主页](https://www.altmetric.com/) | 核实研究工具页面。 |
+| [Amplitude 登录](https://app.amplitude.com/login) | 只核实网页入口。 |
+| [Amplitude 文档](https://www.amplitude.com/docs/) | 只核实文档主机。 |
+| [Amplitude 状态](https://status.amplitude.com/) | 只核实服务状态页面。 |
+| [GitHub 服务说明](https://docs.github.com/en/copilot/reference/allowlist-reference) | 核实 Copilot、头像和网页资源。与同平台其他文档同源。 |
+| [Windows 传递优化](https://learn.microsoft.com/en-us/windows/deployment/update/waas-delivery-optimization-setup) | 只保护更新下载子区，未豁免整个微软域。 |
+
+## 交叉核查与排障案例（11）
+
+| 入口 | 核对内容 |
+|---|---|
+| [GitHub · 秋风规则反馈](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/issues/197#issuecomment-3828509501) | 拼多多图片加载问题线索。另查官网实际图片引用。 |
+| [GitHub · 秋风维护记录](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/main/assets/README_Update.md) | 追踪历史误杀修正。与该项目讨论区同源。 |
+| [GitHub · AdGuard Home 聚合实践](https://github.com/Sheep-Yang-Sheep/adguard-home-rules) | 比对误拦案例，未导入第三方允许列表、解析旁路和日志主机。 |
+| [GitLab · BadBlock 版本记录](https://gitlab.com/celenityy/BadBlock/-/releases/24April2025v1) | 仅登记候选版本页。页面正文未能核实。 |
+| [V2EX · DNS 排错](https://www.v2ex.com/t/1164563) | 核查本地解析、多级上游与转发规则。 |
+| [V2EX · B 站页面提示](https://www.v2ex.com/t/883406) | 区分浏览器内容过滤和 DNS 拦截。 |
+| [V2EX · 对象存储滥用讨论](https://www.v2ex.com/t/1137419) | 不豁免公有云或共享存储整个域。 |
+| [Linux DO · AdGuard](https://linux.do/t/topic/110835) | 只参考按服务排障的方法。 |
+| [Reddit · App Store 图片](https://www.reddit.com/r/nextdns/comments/1ahdz4i) | 结合 Apple 网络要求与官网资源核查图片主机。 |
+| [Reddit · 嵌入视频](https://www.reddit.com/r/pihole/comments/ele7es) | 网站和嵌入媒体往往使用不同域名。 |
+| [Pi-hole 社区 · 图片缺失](https://discourse.pi-hole.net/t/cannot-get-all-images-to-show-on-drudgereport/47456) | 对照资源标签、域名和实际命中条件。 |
+
+## 国内网页资源证据（107）
+
+| 入口 | 核实的精确资源主机 |
+|---|---|
+| [chat.deepseek.com](https://chat.deepseek.com/) | `fe-static.deepseek.com` |
+| [cloud.189.cn](https://cloud.189.cn/) | `cloud.dlife.cn` |
+| [cloud.tencent.com](https://cloud.tencent.com/) | `cloudcache.tencent-cloud.com` |
+| [consumer.huawei.com](https://consumer.huawei.com/) | `consumer-img.huawei.com` |
+| [docs.qq.com](https://docs.qq.com/) | `docs.gtimg.com`、`docs.idqqimg.com` |
+| [game.163.com](https://game.163.com/) | `nie.res.netease.com` |
+| [game.qq.com](https://game.qq.com/) | `game.gtimg.cn`、`ossweb-img.qq.com`、`vm.gtimg.cn` |
+| [gitcode.com](https://gitcode.com/) | `ai-cdn-static.gitcode.com`、`cdn-static.gitcode.com` |
+| [gitee.com](https://gitee.com/) | `e-assets.gitee.com` |
+| [home.mi.com](https://home.mi.com/) | `cdn.web-global.fds.api.mi-img.com`、`font.sec.miui.com` |
+| [mail.126.com](https://mail.126.com/) | `mimg.127.net`、`urswebzj.nosdn.127.net` |
+| [mail.163.com](https://mail.163.com/) | `mimg.127.net`、`urswebzj.nosdn.127.net` |
+| [map.baidu.com](https://map.baidu.com/) | `map-mobile-static.cdn.bcebos.com`、`webmap0.bdimg.com`、`webmap1.bdimg.com` |
 | [meeting.tencent.com](https://meeting.tencent.com/) | `cdn.meeting.tencent.com` |
+| [mooc1.chaoxing.com](https://mooc1.chaoxing.com/) | `mooc-res2.chaoxing.com`、`p.ananas.chaoxing.com` |
+| [movie.douban.com](https://movie.douban.com/) | `asset.doubanio.com`、`img2.doubanio.com`、`img3.doubanio.com`、`img9.doubanio.com` |
+| [mp.weixin.qq.com](https://mp.weixin.qq.com/) | `captcha.gtimg.com` |
+| [music.163.com](https://music.163.com/) | `s1.music.126.net`、`s2.music.126.net`、`s3.music.126.net` |
+| [open.alipay.com](https://open.alipay.com/) | `gw.alipayobjects.com`、`mdn.alipayobjects.com` |
+| [open.bigmodel.cn](https://open.bigmodel.cn/) | `static.bigmodel.cn` |
+| [open.feishu.cn](https://open.feishu.cn/) | `lf-package-cn.feishucdn.com` |
 | [pan.baidu.com](https://pan.baidu.com/) | `nd-static.bdstatic.com` |
 | [pay.weixin.qq.com](https://pay.weixin.qq.com/) | `gtimg.wechatpay.cn`、`wx.gtimg.com` |
+| [platform.deepseek.com](https://platform.deepseek.com/) | `fe-static.deepseek.com` |
+| [segmentfault.com](https://segmentfault.com/) | `avatar-static.segmentfault.com`、`image-static.segmentfault.com`、`static.geetest.com`、`static.segmentfault.com` |
+| [sr.mihoyo.com](https://sr.mihoyo.com/) | `webstatic.mihoyo.com` |
+| [tv.cctv.com](https://tv.cctv.com/) | `p1.img.cctvpic.com`、`p2.img.cctvpic.com`、`p3.img.cctvpic.com`、`p4.img.cctvpic.com`、`p5.img.cctvpic.com`、`r.img.cctvpic.com` |
+| [v.qq.com](https://v.qq.com/) | `puui.qpic.cn`、`tv.puui.qpic.cn`、`vfiles.gtimg.cn` |
 | [weixin.qq.com](https://weixin.qq.com/) | `res.wxqcloud.qq.com.cn` |
+| [work.weixin.qq.com](https://work.weixin.qq.com/) | `wwcdn.weixin.qq.com` |
+| [www.12333.gov.cn](https://www.12333.gov.cn/) | `downloads.12333.gov.cn`、`gov.govwza.cn` |
+| [www.123pan.com](https://www.123pan.com/) | `statics.123957.com` |
 | [www.163.com](https://www.163.com/) | `nimg.ws.126.net`、`static.ws.126.net` |
-| [www.alipay.com](https://www.alipay.com/) | `gw.alipayobjects.com`、`mdn.alipayobjects.com`、`img.alicdn.com` |
+| [www.alipay.com](https://www.alipay.com/) | `gw.alipayobjects.com`、`img.alicdn.com`、`mdn.alipayobjects.com` |
 | [www.aliyun.com](https://www.aliyun.com/) | `cloud-assets.alicdn.com`、`gw.alicdn.com`、`img.alicdn.com`、`website.alyasset.com` |
-| [www.chaoxing.com](https://www.chaoxing.com/) | `pan-yz.chaoxing.com` |
+| [www.biligame.com](https://www.biligame.com/) | `static.hdslb.com` |
+| [www.boc.cn](https://www.boc.cn/) | `pic.bankofchina.com`、`www.bankofchina.com` |
+| [www.cctv.com](https://www.cctv.com/) | `js.player.cntv.cn` |
+| [www.chaoxing.com](https://www.chaoxing.com/) | `noteyd.chaoxing.com`、`pan-yz.chaoxing.com` |
+| [www.chinatax.gov.cn](https://www.chinatax.gov.cn/) | `api.govwza.cn`、`gov.govwza.cn` |
+| [www.chsi.com.cn](https://www.chsi.com.cn/) | `t1.chei.com.cn`、`t2.chei.com.cn`、`t3.chei.com.cn`、`t4.chei.com.cn` |
+| [www.cmbchina.com](https://www.cmbchina.com/) | `images.cmbchina.com`、`s3gw.cmbimg.cn`、`wwwcdn.cmbimg.cn` |
+| [www.cnblogs.com](https://www.cnblogs.com/) | `assets.cnblogs.com`、`cdn-www.cnblogs.com`、`img2024.cnblogs.com`、`pic.cnblogs.com` |
 | [www.cnki.net](https://www.cnki.net/) | `login.cnki.net`、`piccache.cnki.net` |
+| [www.cqvip.com](https://www.cqvip.com/) | `filev3.cqvip.com` |
+| [www.csdn.net](https://www.csdn.net/) | `g.csdnimg.cn`、`i-avatar.csdnimg.cn`、`img-home.csdnimg.cn`、`profile-avatar.csdnimg.cn` |
+| [www.dianping.com](https://www.dianping.com/) | `s0.meituan.net` |
+| [www.dingtalk.com](https://www.dingtalk.com/) | `cloud.video.taobao.com` |
+| [www.dji.com](https://www.dji.com/) | `www-cdn.djiits.com` |
+| [www.douban.com](https://www.douban.com/) | `asset.doubanio.com`、`img3.doubanio.com`、`img9.doubanio.com` |
 | [www.doubao.com](https://www.doubao.com/) | `lf-flow-web-cdn.doubao.com` |
+| [www.douyu.com](https://www.douyu.com/) | `apic.douyucdn.cn`、`rpic.douyucdn.cn`、`shark.douyucdn.cn`、`shark2.douyucdn.cn` |
+| [www.elecfans.com](https://www.elecfans.com/) | `file.elecfans.com`、`file1.elecfans.com`、`skin.elecfans.com`、`staticbbs.elecfans.com` |
 | [www.feishu.cn](https://www.feishu.cn/) | `sf3-scmcdn-cn.feishucdn.com` |
+| [www.gdzwfw.gov.cn](https://www.gdzwfw.gov.cn/) | `static.gdzwfw.gov.cn` |
+| [www.geely.com](https://www.geely.com/) | `dm30webimages.geely.com`、`webapi.amap.com` |
+| [www.gov.cn](https://www.gov.cn/) | `user.www.gov.cn`、`wza.www.gov.cn` |
+| [www.huaweicloud.com](https://www.huaweicloud.com/) | `portal.hc-cdn.com`、`res-static.hc-cdn.cn`、`res-video.hc-cdn.com` |
+| [www.icbc.com.cn](https://www.icbc.com.cn/) | `v.icbc.com.cn` |
+| [www.icourse163.org](https://www.icourse163.org/) | `acstatic-dun.126.net`、`edu-cms.nosdn.127.net`、`edu-image.nosdn.127.net`、`mc.stu.126.net`、`mooc-image.nosdn.127.net` |
 | [www.iqiyi.com](https://www.iqiyi.com/) | `static.iqiyi.com` |
 | [www.jd.com](https://www.jd.com/) | `m.360buyimg.com`、`misc.360buyimg.com`、`static.360buyimg.com`、`storage.360buyimg.com` |
+| [www.jlc.com](https://www.jlc.com/) | `pbt-pub.jlc.com`、`static.jlc.com` |
+| [www.kimi.com](https://www.kimi.com/) | `statics.moonshot.cn` |
+| [www.kugou.com](https://www.kugou.com/) | `login-user.kugou.com`、`staticssl.kugou.com` |
+| [www.kuwo.cn](https://www.kuwo.cn/) | `h5s.kuwo.cn`、`h5static.kuwo.cn`、`kwimg1.kuwo.cn`、`kwimg2.kuwo.cn`、`kwimg3.kuwo.cn`、`kwimg4.kuwo.cn` |
+| [www.lenovo.com.cn](https://www.lenovo.com.cn/) | `m1.lefile.cn`、`m2.lefile.cn`、`m7.lefile.cn`、`p3.lefile.cn`、`p4.lefile.cn` |
+| [www.ly.com](https://www.ly.com/) | `m.elongstatic.com`、`pavo.elongstatic.com` |
+| [www.meituan.com](https://www.meituan.com/) | `img.meituan.net`、`p0.meituan.net`、`s3plus.meituan.net` |
+| [www.mgtv.com](https://www.mgtv.com/) | `img.mgtv.com`、`static.hitv.com` |
+| [www.nio.cn](https://www.nio.cn/) | `cdn-public.nio.com` |
+| [www.openatom.org](https://www.openatom.org/) | `file.oafimg.cn`、`res.oafimg.cn` |
+| [www.oschina.net](https://www.oschina.net/) | `static.oschina.net` |
+| [www.pinduoduo.com](https://www.pinduoduo.com/) | `cdn.pinduoduo.com`、`images.pinduoduo.com` |
+| [www.qiniu.com](https://www.qiniu.com/) | `static.qiniu.com`、`www-static.qbox.me` |
 | [www.qq.com](https://www.qq.com/) | `inews.gtimg.com`、`mat1.gtimg.com` |
+| [www.qunar.com](https://www.qunar.com/) | `common.qunarzz.com`、`q.qunarzz.com` |
+| [www.shanghai.gov.cn](https://www.shanghai.gov.cn/) | `cdn.shanghai.gov.cn` |
+| [www.smartedu.cn](https://www.smartedu.cn/) | `cdncs.ykt.cbern.com.cn`、`topic.ykt.cbern.com.cn` |
+| [www.smzdm.com](https://www.smzdm.com/) | `res.smzdm.com`、`static.smzdm.com`、`y.zdmimg.com` |
+| [www.suning.com](https://www.suning.com/) | `image1.suning.cn`、`image2.suning.cn`、`image3.suning.cn`、`image4.suning.cn`、`image5.suning.cn`、`res.suning.cn` |
+| [www.szlcsc.com](https://www.szlcsc.com/) | `alimg.szlcsc.com`、`static.szlcsc.com`、`wsimg.szlcsc.com` |
 | [www.taobao.com](https://www.taobao.com/) | `g.alicdn.com` |
+| [www.tesla.cn](https://www.tesla.cn/) | `assets-tcl.tesla.com` |
+| [www.toutiao.com](https://www.toutiao.com/) | `sf3-cdn-tos.douyinstatic.com` |
+| [www.vip.com](https://www.vip.com/) | `captcha.vip.com`、`shop.vipstatic.com` |
+| [www.vivo.com.cn](https://www.vivo.com.cn/) | `portalstatic-cn.vivo.com`、`wwwresstatic.vivo.com.cn` |
+| [www.vmall.com](https://www.vmall.com/) | `res.vmallres.com` |
+| [www.volcengine.com](https://www.volcengine.com/) | `portal.volccdn.com` |
+| [www.wanfangdata.com.cn](https://www.wanfangdata.com.cn/) | `cdn.login.wanfangdata.com.cn`、`cdn.w.wanfangdata.com.cn`、`ipv6.wanfangdata.com.cn` |
+| [www.wanmei.com](https://www.wanmei.com/) | `static.games.wanmei.com` |
+| [www.wechat.com](https://www.wechat.com/) | `newres.wechat.com`、`sgnewres.wechat.com` |
+| [www.wegame.com.cn](https://www.wegame.com.cn/) | `wegame.gtimg.com` |
 | [www.wps.cn](https://www.wps.cn/) | `ee.wpscdn.cn`、`global-volc.wpscdn.cn`、`kdocs-om.wpscdn.cn`、`qn.cache.wpscdn.cn`、`volcengine-kdocs-cache.wpscdn.cn` |
+| [www.xiamenair.com](https://www.xiamenair.com/) | `rescms.xiamenair.cn` |
 | [www.xiaohongshu.com](https://www.xiaohongshu.com/) | `fe-static.xhscdn.com`、`fe-video-qc.xhscdn.com`、`picasso-static.xiaohongshu.com` |
-| [www.youku.com](https://www.youku.com/) | `m.ykimg.com`、`gw.alicdn.com`、`img.alicdn.com` |
+| [www.xiaopeng.com](https://www.xiaopeng.com/) | `s.xiaopeng.com`、`xps01.xiaopeng.com` |
+| [www.ximalaya.com](https://www.ximalaya.com/) | `imagev2.xmcdn.com`、`s1.xmcdn.com` |
+| [www.xuetangx.com](https://www.xuetangx.com/) | `fe-static-yuketang.yuketang.cn`、`proxt-cdn.xuetangx.com` |
+| [www.xuexi.cn](https://www.xuexi.cn/) | `long-term-cache.xuexi.cn` |
+| [www.youku.com](https://www.youku.com/) | `gw.alicdn.com`、`img.alicdn.com`、`m.ykimg.com` |
 | [www.zhihu.com](https://www.zhihu.com/) | `pic2.zhimg.com`、`pic3.zhimg.com`、`pica.zhimg.com`、`static.zhihu.com` |
+| [www.zhihuishu.com](https://www.zhihuishu.com/) | `assets.zhihuishu.com`、`base2.zhihuishu.com`、`file.zhihuishu.com`、`image.zhihuishu.com` |
+| [www.zto.com](https://www.zto.com/) | `api.map.baidu.com`、`fscdn.zto.com` |
+| [ys.mihoyo.com](https://ys.mihoyo.com/) | `webstatic.mihoyo.com` |
+| [yuanbao.tencent.com](https://yuanbao.tencent.com/) | `static.yuanbao.tencent.com` |
+| [yz.chsi.com.cn](https://yz.chsi.com.cn/) | `t1.chei.com.cn`、`t2.chei.com.cn`、`t3.chei.com.cn` |
 
-## 海外网页资源证据（10）
+## 海外网页资源证据（65）
 
-| 入口 | 引用的已审核主机 |
+| 入口 | 核实的精确资源主机 |
 |---|---|
+| [arxiv.org](https://arxiv.org/) | `static.arxiv.org` |
+| [developer.android.com](https://developer.android.com/) | `www.gstatic.com` |
+| [docs.gl-inet.com](https://docs.gl-inet.com/) | `static.gl-inet.com` |
+| [docs.stripe.com](https://docs.stripe.com/) | `b.stripecdn.com` |
+| [en.wikipedia.org](https://en.wikipedia.org/) | `thumb.wikimedia.org` |
+| [gemini.google.com](https://gemini.google.com/) | `gemini.gstatic.com` |
+| [genshin.hoyoverse.com](https://genshin.hoyoverse.com/) | `webstatic.hoyoverse.com` |
+| [go.dev](https://go.dev/) | `fonts.googleapis.com` |
+| [help.openai.com](https://help.openai.com/) | `help-center-cdn.oaistatic.com` |
+| [huggingface.co](https://huggingface.co/) | `cdn-avatars.huggingface.co` |
+| [linear.app](https://linear.app/) | `static.linear.app`、`webassets.linear.app` |
+| [open.spotify.com](https://open.spotify.com/) | `charts-images.scdn.co`、`encore.scdn.co`、`i.scdn.co`、`open.spotifycdn.com`、`pickasso.spotifycdn.com` |
 | [openai.com](https://openai.com/) | `cdn.openai.com` |
+| [platform.claude.com](https://platform.claude.com/) | `js.hcaptcha.com` |
+| [pypi.org](https://pypi.org/) | `pypi-camo.freetls.fastly.net` |
+| [slack.com](https://slack.com/) | `a.slack-edge.com` |
+| [stackexchange.com](https://stackexchange.com/) | `i.sstatic.net` |
 | [steamcommunity.com](https://steamcommunity.com/) | `community.fastly.steamstatic.com`、`shared.fastly.steamstatic.com` |
-| [store.steampowered.com](https://store.steampowered.com/) | `store.fastly.steamstatic.com`、`shared.fastly.steamstatic.com`、`cdn.fastly.steamstatic.com` |
+| [store.steampowered.com](https://store.steampowered.com/) | `cdn.fastly.steamstatic.com`、`shared.fastly.steamstatic.com`、`store.fastly.steamstatic.com` |
+| [stripe.com](https://stripe.com/) | `assets.stripeassets.com`、`b.stripecdn.com`、`images.stripeassets.com` |
+| [superuser.com](https://superuser.com/) | `i.sstatic.net` |
+| [support.apple.com](https://support.apple.com/) | `km.support.apple.com` |
+| [ubuntu.com](https://ubuntu.com/) | `assets.ubuntu.com` |
+| [vercel.com](https://vercel.com/) | `assets.vercel.com` |
+| [www.airbnb.com](https://www.airbnb.com/) | `a0.muscache.com` |
+| [www.anthropic.com](https://www.anthropic.com/) | `assets.claude.com` |
 | [www.apple.com](https://www.apple.com/) | `is1-ssl.mzstatic.com` |
+| [www.atlassian.com](https://www.atlassian.com/) | `ds-cdn.prod-east.frontend.public.atl-paas.net`、`wac-web.prod-east.frontend.public.atl-paas.net` |
+| [www.blizzard.com](https://www.blizzard.com/) | `blz-contentstack-images.akamaized.net`、`navbar.blizzard.com` |
+| [www.crossref.org](https://www.crossref.org/) | `assets.crossref.org` |
+| [www.disneyplus.com](https://www.disneyplus.com/) | `disney.images.edge.bamgrid.com`、`static-assets.bamgrid.com`、`vod-bgc-na-east-1.media.dssott.com` |
 | [www.dropbox.com](https://www.dropbox.com/) | `cfl.dropboxstatic.com`、`fjord.dropboxstatic.com` |
+| [www.ea.com](https://www.ea.com/) | `drop-assets.ea.com` |
+| [www.facebook.com](https://www.facebook.com/) | `static.xx.fbcdn.net` |
 | [www.figma.com](https://www.figma.com/) | `static.figma.com` |
+| [www.gl-inet.com](https://www.gl-inet.com/) | `static.gl-inet.com` |
+| [www.gog.com](https://www.gog.com/) | `images.gog-statics.com`、`images.gog.com`、`menu-static.gog-statics.com`、`store-static-modular.gog-statics.com` |
+| [www.hoyoverse.com](https://www.hoyoverse.com/) | `webstatic.hoyoverse.com` |
+| [www.instagram.com](https://www.instagram.com/) | `static.cdninstagram.com` |
 | [www.jetbrains.com](https://www.jetbrains.com/) | `resources.jetbrains.com` |
-| [www.microsoft.com](https://www.microsoft.com/) | `assets.onestore.ms`、`c.s-microsoft.com`、`img-prod-cms-rt-microsoft-com.akamaized.net` |
+| [www.kaggle.com](https://www.kaggle.com/) | `apis.google.com` |
+| [www.larksuite.com](https://www.larksuite.com/) | `lf-package-sg.larksuitecdn.com`、`p16-hera-overseas.larksuitecdn.com`、`sf16-sg.larksuitecdn.com` |
+| [www.linkedin.com](https://www.linkedin.com/) | `static.licdn.com` |
+| [www.microsoft.com](https://www.microsoft.com/) | `assets.onestore.ms`、`c.s-microsoft.com`、`cdn-dynmedia-1.microsoft.com`、`img-prod-cms-rt-microsoft-com.akamaized.net`、`uhf.microsoft.com` |
+| [www.netflix.com](https://www.netflix.com/) | `assets.nflxext.com`、`help.nflxext.com` |
+| [www.ni.com](https://www.ni.com/) | `ni.scene7.com` |
+| [www.nintendo.com](https://www.nintendo.com/) | `assets.nintendo.com` |
 | [www.notion.com](https://www.notion.com/) | `app.notion.com` |
+| [www.overleaf.com](https://www.overleaf.com/) | `cdn.overleaf.com` |
+| [www.pinterest.com](https://www.pinterest.com/) | `s.pinimg.com` |
+| [www.playstation.com](https://www.playstation.com/) | `gmedia.playstation.com` |
+| [www.primevideo.com](https://www.primevideo.com/) | `m.media-amazon.com` |
+| [www.roblox.com](https://www.roblox.com/) | `cdn.foundation.roblox.com`、`css.rbxcdn.com`、`images.rbxcdn.com`、`js.rbxcdn.com` |
+| [www.shopify.com](https://www.shopify.com/) | `shopify-assets.shopifycdn.com` |
+| [www.st.com](https://www.st.com/) | `assets.st.com` |
+| [www.steamdeck.com](https://www.steamdeck.com/) | `cdn.fastly.steamstatic.com` |
+| [www.ti.com](https://www.ti.com/) | `dam.ti.com` |
+| [www.tiktok.com](https://www.tiktok.com/) | `sf16-website-login.neutral.tiktokcdn-eu.com` |
+| [www.twitch.tv](https://www.twitch.tv/) | `assets.twitch.tv` |
+| [www.videolan.org](https://www.videolan.org/) | `images.videolan.org` |
+| [www.whatsapp.com](https://www.whatsapp.com/) | `scontent.whatsapp.net`、`static.whatsapp.net` |
+| [www.wiley.com](https://www.wiley.com/) | `assets.prod.webflow.wiley.com`、`assets.wiley.com` |
+| [www.xbox.com](https://www.xbox.com/) | `assets-xbxweb.xbox.com`、`assets.xboxservices.com`、`cms-assets.xboxservices.com` |
 | [www.zoom.com](https://www.zoom.com/) | `st1.zoom.us`、`us01ccistatic.zoom.us` |
+| [x.com](https://x.com/) | `abs.twimg.com` |
 
 ## 查询边界
 
 Codeberg 和 OpenWrt 论坛的部分页面受自动访问限制。OpenWrt 部分只采用公开软件包文档。检索 X、知乎、Chiphell、Hostloc、吾爱破解、爱快论坛及 Brave、Cloudflare 社区时，未取得足以核实本次域名的独立材料。论坛、社交媒体和检索摘要不能证明某个域名安全。GitLab、Gitee 的项目、镜像和移动仓库须按维护者和上游再次去重。
 
-涉及 IPRoyal 的直接依据来自其官网、公开图片和规则文件本身。没有把论坛里的相似案例算作该站点的误报证明。2026 年 12 月 17 日从 46 个公开首页中取得 41 份可解析的资源引用，再人工筛选。对不可访问的页面不作风险判断。
+涉及 IPRoyal 的直接依据来自其官网、公开图片和规则文件本身。没有把论坛里的相似案例算作该站点的误报证明。第一批检查 46 个公开首页，本轮从 379 个国内外公开首页中取得 253 份含资源引用的结果，人工选择其中 145 个页面。两轮有交集，按首页地址去重。脚本不会执行站内脚本或自动访问引用资源，不可访问也不代表存在风险。

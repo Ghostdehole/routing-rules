@@ -9,7 +9,7 @@ from routing_rules.extensions.overlap import read_sets, summarize
 from routing_rules.extensions.protection import TELEMETRY
 from routing_rules.clients.feeds import read, write, compact
 from routing_rules.delivery.router_package import PASSWALL
-from routing_rules.security.ad_guards import guards
+from routing_rules.security.ad_guards import ad_suffixes, guards
 
 
 def stats(index):
@@ -59,6 +59,7 @@ def format_report(report,index,delta):
         f"- {tally['packs']} 个可选包，{tally['shards']} 个分片。最大 SRS 为 {tally['max_bytes']['srs']:,} 字节。",
         f"- PRO、TIF Mini、秋风的去重组合含 {tally['combined']['count']:,} 条，SRS 共 {tally['combined']['srs_bytes']:,} 字节。",
         f"- 精确广告例外共 {sum(v['hosts'] for v in tally['ad_guards'].values())} 个主机。命中后继续原有分流，TIF Mini 命中者剔除，仿冒防护单独判断。",
+        f"- 另有 {len(ad_suffixes())} 个经审核的广告例外后缀。只在合并威胁源前扣除广告项。",
         f"- 用 {index['ad_review']['checked_service_terms']:,} 个服务域名条件核查 PRO，实际冲突已保护 {len(index['ad_review']['corrected']['global-pro'])} 个主机。另有 {index['ad_review']['unverified']:,} 个重叠候选，仅供复核。详见 ad-review.json。",
         f"- {len(report['slots'])} 个已补策略位和 {len(report['extensions'])} 个扩展均完成四项检查。每个选项另有实际命中记录。",
         f"- {len(report['controls'])} 个可选软件与安全组，{sum(c['conditions'] for c in report['controls'].values())} 条匹配条件，已验证全部同时启用时的路由与 DNS 优先级。",

@@ -4,6 +4,7 @@ from routing_rules.extensions.inputs import LOCK
 from routing_rules.clients.feeds import compact, digest, read, write
 from routing_rules.policy.slots import indexed, activate, insert, rule
 from routing_rules.security.ad_guards import AD_PROFILES, guards, parts
+from routing_rules.security.web_controls import is_control
 
 EARLY = {'brand-ms-copilot','apple-intelligence','games-steam-download-cn',
          'games-steam-download','games-steam-store','games-steam-community',
@@ -12,7 +13,10 @@ LATE = {'apple-update'}
 # For broad platform names, also preserve the separate existing download
 # rule when the user did not select an explicit download override.
 GUARD = {'mesh-ddns','bulk-tracker-public','bulk-tracker-private'}
-ORDER = [s['id'] for s in [*DECLARATIONS,*LOCK['blocklists']]]+[COMBINED]
+# Preserve service precedence and source order within each tier. Explicit
+# security decisions must win even when a host is also on a guarded ad list.
+ORDER = [s['id'] for s in DECLARATIONS] + sorted(
+    (s['id'] for s in LOCK['blocklists']),key=AD_PROFILES.__contains__) + [COMBINED]
 ALIASES = {
     'PfNpmjs':'dev-npm','PfPython':'dev-pypi','PfRust':'dev-crates',
     'PfPaypal':'payments-paypal','PfStripe':'payments-stripe','PfWise':'payments-wise',
@@ -72,6 +76,10 @@ def choices_for(groups,selected=None,presets=()):
 
 def overlay(program,groups,selected,prefix='extensions/'):
     pending = []
+    # A caller can enable the domestic ad filter in the base or insert it as
+    # an optional slot later. Both paths must land in the same order.
+    ad_anchor = ('ads-cn-extra' if any(r['id']=='ads-cn-extra' for r in program['order'])
+                 else 'PfAdsSafe')
     for s in slot_map(groups):
         key = s['id']
         if key not in selected:
@@ -82,7 +90,8 @@ def overlay(program,groups,selected,prefix='extensions/'):
                 item['exclude_ad_hosts']={a['id']:prefix+a['files']['srs']['path'] for a in guards(groups)}
             if groups[key].get('segment')=='download-cn':
                 item.pop('reject_udp443',None)
-            pending.append(((s['before'],s['part']),item))
+            before = ad_anchor if s['before']=='PfAdsSafe' else s['before']
+            pending.append(((before,s['part']),item))
     return insert(program,pending)
 
 
@@ -94,6 +103,14 @@ def slot_overrides(program,groups,picked,slots):
             raise ValueError(f'Conflicting choices for {k} and {alias}')
     locations={k:groups[v]['shards'][0]['id'] for k,v in REGIONS.items()
                if k in slots and v in picked}
+    if any(is_control(k) for k in slots):
+        # A user-selected software deny is the first name filter, matching the
+        # appliance. Resolve the first shard by policy order, never JSON order.
+        filters={p['id'] for k in picked if groups[k]['family']=='filter'
+                 for p in groups[k]['shards'] if p['part']=='names'}
+        first=next(r['id'] for r in program['order']
+                   if r['id'] in filters or r['id'] in ('ads-cn-extra','PfAdsSafe'))
+        locations.update((k,first) for k in slots if is_control(k))
     return {**program,'optional_slots':[
         {**s,'before':locations[s['id']]} if s['id'] in locations else s
         for s in program['optional_slots']]}

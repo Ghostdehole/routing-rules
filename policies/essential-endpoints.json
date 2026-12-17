@@ -4,6 +4,188 @@
   "scope": "exact-service-endpoints-only",
   "evidence": [
     {
+      "group": "meeting-auth-media",
+      "url": "https://meeting.tencent.com/support/topic/1929/",
+      "hosts": [
+        "work.medialab.qq.com", "quic.conn.wemeet.qq.com", "tencentmeeting.cn", "cgi.tencentmeeting.cn",
+        "conn.tencentmeeting.cn", "quic.tencentmeeting.cn", "open.work.weixin.qq.com", "lp.open.weixin.qq.com",
+        "t.captcha.qq.com", "ssl.captcha.qq.com", "account.tencent.com", "api.account.tencent.com",
+        "oauth2.account.tencent.com", "workspace.tencent.com", "api.workspace.tencent.com",
+        "oauth2.workspace.tencent.com", "login.identity.tencent.com", "identity.tencent.com", "faceid.qq.com",
+        "updatecdn.meeting.qq.com", "updatecdnv6.meeting.qq.com", "source.meeting.qq.com", "api.meeting.qq.com",
+        "pere-fwd.media.meeting.tencent.com", "access4.media.tencentmeeting.cn", "access.media.tencentmeeting.cn",
+        "sso.media.tencentmeeting.cn", "wemeet-smart-cdn.cos.meeting.tencent.com",
+        "wemeet-minutes-cdn.cos.meeting.tencent.com", "wemeet-webinar-rz-prod-cdn.cos.meeting.tencent.com",
+        "wemeet.qq.com", "conn.corp.wemeet.tencent.com", "ws.wemeet.tencent.com", "liveplay.wemeet.tencent.com",
+        "wx.api.wemeet.tencent.com", "api.corp.wemeet.tencent.com", "quic.corp.wemeet.tencent.com",
+        "access.prtc.tencent.com"
+      ]
+    },
+    {
+      "group": "jd-product-images",
+      "url": "https://opendoc.jd.com/shop/newisv/docs/dataSource/image",
+      "hosts": [
+        "img10.360buyimg.com", "img30.360buyimg.com"
+      ]
+    },
+    {
+      "group": "workbuddy",
+      "url": "https://cloud.tencent.com/document/product/1831/134363",
+      "hosts": [
+        "copilot.tencent.com", "copilot-invite.tencent.com", "api.copilot.tencent.com", "long.weixin.qq.com",
+        "res.weixin.qq.com", "acc-1258344699.cos.accelerate.myqcloud.com", "cs-res-1258344699.file.myqcloud.com"
+      ]
+    },
+    {
+      "group": "vscode-updates-sync",
+      "url": "https://code.visualstudio.com/docs/setup/network",
+      "hosts": [
+        "update.code.visualstudio.com", "vscode.download.prss.microsoft.com", "vscode-sync.trafficmanager.net",
+        "vscode-sync-insiders.trafficmanager.net", "vscode.dev"
+      ]
+    },
+    {
+      "group": "claude-code",
+      "url": "https://code.claude.com/docs/en/network-config",
+      "hosts": [
+        "claude.com", "platform.claude.com", "sso.claude.com", "hcaptcha.com", "mcp-proxy.anthropic.com",
+        "downloads.claude.ai", "bridge.claudeusercontent.com", "formulae.brew.sh", "code.claude.com"
+      ]
+    },
+    {
+      "group": "apple-updates-and-trust",
+      "url": "https://support.apple.com/en-us/101555",
+      "hosts": [
+        "s.mzstatic.com", "sq-device.apple.com", "tbsc.apple.com", "iprofiles.apple.com",
+        "mdmenrollment.apple.com",
+        "vpp.itunes.apple.com", "statici.icloud.com", "play.itunes.apple.com", "pg-bootstrap.itunes.apple.com",
+        "cls-iosclient.itunes.apple.com", "appldnld.apple.com", "configuration.apple.com", "gg.apple.com",
+        "ig.apple.com", "mesu.apple.com", "oscdn.apple.com", "osrecovery.apple.com", "skl.apple.com",
+        "swcdn.apple.com", "swdist.apple.com", "swdownload.apple.com", "swscan.apple.com",
+        "updates-http.cdn-apple.com", "updates.cdn-apple.com", "gdmf-ados.apple.com", "gsra.apple.com",
+        "wkms-public.apple.com", "fcs-keys-pub-prod.cdn-apple.com", "itunes.apple.com", "ppq.apple.com",
+        "api.apple-cloudkit.com", "audiocontentdownload.apple.com", "devimages-cdn.apple.com",
+        "download.developer.apple.com", "playground-assets-cdn.apple.com", "playground-cdn.apple.com",
+        "gateway.icloud.com", "lcdn-registration.apple.com", "suconfig.apple.com", "lcdn-locator.apple.com",
+        "serverstatus.apple.com", "certs.apple.com", "crl.apple.com", "crl3.digicert.com", "crl4.digicert.com",
+        "ocsp.apple.com", "ocsp.digicert.cn", "ocsp.digicert.com", "ocsp2.apple.com", "valid.apple.com",
+        "appleid.cdn-apple.com"
+      ]
+    },
+    {
+      "group": "microsoft-office-and-files",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges",
+      "hosts": [
+        "outlook.cloud.microsoft", "outlook.office365.com", "smtp.office365.com", "storage.live.com",
+        "admin.onedrive.com", "officeclient.microsoft.com", "oneclient.sfx.ms", "spoprod-a.akamaihd.net",
+        "teams.cloud.microsoft", "office.live.com", "apis.live.net", "officeapps.live.com", "www.onedrive.com",
+        "account.activedirectory.windowsazure.com", "accounts.accesscontrol.windows.net",
+        "adminwebservice.microsoftonline.com", "autologon.microsoftazuread-sso.com",
+        "clientconfig.microsoftonline-p.net", "companymanager.microsoftonline.com", "login-us.microsoftonline.com",
+        "login.microsoftonline-p.com", "compliance.microsoft.com", "defender.microsoft.com",
+        "protection.office.com", "purview.microsoft.com", "security.microsoft.com", "appsforoffice.microsoft.com",
+        "docs.microsoft.com", "shellprod.msocdn.com", "mem.gfx.ms", "activation.sls.microsoft.com",
+        "crl.microsoft.com", "office15client.microsoft.com", "cdn.odc.officeapps.live.com",
+        "cdn.uci.officeapps.live.com", "officecdn.microsoft.com"
+      ]
+    },
+    {
+      "group": "windows-certificates",
+      "url": "https://learn.microsoft.com/en-us/windows/privacy/manage-windows-11-endpoints",
+      "hosts": [
+        "ctldl.windowsupdate.com", "cdn.onenote.net"
+      ]
+    },
+    {
+      "group": "epic-launcher-downloads",
+      "url": "https://www.epicgames.com/help/c-36624475/a15422130",
+      "hosts": [
+        "account-public-service-prod03.ol.epicgames.com",
+        "launcherwaitingroom-public-service-prod06.ol.epicgames.com",
+        "launcher-public-service-prod06.ol.epicgames.com", "launcher-website-prod07.ol.epicgames.com",
+        "accounts.launcher-website-prod07.ol.epicgames.com", "accounts.epicgames.com", "cdn1.unrealengine.com",
+        "cdn2.unrealengine.com", "entitlement-public-service-prod08.ol.epicgames.com",
+        "orderprocessor-public-service-ecomprod01.ol.epicgames.com",
+        "catalog-public-service-prod06.ol.epicgames.com", "friends-public-service-prod06.ol.epicgames.com",
+        "lightswitch-public-service-prod06.ol.epicgames.com", "accountportal-website-prod07.ol.epicgames.com",
+        "ut-public-service-prod10.ol.epicgames.com", "epicgames-download1.akamaized.net", "download.epicgames.com",
+        "download2.epicgames.com", "download3.epicgames.com", "download4.epicgames.com",
+        "static-assets-prod.epicgames.com", "store-site-backend-static.ak.epicgames.com",
+        "store-content.ak.epicgames.com", "library-service.live.use1a.on.epicgames.com",
+        "datastorage-public-service-liveegs.live.use1a.on.epicgames.com", "fastly-download.epicgames.com",
+        "launcher.store.epicgames.com"
+      ]
+    },
+    {
+      "group": "docker-tools",
+      "url": "https://docs.docker.com/desktop/enterprise/allow-list/",
+      "hosts": [
+        "api.dso.docker.com", "api.offload.docker.com", "api.sandboxes-cloud.docker.com",
+        "registry.scout.docker.com", "ai-backend-service.docker.com", "dhi.io"
+      ]
+    },
+    {
+      "group": "bugsnag-dashboard",
+      "url": "https://docs.bugsnag.com/security/responsible-disclosure/",
+      "hosts": [
+        "docs.bugsnag.com", "www.bugsnag.com", "app.bugsnag.com"
+      ]
+    },
+    {
+      "group": "signal-calls-and-sharing",
+      "url": "https://support.signal.org/hc/en-us/articles/360007320291-Firewall-and-Internet-settings",
+      "hosts": [
+        "signal.art", "signal.group", "signal.link", "signal.me", "signal.tube", "turn3.voip.signal.org",
+        "sfu.voip.signal.org"
+      ]
+    },
+    {
+      "group": "onedrive-sync",
+      "url": "https://learn.microsoft.com/en-us/sharepoint/required-urls-and-ports",
+      "hosts": [
+        "onedrive.com", "onedrive.live.com", "login.live.com", "g.live.com", "p.sfx.ms",
+        "posarprodcssservice.accesscontrol.windows.net", "redemptionservices.accesscontrol.windows.net",
+        "token.cp.microsoft.com", "odc.officeapps.live.com", "login.windows.net", "oauth.live.com",
+        "photos.live.com", "api.live.net", "docs.live.net", "policies.live.net", "settings.live.net",
+        "skyapi.live.net", "snapi.live.net"
+      ]
+    },
+    {
+      "group": "dropbox-transfers",
+      "url": "https://help.dropbox.com/security/official-domains",
+      "hosts": [
+        "app.hellosign.com", "dropboxcaptcha.com", "cdn.arkoselabs.com", "cfl.dropboxstatic.com",
+        "dropbox-api.arkoselabs.com", "paper-attachments.s3.amazonaws.com", "dl.dropboxusercontent.com",
+        "dl-eu.dropboxusercontent.com", "dl-au.dropboxusercontent.com", "dl-jp.dropboxusercontent.com",
+        "dl-uk.dropboxusercontent.com", "dl.dropbox.com", "dl-eu.dropbox.com", "dl-au.dropbox.com",
+        "dl-jp.dropbox.com", "dl-uk.dropbox.com", "dl-web.dropbox.com", "dl-web-eu.dropbox.com",
+        "dl-web-au.dropbox.com", "dl-web-jp.dropbox.com", "dl-web-uk.dropbox.com", "dl-client.dropbox.com",
+        "dl-doc.dropbox.com", "dl-doc.dropboxusercontent.com", "api-content.dropbox.com",
+        "api-content-eu.dropbox.com", "api-content1-eu.dropbox.com", "api-content-au.dropbox.com",
+        "api-content1-au.dropbox.com", "api-content-jp.dropbox.com", "api-content1-jp.dropbox.com",
+        "api-content-uk.dropbox.com", "api-content1-uk.dropbox.com", "content.dropboxapi.com",
+        "content-eu.dropboxapi.com", "content-au.dropboxapi.com", "content-jp.dropboxapi.com",
+        "content-uk.dropboxapi.com", "api-content-photos.dropbox.com", "files-eu.dropbox.com",
+        "files-au.dropbox.com", "files-jp.dropbox.com", "files-uk.dropbox.com", "photos.dropbox.com",
+        "sign.dropbox.com"
+      ]
+    },
+    {
+      "group": "cargo-registry",
+      "url": "https://doc.rust-lang.org/cargo/reference/registry-index.html",
+      "hosts": [
+        "index.crates.io"
+      ]
+    },
+    {
+      "group": "firefox-accounts-and-updates",
+      "url": "https://support.mozilla.org/en-US/kb/how-stop-firefox-making-automatic-connections",
+      "hosts": [
+        "firefox.settings.services.mozilla.com", "detectportal.firefox.com", "accounts.firefox.com",
+        "addons.mozilla.org"
+      ]
+    },
+    {
       "group": "tencent-meeting",
       "url": "https://meeting.tencent.com/support/topic/1929/",
       "hosts": [

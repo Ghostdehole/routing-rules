@@ -6,6 +6,8 @@ from routing_rules.security.ad_guards import AD_PROFILES, BILI_ROLES, REGIONS, T
 from routing_rules.clients.feeds import read
 from routing_rules.checks.route_dns_consistency import directions
 from routing_rules.policy.routing import render
+from routing_rules.policy.slots import activate
+from routing_rules.extensions.policy import ORDER, overlay, slot_overrides
 from routing_rules.core.sources import ROOT
 from routing_rules.security.web_access import filter_ads
 
@@ -54,12 +56,12 @@ class AdGuards(unittest.TestCase):
         refs={TAG_PREFIX+k:'extensions/sing-box/'+TAG_PREFIX+k+'.srs' for k in REGIONS}
         row={'id':'balanced-combined-001','part':'names','dns':'reject','outbound':'reject',
              'file':'ads.srs','exclude_ad_hosts':refs}
-        p={'order':[row,dict(row,id='phishing-active-001',file='phishing.srs')],
+        p={'order':[dict(row,id='phishing-active-001',file='phishing.srs'),row],
            'dns_final':'remote','final':'default'}
-        del p['order'][1]['exclude_ad_hosts']
+        del p['order'][0]['exclude_ad_hosts']
         cfg=render(p)
         directions(cfg,p)
-        for key,i in [('route',2),('dns',0)]:
+        for key,i in [('route',3),('dns',1)]:
             bad=deepcopy(cfg)
             bad[key]['rules'][i]['rules'][1]['invert']=False
             with self.assertRaises(ValueError):
@@ -68,9 +70,63 @@ class AdGuards(unittest.TestCase):
             bad[key]['rules'][i]={'rule_set':['balanced-combined-001-names'],'action':'reject'}
             with self.assertRaises(ValueError):
                 directions(bad,p)
-        p['order'][1]['exclude_ad_hosts']=refs
+        p['order'][0]['exclude_ad_hosts']=refs
         with self.assertRaises(ValueError):
             directions(render(p),p)
+
+    def test_first_match_order_is_verified_even_if_dns_and_route_both_move(self):
+        def entry(key,mode='reject'):
+            return {'id':key,'outbound':mode,'part':'names','file':key+'.srs',
+                    'dns':{'reject':'reject','direct':'adg'}[mode]}
+        guard=entry('global-pro-001')
+        guard['exclude_ad_hosts']={TAG_PREFIX+k:TAG_PREFIX+k+'.srs' for k in REGIONS}
+        rows=[entry('PfWechat','direct'),entry('PfOptQihooHome'),entry('threat-mini-001'),guard,
+              entry('ads-cn-extra'),entry('PfAdsSafe'),entry('PfDomainsCn','direct')]
+        p={'order':rows,'dns_final':'remote','final':'default'}
+        directions(render(p),p)
+        for i in range(len(rows)-1):
+            moved=deepcopy(p)
+            moved['order'][i:i+2]=reversed(moved['order'][i:i+2])
+            with self.subTest(earlier=rows[i]['id']),self.assertRaisesRegex(ValueError,'precedence'):
+                directions(render(moved),moved)
+        for k in ('ad-guard-cn','ad-guard-world'):
+            bad={**p,'order':[entry(k,'direct'),*rows]}
+            with self.assertRaises(ValueError):
+                directions(render(bad),bad)
+        for field in ('route','dns'):
+            cfg=render(p)
+            i=2 if field=='route' else 0
+            rules=cfg[field]['rules']
+            rules[i],rules[i+1]=rules[i+1],rules[i]
+            with self.assertRaises(ValueError):
+                directions(cfg,p)
+
+    def test_slot_and_overlay_order_with_and_without_preinstalled_extra_ads(self):
+        groups={}
+        for k in ORDER:
+            groups[k]={'part':'names','policy':'reject','family':'filter','choices':['reject'],
+                       'shards':[{'id':k+'-001','part':'names','files':{'srs':{'path':k+'.srs'}}}]}
+        groups['balanced-combined']['ad_guards']=[
+            {'id':TAG_PREFIX+k,'files':{'srs':{'path':TAG_PREFIX+k+'.srs'}}} for k in REGIONS]
+        picks=dict.fromkeys(('global-pro','phishing-active','threat-mini'),'reject')
+        choices={'ads-cn-extra':'reject','PfOptQihooHome':'reject'}
+        slots=[{'id':key,'before':'PfAdsSafe','file':key+'.srs','part':'names','choices':['reject']}
+               for key in choices]
+        expected=['PfOptQihooHome','phishing-active-001','threat-mini-001','global-pro-001',
+                  'ads-cn-extra','PfAdsSafe']
+        for extra in (False,True):
+            p={'dns_final':'remote','final':'default','optional_slots':slots,
+               'options':{'block_foreign_quic':False},'order':[
+                   {'id':'PfAdsSafe','file':'ads.srs','part':'names','outbound':'reject','dns':'reject'}]}
+            if extra:
+                p=activate(p,{'ads-cn-extra':'reject'})
+            simple=activate(p,choices)
+            self.assertEqual([r['id'] for r in simple['order']],[expected[0],*expected[-2:]])
+            for selected in (picks,dict(reversed(picks.items()))):
+                m=overlay(p,groups,selected)
+                active=activate(slot_overrides(m,groups,selected,choices),choices)
+                self.assertEqual([r['id'] for r in active['order']],expected)
+                directions(render(active),active)
 
     def test_browser_filters_are_host_and_path_limited(self):
         rules=(ROOT/'templates/bilibili.ubo.txt').read_text(encoding='utf8').splitlines()

@@ -41,11 +41,14 @@ class SiteEvidence(unittest.TestCase):
 
     def test_ad_scope_only(self):
         keep={('domain','unrelated.example.org'),('domain_suffix','40017.cn')}
-        self.assertEqual(filter_ads(keep|{('domain',services()[0])},'unit'),keep)
+        self.assertEqual(filter_ads(keep|{('domain',services()[0])},'ads'),keep)
         with self.assertRaises(ValueError):
             check_blockers('threat-mini',keep,PRE_AD)
         with self.assertRaises(ValueError):
-            filter_ads({('domain_suffix',services()[0].split('.',1)[1])},'unit')
+            filter_ads({('domain_suffix',services()[0].split('.',1)[1])},'ads')
+        for name in ('threat-mini','phishing-active','bypass-strict'):
+            with self.assertRaises(ValueError):
+                filter_ads({('domain',services()[0])},name)
 
 
 class ControlCatalog(unittest.TestCase):

@@ -41,6 +41,41 @@ class Suffixes(TestCase):
         with self.assertRaises(ValueError):
             validate_suffixes(d)
 
+    def test_scope_cannot_be_inferred_from_one_host_or_parent(self):
+        doc=read(ROOT/'policies/ad-suffixes.json')
+        for key,value in [('source','https://docs.example.net/'),('region','world'),
+                          ('witness','*.qq.com'),('name','meeting.qq.com'),('action','direct')]:
+            d=deepcopy(doc)
+            next(x for x in d['domain_suffix'] if x['name']=='sso.meeting.qq.com')[key]=value
+            with self.subTest(change=key),self.assertRaises(ValueError):
+                validate_suffixes(d)
+        for host in ('metrics.mzstatic.com','ads.meeting.qq.com','apple.com','qq.com',
+                     'metrics.apple.com','notify.bugsnag.com','delivery.mp.microsoft.com'):
+            self.assertFalse(suffix_match(host))
+        for key in ('ads','ads-cn-extra'):
+            with self.assertRaises(ValueError):
+                filter_ads({('domain_suffix','meeting.qq.com')},key)
+
+    def test_all_scopes_are_label_bounded_and_only_applied_before_threat_union(self):
+        for name in ad_suffixes():
+            inside={name,'auth.'+name,'cdn.account.'+name}
+            outside={'not'+name,name+'.example.org'}
+            self.assertTrue(all(suffix_match(h.upper()+'.') for h in inside))
+            self.assertFalse(any(map(suffix_match,outside)))
+            expected={('domain_suffix',h) for h in outside}
+            lines=['||'+h+'^' for h in sorted(inside|outside)]
+            for key in ('ads','ads-cn-extra'):
+                for kind in ('domain','domain_suffix'):
+                    self.assertEqual(filter_ads(expected|{(kind,h) for h in inside},key),expected)
+            for key in ('global-pro','global-pro-plus','cn-app-lite','native-apple','popup'):
+                rows,_=parse_list({'format':'abp','id':key,'count':len(lines),'origin':'hagezi'},
+                                   lines,IgnoreNone())
+                self.assertEqual(rows,expected)
+            for key in ('threat-mini','threat-medium','fraud','badware-hoster'):
+                rows,_=parse_list({'format':'abp','id':key,'count':1,'origin':'hagezi'},
+                                   ['||compromised.'+name+'^'],IgnoreNone())
+                self.assertEqual(rows,{('domain_suffix','compromised.'+name)})
+
     def test_subtract_before_threat_union(self):
         names=['iproyal.com','cms.iproyal.com','a.b.iproyal.com','notiproyal.com','iproyal.com.example.org']
         lines=['||'+h+'^' for h in names]

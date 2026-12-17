@@ -9,6 +9,62 @@
       "witness": "cms.iproyal.com",
       "source": "https://iproyal.com/blog/curl-download-file/",
       "purpose": "First-party site, account, API and CMS assets"
+    },
+    {
+      "name": "sso.meeting.qq.com",
+      "region": "cn",
+      "witness": "*.sso.meeting.qq.com",
+      "source": "https://meeting.tencent.com/support/topic/1929/",
+      "purpose": "企业单点登录"
+    },
+    {
+      "name": "id.meeting.qq.com",
+      "region": "cn",
+      "witness": "*.id.meeting.qq.com",
+      "source": "https://meeting.tencent.com/support/topic/1929/",
+      "purpose": "企业身份工作台"
+    },
+    {
+      "name": "sso.tencentmeeting.cn",
+      "region": "cn",
+      "witness": "*.sso.tencentmeeting.cn",
+      "source": "https://meeting.tencent.com/support/topic/1929/",
+      "purpose": "企业单点登录备用入口"
+    },
+    {
+      "name": "id.tencentmeeting.cn",
+      "region": "cn",
+      "witness": "*.id.tencentmeeting.cn",
+      "source": "https://meeting.tencent.com/support/topic/1929/",
+      "purpose": "企业身份工作台备用入口"
+    },
+    {
+      "name": "sso.voovmeeting.com",
+      "region": "world",
+      "witness": "*.sso.voovmeeting.com",
+      "source": "https://meeting.tencent.com/support/topic/1929/",
+      "purpose": "国际版企业单点登录"
+    },
+    {
+      "name": "push.apple.com",
+      "region": "world",
+      "witness": "*.push.apple.com",
+      "source": "https://support.apple.com/en-us/101555",
+      "purpose": "Apple 设备推送通知"
+    },
+    {
+      "name": "appattest.apple.com",
+      "region": "world",
+      "witness": "*.appattest.apple.com",
+      "source": "https://support.apple.com/en-us/101555",
+      "purpose": "设备证明及应用验证"
+    },
+    {
+      "name": "dl.delivery.mp.microsoft.com",
+      "region": "world",
+      "witness": "*.dl.delivery.mp.microsoft.com",
+      "source": "https://learn.microsoft.com/en-us/windows/deployment/update/waas-delivery-optimization-setup",
+      "purpose": "Windows 更新内容下载"
     }
   ]
 }
