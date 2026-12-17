@@ -58,6 +58,35 @@ class ServiceBoundaries(unittest.TestCase):
             self.assertEqual(by_host[host], "direct")
             self.assertNotIn(host, guards)
 
+    def test_precise_mainland_precedence(self):
+        """Keep DNS and named routes aligned even when the IP fallback would work."""
+        records = read(ROOT / "policies/mainland-services.json")["services"]
+        cases = read(ROOT / "policies/route-dns-cases.json")["route_only"]
+        exact = set(service_hosts())
+        controls = set(inventory())
+        documented = (ROOT / "docs/sources.md").read_text(encoding="utf8")
+        urls = set(re.findall(r"\]\((https://[^)]+)\)", documented))
+        group = next(r for r in cases if r["group"] == "cn_education_and_tools")
+        self.assertEqual(group["direction"], "direct")
+        expected = {
+            "www.guishiyun.com", "yyai8.com", "www.yyai8.com", "epcdiy.org",
+            "home.edgeless.top", "down.edgeless.top", "zfile.edgeless.top",
+        }
+        self.assertEqual(set(group["hosts"]), expected)
+        for host in expected:
+            with self.subTest(host=host):
+                source = "https://" + host + "/"
+                record = next(r for r in records if r["url"] == source)
+                links = set(record["sources"])
+                self.assertIn(source, links)
+                self.assertGreaterEqual(len(links), 2)
+                self.assertLessEqual(links, urls)
+                self.assertIn(host, exact)
+                self.assertNotIn(host, controls)
+                self.assertNotIn("download." + host, exact)
+                self.assertNotIn(host + ".invalid", exact)
+        self.assertTrue({"guishiyun.com", "edgeless.top", "api.epcdiy.org"}.isdisjoint(exact))
+
     def test_source_links(self):
         doc = (ROOT / "docs/sources.md").read_text(encoding="utf8")
         urls = set(re.findall(r"\]\((https://[^)]+)\)", doc))

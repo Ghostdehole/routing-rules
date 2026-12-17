@@ -20,6 +20,7 @@
     {"group":"cn_meeting","direction":"direct","hosts":["meeting.tencent.com","conn.wemeet.tencent.com","meeting.qq.com"]},
     {"group":"world_meeting","direction":"proxy","hosts":["voovmeeting.com","conn.voovmeeting.com","api.voovmeeting.com","head.image.voovmeeting.com"]},
     {"group":"hk_services","direction":"proxy","hosts":["alipayhk.com","www.alipayhk.com","bytesim.com","www.bytesim.com"]},
-    {"group":"cn_public_services","direction":"direct","hosts":["www.bfzks.com","www.aiwhaler.com","www.lizhi.io","www.bluefoxforum.com"]}
+    {"group":"cn_public_services","direction":"direct","hosts":["www.bfzks.com","www.aiwhaler.com","www.lizhi.io","www.bluefoxforum.com"]},
+    {"group":"cn_education_and_tools","direction":"direct","hosts":["www.guishiyun.com","yyai8.com","www.yyai8.com","epcdiy.org","home.edgeless.top","down.edgeless.top","zfile.edgeless.top"]}
   ]
 }

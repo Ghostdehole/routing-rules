@@ -41,6 +41,10 @@
 | ByteSIM | [服务条款](https://bytesim.com/pages/terms-of-use)、[品牌介绍](https://bytesim.com/zh-hans-cn/blogs/esim/what-is-bytesim)和[联系方式](https://bytesim.com/zh-hans-cn/pages/contact-us)指向同一国际旅行服务，仅核对主站及 www 入口。 |
 | 考试与教学 | [百分智考试服务云平台](https://www.bfzks.com/)标注江西金太阳教育研究有限公司，见[教学平台对照](https://aimarking.five-plus-one.com/platforms/)。 |
 | 社区与工具 | [蓝狐社区](https://www.bluefoxforum.com/app/)与[应用商店](https://apps.apple.com/cn/app/id6748054611)标注相同的深圳运营主体。[鲸鱼 AI 助手](https://www.aiwhaler.com/)与[运营方](https://www.queke.top/)互相核对。[数码荔枝](https://www.lizhi.io/cn)的运营主体说明与 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list/blob/master/accelerated-domains.china.conf)的归类一致。 |
+| 数字教育 | [桂师云平台](https://www.guishiyun.com/)所用域名与[主体备案记录](https://www.beiancx.com/guishiyun.com.html)一致。[广西师范大学对出版社的报道](https://news.gxnu.edu.cn/2026/1116/c1330a353507/page.htm)确认平台归属。仅纳入已验证的 www 主机。 |
+| 国内 AI | [边界 AI 门户](https://www.yyai8.com/)跳转到[主站](https://yyai8.com/)，网站运营方与[应用商店的开发者信息](https://apps.apple.com/cn/app/id6742443580)吻合。两个公开入口均按完整主机名匹配。 |
+| 硬件工具 | [白眼开发者主页](https://epcdiy.org/)有境内备案信息，[工具介绍](https://www.mefcl.com/baiyan.html)指向同一站点。只收录主页，其他接口单独核查。 |
+| 系统工具 | [Edgeless 项目](https://github.com/EdgelessPE)和[官方日志](https://wiki.edgeless.top/v2/global/log.html)提供项目与境内域名的依据。分别核查[官网](https://home.edgeless.top/)、[下载站](https://down.edgeless.top/)和[网页文件站](https://zfile.edgeless.top/)。同一团队的材料只算一个来源。 |
 
 [境内入口](../policies/mainland-services.json)只匹配完整主机。[海外入口](../policies/precedence.json)使用已有的海外业务出口，优先于宽泛的国内集合。域名归属不保证某项业务可用，金融等服务仍需遵守运营方的适用地区与账户要求。[小米社区例外](allowlist-sources.md)只影响广告判定。
 

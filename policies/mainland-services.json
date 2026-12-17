@@ -39,6 +39,41 @@
       "url": "https://www.lizhi.io/cn", "reviewed_on": "2026-12-17",
       "sources": ["https://www.lizhi.io/cn", "https://github.com/felixonmars/dnsmasq-china-list/blob/master/accelerated-domains.china.conf"]
     },
+    {
+      "id": "guishiyun", "category": "education",
+      "url": "https://www.guishiyun.com/", "reviewed_on": "2026-12-17",
+      "sources": ["https://www.guishiyun.com/", "https://news.gxnu.edu.cn/2026/1116/c1330a353507/page.htm", "https://www.beiancx.com/guishiyun.com.html"]
+    },
+    {
+      "id": "bianjie-ai", "category": "productivity",
+      "url": "https://yyai8.com/", "reviewed_on": "2026-12-17",
+      "sources": ["https://yyai8.com/", "https://apps.apple.com/cn/app/id6742443580"]
+    },
+    {
+      "id": "bianjie-portal", "category": "productivity",
+      "url": "https://www.yyai8.com/", "reviewed_on": "2026-12-17",
+      "sources": ["https://www.yyai8.com/", "https://yyai8.com/", "https://apps.apple.com/cn/app/id6742443580"]
+    },
+    {
+      "id": "epcdiy", "category": "software",
+      "url": "https://epcdiy.org/", "reviewed_on": "2026-12-17",
+      "sources": ["https://epcdiy.org/", "https://www.mefcl.com/baiyan.html"]
+    },
+    {
+      "id": "edgeless-project", "category": "software",
+      "url": "https://home.edgeless.top/", "reviewed_on": "2026-12-17",
+      "sources": ["https://home.edgeless.top/", "https://wiki.edgeless.top/v2/global/log.html", "https://github.com/EdgelessPE"]
+    },
+    {
+      "id": "edgeless-download", "category": "software",
+      "url": "https://down.edgeless.top/", "reviewed_on": "2026-12-17",
+      "sources": ["https://down.edgeless.top/", "https://home.edgeless.top/", "https://wiki.edgeless.top/v2/global/log.html", "https://github.com/EdgelessPE"]
+    },
+    {
+      "id": "edgeless-files", "category": "software",
+      "url": "https://zfile.edgeless.top/", "reviewed_on": "2026-12-17",
+      "sources": ["https://zfile.edgeless.top/", "https://wiki.edgeless.top/v2/global/log.html", "https://github.com/EdgelessPE"]
+    },
     {"id": "china-mobile", "category": "telecommunications", "url": "https://www.10086.cn/"},
     {"id": "china-unicom", "category": "telecommunications", "url": "https://www.10010.com/"},
     {"id": "unionpay-mainland", "category": "payment", "url": "https://cn.unionpay.com/"},
