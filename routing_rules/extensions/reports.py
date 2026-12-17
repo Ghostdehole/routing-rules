@@ -98,7 +98,6 @@ def format_report(report,index,delta):
     for k in ('phishing-active','badware-hoster','bypass-strict'):
         n=index['groups'][k]['stats'].get('review_held',0)
         lines.append(f"- `{k}` 本轮暂缓 {n} 条。")
-    from routing_rules.security.ad_guards import ad_suffixes
     lines+=['', '广告后缀例外在威胁包合并前生效，按 DNS 标签覆盖主域和子域。']
     lines.append(' · '.join(f'`{s}`' for s in sorted(ad_suffixes())))
     for k,g in sorted(index['groups'].items()):

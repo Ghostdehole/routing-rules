@@ -17,6 +17,25 @@ class IgnoreNone:
 
 
 class Suffixes(TestCase):
+    def test_extension_report_renders_the_same_approved_suffixes(self):
+        from routing_rules.extensions.reports import format_report, previous
+
+        groups={name:dict(count=1, stats={}, shards=[], srs_bytes=1, policy='reject')
+                for name in ('phishing-active','badware-hoster','bypass-strict')}
+        index=dict(groups=groups,core=dict(canonical_tag='test',feed_tag='test'),
+                   ad_review=dict(checked_service_terms=1,corrected={'global-pro':[]},unverified=0))
+        report=dict(summary=dict(packs=3,shards=3,max_bytes=dict(srs=1),ad_guards={},
+                                 combined=dict(count=1,srs_bytes=1)), slots=[],extensions=[],
+                    controls={},before={},profiles={},native={'sing-box':{}},specific_before_region=0,
+                    coexisting_slots=0,telegram=dict(compared_direct_groups=[]),
+                    filter_coverage=dict(domain_groups=0,raw_domains=0,distinct_domains=0,suffixes=0,
+                                         exact=0,ip_groups=0,raw_prefixes=0,prefixes=0,
+                                         addresses=0,union_conditions=0,groups={}))
+        md=format_report(report,index,previous(groups,None))
+        self.assertIn(f'{len(ad_suffixes())} 个经审核的广告例外后缀',md)
+        for name in ad_suffixes():
+            self.assertIn(f'`{name}`',md)
+
     def test_same_dns_tree_only(self):
         self.assertIn('iproyal.com',ad_suffixes())
         for h in ('iproyal.com','cms.iproyal.com','api.iproyal.com','IMG.CMS.IPRoyal.Com.'):
