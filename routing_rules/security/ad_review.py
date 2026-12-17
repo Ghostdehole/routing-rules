@@ -5,7 +5,7 @@ from hashlib import sha256
 from routing_rules.clients.feeds import read, write, compact, digest, curated_rows
 from routing_rules.core.advertising import parents
 from routing_rules.security.guard_evidence import inventory, exact_host
-from routing_rules.security.ad_guards import guards, AD_PROFILES
+from routing_rules.security.ad_guards import guards, AD_PROFILES, ad_suffixes
 
 
 def predicates(rows):
@@ -62,6 +62,9 @@ def compare(core,root,groups):
     if len(review)>50000:
         raise ValueError('Sudden PRO collision growth, manual review required')
     data={'schema':1,'checked_service_terms':checked,'evidence':known,
+          'ad_only_domain_suffix':sorted(ad_suffixes()),
+          'excluded_before_threat_union':{k:g['stats']['ad_suffix_excluded']
+              for k,g in groups.items() if g.get('stats',{}).get('ad_suffix_excluded')},
           'guarded':len(deployed),'excluded_by_threat_mini':sorted(set(known)-deployed),
           'corrected':collisions,'unverified':review,
           'scope':'Host overlaps are leads. Never automatically allow a site from the review queue.'}

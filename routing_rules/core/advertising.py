@@ -62,6 +62,7 @@ def build_ads(site,education):
     reviewed = filter_ads({('domain_suffix',v) for v in suffixes} |
                           {('domain',v) for v in exact}, 'ads')
     exact = {v for k,v in reviewed if k=='domain'}
+    suffixes = {v for k,v in reviewed if k=='domain_suffix'}
     rules=[{'domain_suffix':sorted(suffixes)}]
     if exact: rules.append({'domain':sorted(exact)})
     dedicated=[]

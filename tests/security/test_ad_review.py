@@ -1,6 +1,6 @@
 import unittest
 from routing_rules.clients.guarded import subtract
-from routing_rules.security.guard_evidence import inventory,exact_host
+from routing_rules.security.guard_evidence import inventory,exact_host,reviewed_assets
 from routing_rules.security.ad_review import delta,predicates
 from routing_rules.security.ad_guards import regions,AD_PROFILES
 
@@ -33,6 +33,17 @@ class Review(unittest.TestCase):
         self.assertEqual(subtract({('domain','keep.com')},hosts),({('domain','keep.com')},set()))
         with self.assertRaises(ValueError):
             subtract({('domain_regex','login')},hosts)
+
+    def test_asset_roles_and_excluded_trackers(self):
+        for region,hosts in {'cn':['piccache.cnki.net','wx.gtimg.com','gw.alipayobjects.com'],
+                             'world':['static.figma.com','store.fastly.steamstatic.com','aadcdn.msauth.net']}.items():
+            self.assertTrue(set(hosts)<=regions()[region])
+        for host in ('hm.baidu.com','www.googletagmanager.com','cm.bilibili.com',
+                     'telemetry.office.com','*.steamstatic.com','static.cloudflareinsights.com'):
+            doc={'scope':'reviewed-exact-assets-only','schema':1,'observed_on':'2026-12-17',
+                 'pages':[{'region':'cn','source':'https://www.bilibili.com/','assets':{host:['script']}}]}
+            with self.subTest(host=host),self.assertRaises(ValueError):
+                list(reviewed_assets(doc))
 
     def test_review_threshold_and_delta(self):
         old={'ad_review':{'hosts':100,'corrected':{'global-pro':['before.com']}}}

@@ -66,8 +66,10 @@ def check_blockers(group, entries, hosts):
 def filter_ads(rows, group):
     # Never drop the parent of a reviewed host. A block on a common ancestor
     # is intentionally preserved until a precise route exception is reviewed.
-    from routing_rules.security.ad_guards import regions
+    from routing_rules.security.ad_guards import regions, suffix_match
     hosts = ad_hosts().union(*regions().values())
-    result = {(k,h) for k,h in rows if k!='domain' or h not in hosts}
+    result = {(k,h) for k,h in rows if (k!='domain' or h not in hosts)
+              and not (group in ('ads','ads-cn-extra') and k in ('domain','domain_suffix')
+                       and suffix_match(h))}
     check_blockers(group,result,hosts)
     return result

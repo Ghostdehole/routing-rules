@@ -12,6 +12,7 @@ from routing_rules.core.geo import tags, cidrs
 from routing_rules.policy.protected_services import wechat, protected_hosts
 from routing_rules.policy.scenarios import NETWORK
 from routing_rules.security.web_access import ad_hosts, check_blockers, PRE_AD
+from routing_rules.security.ad_guards import ad_source, ad_suffixes, suffix_match
 
 IMPORTANT = ('payment-cn','net-check-cn','PfGoogleConnectivity','PfMicrosoftCopilot','PfGooglefcm',
              'rtc-cn','rtc-world','education-direct','gov-direct','ai-cn','mirrors-cn',
@@ -106,6 +107,7 @@ class Protect:
 
 def parse_list(spec, lines, guard):
     address = spec['format'] in ('ip','abp-ip')
+    advertising = ad_source(spec['id'])
     pending = held(spec,'domain_suffix')
     stats = collections.Counter()
     values = set()
@@ -143,6 +145,11 @@ def parse_list(spec, lines, guard):
             if not valid_domain(text):
                 stats['unrepresentable']+=1
                 continue
+            # Resolve suffix exceptions before collapsing children or mixing in
+            # threat feeds. Positive-only clients then get the same decision.
+            if advertising and suffix_match(text):
+                stats['ad_suffix_excluded']+=1
+                continue
             if text in pending:
                 stats['review_held']+=1
                 continue
@@ -164,6 +171,8 @@ def parse_list(spec, lines, guard):
             raise ValueError('IP union changed '+spec['id'])
     else:
         rows = {('domain_suffix',v) for v in minimal_hosts(values)}
+        if advertising:
+            check_blockers(spec['id'],rows,ad_suffixes())
     stats['redundant_or_collapsed'] = len(values)-len(rows)
     return rows,dict(stats)
 

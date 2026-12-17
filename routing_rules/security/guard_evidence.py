@@ -24,6 +24,28 @@ def exact_host(host):
             and not host.endswith(('.example','.test','.local','.invalid','.localhost','.localdomain')))
 
 
+def reviewed_assets(doc):
+    """HTML is evidence for manual review only. CI never learns from live pages."""
+    if doc['schema']!=1 or doc['scope']!='reviewed-exact-assets-only':
+        raise ValueError('Unexpected asset evidence scope')
+    date.fromisoformat(doc['observed_on'])
+    sources=set()
+    for page in doc['pages']:
+        url=page['source']
+        origin=urlsplit(url).hostname
+        if (not exact_host(origin) or url!=f'https://{origin}/' or origin in sources
+                or page['region'] not in REGIONS or not 1<=len(page['assets'])<=16):
+            raise ValueError('Unverified asset reference')
+        sources.add(origin)
+        for host,tags in page['assets'].items():
+            if (not exact_host(host) or host==origin or not tags or not isinstance(tags,list)
+                    or set(tags)-{'img','link','source','script','video','picture'}
+                    or host in {'www.googletagmanager.com','static.cloudflareinsights.com',
+                                'hm.baidu.com','www.google-analytics.com','pagead2.googlesyndication.com'}):
+                raise ValueError('Unapproved static host')
+            yield page['region'],host,'policies/asset-evidence.json#'+origin
+
+
 @cache
 def inventory():
     locations={}
@@ -42,6 +64,8 @@ def inventory():
         for topic,values in manual[region].items():
             for host in values:
                 add(region,host,'policies/ad-guards.json#'+topic)
+    for record in reviewed_assets(load('policies/asset-evidence.json')):
+        add(*record)
     endpoint=load('policies/essential-endpoints.json')
     date.fromisoformat(endpoint['reviewed_on'])
     if endpoint['schema']!=1 or endpoint['scope']!='exact-service-endpoints-only':
@@ -49,7 +73,7 @@ def inventory():
     for e in endpoint['evidence']:
         ref=urlsplit(e['url'])
         if ref.scheme!='https' or not ref.hostname or ref.username or ref.password or (
-                ref.hostname not in ('docs.github.com','help.openai.com','support.apple.com')
+                ref.hostname not in ('docs.github.com','help.openai.com','support.apple.com','learn.microsoft.com')
                 and e['hosts']!=[ref.hostname]):
             raise ValueError('Unreviewed source of exceptions')
         for h in e['hosts']:

@@ -2,7 +2,7 @@
 
 扩展索引的 `groups.balanced-combined.ad_guards` 列出国内和海外两份精确广告例外。按需渲染会下载相应 SRS 并在路由、DNS 上作相同的排除判断。Mihomo 可用 `clients.tar.gz` 中的 `mrs-providers.yaml` 与 `examples/balanced-combined.mihomo.yaml`，按索引下载对应的 MRS。只加入所需提供器，放在宽泛区域规则之前。原始广告列表和独立文件不会自动读入例外。
 
-详见[可选控制、活跃钓鱼包、时效与误拦保护](security.md)。基础服务策略和软件控制均按本次发布索引读取。
+[已审核的广告后缀](../policies/ad-suffixes.json)在构建时从广告源扣除，适用于单文件和组合包，保留威胁判断。详见[可选控制、活跃钓鱼包、时效与误拦保护](security.md)。基础服务策略和软件控制均按本次发布索引读取。
 
 扩展与核心在同一次发布中生成并校验，按需单独下载，默认关闭。路由器基础包限制为 12 MiB、单个对象 4 MiB。扩展分片上限 3 MiB。ADG 过滤目录新增占用为 0 字节。
 

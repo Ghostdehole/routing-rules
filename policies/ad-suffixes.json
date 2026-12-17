@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "scope": "advertising-only-before-threat-union",
+  "reviewed_on": "2026-12-17",
+  "domain_suffix": [
+    {
+      "name": "iproyal.com",
+      "region": "world",
+      "witness": "cms.iproyal.com",
+      "source": "https://iproyal.com/blog/curl-download-file/",
+      "purpose": "First-party site, account, API and CMS assets"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-12-16",
+  "reviewed_on": "2026-12-17",
   "scope": "exact-service-endpoints-only",
   "evidence": [
     {
@@ -39,9 +39,35 @@
       "hosts": ["status.amplitude.com"]
     },
     {
+      "group": "microsoft-identity",
+      "url": "https://learn.microsoft.com/zh-cn/microsoft-365/enterprise/urls-and-ip-address-ranges",
+      "hosts": [
+        "account.live.com", "login.live.com", "login.microsoft.com", "login.microsoftonline.com",
+        "login.windows.net", "aadcdn.msauth.net", "logincert.microsoftonline.com",
+        "ccs.login.microsoftonline.com", "device.login.microsoftonline.com", "loginex.microsoftonline.com",
+        "passwordreset.microsoftonline.com", "api.passwordreset.microsoftonline.com",
+        "graph.microsoft.com", "graph.windows.net", "enterpriseregistration.windows.net",
+        "cdn.office.net", "outlook.office.com", "teams.microsoft.com"
+      ]
+    },
+    {
+      "group": "github-copilot",
+      "url": "https://docs.github.com/en/copilot/reference/copilot-allowlist-reference",
+      "hosts": [
+        "individual.githubcopilot.com", "business.githubcopilot.com", "enterprise.githubcopilot.com",
+        "github-cloud.githubusercontent.com", "github-releases.githubusercontent.com", "mcr.microsoft.com"
+      ]
+    },
+    {
       "group": "apple-activation",
       "url": "https://support.apple.com/en-us/101555",
       "hosts": [
+        "account.apple.com",
+        "idmsa.apple.com",
+        "gsa.apple.com",
+        "gc.apple.com",
+        "icloud.apple.com",
+        "iwork.apple.com",
         "albert.apple.com",
         "gs.apple.com",
         "humb.apple.com",

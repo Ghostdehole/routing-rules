@@ -1,4 +1,4 @@
-"""Exact service exceptions for advertising, never an outbound or threat exception."""
+"""Exact and explicitly approved suffix exceptions, scoped to advertising only."""
 from datetime import date
 from functools import cache
 import json
@@ -22,6 +22,50 @@ def valid(h):
     return (isinstance(h,str) and 3<=len(h)<=253 and '.' in h and h not in RESERVED
             and h.rsplit('.',1)[1].isalpha() and len(h.rsplit('.',1)[1])>1
             and all(LABEL.fullmatch(s) for s in h.split('.')))
+
+
+def validate_suffixes(doc):
+    """A separate approval boundary; an ordinary exact host is never promoted."""
+    if (set(doc)!={'schema','scope','reviewed_on','domain_suffix'} or doc['schema']!=1
+            or doc['scope']!='advertising-only-before-threat-union'):
+        raise ValueError('Invalid suffix scope')
+    date.fromisoformat(doc['reviewed_on'])
+    approved={'iproyal.com':'world'}
+    seen=set()
+    for entry in doc['domain_suffix']:
+        name=entry['name']
+        url=urlsplit(entry['source'])
+        witness=entry['witness']
+        if (name not in approved or approved[name]!=entry['region'] or name in seen
+                or not valid(name) or not valid(witness) or not witness.endswith('.'+name)
+                or url.scheme!='https' or url.netloc!=name or not url.path or url.query or url.fragment
+                or not entry['purpose']):
+            raise ValueError('Unapproved advertising suffix')
+        seen.add(name)
+    if seen!=set(approved):
+        raise ValueError('Missing reviewed advertising suffix')
+    return frozenset(seen)
+
+
+@cache
+def ad_suffixes():
+    return validate_suffixes(json.loads((ROOT/'policies/ad-suffixes.json').read_bytes()))
+
+
+def suffix_match(host):
+    """Same label boundary as sing-box domain_suffix, including the apex."""
+    name=host.lower().removesuffix('.')
+    return name in ad_suffixes() or name.endswith(suffix_tails())
+
+
+@cache
+def suffix_tails():
+    return tuple('.'+name for name in sorted(ad_suffixes()))
+
+
+def ad_source(group):
+    # Only raw advertising inputs. The combined pack already contains TIF.
+    return group in ('global-pro','global-pro-plus','cn-app-lite','popup') or group.startswith('native-')
 
 
 def validate(doc):

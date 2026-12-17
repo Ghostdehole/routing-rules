@@ -10,7 +10,11 @@
 
 启用组合、PRO、PRO+ 或秋风时，配套的两份二进制条件只从这些广告判断中排除指定主机，之后继续匹配原有平台、用户节点和 DNS。构建先扣除 TIF Mini 仍会命中的主机，活跃仿冒、显式拦截、严格防绕过和加密 DNS 控制独立判断。主广告包和国内加强包在构建时查冲突，新的父后缀冲突会中止发布。
 
-以 `iproyal.com` 为例，广告例外只覆盖首页和 `www.iproyal.com`。其他子域名仍可被 PRO 后缀命中。独立的 `bypass-strict` 仍按原策略阻断。启用时请使用扩展渲染器或配套的 Mihomo 条件模板。单独导入原始正向分片无法表达例外。切勿把这两个例外集指向 DIRECT。
+同一站点的多个业务子域被广告后缀误拦时，可单独审核[广告后缀例外](../policies/ad-suffixes.json)。`domain_suffix` 按完整 DNS 标签匹配。现已覆盖 `iproyal.com` 本身及任意层子域，包括 [官方图片示例](https://iproyal.com/blog/curl-download-file/) 使用的 `cms.iproyal.com` 和首页图片主机 `cdn-apid.iproyal.com`。相似拼写 `notiproyal.com` 和其他域下的 `iproyal.com.example.org` 均不匹配。
+
+构建先从各广告源剔除命中的主域和子域，再去重并合并 TIF Mini，之后生成各客户端的单文件和组合包。这样纯正向格式也能生效。后缀不会写成无条件 DIRECT，也不会在合并后抵消独立的威胁、仿冒或防绕过规则。发布的 `ad-review.json` 包含后缀和各源剔除计数。精确主机仍需使用带条件的模板或已扣除冲突的客户端订阅。
+
+[已审核的静态资源](../policies/asset-evidence.json)保留引用页面、资源主机和 HTML 标签，[服务文档](../policies/essential-endpoints.json)补充认证与下载端点。构建不访问用户浏览历史，不根据网页第三方脚本、论坛回帖或热度榜自动放行。
 
 国内广告加强开关精确处理 [B 站三个主机](../policies/bilibili-ads.json)。`cm.bilibili.com` 承载广告点击，`dataflow.biliapi.com` 和 `apm-misaka.biliapi.net` 用于统计与网络采样。两条遥测规则不计作两种新广告。常规登录、支付、直播、弹幕和媒体 CDN 保持原路径。`data.bilibili.com` 有[用户反馈操作失效记录](https://github.com/uBlockOrigin/uAssets/issues/29273)，不整站封锁。P2P 调度和 STUN 与广告分开处理。
 

@@ -282,6 +282,10 @@ def coverage(core,root,groups):
             from routing_rules.security.ad_guards import AD_PROFILES
             for key in sorted(AD_PROFILES):
                 selected=render_program(core,groups,{**simultaneous(groups),'phishing-active':'reject',key:'reject'})
+                for h in ('iproyal.com','cms.iproyal.com','images.test.iproyal.com'):
+                    for dns in (True,False):
+                        if matcher.evaluate(selected,host=h,dns=dns)!=matcher.evaluate(baseline,host=h,dns=dns):
+                            raise ValueError('Advertising suffix changed routing or DNS '+key+' '+h)
                 for guard in guards(groups):
                     for kind,h in curated_rows(read(root/guard['files']['sing-box']['path'])):
                         for dns in (True,False):

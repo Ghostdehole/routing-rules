@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "scope": "reviewed-exact-assets-only",
+  "observed_on": "2026-12-17",
+  "pages": [
+    {
+      "region": "cn", "source": "https://meeting.tencent.com/",
+      "assets": {
+        "cdn.meeting.tencent.com": ["img","link","script","source"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://pan.baidu.com/",
+      "assets": {
+        "nd-static.bdstatic.com": ["link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://pay.weixin.qq.com/",
+      "assets": {
+        "gtimg.wechatpay.cn": ["img","link","script"],
+        "wx.gtimg.com": ["img"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://weixin.qq.com/",
+      "assets": {
+        "res.wxqcloud.qq.com.cn": ["link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.163.com/",
+      "assets": {
+        "nimg.ws.126.net": ["img"],
+        "static.ws.126.net": ["img","link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.alipay.com/",
+      "assets": {
+        "gw.alipayobjects.com": ["link","script"],
+        "img.alicdn.com": ["link"],
+        "mdn.alipayobjects.com": ["link"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.aliyun.com/",
+      "assets": {
+        "cloud-assets.alicdn.com": ["script"],
+        "gw.alicdn.com": ["img","source"],
+        "img.alicdn.com": ["img","link","source"],
+        "website.alyasset.com": ["img","link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.chaoxing.com/",
+      "assets": {
+        "pan-yz.chaoxing.com": ["video"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.cnki.net/",
+      "assets": {
+        "login.cnki.net": ["script"],
+        "piccache.cnki.net": ["img","link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.doubao.com/",
+      "assets": {
+        "lf-flow-web-cdn.doubao.com": ["link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.feishu.cn/",
+      "assets": {
+        "sf3-scmcdn-cn.feishucdn.com": ["link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.iqiyi.com/",
+      "assets": {
+        "static.iqiyi.com": ["script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.jd.com/",
+      "assets": {
+        "m.360buyimg.com": ["img"],
+        "misc.360buyimg.com": ["script"],
+        "static.360buyimg.com": ["script"],
+        "storage.360buyimg.com": ["link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.qq.com/",
+      "assets": {
+        "inews.gtimg.com": ["img"],
+        "mat1.gtimg.com": ["img","link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.taobao.com/",
+      "assets": {
+        "g.alicdn.com": ["link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.wps.cn/",
+      "assets": {
+        "ee.wpscdn.cn": ["img"],
+        "global-volc.wpscdn.cn": ["img"],
+        "kdocs-om.wpscdn.cn": ["img"],
+        "qn.cache.wpscdn.cn": ["img","source"],
+        "volcengine-kdocs-cache.wpscdn.cn": ["img","link","script"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.xiaohongshu.com/",
+      "assets": {
+        "fe-static.xhscdn.com": ["link","script"],
+        "fe-video-qc.xhscdn.com": ["link"],
+        "picasso-static.xiaohongshu.com": ["link"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.youku.com/",
+      "assets": {
+        "gw.alicdn.com": ["img"],
+        "img.alicdn.com": ["img","link"],
+        "m.ykimg.com": ["img"]
+      }
+    },
+    {
+      "region": "cn", "source": "https://www.zhihu.com/",
+      "assets": {
+        "pic2.zhimg.com": ["img"],
+        "pic3.zhimg.com": ["img"],
+        "pica.zhimg.com": ["img"],
+        "static.zhihu.com": ["img","link","script"]
+      }
+    },
+    {
+      "region": "world", "source": "https://openai.com/",
+      "assets": {
+        "cdn.openai.com": ["img"]
+      }
+    },
+    {
+      "region": "world", "source": "https://steamcommunity.com/",
+      "assets": {
+        "community.fastly.steamstatic.com": ["img","link","script"],
+        "shared.fastly.steamstatic.com": ["img"]
+      }
+    },
+    {
+      "region": "world", "source": "https://store.steampowered.com/",
+      "assets": {
+        "cdn.fastly.steamstatic.com": ["img"],
+        "shared.fastly.steamstatic.com": ["img"],
+        "store.fastly.steamstatic.com": ["img","link","script"]
+      }
+    },
+    {
+      "region": "world", "source": "https://www.apple.com/",
+      "assets": {
+        "is1-ssl.mzstatic.com": ["img","source"]
+      }
+    },
+    {
+      "region": "world", "source": "https://www.dropbox.com/",
+      "assets": {
+        "cfl.dropboxstatic.com": ["link","script"],
+        "fjord.dropboxstatic.com": ["img","source"]
+      }
+    },
+    {
+      "region": "world", "source": "https://www.figma.com/",
+      "assets": {
+        "static.figma.com": ["link"]
+      }
+    },
+    {
+      "region": "world", "source": "https://www.jetbrains.com/",
+      "assets": {
+        "resources.jetbrains.com": ["img","link"]
+      }
+    },
+    {
+      "region": "world", "source": "https://www.microsoft.com/",
+      "assets": {
+        "assets.onestore.ms": ["link"],
+        "c.s-microsoft.com": ["script"],
+        "img-prod-cms-rt-microsoft-com.akamaized.net": ["img"]
+      }
+    },
+    {
+      "region": "world", "source": "https://www.notion.com/",
+      "assets": {
+        "app.notion.com": ["img"]
+      }
+    },
+    {
+      "region": "world", "source": "https://www.zoom.com/",
+      "assets": {
+        "st1.zoom.us": ["img","link","script","source","video"],
+        "us01ccistatic.zoom.us": ["script"]
+      }
+    }
+  ]
+}

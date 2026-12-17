@@ -41,9 +41,8 @@ class AdGuards(unittest.TestCase):
         self.assertFalse(set(BILI_ROLES)&regions()['cn'])
         self.assertEqual(filter_ads(negative|{('domain','iproyal.com'),('domain','www.bilibili.com')},
                                     'ads-cn-extra'),negative)
-        for suffix in ('iproyal.com','bilibili.com'):
-            with self.assertRaises(ValueError):
-                filter_ads({('domain_suffix',suffix)},'ads')
+        with self.assertRaises(ValueError):
+            filter_ads({('domain_suffix','bilibili.com')},'ads')
         for d in ('api.bilibili.com','passport.bilibili.com','pay.bilibili.com','data.bilibili.com'):
             self.assertIn(d,regions()['cn'])
         data=read(ROOT/'policies/bilibili-ads.json')
