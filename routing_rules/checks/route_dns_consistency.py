@@ -281,6 +281,31 @@ def directions(config,program):
     return [(declared[tag]['id'],dest) for tag,dest in dns_rows]
 
 
+def check_address_fallbacks(program, matcher, known):
+    """A known name must retain its service when an IP fallback also matches.
+
+    Select numeric test inputs from this build, without resolving or contacting
+    any service. Avoid addresses owned by higher-priority, dedicated policies.
+    """
+    for key, direction in (('cn-ip', 'direct'), ('non-mainland', 'proxy')):
+        space = matcher.dataset(key, 'ranges')
+        for version, constructor in ((4, ipaddress.IPv4Address), (6, ipaddress.IPv6Address)):
+            starts, ends = space.bounds[version]
+            for start, end in zip(starts, ends):
+                address = constructor((start + end) // 2)
+                if address.is_global and matcher.evaluate(program, ip=str(address)) == (key, direction):
+                    break
+            else:
+                raise ValueError(f'route_dns_consistency: no independent IPv{version} control for {key}')
+            for result in known:
+                host = result['host']
+                mixed = matcher.evaluate(program, host=host, ip=str(address))
+                expected = result['winner'], result['route']
+                if mixed != expected:
+                    raise ValueError(f'route_dns_consistency: {host} plus {key} IPv{version} '
+                                     f'changed {expected} to {mixed}')
+
+
 def check(program,config,matcher,checks=CHECKS):
     validate_cases(checks)
     try:
@@ -303,6 +328,9 @@ def check(program,config,matcher,checks=CHECKS):
                 raise ValueError(f'route_dns_consistency: {host} {winner}={actual} {dns_key}={resolver} expected {target}')
             results.append({'host':host,'group':case['group'],'winner':winner,
                             'route':actual,'dns':resolver})
+    # The last row has no known service. Its DNS must be remote while its
+    # subsequent connection may legitimately use a verified mainland address.
+    check_address_fallbacks(program, matcher, results[:-1])
     return results
 
 
