@@ -8,6 +8,7 @@ HOST,adcdownload.apple.com.akadns.net,direct
 HOST,amp-api-edge-lb-cn.itunes-apple.com.akadns.net,direct
 HOST,amp-api-edge-lb.itunes-apple.com.akadns.net,direct
 HOST,amp-api-edge.apps.apple.com,direct
+HOST,amp-api-edge.media.apple.com,direct
 HOST,amp-api-edge.music.apple.com,direct
 HOST,amp-api-search-edge.apps.apple.com,direct
 HOST,amp-api-updates.apps.apple.com,direct
@@ -181,6 +182,7 @@ HOST,s2.mzstatic.com,direct
 HOST,s3.mzstatic.com,direct
 HOST,s4.mzstatic.com,direct
 HOST,s5.mzstatic.com,direct
+HOST,sandbox.itunes.apple.com,direct
 HOST,se-edge.itunes.apple.com,direct
 HOST,se2.itunes.apple.com,direct
 HOST,search.itunes.apple.com,direct

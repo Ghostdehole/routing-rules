@@ -8,6 +8,7 @@ HOST,adcdownload.apple.com.akadns.net,proxy
 HOST,amp-api-edge-lb-cn.itunes-apple.com.akadns.net,proxy
 HOST,amp-api-edge-lb.itunes-apple.com.akadns.net,proxy
 HOST,amp-api-edge.apps.apple.com,proxy
+HOST,amp-api-edge.media.apple.com,proxy
 HOST,amp-api-edge.music.apple.com,proxy
 HOST,amp-api-search-edge.apps.apple.com,proxy
 HOST,amp-api-updates.apps.apple.com,proxy
@@ -21,7 +22,6 @@ HOST,api-edge.apps.apple.com,proxy
 HOST,app-site-association.cdn-apple.com,proxy
 HOST,appldnld.apple.com,proxy
 HOST,appldnld.g.aaplimg.com,proxy
-HOST,apple-tv-plus-press.apple.com,proxy
 HOST,appleid.cdn-apple.com,proxy
 HOST,appleworldwidedeveloper.hb-api.omtrdc.net,proxy
 HOST,appleworldwidedeveloper.sc.omtrdc.net,proxy
@@ -108,8 +108,6 @@ HOST,gspe85-cn-ssl.ls.apple.com,proxy
 HOST,guzzoni-apple-com.v.aaplimg.com,proxy
 HOST,guzzoni.apple.com,proxy
 HOST,guzzoni.smoot.apple.com,proxy
-HOST,hls-amt.itunes.apple.com,proxy
-HOST,hls.itunes.apple.com,proxy
 HOST,images.apple.com.edgekey.net.globalredir.akadns.net,proxy
 HOST,inappcheck-cn.itunes-apple.com.akadns.net,proxy
 HOST,inappcheck-lb.itunes-apple.com.akadns.net,proxy
@@ -188,6 +186,7 @@ HOST,s2.mzstatic.com,proxy
 HOST,s3.mzstatic.com,proxy
 HOST,s4.mzstatic.com,proxy
 HOST,s5.mzstatic.com,proxy
+HOST,sandbox.itunes.apple.com,proxy
 HOST,se-edge.itunes.apple.com,proxy
 HOST,se2.itunes.apple.com,proxy
 HOST,search.itunes.apple.com,proxy
@@ -231,13 +230,11 @@ HOST,tf-feedback.itunes.apple.com,proxy
 HOST,tj-pod1-smp-device.apple.com,proxy
 HOST,tj-pod2-smp-device.apple.com,proxy
 HOST,tj-pod3-smp-device.apple.com,proxy
-HOST,tv.applemusic.com,proxy
 HOST,universal-activity-service.itunes.apple.com,proxy
 HOST,updates-http.cdn-apple.com,proxy
 HOST,updates-http.cdn-apple.com.akadns.net,proxy
 HOST,updates.cdn-apple.com,proxy
 HOST,upp.itunes.apple.com,proxy
-HOST,uts-api.itunes.apple.com,proxy
 HOST,valid.apple.com,proxy
 HOST,valid.origin-apple.com.akadns.net,proxy
 HOST,weather-data.apple.com,proxy

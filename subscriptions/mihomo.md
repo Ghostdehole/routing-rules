@@ -524,6 +524,8 @@
 | pandanet · PfPandanet | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPandanet.domain.mrs) | 同左 | 0 |
 | paofuyun · PfPaofuyun | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPaofuyun.domain.mrs) | 同左 | 0 |
 | pawchive · PfPawchive | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPawchive.domain.mrs) | 同左 | 0 |
+| osu · PfOsu | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOsu.domain.mrs) | 同左 | 0 |
+| peppy · PfPeppy | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPeppy.domain.mrs) | 同左 | 0 |
 | pinggy · PfPinggy | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPinggy.domain.mrs) | 同左 | 0 |
 | pingsx · PfPingsx | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPingsx.domain.mrs) | 同左 | 0 |
 | pinkcore · PfPinkcore | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPinkcore.domain.mrs) | 同左 | 0 |
@@ -1015,7 +1017,6 @@
 | olevod · PfOlevod | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOlevod.domain.mrs) | 同左 | 0 |
 | openstreetmap · PfOpenstreetmap | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOpenstreetmap.domain.mrs) | 同左 | 0 |
 | origin · PfOrigin | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOrigin.domain.mrs) | 同左 | 0 |
-| osu · PfOsu | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOsu.domain.mrs) | 同左 | 0 |
 | pixnet · PfPixnet | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPixnet.domain.mrs) | 同左 | 0 |
 | pornhub · PfPornhub | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPornhub.domain.mrs) | 同左 | 0 |
 | protonmail · PfProtonmail | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfProtonmail.domain.mrs) | 同左 | 0 |
@@ -1043,7 +1044,6 @@
 | netlify · PfNetlify | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfNetlify.domain.mrs) | 同左 | 0 |
 | niconico · PfNiconico | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfNiconico.domain.mrs) | 同左 | 0 |
 | okx · PfOkx | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOkx.domain.mrs) | 同左 | 0 |
-| peppy · PfPeppy | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPeppy.domain.mrs) | 同左 | 0 |
 | timeweb · PfTimeweb | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfTimeweb.domain.mrs) | 同左 | 0 |
 | walmart · PfWalmart | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfWalmart.domain.mrs) | 同左 | 0 |
 | wordpress · PfWordpress | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfWordpress.domain.mrs) | 同左 | 0 |
@@ -1073,6 +1073,7 @@
 | manorama · PfManorama | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfManorama.domain.mrs) | 同左 | 0 |
 | otpbank · PfOtpbank | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOtpbank.domain.mrs) | 同左 | 0 |
 | overclockers-ru · PfOverclockersRu | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOverclockersRu.domain.mrs) | 同左 | 0 |
+| pchome · PfPchome | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPchome.domain.mrs) | 同左 | 0 |
 | Reddit · PfReddit | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfReddit.domain.mrs) | 同左 | 0 |
 | squareup · PfSquareup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfSquareup.domain.mrs) | 同左 | 0 |
 | wargaming · PfWargaming | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfWargaming.domain.mrs) | 同左 | 0 |
@@ -1085,7 +1086,6 @@
 | logitech · PfLogitech | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfLogitech.domain.mrs) | 同左 | 0 |
 | nixos · PfNixos | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfNixos.domain.mrs) | 同左 | 0 |
 | openjsfoundation · PfOpenjsfoundation | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOpenjsfoundation.domain.mrs) | 同左 | 0 |
-| pchome · PfPchome | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPchome.domain.mrs) | 同左 | 0 |
 | picacg · PfPicacg | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPicacg.domain.mrs) | 同左 | 0 |
 | rostelecom · PfRostelecom | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfRostelecom.domain.mrs) | 同左 | 0 |
 | sky · PfSky | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfSky.domain.mrs) | 同左 | 0 |
@@ -1129,7 +1129,6 @@
 | thelinuxfoundation · PfThelinuxfoundation | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfThelinuxfoundation.domain.mrs) | 同左 | 0 |
 | vimeo · PfVimeo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfVimeo.domain.mrs) [2](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfVimeo.residual.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/mrs/PfVimeo.domain.mrs) | 0 |
 | zscaler · PfZscaler | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfZscaler.domain.mrs) | 同左 | 0 |
-| Apple Music · PfAppleMusic | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAppleMusic.domain.mrs) | 同左 | 0 |
 | archive · PfArchive | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfArchive.domain.mrs) | 同左 | 0 |
 | dmm · PfDmm | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfDmm.domain.mrs) | 同左 | 0 |
 | faronics · PfFaronics | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfFaronics.domain.mrs) | 同左 | 0 |
@@ -1140,6 +1139,7 @@
 | snapp · PfSnapp | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfSnapp.domain.mrs) | 同左 | 0 |
 | Wikimedia · Wikipedia · PfWikimedia | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfWikimedia.domain.mrs) | 同左 | 0 |
 | adguard · PfAdguard | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAdguard.domain.mrs) | 同左 | 0 |
+| Apple Music · PfAppleMusic | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAppleMusic.domain.mrs) | 同左 | 0 |
 | calgoncarbon · PfCalgoncarbon | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfCalgoncarbon.domain.mrs) | 同左 | 0 |
 | hamivideo · PfHamivideo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfHamivideo.domain.mrs) | 同左 | 0 |
 | kinopub · PfKinopub | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfKinopub.domain.mrs) [2](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfKinopub.residual.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/mrs/PfKinopub.domain.mrs) | 0 |
@@ -1204,11 +1204,11 @@
 | oup · PfOup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOup.domain.mrs) | 同左 | 0 |
 | group-ib · PfGroupIb | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfGroupIb.domain.mrs) | 同左 | 0 |
 | OpenAI · ChatGPT · PfOpenai | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOpenai.domain.mrs) [2](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOpenai.residual.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/mrs/PfOpenai.domain.mrs) | 0 |
+| pccw · PfPccw | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPccw.domain.mrs) [2](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPccw.residual.list) | 同左 | 0 |
 | rakuten · PfRakuten | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfRakuten.domain.mrs) | 同左 | 0 |
 | rferl · PfRferl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfRferl.domain.mrs) | 同左 | 0 |
 | sankei · PfSankei | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfSankei.domain.mrs) | 同左 | 0 |
 | enfa · PfEnfa | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfEnfa.domain.mrs) | 同左 | 0 |
-| pccw · PfPccw | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPccw.domain.mrs) [2](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPccw.residual.list) | 同左 | 0 |
 | swisssign · PfSwisssign | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfSwisssign.domain.mrs) | 同左 | 0 |
 | Ubisoft · PfUbisoft | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfUbisoft.domain.mrs) | 同左 | 0 |
 | appledaily · PfAppledaily | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAppledaily.domain.mrs) | 同左 | 0 |
@@ -1265,8 +1265,8 @@
 | Steam 全球 · PfSteam | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfSteam.domain.mrs) | 同左 | 0 |
 | durex · PfDurex | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfDurex.domain.mrs) | 同左 | 0 |
 | ozon · PfOzon | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfOzon.domain.mrs) | 同左 | 0 |
-| hbo · PfHbo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfHbo.domain.mrs) | 同左 | 0 |
 | GitHub · PfGithub | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfGithub.domain.mrs) [2](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfGithub.ipcidr.mrs) | 同左 | 0 |
+| hbo · PfHbo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfHbo.domain.mrs) | 同左 | 0 |
 | starbucks · PfStarbucks | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfStarbucks.domain.mrs) | 同左 | 0 |
 | epochmediagroup · PfEpochmediagroup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfEpochmediagroup.domain.mrs) | 同左 | 0 |
 | canon · PfCanon | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfCanon.domain.mrs) | 同左 | 0 |
@@ -1293,9 +1293,10 @@
 | wildberries · PfWildberries | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfWildberries.domain.mrs) | 同左 | 0 |
 | cisco · PfCisco | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfCisco.domain.mrs) | 同左 | 0 |
 | Nintendo · PfNintendo | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfNintendo.domain.mrs) | 同左 | 0 |
+| adobe-activation · PfAdobeActivation | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAdobeActivation.domain.mrs) | 同左 | 0 |
+| Adobe · PfAdobe | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAdobe.domain.mrs) | 同左 | 0 |
 | falungong · PfFalungong | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfFalungong.domain.mrs) | 同左 | 0 |
 | kaspersky · PfKaspersky | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfKaspersky.domain.mrs) | 同左 | 0 |
-| adobe-activation · PfAdobeActivation | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAdobeActivation.domain.mrs) | 同左 | 0 |
 | att · PfAtt | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAtt.domain.mrs) | 同左 | 0 |
 | gmo-internet · PfGmoInternet | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfGmoInternet.domain.mrs) | 同左 | 0 |
 | newscorp · PfNewscorp | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfNewscorp.domain.mrs) | 同左 | 0 |
@@ -1313,7 +1314,6 @@
 | Disney+ · PfDisney | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfDisney.domain.mrs) [2](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfDisney.residual.list) | 同左 | 0 |
 | fox · PfFox | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfFox.domain.mrs) | 同左 | 0 |
 | paypal · PfPaypal | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfPaypal.domain.mrs) | 同左 | 0 |
-| Adobe · PfAdobe | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAdobe.domain.mrs) | 同左 | 0 |
 | intel · PfIntel | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfIntel.domain.mrs) | 同左 | 0 |
 | mailru · PfMailru | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfMailru.domain.mrs) | 同左 | 0 |
 | ebay · PfEbay | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfEbay.domain.mrs) | 同左 | 0 |

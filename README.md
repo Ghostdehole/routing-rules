@@ -1,18 +1,18 @@
 # 客户端订阅
 
-本批次 [rules-202612162203-0dc93c1c76d9](https://github.com/Ghostdehole/routing-rules/releases/tag/rules-202612162203-0dc93c1c76d9) 收录 1,397 组。此分支由主线构建生成，修改规则请前往 [main](https://github.com/Ghostdehole/routing-rules/tree/main)。
+本批次 [rules-202612172205-df0059cb3b54](https://github.com/Ghostdehole/routing-rules/releases/tag/rules-202612172205-df0059cb3b54) 收录 1,397 组。此分支由主线构建生成，修改规则请前往 [main](https://github.com/Ghostdehole/routing-rules/tree/main)。
 
 [订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [覆盖报告](coverage.md) · [校验清单](SHA256SUMS) · [授权说明](NOTICES.txt) · [extensions](https://github.com/Ghostdehole/routing-rules/tree/extensions)
 
 先读 [清单](manifest.json) 和 [分组目录](catalog.json)。自动更新请锁定索引中的 pinned 地址，再核对文件摘要。
 
-[路由策略](policy.json) · [DNS](dns.json) · [网络选项](options.json) · [原生选择器](native-selectors.json) · [变更记录](diff.md) · [路由器包](https://github.com/Ghostdehole/routing-rules/releases/download/rules-202612162203-0dc93c1c76d9/router.tar.gz)
+[路由策略](policy.json) · [DNS](dns.json) · [网络选项](options.json) · [原生选择器](native-selectors.json) · [变更记录](diff.md) · [路由器包](https://github.com/Ghostdehole/routing-rules/releases/download/rules-202612172205-df0059cb3b54/router.tar.gz)
 
 [工信部应用通报与处置记录](security/miit/README.md) · [Android 与 Windows 终端可选规则](security/terminal/README.md)（默认关闭）
 
 ## 按客户端订阅
 
-[下载可搜索的离线目录](https://github.com/Ghostdehole/routing-rules/releases/download/rules-202612162203-0dc93c1c76d9/subscriptions.html) · [全部客户端索引](subscriptions.json) · 选择客户端查看每组直链和实际精度。多个客户端共用同一文件时只存放一份。
+[下载可搜索的离线目录](https://github.com/Ghostdehole/routing-rules/releases/download/rules-202612172205-df0059cb3b54/subscriptions.html) · [全部客户端索引](subscriptions.json) · 选择客户端查看每组直链和实际精度。多个客户端共用同一文件时只存放一份。
 
 | 客户端 | 可用分组 | 原生完整组 | 部分匹配组 | 清单 |
 | --- | ---: | ---: | ---: | --- |
@@ -24,7 +24,7 @@
 | [Shadowrocket](subscriptions/shadowrocket.md) | 1397 | 1380 | 17 | [JSON](subscriptions/shadowrocket.json) |
 | [sing-box / PassWall2 / GUI.for.SingBox](subscriptions/sing-box.md) | 1397 | 1397 | 0 | [JSON](subscriptions/sing-box.json) |
 | [Stash](subscriptions/stash.md) | 1397 | 1397 | 0 | [JSON](subscriptions/stash.json) |
-| [Surge](subscriptions/surge.md) | 1397 | 1384 | 13 | [JSON](subscriptions/surge.json) |
+| [Surge](subscriptions/surge.md) | 1397 | 1385 | 12 | [JSON](subscriptions/surge.json) |
 | [Xray / V2Ray](subscriptions/xray.md) | 1397 | 1397 | 0 | [JSON](subscriptions/xray.json) |
 
 跨端一致模式使用相同的域名和 IP 条件。未支持的正则另列，不会自动扩大匹配。

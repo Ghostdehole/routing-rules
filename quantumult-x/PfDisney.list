@@ -1,9 +1,7 @@
 HOST,disney.my.sentry.io,proxy
 HOST,disneyplus.com.ssl.sc.omtrdc.net,proxy
-HOST,espn.api.edge.bamgrid.com,proxy
 HOST,espn.hb.omtrdc.net,proxy
 HOST,espndotcom.tt.omtrdc.net,proxy
-HOST,hulu.playback.edge.bamgrid.com,proxy
 HOST,hses.akamaized.net,proxy
 HOST,hses1.akamaized.net,proxy
 HOST,hses2.akamaized.net,proxy

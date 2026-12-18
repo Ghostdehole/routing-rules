@@ -1,15 +1,5 @@
-HOST,d1v5ir2lpwr8os.cloudfront.net,proxy
-HOST,d22qjgkvxw22r6.cloudfront.net,proxy
-HOST,d25xi40x97liuc.cloudfront.net,proxy
-HOST,d27xxe7juh1us6.cloudfront.net,proxy
-HOST,dmqdd6hw24ucf.cloudfront.net,proxy
 HOST,images-cn-8.ssl-images-amazon.com,proxy
 HOST,images-cn.ssl-images-amazon.com,proxy
-HOST,images-eu.ssl-images-amazon.com,proxy
-HOST,images-fe.ssl-images-amazon.com,proxy
-HOST,images-na.ssl-images-amazon.com,proxy
-HOST,msh.amazon.co.uk,proxy
-HOST,static.siege-amazon.com,proxy
 HOST-SUFFIX,a2z.com,proxy
 HOST-SUFFIX,a2z.org.cn,proxy
 HOST-SUFFIX,aboutamazon.cn,proxy

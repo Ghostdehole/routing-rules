@@ -2,8 +2,6 @@ HOST,cloudsync-prod.s3.amazonaws.com,proxy
 HOST,ea.tt.omtrdc.net,proxy
 HOST,eaassets-a.akamaihd.net,proxy
 HOST,origin-a.akamaihd.net,proxy
-HOST,rtm.tnt-ea.com,proxy
-HOST,ssl-lvlt.cdn.ea.com,proxy
 HOST-SUFFIX,anthemgame.com,proxy
 HOST-SUFFIX,anthemthegame.com,proxy
 HOST-SUFFIX,apexlegends.com,proxy

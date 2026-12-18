@@ -1,4 +1,3 @@
-HOST,developers.facebook.com,proxy
 HOST,fbcdn-a.akamaihd.net,proxy
 HOST-SUFFIX,aboutfacebook.com,proxy
 HOST-SUFFIX,accessfacebookfromschool.com,proxy
@@ -564,7 +563,8 @@ IP-CIDR,102.132.123.0/24,proxy
 IP-CIDR,102.132.125.0/24,proxy
 IP-CIDR,102.132.126.0/24,proxy
 IP-CIDR,102.132.96.0/20,proxy
-IP-CIDR,102.221.188.0/22,proxy
+IP-CIDR,102.221.188.0/23,proxy
+IP-CIDR,102.221.190.0/24,proxy
 IP-CIDR,103.4.96.0/22,proxy
 IP-CIDR,129.134.0.0/17,proxy
 IP-CIDR,129.134.130.0/24,proxy

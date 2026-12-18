@@ -2,7 +2,6 @@ HOST,ads-img.mozilla.org,proxy
 HOST,ads.mozilla.org,proxy
 HOST,incoming-telemetry.thunderbird.net,proxy
 HOST,incoming.telemetry.mozilla.org,proxy
-HOST,mdn.mozillademos.org,proxy
 HOST,mozilla-ohttp.fastly-edge.com,proxy
 HOST,mozilla.map.fastly.net,proxy
 HOST-SUFFIX,allizom.net,proxy
