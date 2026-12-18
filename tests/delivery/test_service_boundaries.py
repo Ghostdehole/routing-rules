@@ -58,6 +58,18 @@ class ServiceBoundaries(unittest.TestCase):
             self.assertEqual(by_host[host], "direct")
             self.assertNotIn(host, guards)
 
+    def test_media_direction_is_separate_from_ad_suffix(self):
+        hosts = {"iproyal.com", "www.iproyal.com", "cms.iproyal.com"}
+        terms = overseas_terms()
+        governed = read(ROOT / "policies/route-dns-cases.json")["route_only"]
+        targeted = next(r for r in governed if r["group"] == "international_web_media")
+        self.assertEqual(targeted["direction"], "proxy")
+        self.assertEqual(set(targeted["hosts"]), hosts)
+        self.assertTrue({("domain", h) for h in hosts} <= terms)
+        self.assertNotIn(("domain_suffix", "iproyal.com"), terms)
+        self.assertNotIn(("domain", "child.cms.iproyal.com"), terms)
+        self.assertNotIn(("domain", "notiproyal.com"), terms)
+
     def test_precise_mainland_precedence(self):
         """Keep DNS and named routes aligned even when the IP fallback would work."""
         records = read(ROOT / "policies/mainland-services.json")["services"]

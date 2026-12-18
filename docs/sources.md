@@ -39,6 +39,7 @@
 | VooV Meeting | [腾讯会议网络指引](https://meeting.tencent.com/support/topic/1929/)将 `*.voovmeeting.com` 列为海外版专用域，并单列根域。保留境内会议入口和其他腾讯业务的原有选择。 |
 | AlipayHK | [香港钱包网站条款](https://www.alipayhk.com/zh/terms-and-conditions/)明确网站的服务地区。只覆盖 `alipayhk.com` 和 `www.alipayhk.com`，保留内地支付宝的分流。 |
 | ByteSIM | [服务条款](https://bytesim.com/pages/terms-of-use)、[品牌介绍](https://bytesim.com/zh-hans-cn/blogs/esim/what-is-bytesim)和[联系方式](https://bytesim.com/zh-hans-cn/pages/contact-us)指向同一国际旅行服务，仅核对主站及 www 入口。 |
+| IPRoyal | [运营方条款](https://iproyal.com/terms-of-service/)和 [www 入口](https://www.iproyal.com/)确认网站归属，[官方文档](https://iproyal.com/blog/curl-download-file/)列出[图片资源](https://cms.iproyal.com/uploads/IPR_Web_Preview_2845a84108.jpg)。仅把 `iproyal.com`、`www.iproyal.com` 和 `cms.iproyal.com` 加入海外业务域名，优先于大陆 IP 兜底。广告例外仍按完整域名后缀匹配，其他子域继续按各自的路由规则处理。 |
 | 考试与教学 | [百分智考试服务云平台](https://www.bfzks.com/)标注江西金太阳教育研究有限公司，见[教学平台对照](https://aimarking.five-plus-one.com/platforms/)。 |
 | 社区与工具 | [蓝狐社区](https://www.bluefoxforum.com/app/)与[应用商店](https://apps.apple.com/cn/app/id6748054611)标注相同的深圳运营主体。[鲸鱼 AI 助手](https://www.aiwhaler.com/)与[运营方](https://www.queke.top/)互相核对。[数码荔枝](https://www.lizhi.io/cn)的运营主体说明与 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list/blob/master/accelerated-domains.china.conf)的归类一致。 |
 | 数字教育 | [桂师云平台](https://www.guishiyun.com/)所用域名与[主体备案记录](https://www.beiancx.com/guishiyun.com.html)一致。[广西师范大学对出版社的报道](https://news.gxnu.edu.cn/2026/1116/c1330a353507/page.htm)确认平台归属。仅纳入已验证的 www 主机。 |

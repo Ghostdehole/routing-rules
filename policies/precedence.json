@@ -76,6 +76,18 @@
       "host": ["bytesim.com", "www.bytesim.com"],
       "reviewed_on": "2026-12-17",
       "source": "https://bytesim.com/pages/terms-of-use"
+    },
+    {
+      "key": "iproyal-web",
+      "host": ["iproyal.com", "www.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://iproyal.com/terms-of-service/"
+    },
+    {
+      "key": "iproyal-media",
+      "host": ["cms.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://cms.iproyal.com/uploads/IPR_Web_Preview_2845a84108.jpg"
     }
   ],
   "limits": {
