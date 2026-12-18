@@ -59,7 +59,9 @@ class ServiceBoundaries(unittest.TestCase):
             self.assertNotIn(host, guards)
 
     def test_media_direction_is_separate_from_ad_suffix(self):
-        hosts = {"iproyal.com", "www.iproyal.com", "cms.iproyal.com"}
+        hosts = {"iproyal.com", "www.iproyal.com", "cms.iproyal.com", "cdn-apid.iproyal.com",
+                 "docs.iproyal.com", "help.iproyal.com", "status.iproyal.com",
+                 "trust.iproyal.com", "dashboard.iproyal.com"}
         terms = overseas_terms()
         governed = read(ROOT / "policies/route-dns-cases.json")["route_only"]
         targeted = next(r for r in governed if r["group"] == "international_web_media")
@@ -68,6 +70,7 @@ class ServiceBoundaries(unittest.TestCase):
         self.assertTrue({("domain", h) for h in hosts} <= terms)
         self.assertNotIn(("domain_suffix", "iproyal.com"), terms)
         self.assertNotIn(("domain", "child.cms.iproyal.com"), terms)
+        self.assertNotIn(("domain", "child.cdn-apid.iproyal.com"), terms)
         self.assertNotIn(("domain", "notiproyal.com"), terms)
 
     def test_precise_mainland_precedence(self):
