@@ -1,5 +1,4 @@
 """Audit published evidence, both compiled education assets and the ordered default policy offline."""
-from bisect import bisect_right
 from collections import Counter, defaultdict
 from ipaddress import ip_network
 from pathlib import Path
@@ -7,6 +6,7 @@ import subprocess
 import tempfile
 
 from routing_rules.clients.feeds import curated_rows, read
+from routing_rules.core.address_space import AddressSpace as Space
 from routing_rules.core.geo import cidrs, tags
 from routing_rules.mainland.education import _homepages
 from routing_rules.mainland.policy import suffixes
@@ -18,34 +18,6 @@ from routing_rules.education.rules import LABELS, name_key, validate_fact
 from routing_rules.education.supplements import verify_affiliations
 
 ROSTER_RECORD = Path(__file__).resolve().parents[2] / "universities" / "roster-source.json"
-
-
-class Space:
-    """Union of disjoint inclusive intervals. Never enumerate individual addresses."""
-    def __init__(self, networks):
-        by_family = {4: [], 6: []}
-        for net in networks:
-            by_family[net.version].append((int(net.network_address), int(net.broadcast_address)))
-        self.bounds = {}
-        for family, ranges in by_family.items():
-            starts, ends = [], []
-            for lo, hi in sorted(ranges):
-                if not ends or lo > ends[-1] + 1:
-                    starts.append(lo)
-                    ends.append(hi)
-                elif hi > ends[-1]:
-                    ends[-1] = hi
-            self.bounds[family] = starts, ends
-
-    def contains(self, net):
-        starts, ends = self.bounds[net.version]
-        i = bisect_right(starts, int(net.network_address)) - 1
-        return i >= 0 and ends[i] >= int(net.broadcast_address)
-
-    def overlaps(self, net):
-        starts, ends = self.bounds[net.version]
-        i = bisect_right(starts, int(net.broadcast_address)) - 1
-        return i >= 0 and ends[i] >= int(net.network_address)
 
 
 def address_owners(facts):

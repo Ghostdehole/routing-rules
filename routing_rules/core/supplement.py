@@ -2,23 +2,10 @@
 import ipaddress
 import json
 import re
+from routing_rules.core.address_space import intervals
 from routing_rules.core.sources import CACHE, ROOT
 from routing_rules.core.geo import domains
 from routing_rules.mainland.registry import service_hosts
-
-def intervals(nets):
-    result={4:[],6:[]}
-    for net in nets:
-        result[net.version].append((int(net.network_address),int(net.broadcast_address)))
-    for version,rows in result.items():
-        merged=[]
-        for low,high in sorted(rows):
-            if merged and low<=merged[-1][1]+1:
-                merged[-1]=(merged[-1][0],max(high,merged[-1][1]))
-            else:
-                merged.append((low,high))
-        result[version]=merged
-    return result
 
 def intersection(a,b):
     i=j=0

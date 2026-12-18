@@ -1,11 +1,11 @@
 """Subtract protected *matches*, including a blocker on an ancestor or subdomain."""
-import bisect
 import collections
 import ipaddress
 import json
 import re
 
 from routing_rules.core.advertising import parents
+from routing_rules.core.address_space import AddressSpace as PrefixGuard
 from routing_rules.extensions.catalog import COMBINED, COMBO, game_keys, stable, valid_domain
 from routing_rules.extensions.inputs import LOCK
 from routing_rules.core.geo import tags, cidrs
@@ -49,21 +49,6 @@ HELD = {
 
 def held(spec,kind):
     return HELD.get((spec['id'],spec.get('origin'),spec.get('file'),kind),set())
-
-
-class PrefixGuard:
-    """O(log n) containment for host-IP only feeds, including all protected endpoints."""
-    def __init__(self, nets):
-        self.blocks = {}
-        for v in (4,6):
-            compact = list(ipaddress.collapse_addresses(n for n in nets if n.version==v))
-            self.blocks[v] = ([int(n.network_address) for n in compact],
-                              [int(n.broadcast_address) for n in compact])
-
-    def covers(self, ip):
-        starts,ends = self.blocks[ip.version]
-        j = bisect.bisect_right(starts,int(ip))-1
-        return j>=0 and ends[j]>=int(ip)
 
 
 class Protect:

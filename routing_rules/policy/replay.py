@@ -3,6 +3,7 @@ import ipaddress
 from collections import Counter
 import json
 from routing_rules.clients.feeds import read, curated_rows
+from routing_rules.core.address_space import AddressSpace
 from routing_rules.mainland.policy import DomainSet, suffixes
 from routing_rules.policy.protected_services import WECHAT, terms
 from routing_rules.policy.scenarios import ADDRESS, NETWORK
@@ -67,7 +68,7 @@ class Matcher:
             if part == 'names':
                 value = DomainSet((k,v) for k,v in matchers if k not in ADDRESS)
             else:
-                value = [ipaddress.ip_network(v) for k,v in matchers if k in ADDRESS]
+                value = AddressSpace(ipaddress.ip_network(v) for k,v in matchers if k in ADDRESS)
             self.cache[(key,part)] = value
         return self.cache[(key,part)]
 
@@ -85,7 +86,7 @@ class Matcher:
                                for name in rule.get('exclude_ad_hosts',{})):
                     continue
             elif part == 'ranges':
-                hit = addr and any(addr in net for net in self.dataset(key,part))
+                hit = addr and self.dataset(key,part).covers(addr)
             elif part == 'protocol':
                 hit = protocol == rule['protocol']
             elif part == 'transport':
