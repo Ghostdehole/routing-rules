@@ -32,16 +32,57 @@ def upstream_guard(manifest, previous):
         raise ValueError('Forbidden mainland dataset')
 
 
-def guard_groups(current, previous):
+def redundant_hosts(before, after):
+    """Prove strict removal of unannotated names under unchanged suffixes."""
+    if not after.keys() < before.keys() or any(before[k] != attrs for k, attrs in after.items()):
+        return False
+    for kind, host in before.keys() - after.keys():
+        if kind != 'domain' or before[kind, host] or not host or '..' in host or host.strip('.') != host:
+            return False
+        labels = host.split('.')
+        if not any(('domain_suffix', '.'.join(labels[i:])) in after for i in range(len(labels))):
+            return False
+    return True
+
+
+def compacted_group(key, sizes, releases):
+    # Restrict the proof to the same single, unfiltered GeoSite selector in
+    # two verified releases. Never infer coverage of a generated or IP group.
+    terms = []
+    specs = []
+    for root, size in zip(releases, sizes, strict=True):
+        rows = [r for name in ('policy.json', 'catalog.json') for r in read(root/name) if r['id'] == key]
+        if len(rows) != 1 or rows[0]['ips'] or len(rows[0]['domains']) != 1:
+            return False
+        row = rows[0]
+        specs.append({k:v for k,v in row.items() if k != 'rank'})
+        kind, _, tag = row['domains'][0].partition(':')
+        if kind != 'geosite' or '@' in tag:
+            return False
+        dataset = tags((root/'geosite.dat').read_bytes())
+        if tag not in dataset:
+            return False
+        terms.append(domain_tag(dataset[tag]))
+        if len(terms[-1]) != size:
+            return False
+    return specs[0] == specs[1] and redundant_hosts(*terms)
+
+
+def guard_groups(current, previous, releases=None):
+    proved = {}
     if len(current) < LIMIT['minimum_srs_groups']:
         raise ValueError('Client group set too small')
     if not previous:
-        return
+        return proved
     for key,n in previous.items():
         if key not in current:
             raise ValueError('Prior group missing: '+key)
         if n>=100 and current[key] < n*LIMIT['minimum_group_ratio']:
+            if releases and compacted_group(key, (n, current[key]), releases):
+                proved[key] = {'before':n, 'after':current[key], 'redundant_hosts':n-current[key]}
+                continue
             raise ValueError(f'Matcher count dropped for {key} ({n} -> {current[key]})')
+    return proved
 
 
 def set_change(a,b):
@@ -98,9 +139,11 @@ def compare(src, previous, tag, coverage, replay, prior_coverage=None):
         raise ValueError('The publisher requires a verified comparison release')
     before,old=verified_release(previous)
     upstream_guard(current,old)
-    guard_groups(coverage['group_sizes'],(prior_coverage or {}).get('group_sizes'))
+    compactions=guard_groups(coverage['group_sizes'], (prior_coverage or {}).get('group_sizes'),
+                             (previous,src))
     report={'schema':2,'from':before,'to':tag,'geoip':ip_changes(previous,src),
             'geosite':site_changes(previous,src),'passwall':{},'sets':{},'universities':{},
+            'verified_compactions':compactions,
             'coverage_baseline': (prior_coverage or {}).get('canonical_tag'),
             'size_changes': {k:[n,coverage['group_sizes'][k]] for k,n in
                     (prior_coverage or {}).get('group_sizes',{}).items() if n!=coverage['group_sizes'][k]},
@@ -204,6 +247,8 @@ def text_reports(clients,bulk,report,diff):
             f"GeoSite 语义变动 {len(diff['geosite']['changed_groups'])} 组。",
             '', '| 直链集合 | 新增 | 删除 | SRS 字节一致 |','|---|---:|---:|---|']
     lines.extend(f"| {k} | {v['added']} | {v['removed']} | {v['srs_unchanged']} |" for k,v in diff['sets'].items())
+    for key, proof in diff.get('verified_compactions', {}).items():
+        lines+=['',f"{key} 从 {proof['before']} 条缩减到 {proof['after']} 条。逐条核实了移除的 {proof['redundant_hosts']} 个完整主机名，全部仍由原有后缀覆盖。"]
     lines+=['','旧版启用组及候选组的比较忽略重新编号，完整哈希与顺序另见 JSON。',
             '下表列出代表样本命中变化，分组改变时实际出口可以相同。','',
             '| 样本 | 旧核心 | 新核心 | 有效策略 | 有效策略 出站 |','|---|---|---|---|---|']

@@ -5,6 +5,7 @@ import json
 import re
 
 from routing_rules.policy.adapter import HERE, ReleaseCatalog
+from routing_rules.core.category_order import mainland_only, order_children
 from routing_rules.core.sources import ROOT, DIST
 from routing_rules.mainland.registry import service_hosts
 from routing_rules.security.web_access import PRE_AD
@@ -284,8 +285,8 @@ def excluded_tag(tag):
         return 'mainland'
     if tag.endswith('-cn'):
         return 'mainland'
-    if fingerprint(tag) <= fingerprint('geolocation-cn') or (
-            fingerprint(tag) <= fingerprint('cn') and not (fingerprint(tag) & fingerprint('geolocation-!cn'))):
+    if mainland_only(fingerprint(tag), fingerprint(tag, 'cn'), fingerprint('geolocation-cn'),
+                     fingerprint('cn'), fingerprint('geolocation-!cn')):
         return 'mainland'
     return None
 
@@ -330,6 +331,7 @@ for r in rows:
             raise ValueError('Review broad service scope '+r['id'])
         r['rank']=100000000+late.index(r['id'])
 rows.sort(key=lambda r:(order[r['position']],r['rank'],r['id']))
+rows = order_children(rows, index, includes, late)
 seen = set()
 for i,r in enumerate(rows):
     if r['id'] in seen:
