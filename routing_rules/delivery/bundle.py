@@ -35,7 +35,7 @@ def finish(src,clients,bulk,tag,catalog,scenes,providers,previous):
     conflicts=generate(clients,groups,base,providers)
     report=coverage(src,clients,bulk,tag,groups,scenes,replay,conflicts)
     prior=read(Path('previous-coverage.json'))
-    diff=compare(src,previous,tag,report,replay,prior)
+    diff=compare(src,previous,tag,report,replay,prior,read(Path('previous-regression.json')))
     text_reports(clients,bulk,report,diff)
     from routing_rules.clients.cloud_geo import generate as native_geodata
     selectors,summary=native_geodata(src,clients,bulk,tag)

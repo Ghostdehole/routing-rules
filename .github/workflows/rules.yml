@@ -110,7 +110,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(dist previous-release .cache/miit.json .cache/ads-cn.txt .cache/ads-light.txt .cache/anti-ad-license.txt .cache/accelerated-domains.china.conf)
-          files+=(previous-coverage.json)
+          files+=(previous-coverage.json previous-regression.json)
           tar cf "$RUNNER_TEMP/inputs.tar" "${files[@]}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

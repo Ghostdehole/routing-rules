@@ -7,6 +7,7 @@ import shutil
 from routing_rules.clients.feeds import CANONICAL, verified_release, digest
 from routing_rules.delivery.receipt import pinned_index, published
 from routing_rules.delivery.reports import previous_sizes
+from routing_rules.delivery.replay_diff import decisions
 from routing_rules.mainland.sources import fetch, checksums, MIB
 from routing_rules.core.sources import sha
 
@@ -35,6 +36,12 @@ def previous(canonical, expected):
             or len(previous_sizes(report,tag))!=index['counts']['client_groups']):
         raise ValueError('Unverified coverage baseline')
     Path('previous-coverage.json').write_bytes(payload)
+    # The prior effective policy cannot be inferred from the core's first match.
+    replay=fetch(base+'regression.json',4*MIB)
+    if sha(replay)!=sums['regression.json']:
+        raise ValueError('Unverified replay baseline')
+    decisions(json.loads(replay),report)
+    Path('previous-regression.json').write_bytes(replay)
     from routing_rules.security.miit import ENTITY
     if ENTITY in sums:
         records=fetch(base+ENTITY,8*MIB)

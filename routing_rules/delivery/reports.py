@@ -6,6 +6,7 @@ from pathlib import Path
 from routing_rules.clients.feeds import read, digest, domain_tag, curated_rows, verified_release, write, compact
 from routing_rules.core.geo import tags, cidrs
 from routing_rules.mainland.policy import Replay
+from routing_rules.delivery.replay_diff import decisions, delta, platform_samples
 from routing_rules.policy.protected_services import PRECEDENCE
 from routing_rules.core.supplement import intervals, intersection
 
@@ -143,7 +144,7 @@ def previous_sizes(report, expected):
     return sizes
 
 
-def compare(src, previous, tag, coverage, replay, prior_coverage):
+def compare(src, previous, tag, coverage, replay, prior_coverage, prior_replay):
     current=read(src/'manifest.json')
     if previous is None:
         raise ValueError('The publisher requires a verified comparison release')
@@ -178,17 +179,8 @@ def compare(src, previous, tag, coverage, replay, prior_coverage):
     report['files']={f.name:{'previous':digest(previous/f.name) if (previous/f.name).is_file() else None,
                         'current':digest(f),'bytes':f.stat().st_size}
                     for f in sorted(src.iterdir()) if f.is_file()}
-    old_matcher,current_matcher=Replay(previous),Replay(src)
-    changes=[]
-    for row in replay['cases']:
-        if row['profile']!='default' or row['test']!='platform':
-            continue
-        host=row['query']['host']
-        v1,id1=old_matcher.choose(host),current_matcher.choose(host)
-        final=(row['winner'],row['actual'])
-        if v1!=id1 or v1[0]!=final[0] or {'hy2':'proxy','default':'proxy'}.get(v1[1],v1[1])!=final[1]:
-            changes.append({'host':host,'previous':v1,'canonical':id1,'effective':final})
-    report['sample_winner_changes']=changes
+    report['sample_winner_changes'],report['current_overlays']=platform_samples(Replay(previous),Replay(src),replay)
+    report['effective_decisions']=delta(decisions(prior_replay,prior_coverage),decisions(replay,coverage))
     return report
 
 
@@ -258,9 +250,24 @@ def text_reports(clients,bulk,report,diff):
     lines.extend(f"| {k} | {v['added']} | {v['removed']} | {v['srs_unchanged']} |" for k,v in diff['sets'].items())
     for key, proof in diff.get('verified_compactions', {}).items():
         lines+=['',f"{key} 从 {proof['before']} 条缩减到 {proof['after']} 条。逐条核实了移除的 {proof['redundant_hosts']} 个完整主机名，全部仍由原有后缀覆盖。"]
-    lines+=['','旧版启用组及候选组的比较忽略重新编号，完整哈希与顺序另见 JSON。',
-            '下表列出代表样本命中变化，分组改变时实际出口可以相同。','',
-            '| 样本 | 旧核心 | 新核心 | 有效策略 | 有效策略 出站 |','|---|---|---|---|---|']
+    decisions_diff=diff['effective_decisions']
+    lines+=['','## 两版有效策略回放','',
+            f"按配置和完整查询去重后，可比较 {decisions_diff['compared']} 项，"
+            f"其中 DNS {decisions_diff['dns_compared']} 项。首个命中组或动作变化 {len(decisions_diff['changed'])} 项，"
+            f"其中动作变化 {decisions_diff['action_changes']} 项。新增样本 {len(decisions_diff['added'])} 项，"
+            f"移出样本 {len(decisions_diff['removed'])} 项。",
+            '回放使用仓库配置。设备自选节点、在线请求和真实出口需另外验收。']
+    if decisions_diff['changed']:
+        lines+=['','| 配置 | 查询条件 | 原命中与动作 | 新命中与动作 |','|---|---|---|---|']
+        for row in decisions_diff['changed']:
+            query=compact(row['query']).replace('|','&#124;')
+            lines.append(f"| {row['profile']} | `{query}` | {' · '.join(row['previous'])} | {' · '.join(row['current'])} |")
+    lines+=['','## 核心组变化','',
+            f"默认平台样本中，核心命中变化 {len(diff['sample_winner_changes'])} 项。"
+            f"另有 {len(diff['current_overlays'])} 项当前有效策略与本版核心不同，单独记录在 `current_overlays`。"
+            '这两种比较可能涉及同一主机。是否改变最终动作以上面的跨版回放为准。',
+            '启用组及候选组的比较忽略重新编号，完整哈希与顺序见 JSON。','',
+            '| 样本 | 旧核心 | 新核心 | 当前有效策略 | 当前动作 |','|---|---|---|---|---|']
     lines.extend(f"| {row['host']} | {row['previous'][0]} | {row['canonical'][0]} | {row['effective'][0]} | {row['effective'][1]} |"
                  for row in diff['sample_winner_changes'])
     emit('diff',diff,lines)
