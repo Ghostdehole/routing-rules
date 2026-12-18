@@ -46,15 +46,15 @@ def ordered(groups, scenes, overrides=None):
             return
         row = by_id[key]
         chosen = overrides.get(key, action or row['outbound'])
+        if key in ('PfWechat','rtc-cn','local-net','PfLocalDirect','education-direct',
+                   'PfEducationBistu','PfEducationChaoxing') and chosen != 'direct':
+            raise ValueError('Cannot override protected service '+key)
         if chosen == 'inherit':
             return
         if chosen not in ('direct','hy2','default','reject'):
             raise ValueError('Unknown action '+chosen)
-        if is_control(key) and chosen!='reject':
+        if (is_control(key) or key=='PfAdsSafe') and chosen!='reject':
             raise ValueError('Control can only add a block: '+key)
-        if key in ('PfWechat','rtc-cn','local-net','PfLocalDirect','education-direct',
-                   'PfEducationBistu','PfEducationChaoxing') and chosen != 'direct':
-            raise ValueError('Cannot override protected service '+key)
         order.append({'id':key,'outbound':chosen})
         seen.add(key)
 

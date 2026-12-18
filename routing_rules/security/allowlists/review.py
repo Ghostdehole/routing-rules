@@ -35,6 +35,27 @@ def checked(s, r, frozen):
         yield spec,f
 
 
+def independent(votes):
+    """Count connected mirror families for one host, independent of input order.
+
+    A publishes list X. B republishes X and publishes Y. For a host in both,
+    X and Y provide just one signal. Other hosts in Y need not link A and B.
+    An observe-only list never supplies a review vote.
+    """
+    groups=[]
+    reviewed=set()
+    for families,eligible in votes:
+        joined=set(families)
+        reviewed.update(eligible)
+        for group in groups[:]:
+            if not joined.isdisjoint(group):
+                joined.update(group)
+                groups.remove(group)
+        groups.append(joined)
+    return (sorted(min(group & reviewed) for group in groups if group & reviewed),
+            sorted(min(group) for group in groups if group.isdisjoint(reviewed)))
+
+
 def compare(records, review, registry=None):
     registry = sources() if registry is None else registry
     frozen=read(ARCHIVE)
@@ -48,9 +69,10 @@ def compare(records, review, registry=None):
     # Only names which the local ad review already discloses can be shown.
     local={sha256(h.encode('ascii')).hexdigest():h for h in set(known) | set(pending)}
     all_keys=set()
-    seen={}
-    families=defaultdict(set)
+    seen=defaultdict(set)
+    reviews=defaultdict(set)
     observations=defaultdict(set)
+    attribution=[]
     origins=[]
     files=0
     for s,r in zip(registry,records,strict=True):
@@ -60,32 +82,35 @@ def compare(records, review, registry=None):
             files+=1
             # Collapse both exact mirrors and reordered mirrors with different headers.
             normalized=sha256(''.join(keys).encode('ascii')).hexdigest()
-            owner=seen.setdefault(normalized,s['family'])
+            seen[normalized].add(s['family'])
+            if spec['purpose']=='review':
+                reviews[normalized].add(s['family'])
             all_keys.update(keys)
             hits=[local[k] for k in keys if k in local]
             for host in hits:
-                observations[host].add(owner)
-                if spec['purpose']=='review':
-                    families[host].add(owner)
+                observations[host].add(normalized)
             detail.append({'path':spec['path'],'purpose':spec['purpose'],'sha256':f['sha256'],
-                           'family':owner,'exact_names':len(keys),'local_hits':len(hits),
+                           'exact_names':len(keys),'local_hits':len(hits),
                            **{k:f[k] for k in ('unsupported','duplicates','invalid') if k in f}})
+            attribution.append((detail[-1],normalized))
         origins.append({'id':s['id'],'origin':'https://'+s['host']+'.com/'+s['project'],
                         'family':s['family'],'revision':r['revision'],'status':r['status'],
                         'license':s['license'],'license_sha256':s['license_sha256'],'files':detail})
+    for detail,key in attribution:
+        detail['family']=min(reviews[key] or seen[key])
     hits={}
     for h in sorted(observations):
         reason=('threat' if h in risks or h in excluded or pending.get(h) else
                 'reviewed' if h in known else 'unverified')
-        hits[h]={'status':reason,'review':sorted(families[h]),
-                 'observe_only':sorted(observations[h]-families[h])}
+        families,observe=independent((seen[k],reviews[k]) for k in observations[h])
+        hits[h]={'status':reason,'review':families,'observe_only':observe}
     counts=Counter(r['status'] for r in records)
     tally={'projects':len(registry),'status':dict(counts),'files':files,
-           'distinct_lists':len(seen),'families':len(set(seen.values())),
+           'distinct_lists':len(seen),'families':len({f['family'] for f,_ in attribution}),
            'exact_names':len(all_keys),'matched':len(hits),
            'guarded_matches':sum(v['status']=='reviewed' for v in hits.values()),
            'pro_leads':sum(h in pending for h in hits),
-           'multi_family_leads':sum(h in pending and len(v['review'])>=2 for h,v in hits.items()),
+           'multi_family_leads':sum(v['status']=='unverified' and len(v['review'])>=2 for v in hits.values()),
            'threat_overlaps':sum(v['status']=='threat' for v in hits.values()),
            'automatic_promotions':0}
     return {'schema':1,'scope':'Exact evidence only. Never overrides a route, DNS, TIF or phishing decision.',
