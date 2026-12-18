@@ -10,6 +10,7 @@ import tempfile
 from routing_rules.clients.feeds import CANONICAL, REPO, read, digest
 from routing_rules.core.sources import sha
 from routing_rules.delivery.publish import asset_name
+from routing_rules.delivery.receipt import checked_receipt
 from routing_rules.extensions.catalog import Core
 from routing_rules.extensions.release import check_core
 from routing_rules.mainland.sources import fetch, validate_index, MIB
@@ -46,9 +47,7 @@ def restore(dest):
         raise ValueError('Unexpected edition')
     base = repo+'/releases/download/'+tag+'/'
     raw = fetch(base+'release.json',MIB)
-    receipt = json.loads(raw)
-    if [x['digest'] for x in meta['assets'] if x['name']=='release.json']!=['sha256:'+sha(raw)]:
-        raise ValueError('Receipt differs from the GitHub digest')
+    receipt = checked_receipt(meta,raw)
     requests = plan(meta,receipt)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         root = Path(tmp)/'verified'

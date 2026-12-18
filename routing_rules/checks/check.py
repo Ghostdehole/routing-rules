@@ -90,6 +90,7 @@ child_cases = {
     'PfGoogleMaps': ('PfGoogle', ['maps.google.com', 'maps.gstatic.com', 'places.googleapis.com']),
     'PfYoutubeMusic': ('PfYoutube', ['music.youtube.com']),
     'PfMicrosoft365': ('PfMicrosoft', ['www.office.com', 'm365.cloud.microsoft', 'excel.officeapps.live.com']),
+    'PfAdobeActivation': ('PfAdobe', ['activate.adobe.com', '3dns-1.adobe.com']),
 }
 subrules = {r['id']: r for r in choices if r['id'] in {*child_cases, 'PfGithubTelemetry'}}
 assert set(subrules) == {*child_cases, 'PfGithubTelemetry'}
@@ -105,6 +106,13 @@ protected = ['accounts.google.com','www.googleapis.com','lh3.googleusercontent.c
              'fonts.googleapis.com','bistu.edu.cn','www.chaoxing.com','www.taobao.com']
 for host in protected:
     assert choose(host,enabled)==choose(host), (host, 'existing policy shadowed by subservice')
+game_rows = [r for r in choices if r['id'] in ('PfPeppy','PfOsu')]
+game_enabled = sorted(rows + game_rows, key=lambda r:r['rank'])
+if choose('osu.ppy.sh',game_enabled) != 'PfOsu' or choose('ppy.sh',game_enabled) != 'PfPeppy':
+    raise ValueError('Game subservice shadowed by a provider suffix')
+for host in ('certs.apple.com','crl.apple.com','ocsp.apple.com','ocsp2.apple.com','valid.apple.com'):
+    if choose(host,enabled) != 'PfDomesticRegion':
+        raise ValueError('Apple certificate service left its regional route: ' + host)
 for host in ('wx.qq.com','weixin.qq.com','open.weixin.qq.com','wechat.com','stun.weixin.qq.com',
              'servicewechat.com','api.mch.weixin.qq.com','dns.weixin.qq.com'):
     assert choose(host,enabled)=='PfWechat', (host, 'WeChat exemption')

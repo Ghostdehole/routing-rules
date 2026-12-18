@@ -47,13 +47,31 @@ def plan(rows, tag, digest):
 def retire(tag, digest, guard):
     # Never delete a release, tag or file. On interruption, resume at the next publication.
     guard()
-    ids = plan(inventory(), tag, digest)
+    rows=inventory()
+    ids = plan(rows, tag, digest)
+    planned={r['id']:r for r in rows}
+    if len(planned)!=len(rows):
+        raise ValueError('Release inventory changed during pagination')
     for identifier in ids:
-        if gh('api', ROOT+'/latest', '--jq', '.tag_name') != tag:
+        # A maintainer may have edited a candidate since pagination. Recheck
+        # the current receipt and both branch heads before each write.
+        current=json.loads(gh('api', ROOT+'/latest'))
+        if current['tag_name']!=tag:
             raise ValueError('Current release changed during cleanup')
+        candidate=json.loads(gh('api', ROOT+'/'+str(identifier)))
+        original=planned[identifier]
+        if (current['id'] not in planned or planned[current['id']]['tag_name']!=tag
+                or any(candidate.get(k)!=original.get(k) for k in
+                       ('id','tag_name','published_at','updated_at','name','target_commitish','body'))
+                or sorted((a['name'],a.get('digest')) for a in candidate['assets'])!=
+                   sorted((a['name'],a.get('digest')) for a in original['assets'])
+                or plan([current,candidate],tag,digest)!=[identifier]):
+            raise ValueError('Release changed during cleanup')
+        guard()
         updated = json.loads(gh('api', '--method', 'PATCH', ROOT+'/'+str(identifier),
                                 '-F', 'draft=true'))
-        if updated['id'] != identifier or not updated['draft']:
+        if (updated['id']!=identifier or updated['tag_name']!=original['tag_name']
+                or updated['draft'] is not True):
             raise ValueError('Unconfirmed edition archival')
         time.sleep(1)
     guard()

@@ -76,6 +76,54 @@
       "host": ["bytesim.com", "www.bytesim.com"],
       "reviewed_on": "2026-12-17",
       "source": "https://bytesim.com/pages/terms-of-use"
+    },
+    {
+      "key": "iproyal-web",
+      "host": ["iproyal.com", "www.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://iproyal.com/terms-of-service/"
+    },
+    {
+      "key": "iproyal-media",
+      "host": ["cms.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://cms.iproyal.com/uploads/IPR_Web_Preview_2845a84108.jpg"
+    },
+    {
+      "key": "iproyal-flags",
+      "host": ["cdn-apid.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://cdn-apid.iproyal.com/assets/flags/us.svg"
+    },
+    {
+      "key": "iproyal-docs",
+      "host": ["docs.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://docs.iproyal.com/"
+    },
+    {
+      "key": "iproyal-help",
+      "host": ["help.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://help.iproyal.com/"
+    },
+    {
+      "key": "iproyal-status",
+      "host": ["status.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://status.iproyal.com/"
+    },
+    {
+      "key": "iproyal-trust",
+      "host": ["trust.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://trust.iproyal.com/"
+    },
+    {
+      "key": "iproyal-dashboard",
+      "host": ["dashboard.iproyal.com"],
+      "reviewed_on": "2026-12-18",
+      "source": "https://dashboard.iproyal.com/"
     }
   ],
   "limits": {

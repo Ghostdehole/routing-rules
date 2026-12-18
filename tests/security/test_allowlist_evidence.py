@@ -105,6 +105,27 @@ class PublicAllowlist(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(records,self.review,regs)
 
+    def test_intersecting_mirrors_do_not_manufacture_independent_votes(self):
+        regs,records=[],[]
+        for i,(family,body,purpose) in enumerate([
+                ('a',self.raw,'review'), ('b',b'\n'+self.raw,'observe'),
+                ('b',self.raw+b'other.qq.com\n','review'),
+                ('c',self.raw+b'other.qq.com\n','review'),
+                ('d',self.raw+b'another.qq.com\n','review')]):
+            s=deepcopy(self.s)
+            s.update(id=str(i),family=family)
+            s['files'][0]['purpose']=purpose
+            regs.append(s)
+            records.append(self.pull(body=body,source=s)[0])
+        for order in ([0,1,2,3,4],[4,3,2,1,0],[1,3,0,4,2]):
+            report=compare([records[i] for i in order],self.review,[regs[i] for i in order])
+            self.assertEqual(report['matches']['help.qq.com'],
+                             {'review':['a','d'],'observe_only':[],'status':'threat'})
+            self.assertEqual(report['summary']['multi_family_leads'],0)
+            self.assertEqual(report['summary']['automatic_promotions'],0)
+        self.review['unverified'][0]['threat_mini']=False
+        self.assertEqual(compare(records,self.review,regs)['summary']['multi_family_leads'],1)
+
     def test_search_positive_and_negative_hosts(self):
         normal,observe=samples()
         guard=inventory()

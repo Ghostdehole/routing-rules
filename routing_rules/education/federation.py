@@ -63,16 +63,21 @@ def load_membership(root, roster):
 
 def refresh(previous, roster, fetch, today):
     validate(previous, roster)
+    review = None
     try:
         current = validate(parse(fetch(), roster, today), roster)
         before, after = previous["schools"], current["schools"]
+        added, removed = len(after.keys() - before.keys()), len(before.keys() - after.keys())
+        revised = sum(before[k]["since"] != after[k]["since"] for k in before.keys() & after.keys())
         if (today < previous["checked"] or len(after) < len(before) * .97
-                or len(set(before) ^ set(after)) > max(2, len(before) // 8)
-                or any(before[k]["since"] != after[k]["since"] for k in before.keys() & after.keys())):
-            raise ValueError("School federation membership change needs review")
+                or added + removed > max(2, len(before) // 8) or revised):
+            # Only emit local counts. A remote error, member name, or IdP URL is not a workflow command.
+            review = (f"review membership: added={added}, removed={removed}, "
+                      f"dates_changed={revised}, older_check={int(today < previous['checked'])}")
+            raise ValueError(review)
         return current
     except (OSError, HTTPException, URLError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        print(f"::notice::CARSI public membership not refreshed ({type(exc).__name__}). "
+        print(f"::notice::CARSI public membership not refreshed ({review or type(exc).__name__}). "
               f"Keeping the last verified list from {previous['checked']}. No routing change.")
         return previous
 

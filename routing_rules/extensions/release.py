@@ -9,11 +9,13 @@ from pathlib import Path
 
 from routing_rules.extensions.build import ARCHIVES, LIMIT, archive as pack, file_info, seal, directions, attribution
 from routing_rules.extensions.catalog import EXCLUSIVE, PRESETS, SERVICES
-from routing_rules.extensions.inputs import LOCK, sha, fetch
+from routing_rules.extensions.inputs import LOCK, sha
 from routing_rules.extensions.policy import validate_bound, slot_map, ALIASES, REGIONS
 from routing_rules.extensions import validity
 from routing_rules.clients.feeds import REPO, compact, digest, read, verified_release, write
-from routing_rules.delivery.feeds_publish import verify, remote_ref
+from routing_rules.delivery.feeds_publish import verify
+from routing_rules.delivery.canonical_latest import latest
+from routing_rules.delivery.receipt import pinned_index, published
 from routing_rules.delivery.router_package import PASSWALL, verify_combined
 from routing_rules.policy.slots import SLOTS
 from routing_rules.security.web_controls import selector_ids
@@ -226,14 +228,8 @@ def matches_prior(data):
     return identity(data)['tag']==data['tag']
 
 
-def prior(target):
-    # Only absence of the branch on first publication means "no baseline".
-    sha1=remote_ref('refs/heads/extensions')
-    if sha1:
-        if not re.fullmatch('[0-9a-f]{40}',sha1):
-            raise ValueError('Invalid previous extension commit')
-        raw=fetch(RAW+sha1+'/index.json')
-        data=json.loads(raw)
-        if not matches_prior(data):
-            raise ValueError('Previous extension index does not match its tag')
-        write(target,compact(data)+'\n')
+def prior(target,tag=None):
+    _,data=pinned_index(published(tag if tag is not None else latest(REPO)),'extensions')
+    if not matches_prior(data):
+        raise ValueError('Previous extension index does not match its tag')
+    write(target,compact(data)+'\n')

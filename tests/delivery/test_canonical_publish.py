@@ -49,7 +49,7 @@ class Latest(unittest.TestCase):
             tag = "rules-202612031234-" + sha(checks)[:12]
             other = "rules-202612041234-1234567890ab"
             pointer, edits = other, []
-            remote = [{"name": n, "digest": "sha256:" + s} for n, s in records.items()]
+            remote = [{"name": n, "digest": "sha256:" + s, "state":"uploaded"} for n, s in records.items()]
             def gh(call, **kwargs):
                 nonlocal pointer
                 args = call[1:]

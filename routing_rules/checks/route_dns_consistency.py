@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # regression fixtures must never silently grow an advertising allowlist.
 _CASES = read(ROOT/'policies/route-dns-cases.json')
 CHECKS = _CASES['cases'] + _CASES['route_only']
+CN_DOWNLOADS={r['id'] for r in read(ROOT/'policies/extension-games.json')['services']
+              if r.get('segment')=='download-cn'}
 CRITICAL = set('connectivitycheck.gstatic.com connectivitycheck.android.com mtalk.google.com '
     'chatgpt.com api.openai.com claude.ai gemini.google.com www.perplexity.ai grok.com '
     'api.githubcopilot.com github.com www.youtube.com www.netflix.com www.tiktok.com '
@@ -105,15 +107,63 @@ def check_ad_order(rows):
             stage=7
         else:
             continue
-        if 2<=stage<=5 and (row['outbound'],row['dns'])!=('reject','reject'):
+        if 2<=stage<=6 and (row['outbound'],row['dns'])!=('reject','reject'):
             raise ValueError('Non-blocking filter '+key)
         if stage<previous:
             raise ValueError('Unsafe advertising precedence at '+key)
         previous=stage
 
 
+def check_transport(program):
+    """Validate the safety boundary even when the source and rendered rules drift together."""
+    rows=program['order']
+    options=program['options']
+    if any(type(options.get(k)) is not bool for k in (
+            'reject_foreign_stun','block_encrypted_dns','block_foreign_quic','firefox_canary')):
+        raise ValueError('Missing or invalid transport switch')
+    stun='reject' if options['reject_foreign_stun'] else 'default'
+    encrypted='reject' if options['block_encrypted_dns'] else 'default'
+    # Only known LAN and domestic call exceptions can preempt these guards.
+    # An address-only campus exception is allowed after both WeChat matches.
+    head=[
+        ('local-net','ranges','direct'),('PfWechat','ranges','direct'),
+        ('PfWechat','names','direct'),('rtc-cn','names','direct'),
+        ('PfEducationBistu','ranges','direct'),('education-direct','ranges','direct')]
+    optional_ranges={'PfWechat','PfEducationBistu','education-direct'}
+    present={(r['id'],r['part']) for r in rows}
+    expected=[r for r in head if r[1]!='ranges' or r[0] not in optional_ranges or r[:2] in present]
+    if options['firefox_canary']:
+        expected.append(('firefox-canary','names','reject'))
+    for key in ('dns-public-world','dns-public-cn'):
+        action='direct' if key=='dns-public-cn' and encrypted=='default' else encrypted
+        expected.extend((key,part,action) for part in ('names','ranges'))
+    expected.extend([
+        ('dot-doq','transport',encrypted),
+        ('rtc-world-reject' if stun=='reject' else 'rtc-world','names',stun),
+        ('stun-protocol','protocol',stun),('stun-turn-ports','transport',stun)])
+    if [(r['id'],r['part'],r['outbound']) for r in rows[:len(expected)]]!=expected:
+        raise ValueError('Unsafe DNS/STUN action or precedence')
+    for i,r in enumerate(rows):
+        if i>=len(expected) and (r['part'] not in ('names','ranges') or
+                r['id'] in ('rtc-world','rtc-world-reject','firefox-canary','dns-public-world','dns-public-cn')):
+            raise ValueError('Unexpected transport guard after STUN')
+        if r['part']=='transport' and r['file']!=program['transports'][r['id']]:
+            raise ValueError('Swapped transport matcher')
+        if r['part']=='protocol' and (r.get('protocol')!='stun' or 'file' in r):
+            raise ValueError('Invalid STUN protocol predicate')
+        download,_,shard=r['id'].rpartition('-')
+        exempt=(r['id'] in ('local-net','dns-public-cn','PfSteamDownloadCn') or
+                (shard.isdigit() and download in CN_DOWNLOADS))
+        needs_quic=(options['block_foreign_quic'] and r['outbound'] in ('default','hy2')
+                    and r['part'] in ('names','ranges') and not exempt)
+        if r.get('reject_udp443',False) is not needs_quic:
+            raise ValueError('Missing or unsafe QUIC predicate for '+r['id'])
+
+
 def directions(config,program):
     check_ad_order(program['order'])
+    if 'transports' in program or program.get('scope')=='forwarded-clients':
+        check_transport(program)
     route,dns = config['route'],config['dns']
     if (route['final']!='proxy' or route['default_domain_resolver']!='remote'
             or dns['final']!='remote' or program['dns_final']!='remote' or program['final']!='default'):
@@ -166,32 +216,49 @@ def directions(config,program):
             or route['rules'][:2]!=[{'action':'sniff','timeout':'300ms'},
                                   {'protocol':'dns','action':'hijack-dns'}]):
         raise ValueError('Unexpected rule source or DNS interception')
-    routed,dns_rows,all_tags = [],[],[]
+    # Keep conditional actions in the execution sequence. Skipping them lets
+    # a reject move above WeChat, disappear, or follow its own terminal route.
+    required=[]
+    for item in program['order']:
+        if item['part']=='protocol':
+            if item.get('protocol')!='stun' or item['outbound'] not in ('reject','default'):
+                raise ValueError('Unsafe STUN action')
+            required.append(('stun',item['outbound']))
+            continue
+        tag=item['id']+'-'+item['part']
+        if item.get('reject_udp443'):
+            required.append(('quic',tag))
+        required.append(('match',tag))
+    routed,dns_rows,steps = [],[],[]
     for r in route['rules'][2:]:
         r=unwrap(r)
         if r.get('protocol')=='stun' and r in ({'protocol':'stun','action':'reject'},
                                                {'protocol':'stun','action':'route','outbound':'proxy'}):
+            steps.append(('stun','reject' if r['action']=='reject' else 'default'))
             continue
         if not r.get('rule_set'):
             raise ValueError('Unbounded route override')
         if 'network' in r:
-            if (r['network'],r['port'],r['action'])!=('udp',443,'reject') or any(
-                    not declared[t].get('reject_udp443') for t in r['rule_set']):
+            if (len(r['rule_set'])!=1 or r!={'network':'udp','port':443,
+                    'rule_set':r['rule_set'],'action':'reject'}):
                 raise ValueError('Unknown conditional route')
+            steps.append(('quic',r['rule_set'][0]))
             continue
         if r.keys()-{'rule_set','action','outbound'}:
             raise ValueError('Unreviewed conditional route')
         for tag in r['rule_set']:
-            all_tags.append(tag)
+            steps.append(('match',tag))
             item = declared[tag]
-            action = r.get('outbound') if r['action']=='route' else 'reject'
-            if r['action'] not in ('route','reject') or action!={'default':'proxy'}.get(
-                    item['outbound'],item['outbound']):
+            action = {'default':'proxy'}.get(item['outbound'],item['outbound'])
+            dispatch = {'action':'reject'} if action=='reject' else {'action':'route','outbound':action}
+            if r!={'rule_set':r['rule_set'],**dispatch}:
                 raise ValueError('Unexpected route action '+tag)
             if item['part']=='names':
                 routed.append((tag,{'proxy':'remote','hy2':'remote','direct':'adg','reject':'reject'}[action]))
     expected=[(r['id']+'-names',r['dns']) for r in program['order'] if r['part']=='names']
-    if routed!=expected or all_tags!=list(declared):
+    if steps!=required:
+        raise ValueError('Route predicate, action or priority diverged')
+    if routed!=expected:
         raise ValueError('Source DNS and active route disagree')
     check_retries(dns['rules'])
     for r in dns['rules']:
@@ -202,7 +269,9 @@ def directions(config,program):
             continue
         elif action in ('route','predefined') and tags:
             server = r['server'] if action=='route' else 'reject'
-            if (action=='predefined' and r.get('rcode')!='NXDOMAIN') or set(r)-{'action','server','rule_set','rcode'}:
+            if (action=='predefined' and r!={'action':'predefined','rcode':'NXDOMAIN','rule_set':tags}
+                    or action=='route' and (server not in ('remote','adg') or
+                        set(r)!={'action','server','rule_set'})):
                 raise ValueError('Unreviewed conditional DNS rule')
             dns_rows.extend((tag,server) for tag in tags)
         else:
@@ -210,6 +279,31 @@ def directions(config,program):
     if dns_rows!=routed:
         raise ValueError('route_dns_consistency: projected DNS actions or priority diverged')
     return [(declared[tag]['id'],dest) for tag,dest in dns_rows]
+
+
+def check_address_fallbacks(program, matcher, known):
+    """A known name must retain its service when an IP fallback also matches.
+
+    Select numeric test inputs from this build, without resolving or contacting
+    any service. Avoid addresses owned by higher-priority, dedicated policies.
+    """
+    for key, direction in (('cn-ip', 'direct'), ('non-mainland', 'proxy')):
+        space = matcher.dataset(key, 'ranges')
+        for version, constructor in ((4, ipaddress.IPv4Address), (6, ipaddress.IPv6Address)):
+            starts, ends = space.bounds[version]
+            for start, end in zip(starts, ends):
+                address = constructor((start + end) // 2)
+                if address.is_global and matcher.evaluate(program, ip=str(address)) == (key, direction):
+                    break
+            else:
+                raise ValueError(f'route_dns_consistency: no independent IPv{version} control for {key}')
+            for result in known:
+                host = result['host']
+                mixed = matcher.evaluate(program, host=host, ip=str(address))
+                expected = result['winner'], result['route']
+                if mixed != expected:
+                    raise ValueError(f'route_dns_consistency: {host} plus {key} IPv{version} '
+                                     f'changed {expected} to {mixed}')
 
 
 def check(program,config,matcher,checks=CHECKS):
@@ -234,6 +328,9 @@ def check(program,config,matcher,checks=CHECKS):
                 raise ValueError(f'route_dns_consistency: {host} {winner}={actual} {dns_key}={resolver} expected {target}')
             results.append({'host':host,'group':case['group'],'winner':winner,
                             'route':actual,'dns':resolver})
+    # The last row has no known service. Its DNS must be remote while its
+    # subsequent connection may legitimately use a verified mainland address.
+    check_address_fallbacks(program, matcher, results[:-1])
     return results
 
 
