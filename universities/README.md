@@ -33,6 +33,8 @@ jq '.schools[] | select(.name == "北京信息科技大学") | .services' univer
 - [公开校园导航](campus-references.json)仅记录具名学校首页的公开服务主机或校内导航是否出现。使用指南与已核准网段见[逐校来源](evidence.json)。校园 IP 需有明确归属依据。单次 DNS 回答、共享 CDN、运营商出口和整个教育网不能作为学校专属分配依据。
 - [CARSI 成员](https://www.carsi.edu.cn/IdPlist.html)按唯一校名关联，只展示已上线日期。它不授予直连，也不计入统一认证或 VPN 覆盖。
 
+  若日志中 `dates_changed` 大于零，核对官网、仓库的 `federation.json` 和上次正式版 `universities-coverage.json` 中的 `federation_directory`。确认校名、学校标识码、日期和原始响应摘要后再更新快照。2026-12-18 复核时新增北京第二外国语学院、上海科学技术职业学院、贵州警察学院，并按官网将陕西工业职业技术大学的上线日期从 12 月 11 日更正为 12 月 14 日。其余记录未改动。
+
 JSON 的 `counts.official` 和 `counts.corroborated_only` 互斥，二者相加等于 `counts.routed_homepages`。`ror_matches` 可与一手官网重合。未核实的学校保留 `homepage_review`，用于区分未找到候选、校名不符、缺佐证或来源变化。通用分流碰巧命中直连不会提高归属覆盖率。
 
 ### 仍需复核的地址线索

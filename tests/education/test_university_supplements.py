@@ -141,6 +141,23 @@ class Membership(TestCase):
         self.assertEqual(updated["checked"], DAY)
         self.assertNotEqual(self.old["checked"], DAY)
 
+    @patch("routing_rules.education.federation.print")
+    def test_date_review_is_visible_without_disclosing_remote_text(self, message):
+        corrected = self.body([dict(self.row, online="2024-10-02")])
+        self.assertIs(refresh(self.old, ROSTER, lambda: corrected, DAY), self.old)
+        line = message.call_args.args[0]
+        self.assertIn("added=0, removed=0, dates_changed=1", line)
+        self.assertNotIn("never-contact", line)
+        self.assertNotIn(self.row["name"], line)
+        reviewed = parse(corrected, ROSTER, DAY)
+        self.assertEqual(refresh(reviewed, ROSTER, lambda: corrected, DAY), reviewed)
+        self.assertEqual(message.call_count, 1)
+
+        def failed():
+            raise ValueError("::error::untrusted input")
+        self.assertIs(refresh(reviewed, ROSTER, failed, DAY), reviewed)
+        self.assertNotIn("untrusted", message.call_args.args[0])
+
     def test_snapshot_publishes_no_identity_endpoints(self):
         root = ROOT / "universities"
         valid = validate(read(root / "federation.json"), read(root / "roster.json"))
