@@ -93,6 +93,32 @@ class Publication(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'drift'):
             release(dest,'rules-202612150000-123456789abc',hashes,lambda:None)
 
+    def test_resume_only_missing_files_from_an_owned_draft(self):
+        import json
+        tag='rules-202612150000-123456789abc'
+        commit='5'*40
+        dest=self.root/'release'
+        hashes=assemble(dest,self.folders,{})
+        assets=[dict(name=n,state='uploaded',digest='sha256:'+v) for n,v in hashes.items()]
+        draft=dict(tag_name=tag,author={'login':'github-actions[bot]'},target_commitish=commit,
+                   draft=True,prerelease=False,immutable=False,published_at=None,assets=assets[:-1])
+        with patch.dict(os.environ,GITHUB_REPOSITORY='test/rules',GITHUB_SHA=commit):
+            for mutation in [dict(author={'login':'owner'}),dict(target_commitish='elsewhere'),
+                             dict(published_at='2026-12-15'),dict(assets=[{**assets[0],'digest':'bad'}]),
+                             dict(assets=[assets[0],assets[0]])]:
+                with patch('routing_rules.delivery.publish.gh',
+                           return_value=json.dumps([[{**draft,**mutation}]])) as gh:
+                    with self.assertRaisesRegex(ValueError,'Draft'):
+                        release(dest,tag,hashes,lambda:None)
+                    self.assertEqual(gh.call_count,1)
+            full={**draft,'assets':assets}
+            with patch('routing_rules.delivery.publish.gh',side_effect=[
+                    json.dumps([[draft]]),'',json.dumps([[full]]),'',
+                    json.dumps([[{**full,'draft':False}]]),tag]) as gh:
+                release(dest,tag,hashes,lambda:None)
+                self.assertEqual(gh.call_args_list[1].args,
+                                 ('release','upload',tag,str(dest/assets[-1]['name'])))
+
     def test_stale_builder_cannot_advance(self):
         with patch('routing_rules.delivery.promote.remote_ref',return_value='moved'),patch('routing_rules.delivery.promote.latest',return_value='now'):
             with self.assertRaises(RuntimeError):

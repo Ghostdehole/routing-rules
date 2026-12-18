@@ -70,6 +70,7 @@ def release(folder,tag,hashes,guard):
 
     def matches(r):
         return (r and not r['prerelease'] and len(r['assets'])==len(hashes) and
+                all(a['state']=='uploaded' for a in r['assets']) and
                 {a['name']:a['digest'] for a in r['assets']}=={k:'sha256:'+v for k,v in hashes.items()})
 
     def current():
@@ -84,7 +85,23 @@ def release(folder,tag,hashes,guard):
            '同一次发布的文件和摘要见 release.json，覆盖范围见 coverage.md 和 extensions-coverage.md。'
            '各部分归属见随附的三份 NOTICES。IP Geolocation by [DB-IP](https://db-ip.com).')
     if prior is None or prior['draft']:
-        gh('release','upload',tag,*[str(folder/n) for n in hashes],'--clobber')
+        # A retry may encounter an interrupted upload. Never overwrite an
+        # unrelated draft, a previously archived edition or a mismatched byte.
+        remaining=dict(hashes)
+        if prior:
+            if (prior.get('author',{}).get('login')!='github-actions[bot]'
+                    or prior.get('target_commitish')!=os.environ['GITHUB_SHA']
+                    or prior.get('published_at') or prior.get('prerelease')
+                    or prior.get('immutable') is not False):
+                raise ValueError('Draft ownership or revision conflict')
+            for asset in prior['assets']:
+                name=asset['name']
+                if (name not in remaining or asset['state']!='uploaded'
+                        or asset.get('digest')!='sha256:'+remaining.pop(name)):
+                    raise ValueError('Draft asset conflict')
+        if remaining:
+            guard()
+            gh('release','upload',tag,*[str(folder/n) for n in remaining])
         staged=find()
         if not matches(staged) or not staged['draft']:
             raise ValueError('Remote draft verification failed')

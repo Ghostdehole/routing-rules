@@ -38,19 +38,36 @@ class Editions(unittest.TestCase):
     def test_only_reversible_patch_and_verified_readback(self):
         guard=Mock()
         with patch.object(policy,'inventory',side_effect=[[edition(12),edition(1)],[edition(12)]]) as inv, \
-             patch.object(policy,'gh',side_effect=[TAG,json.dumps(edition(1,draft=True))]) as api, \
+             patch.object(policy,'gh',side_effect=[json.dumps(edition(12)),json.dumps(edition(1)),
+                                                   json.dumps(edition(1,draft=True))]) as api, \
              patch.object(policy.time,'sleep'):
             policy.retire(TAG,PIN,guard)
-            self.assertEqual(guard.call_count,2)
+            self.assertEqual(guard.call_count,3)
             self.assertEqual(inv.call_count,2)
             api.assert_called_with('api','--method','PATCH',policy.ROOT+'/1','-F','draft=true')
 
     def test_new_latest_never_archived(self):
         with patch.object(policy,'inventory',return_value=[edition(12),edition(1)]), \
-             patch.object(policy,'gh',return_value='moved') as api:
+             patch.object(policy,'gh',return_value=json.dumps(edition(15))) as api:
             with self.assertRaisesRegex(ValueError,'changed'):
                 policy.retire(TAG,PIN,Mock())
             self.assertEqual(api.call_count,1)
+
+    def test_changed_candidates_and_moved_head_never_archived(self):
+        original=[edition(12),edition(1)]
+        for candidate in (edition(1,author={'login':'owner'}),edition(1,tag_name='manual'),
+                          edition(1,body='manual edit'),edition(1,immutable=True),
+                          edition(1,assets=[{'name':'SHA256SUMS','state':'uploaded','digest':'other'}])):
+            with patch.object(policy,'inventory',return_value=original), \
+                 patch.object(policy,'gh',side_effect=[json.dumps(original[0]),json.dumps(candidate)]) as api:
+                with self.assertRaisesRegex(ValueError,'changed'):
+                    policy.retire(TAG,PIN,Mock())
+                self.assertEqual(api.call_count,2)
+        with patch.object(policy,'inventory',return_value=original), \
+             patch.object(policy,'gh',side_effect=list(map(json.dumps,original))) as api:
+            with self.assertRaisesRegex(RuntimeError,'superseded'):
+                policy.retire(TAG,PIN,Mock(side_effect=[None,RuntimeError('superseded')]))
+            self.assertEqual(api.call_count,2)
 
     def test_checksums_cannot_approve_a_version_subtree(self):
         with tempfile.TemporaryDirectory() as tmp:

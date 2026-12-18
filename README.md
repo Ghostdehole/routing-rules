@@ -47,6 +47,8 @@
 
 日常下载请使用 [最新发布](https://github.com/Ghostdehole/routing-rules/releases/latest) 或订阅目录的跟随更新链接。每次发布先核对附件，再一起推进两个订阅分支。校验最新清单和两个分支后，旧的自动发布转为草稿。维护者仍能看到草稿和 Git 标签。固定订阅链接读取 Git 标签中的文件，如需长期复现完整压缩包，请同时在本地保存附件和摘要。
 
+自动更新器应先读取同一次发布的 [release.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json)，用 GitHub 附件摘要校验清单，再按 `refs.feed` 与 `refs.extensions` 指向的固定标签下载索引，分别比对 `feed_index_sha256` 和 `extensions_index_sha256`。这样在分支切换或缓存尚未刷新的时候也能取得配套文件。校验失败请保留当前可用版本。
+
 **固定策略与动态数据分开管理。** 微信保护、例外范围、服务顺序与用户出站规则需要人工复核。每日构建只刷新上游数据，在构建区生成成品。详见[维护与验收](docs/maintenance.md)、[策略顺序](policies/precedence.json)和[文件分类](sources/lifecycle.json)。
 
 ## 选用扩展
