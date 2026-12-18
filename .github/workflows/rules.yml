@@ -70,9 +70,7 @@ jobs:
           set -euo pipefail
           python3 -m pip install --no-deps --only-binary=:all: --require-hashes \
             --target "$RUNNER_TEMP/miit-python" -r sources/miit/requirements.txt
-          args=()
-          if [[ -f previous-miit.json ]]; then args+=(--previous previous-miit.json); fi
-          PYTHONPATH="$RUNNER_TEMP/miit-python" python3 -m routing_rules.security.miit "${args[@]}" \
+          PYTHONPATH="$RUNNER_TEMP/miit-python" python3 -m routing_rules.security.miit --previous previous-miit.json \
             --output .cache/miit.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Refresh homepage candidates with an exact replay check on outages
         run: python3 -m routing_rules.education.directory --refresh
@@ -112,7 +110,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(dist previous-release .cache/miit.json .cache/ads-cn.txt .cache/ads-light.txt .cache/anti-ad-license.txt .cache/accelerated-domains.china.conf)
-          if [[ -f previous-coverage.json ]]; then files+=(previous-coverage.json); fi
+          files+=(previous-coverage.json)
           tar cf "$RUNNER_TEMP/inputs.tar" "${files[@]}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

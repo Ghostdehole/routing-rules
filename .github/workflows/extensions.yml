@@ -28,11 +28,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m routing_rules.delivery.toolchain --only sing-box --only sing-box-compat --only mihomo
-          python3 -m routing_rules.extensions.cli prior --out .cache/prior.json
-          compare=()
-          if [[ -s .cache/prior.json ]]; then compare=(--previous .cache/prior.json); fi
+          tag=$(jq -er '.from' .cache/core/export/data/diff.json)
+          python3 -m routing_rules.extensions.cli prior --tag "$tag" --out .cache/prior.json
           python3 -m routing_rules.extensions.cli build --core .cache/core --out .cache/edition \
-            --revision "$GITHUB_SHA" --refresh "${compare[@]}"
+            --revision "$GITHUB_SHA" --refresh --previous .cache/prior.json
           head -n 34 .cache/edition/direct/coverage.md >> "$GITHUB_STEP_SUMMARY"
       - name: PRO false positives · verify guarded subscriptions and decode native files
         run: |

@@ -24,7 +24,8 @@ def build_command(args):
     previous=None
     if args.previous:
         previous=read(args.previous)
-        if not release.matches_prior(previous):
+        if (not release.matches_prior(previous)
+                or previous['core']['canonical_tag']!=read(core.pub/'export/data/diff.json')['from']):
             raise ValueError('Malformed baseline')
     index=build.stage(core,out,args.cache,revision,offline=args.offline,refresh=args.refresh)
     data=out/'direct'
@@ -158,6 +159,8 @@ def main():
     for command in ('build','verify','render','prior'):
         p=cmds.add_parser(command)
         p.add_argument('--out',required=True,type=Path)
+        if command=='prior':
+            p.add_argument('--tag',help='Canonical release used in the feed comparison')
         if command in ('build','verify','render'):
             p.add_argument('--core',required=True,type=Path,help='Directory containing dist and export')
         if command=='build':
@@ -186,7 +189,7 @@ def main():
         export_selection(Core(args.core),args.direct,args.out,pairs(args.choose),args.preset,
                          pairs(args.slot),args.strict,args.download)
     elif args.operation=='prior':
-        release.prior(args.out)
+        release.prior(args.out,args.tag)
 
 
 if __name__=='__main__':

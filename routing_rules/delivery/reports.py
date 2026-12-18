@@ -133,21 +133,30 @@ def site_changes(old,src):
     return {'tags':set_change(a.keys(),b.keys()),'changed_groups':details}
 
 
-def compare(src, previous, tag, coverage, replay, prior_coverage=None):
+def previous_sizes(report, expected):
+    sizes = report.get('group_sizes') if isinstance(report, dict) else None
+    if (not isinstance(sizes, dict) or report.get('schema') != 2
+            or report.get('canonical_tag') != expected or report.get('groups') != len(sizes)
+            or len(sizes) < LIMIT['minimum_srs_groups']
+            or any(type(value) is not int or value <= 0 for value in sizes.values())):
+        raise ValueError('Missing, incomplete or mismatched group baseline')
+    return sizes
+
+
+def compare(src, previous, tag, coverage, replay, prior_coverage):
     current=read(src/'manifest.json')
     if previous is None:
         raise ValueError('The publisher requires a verified comparison release')
     before,old=verified_release(previous)
     upstream_guard(current,old)
-    compactions=guard_groups(coverage['group_sizes'], (prior_coverage or {}).get('group_sizes'),
-                             (previous,src))
+    sizes=previous_sizes(prior_coverage,before)
+    compactions=guard_groups(coverage['group_sizes'],sizes,(previous,src))
     report={'schema':2,'from':before,'to':tag,'geoip':ip_changes(previous,src),
             'geosite':site_changes(previous,src),'passwall':{},'sets':{},'universities':{},
             'verified_compactions':compactions,
-            'coverage_baseline': (prior_coverage or {}).get('canonical_tag'),
-            'size_changes': {k:[n,coverage['group_sizes'][k]] for k,n in
-                    (prior_coverage or {}).get('group_sizes',{}).items() if n!=coverage['group_sizes'][k]},
-            'new_groups':sorted(set(coverage['group_sizes'])-set((prior_coverage or {}).get('group_sizes',{})))}
+            'coverage_baseline':before,
+            'size_changes': {k:[n,coverage['group_sizes'][k]] for k,n in sizes.items() if n!=coverage['group_sizes'][k]},
+            'new_groups':sorted(coverage['group_sizes'].keys()-sizes.keys())}
     for filename in ('policy.json','catalog.json'):
         def index(path):
             return {r['id']:{k:v for k,v in r.items() if k!='rank'} for r in read(path/filename)}

@@ -34,12 +34,7 @@ def finish(src,clients,bulk,tag,catalog,scenes,providers,previous):
     write(clients/'regression.json',compact(replay)+'\n')
     conflicts=generate(clients,groups,base,providers)
     report=coverage(src,clients,bulk,tag,groups,scenes,replay,conflicts)
-    prior=None
-    baseline=Path('previous-coverage.json')
-    if baseline.is_file():
-        prior=read(baseline)
-        if prior.get('schema')!=2 or not prior.get('group_sizes'):
-            raise ValueError('Invalid extended baseline')
+    prior=read(Path('previous-coverage.json'))
     diff=compare(src,previous,tag,report,replay,prior)
     text_reports(clients,bulk,report,diff)
     from routing_rules.clients.cloud_geo import generate as native_geodata
