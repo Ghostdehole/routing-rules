@@ -47,8 +47,6 @@ HOST-SUFFIX,appconf-ocs-sgp.heytapdl.com,reject
 HOST-SUFFIX,appconf-ocs-us.heytapdl.com,reject
 HOST-SUFFIX,appconf-sgp.heytapdl.com,reject
 HOST-SUFFIX,appconf.heytapdownload.com,reject
-HOST-SUFFIX,bdapi-ads-in.heytapmobile.com,reject
-HOST-SUFFIX,bdapi-ads-sg.heytapmobile.com,reject
 HOST-SUFFIX,br.ekatox.com,reject
 HOST-SUFFIX,browser-api-au.heytapmobile.com,reject
 HOST-SUFFIX,browser-api-br.heytapmobile.com,reject

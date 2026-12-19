@@ -1,4 +1,3 @@
-DOMAIN-SUFFIX,75bc19db85aa9954cde5a58575d3a319.fp.measure.office.com.homeonair.net
 DOMAIN-SUFFIX,a-ring-fallback.msedge.net
 DOMAIN-SUFFIX,a-ring.msedge.net
 DOMAIN-SUFFIX,a4.bing.com
@@ -194,6 +193,7 @@ DOMAIN-SUFFIX,irreverselookuptm.trafficmanager.net
 DOMAIN-SUFFIX,ism-telemetry.trafficmanager.net
 DOMAIN-SUFFIX,js.cdn.applicationinsights.io
 DOMAIN-SUFFIX,js.monitor.azure.com
+DOMAIN-SUFFIX,js.monitor.azure.com.homeonair.net
 DOMAIN-SUFFIX,js0.cdn.applicationinsights.io
 DOMAIN-SUFFIX,js0.tst.applicationinsights.io
 DOMAIN-SUFFIX,js1.cdn.applicationinsights.io
@@ -214,10 +214,12 @@ DOMAIN-SUFFIX,logs.appsource.microsoft.com
 DOMAIN-SUFFIX,measure.microsoft.com
 DOMAIN-SUFFIX,measure.office.com
 DOMAIN-SUFFIX,measure.office.com.akamaized.net
+DOMAIN-SUFFIX,measure.office.com.homeonair.net
 DOMAIN-SUFFIX,measure.office.net
 DOMAIN-SUFFIX,measure.office.net.edgesuite.net
 DOMAIN-SUFFIX,measure.office.net.homeonair.net
 DOMAIN-SUFFIX,measure.office.net.intern.schreinereistumpf.de
+DOMAIN-SUFFIX,measure.office.net.wifi.microdoc.com
 DOMAIN-SUFFIX,metric.appex-rf.msn.com
 DOMAIN-SUFFIX,mobileads.msn.com
 DOMAIN-SUFFIX,mobileleads.msn.com
@@ -339,7 +341,6 @@ DOMAIN-SUFFIX,statsfe1.ws.microsoft.com
 DOMAIN-SUFFIX,statsfe2.ws.microsoft.com
 DOMAIN-SUFFIX,stjjp.msn.com
 DOMAIN-SUFFIX,swiftanalyticsprod.servicebus.windows.net
-DOMAIN-SUFFIX,t-ring-fallback-s2.msedge.net
 DOMAIN-SUFFIX,t-ring-fallback.msedge.net
 DOMAIN-SUFFIX,t-ring-fallbacks1.msedge.net
 DOMAIN-SUFFIX,t-ring-s2.msedge.net

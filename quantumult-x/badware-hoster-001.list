@@ -376,6 +376,7 @@ HOST-SUFFIX,cli.re,reject
 HOST-SUFFIX,cloud-ip.biz,reject
 HOST-SUFFIX,cloud-ip.cc,reject
 HOST-SUFFIX,cloudflare-ipfs.com,reject
+HOST-SUFFIX,cloudnaery.net,reject
 HOST-SUFFIX,cloudns.asia,reject
 HOST-SUFFIX,cloudns.be,reject
 HOST-SUFFIX,cloudns.biz,reject
@@ -727,6 +728,7 @@ HOST-SUFFIX,instantfreesite.com,reject
 HOST-SUFFIX,int.ps,reject
 HOST-SUFFIX,internetsite.eu,reject
 HOST-SUFFIX,intoupload.net,reject
+HOST-SUFFIX,inube.com,reject
 HOST-SUFFIX,invoicenotices.com,reject
 HOST-SUFFIX,inx.lv,reject
 HOST-SUFFIX,ipfs.best-practice.se,reject
@@ -1137,6 +1139,7 @@ HOST-SUFFIX,supload.com,reject
 HOST-SUFFIX,surl.lt,reject
 HOST-SUFFIX,sv.gp,reject
 HOST-SUFFIX,sviluppo.host,reject
+HOST-SUFFIX,sweb.cz,reject
 HOST-SUFFIX,swtest.ru,reject
 HOST-SUFFIX,sxx.in,reject
 HOST-SUFFIX,sylu.net,reject
@@ -1161,7 +1164,6 @@ HOST-SUFFIX,testingnow.me,reject
 HOST-SUFFIX,th.gp,reject
 HOST-SUFFIX,thamboli.co.za,reject
 HOST-SUFFIX,thd.cc,reject
-HOST-SUFFIX,the-finance-world.com,reject
 HOST-SUFFIX,thoughtlanes.net,reject
 HOST-SUFFIX,tiiny.host,reject
 HOST-SUFFIX,tiiny.io,reject

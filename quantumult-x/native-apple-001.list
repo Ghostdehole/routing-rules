@@ -30,7 +30,6 @@ HOST-SUFFIX,iad.apple.com,reject
 HOST-SUFFIX,iadcontent.apple.com,reject
 HOST-SUFFIX,iadmoo.apple.com,reject
 HOST-SUFFIX,iadsdk.apple.com.akadns.net,reject
-HOST-SUFFIX,iadsdk.apple.com.edgekey.net,reject
 HOST-SUFFIX,iadworkbench.apple.com,reject
 HOST-SUFFIX,idiagnostics-mdn1.apple.com,reject
 HOST-SUFFIX,idiagnostics.apple.com,reject

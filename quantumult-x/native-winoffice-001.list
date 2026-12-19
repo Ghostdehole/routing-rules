@@ -1,4 +1,3 @@
-HOST-SUFFIX,75bc19db85aa9954cde5a58575d3a319.fp.measure.office.com.homeonair.net,reject
 HOST-SUFFIX,a-ring-fallback.msedge.net,reject
 HOST-SUFFIX,a-ring.msedge.net,reject
 HOST-SUFFIX,a4.bing.com,reject
@@ -194,6 +193,7 @@ HOST-SUFFIX,irreverselookuptm.trafficmanager.net,reject
 HOST-SUFFIX,ism-telemetry.trafficmanager.net,reject
 HOST-SUFFIX,js.cdn.applicationinsights.io,reject
 HOST-SUFFIX,js.monitor.azure.com,reject
+HOST-SUFFIX,js.monitor.azure.com.homeonair.net,reject
 HOST-SUFFIX,js0.cdn.applicationinsights.io,reject
 HOST-SUFFIX,js0.tst.applicationinsights.io,reject
 HOST-SUFFIX,js1.cdn.applicationinsights.io,reject
@@ -214,10 +214,12 @@ HOST-SUFFIX,logs.appsource.microsoft.com,reject
 HOST-SUFFIX,measure.microsoft.com,reject
 HOST-SUFFIX,measure.office.com,reject
 HOST-SUFFIX,measure.office.com.akamaized.net,reject
+HOST-SUFFIX,measure.office.com.homeonair.net,reject
 HOST-SUFFIX,measure.office.net,reject
 HOST-SUFFIX,measure.office.net.edgesuite.net,reject
 HOST-SUFFIX,measure.office.net.homeonair.net,reject
 HOST-SUFFIX,measure.office.net.intern.schreinereistumpf.de,reject
+HOST-SUFFIX,measure.office.net.wifi.microdoc.com,reject
 HOST-SUFFIX,metric.appex-rf.msn.com,reject
 HOST-SUFFIX,mobileads.msn.com,reject
 HOST-SUFFIX,mobileleads.msn.com,reject
@@ -339,7 +341,6 @@ HOST-SUFFIX,statsfe1.ws.microsoft.com,reject
 HOST-SUFFIX,statsfe2.ws.microsoft.com,reject
 HOST-SUFFIX,stjjp.msn.com,reject
 HOST-SUFFIX,swiftanalyticsprod.servicebus.windows.net,reject
-HOST-SUFFIX,t-ring-fallback-s2.msedge.net,reject
 HOST-SUFFIX,t-ring-fallback.msedge.net,reject
 HOST-SUFFIX,t-ring-fallbacks1.msedge.net,reject
 HOST-SUFFIX,t-ring-s2.msedge.net,reject
