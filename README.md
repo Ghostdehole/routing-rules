@@ -2,6 +2,8 @@
 
 **面向中国大陆网络的多客户端分流规则**　[下载订阅目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/subscriptions.html) · [查看最新发布](https://github.com/Ghostdehole/routing-rules/releases/latest) · [查看构建状态](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)
 
+**GUI.for.SingBox 想给每个平台单独选节点？** [打开桌面接入指南](clients/gui-for-singbox/README.md) · [复制配置脚本](https://raw.githubusercontent.com/Ghostdehole/routing-rules/main/clients/gui-for-singbox/on-generate.js) · [给 AI 的操作说明](clients/gui-for-singbox/AI.md)。脚本从你的订阅组读取节点，可分别设置 YouTube、GitHub、Steam 商店和下载等服务。
+
 ## 规则从哪里来
 
 | 来源 | 在这里做什么 |
@@ -31,6 +33,7 @@
 
 | 你正在用 | 从这里开始 |
 | --- | --- |
+| GUI.for.SingBox | [平台出站目录与独立选择器](clients/gui-for-singbox/README.md) · [桌面验证](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml) |
 | sing-box | [Steam 大陆下载 SRS](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfSteamDownloadCn.srs) · [全球下载 SRS](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfSteamDownloadWorld.srs) · [YouTube SRS](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfYoutube.srs) |
 | Mihomo、Clash 系客户端 | [规则提供器示例](docs/feeds.md) · [MRS 与配套文本](docs/native.md) |
 | Surge、Loon、Shadowrocket、Quantumult X、Egern | [订阅与策略绑定](docs/feeds.md) · [Quantumult X 兼容说明](docs/quantumult-compatibility.md) · [Egern 用法](docs/egern.md) |

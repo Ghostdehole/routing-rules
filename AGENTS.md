@@ -1,5 +1,7 @@
 # 接手 routing-rules
 
+处理 GUI.for.SingBox 桌面配置时先读 [客户端操作说明](clients/gui-for-singbox/AI.md)。按平台 ID 建独立选择器，动态读取本机候选节点。桌面工作仅在客户端副本中完成，保留原配置、节点和代理开关。
+
 先读 [维护与验收](docs/maintenance.md) 和 [分流优先级](policies/precedence.json)，再看当前分支、工作区、最近一次发布及对应 CI。接续部署时，核对 GL-MT3600BE-Notes 最近的实机记录和设备当前状态。把上次的计划、仓库已发布、设备已生效分别记清。遇到新的用户决定，以最新约定为准，更新相关测试和记录。
 
 - 动手前先查已有实现、原始来源、逐文件许可及复用条件。人工维护策略与证据，日更只写构建区。路径见 [lifecycle.json](sources/lifecycle.json)。

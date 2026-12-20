@@ -1,0 +1,285 @@
+"""Loopback-only SRS origin, two fake proxy exits and DNS responders for the real cores."""
+from contextlib import contextmanager, ExitStack
+import copy
+import hashlib
+from http.server import BaseHTTPRequestHandler
+import json
+import secrets
+import socket
+import socketserver
+import struct
+import subprocess
+import threading
+import time
+from types import SimpleNamespace
+from urllib.parse import quote
+from urllib.request import Request, build_opener, ProxyHandler
+
+HOST = "127.0.0.1"
+LOCAL = "127.0.0.11"
+REMOTE = "127.0.0.22"
+U16 = struct.Struct("!H")
+
+
+def take(sock, count):
+    body = bytearray()
+    while len(body) < count:
+        part = sock.recv(count - len(body))
+        if not part:
+            raise EOFError
+        body.extend(part)
+    return bytes(body)
+
+
+def dns_answer(sock, address):
+    while True:
+        query = take(sock, U16.unpack(take(sock, 2))[0])
+        end = query.index(b"\0", 12) + 5
+        answer = (query[:2] + bytes.fromhex("81800001000100000000") + query[12:end]
+                  + bytes.fromhex("c00c00010001000000010004") + socket.inet_aton(address))
+        sock.sendall(U16.pack(len(answer)) + answer)
+
+
+class Origin(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def do_GET(self):
+        key = self.path.removeprefix("/")
+        data = self.server.env.files.get(key)
+        if not data:
+            return self.send_error(404)
+        self.server.env.loaded.add(key)
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+class Stub(socketserver.BaseRequestHandler):
+    def handle(self):
+        sock, env = self.request, self.server.env
+        sock.settimeout(10)
+        try:
+            if self.server.role == "local":
+                return dns_answer(sock, LOCAL)
+            # Only reply to the synthetic profile. Never dial the requested destination.
+            assert take(sock, 1) == b"\x05"
+            take(sock, take(sock, 1)[0])
+            sock.sendall(b"\x05\x00")
+            version, command, _, kind = take(sock, 4)
+            assert (version, command) == (5, 1)
+            if kind == 3:
+                host = take(sock, take(sock, 1)[0]).decode()
+            else:
+                host = socket.inet_ntop(socket.AF_INET if kind == 1 else socket.AF_INET6,
+                                        take(sock, 4 if kind == 1 else 16))
+            port = U16.unpack(take(sock, 2))[0]
+            sock.sendall(bytes.fromhex("050000017f0000010010"))
+            if host == HOST and port == env.ports["origin"]:
+                return Origin(sock, self.client_address, self.server)
+            if host == HOST and port == env.ports["remote"]:
+                return dns_answer(sock, REMOTE)
+            assert port == 80
+            sock.recv(2048)
+            value = (self.server.role + " " + host).encode()
+            sock.sendall(b"HTTP/1.0 200 OK\r\n\r\n" + value)
+        except (OSError, EOFError):
+            pass
+
+
+class Server(socketserver.ThreadingTCPServer):
+    daemon_threads = True
+    request_queue_size = 192
+
+
+@contextmanager
+def lab():
+    env = SimpleNamespace(ports={"secret": secrets.token_hex(20)}, loaded=set(), files={})
+    with ExitStack() as stack:
+        for role in ("a", "b", "local"):
+            server = stack.enter_context(Server((HOST, 0), Stub))
+            server.role, server.env = role, env
+            env.ports[role] = server.server_address[1]
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            stack.callback(server.shutdown)
+        with ExitStack() as temporary:
+            for key in ("control", "mixed", "dns", "remote", "origin"):
+                sock = temporary.enter_context(socket.socket())
+                sock.bind((HOST, 0))
+                env.ports[key] = sock.getsockname()[1]
+        yield env
+
+
+def lookup(ports, domain, expected):
+    name = b"".join(bytes([len(x)]) + x.encode() for x in domain.split(".")) + b"\x00"
+    query = bytes.fromhex("d00d01000001000000000000") + name + bytes.fromhex("00010001")
+    with socket.create_connection((HOST, ports["dns"]), timeout=5) as sock:
+        sock.sendall(U16.pack(len(query)) + query)
+        answer = take(sock, U16.unpack(take(sock, 2))[0])
+    assert answer[:2] == query[:2]
+    if expected == "reject":
+        assert answer[3] & 15 == 3, (domain, answer.hex())
+    else:
+        assert answer[3] & 15 == 0 and socket.inet_ntoa(answer[-4:]) == expected, (domain, answer.hex())
+
+
+def probe(ports, domain, exit_name):
+    with socket.create_connection((HOST, ports["mixed"]), timeout=5) as sock:
+        sock.sendall(("GET http://" + domain + "/ HTTP/1.0\r\nHost: " + domain + "\r\n\r\n").encode())
+        with sock.makefile("rb") as f:
+            data = f.read()
+    assert data.endswith((exit_name + " " + domain).encode()), (domain, exit_name, data[-120:])
+
+
+@contextmanager
+def running(exe, cwd, config, ports):
+    path = cwd / "isolated.json"
+    path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+    opener = build_opener(ProxyHandler({}))
+
+    def call(key, method="GET", body=None):
+        url = f"http://{HOST}:{ports['control']}/" + key
+        req = Request(url, method=method, data=None if body is None else json.dumps(body).encode(),
+                      headers={"Authorization": "Bearer " + ports["secret"], "Content-Type": "application/json"})
+        with opener.open(req, timeout=3) as res:
+            return json.loads(res.read() or b"null")
+
+    logs = cwd / "core.log"
+    with logs.open("wb") as output:
+        proc = subprocess.Popen([exe, "run", "-c", path], cwd=cwd, stdout=output, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.monotonic() + 50
+            while proc.poll() is None and time.monotonic() < deadline:
+                try:
+                    if call("version"):
+                        break
+                except OSError:
+                    time.sleep(.15)
+            else:
+                raise RuntimeError("Isolated core failed to start")
+            yield call
+        except BaseException:
+            print(logs.read_text(encoding="utf-8", errors="replace")[-1600:].replace(ports["secret"], "***"))
+            raise
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=6)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+
+
+def exercise(exe, cwd, result, env, root):
+    config, labels, ports = copy.deepcopy(result["config"]), result["labels"], env.ports
+    env.loaded.clear()
+    for entry in config["route"]["rule_set"]:
+        if entry["tag"].startswith("rr."):
+            assert entry["url"].startswith(root)
+            entry["url"] = f"http://{HOST}:{ports['origin']}/" + entry["url"][len(root):]
+    expected = {o["tag"]: o for o in config["outbounds"] if o["tag"] in labels.values()}
+    with running(exe, cwd, config, ports) as api:
+        assert env.loaded == {s["url"][len(root):] for s in result["config"]["route"]["rule_set"]
+                              if s["tag"].startswith("rr.")}, "Some SRS files were never requested"
+        assert api("configs")["mode"] == "rule"
+        groups = api("proxies")["proxies"]
+        assert len(expected) == len(labels)
+        for label, obj in expected.items():
+            item = groups[label]
+            assert item["type"] == "Selector" and item["all"] == obj["outbounds"], label
+            assert item["now"] == obj["default"], label
+
+        def switch(key):
+            api("proxies/" + quote(labels[key], safe=""), "PUT", {"name": "测试节点 2"})
+
+        probe(ports, "www.youtube.com", "a")
+        switch("PfYoutube")
+        probe(ports, "www.youtube.com", "b")
+        probe(ports, "github.com", "a")
+        probe(ports, "www.google.com", "a")
+        switch("PfGithub")
+        probe(ports, "github.com", "b")
+        switch("PfSteam")
+        probe(ports, "store.steampowered.com", "b")
+        probe(ports, "steamcommunity.com", "b")
+        probe(ports, "cdn.steamcontent.com", "a")
+        for domain, expected_dns in [
+            ("long.weixin.qq.com", LOCAL), ("servicewechat.com", LOCAL),
+            ("www.bistu.edu.cn", LOCAL), ("www.chaoxing.com", LOCAL),
+            ("alibaba.cdn.steampipe.steamcontent.com", LOCAL), ("cdn.steamcontent.com", REMOTE),
+            ("www.youtube.com", REMOTE), ("github.com", REMOTE), ("connectivitycheck.gstatic.com", REMOTE),
+            ("rr-no-such-name.invalid", REMOTE), ("use-application-dns.net", "reject"),
+            ("googleads.g.doubleclick.net", "reject"), ("www.bilibili.com", LOCAL),
+        ]:
+            lookup(ports, domain, expected_dns)
+        api("configs", "PATCH", {"mode": "global"})
+        probe(ports, "www.youtube.com", "a")
+        api("configs", "PATCH", {"mode": "direct"})
+        lookup(ports, "github.com", LOCAL)
+        api("configs", "PATCH", {"mode": "rule"})
+        probe(ports, "www.youtube.com", "b")
+    with running(exe, cwd, config, ports) as api:
+        groups = api("proxies")["proxies"]
+        changed = {labels[k] for k in ("PfYoutube", "PfGithub", "PfSteam")}
+        for label, obj in expected.items():
+            assert groups[label]["now"] == ("测试节点 2" if label in changed else obj["default"]), label
+        probe(ports, "www.youtube.com", "b")
+    print("Loaded all SRS, independent selectors, DNS, modes and restart persistence OK", flush=True)
+
+
+def exercise_directory(exe, folder, result, env, root, assets):
+    # The default profile already tests the native remote loader. Use the exact same
+    # verified bytes on disk to test every optional set without 1,408 web downloads.
+    assets.mkdir(exist_ok=True)
+    for key, data in env.files.items():
+        path = assets / hashlib.sha256(data).hexdigest()
+        if not path.exists():
+            path.write_bytes(data)
+    for kind in ("custom", "full"):
+        config = copy.deepcopy(result[kind])
+        expected = set()
+        for entry in config["route"]["rule_set"]:
+            if not entry["tag"].startswith("rr."):
+                continue
+            assert entry["url"].startswith(root)
+            file = entry.pop("url")[len(root):]
+            expected.add(file)
+            entry.pop("update_interval")
+            entry.update(type="local", path=str(assets / hashlib.sha256(env.files[file]).hexdigest()))
+        if kind == "full":
+            assert expected == set(env.files)
+        cwd = folder / kind
+        cwd.mkdir()
+        with running(exe, cwd, config, env.ports) as api:
+            proxies = api("proxies")["proxies"]
+            original_tags = {o["tag"] for o in result["example"]["outbounds"]}
+            selectors = [s for s in config["outbounds"] if s["type"] == "selector" and s["tag"] not in original_tags]
+            for s in selectors:
+                proxy = proxies[s["tag"]]
+                assert proxy["now"] == s["default"] and proxy["all"] == s["outbounds"], s["tag"]
+            if kind == "custom":
+                probe(env.ports, "mail.google.com", "b")
+                probe(env.ports, "music.youtube.com", "b")
+                probe(env.ports, "www.youtube.com", "a")
+                probe(env.ports, "www.google.com", "a")
+                probe(env.ports, "steamcommunity.com", "b")
+                probe(env.ports, "store.steampowered.com", "a")
+                probe(env.ports, "alibaba.cdn.steampipe.steamcontent.com", "a")
+                lookup(env.ports, "alibaba.cdn.steampipe.steamcontent.com", REMOTE)
+                lookup(env.ports, "www.netflix.com", "reject")
+                lookup(env.ports, "browser.360.cn", "reject")
+                lookup(env.ports, "signal.org", LOCAL)
+                lookup(env.ports, "long.weixin.qq.com", LOCAL)
+            else:
+                assert len(selectors) == 1164
+                probe(env.ports, "www.youtube.com", "a")
+                lookup(env.ports, "long.weixin.qq.com", LOCAL)
+                lookup(env.ports, "servicewechat.com", LOCAL)
+                lookup(env.ports, "www.chaoxing.com", LOCAL)
+                lookup(env.ports, "www.bistu.edu.cn", LOCAL)
+                lookup(env.ports, "www.bilibili.com", LOCAL)
+                lookup(env.ports, "github.com", REMOTE)
+                lookup(env.ports, "connectivitycheck.gstatic.com", REMOTE)
+        print(f"{kind}: {len(expected)} verified SRS, {len(selectors)} live selectors OK", flush=True)

@@ -12,7 +12,8 @@
 | 使用目的 | feeds 相对路径 | 使用方法 |
 | --- | --- | --- |
 | PassWall2 | [外置适配说明](native.md) | 日常下载预编译 SRS，Xray 按需取同一发布的 DAT |
-| sing-box、GUI.for.SingBox | `sing-box/PfWechat.srs`、`sing-box/PfWechat.json` | 任选二进制或可读源格式，规则集与动作分别绑定 |
+| GUI.for.SingBox 桌面端 | [专用配置脚本与指南](../clients/gui-for-singbox/README.md) | 在本机按平台选出站，保留桌面 DNS 地址与个人节点 |
+| sing-box 单组 | `sing-box/PfWechat.srs`、`sing-box/PfWechat.json` | 任选二进制或可读源格式，规则集与动作分别绑定 |
 | 精细分流 | `policy.json`、`sing-box.json`、`dns.json` | 这是片段。为 `direct`、`proxy`、`hy2` 绑定现有出站，规则文件路径相对于 feeds 的根目录 |
 | 严格选项 | `strict.json`、`strict-policy.json` | 同时拒绝海外 STUN 和已分类的海外 UDP 443。默认关闭这两项 |
 | Mihomo | `mihomo/rules.yaml`、`mihomo/rule-providers.yaml` | 前者为有顺序的活动模板，后者为全部可选规则源。域名和 IP 各自使用 MRS，残余文本必须一起引入 |

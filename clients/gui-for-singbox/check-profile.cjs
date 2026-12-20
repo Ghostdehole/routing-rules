@@ -1,0 +1,107 @@
+// Local audit. The supplied JSON is data only. Never upload a generated profile.
+"use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const source = fs.readFileSync(path.join(__dirname, "on-generate.js"), "utf8");
+const labels = JSON.parse(source.match(/const labels = (\{[\s\S]*?\n  \});/)[1]);
+const plan = JSON.parse(source.match(/const plan = (\[[\s\S]*?\n  \]);/)[1]);
+const alias = { PfSteamStore: "PfSteam", PfSteamCommunity: "PfSteam", PfAppleIntelligence: "PfApple" };
+const root = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/";
+const fail = msg => { throw new Error(msg); };
+const check = (ok, msg) => { if (!ok) fail(msg); };
+
+function inspect(config, expectedNodes = 0) {
+  const out = new Map(config.outbounds.map(o => [o.tag, o]));
+  const names = Object.values(labels);
+  const groups = config.outbounds.filter(o => ["selector", "urltest"].includes(o.type) && !names.includes(o.tag));
+  const exposed = new Set(groups.flatMap(o => o.outbounds ?? []));
+  const nodes = config.outbounds.filter(o => (!groups.length || exposed.has(o.tag))
+    && typeof o.server === "string" && o.server.trim()
+    && !["selector", "urltest", "block", "direct", "dns"].includes(o.type)).map(o => o.tag);
+  check(out.size === config.outbounds.length, "出站标签重复");
+  check(nodes.length && (!expectedNodes || expectedNodes === nodes.length),
+    "实际发现 " + nodes.length + " 个节点，请核对原始订阅");
+  check(new Set(names).size === names.length, "平台标签重复");
+  const dirs = {};
+  for (const [id, , dir] of plan) if (labels[id]) dirs[id] = dir;
+  const preferred = out.get(labels.PfGoogle)?.default;
+  check(preferred && !names.includes(preferred) && out.has(preferred)
+    && !["direct", "block", "dns"].includes(out.get(preferred).type), "代理初始出口无效");
+  for (const [id, tag] of Object.entries(labels)) {
+    const group = out.get(tag);
+    check(group?.type === "selector", id + " 缺少独立选择器");
+    const members = new Set(group.outbounds);
+    check(members.has(group.default) && members.size === group.outbounds.length
+      && members.size === new Set([group.default, ...nodes]).size && nodes.every(t => members.has(t)),
+      id + " 的候选节点不完整或混入了其他组");
+    const kind = {direct: "direct", reject: "block"}[dirs[id]];
+    check(kind ? out.get(group.default)?.type === kind : group.default === preferred, id + " 初始方向不符");
+  }
+  const sets = new Map(config.route.rule_set.map(s => [s.tag, s]));
+  const rules = config.route.rules;
+  const dns = config.dns.rules;
+  const start = rules.findIndex(r => r.rule_set?.[0] === "rr.local-net.ranges");
+  const dnsStart = dns.findIndex(r => r.rule_set?.[0] === "rr.PfWechat.names");
+  const prelude = r => ["direct", "global"].includes(r.clash_mode)
+    || ["sniff", "hijack-dns", "route-options"].includes(r.action);
+  check(start >= 0 && dnsStart >= 0 && rules.slice(0, start).every(prelude)
+    && dns.slice(0, dnsStart).every(prelude), "平台规则缺失或先被其他规则匹配");
+  const servers = new Map(config.dns.servers.map(s => [s.tag, s]));
+  const usedDNS = new Map();
+  let hostCount = 0, srs = 0;
+  const exactSet = (rule, tag) => rule?.rule_set?.length === 1 && rule.rule_set[0] === tag;
+  for (const [index, [id, part, dir, value]] of plan.entries()) {
+    const tag = "rr." + id + "." + part;
+    const r = rules[start + index];
+    const owner = labels[alias[id] || id];
+    check(r?.clash_mode === "rule" && !r.invert, tag + " 模式错误");
+    if (part === "protocol") {
+      check(r.protocol === value && !r.rule_set, "STUN 协议规则错位");
+    } else {
+      const f = sets.get(tag);
+      check(exactSet(r, tag) && f?.format === "binary" && f.type === "remote"
+        && f.url === root + value && f.update_interval === "1d", tag + " 文件地址、格式或优先级错误");
+      srs++;
+    }
+    if (owner) {
+      check(r.action === "route" && r.outbound === owner, tag + " 没有绑定自己的平台出站");
+    } else {
+      check(dir === "reject" ? r.action === "reject" : r.action === "route"
+        && (dir === "direct" ? out.get(r.outbound)?.type === "direct" : r.outbound === preferred),
+        tag + " 基础策略方向错误");
+    }
+    if (part !== "names") continue;
+    const d = dns[dnsStart + hostCount++];
+    check(exactSet(d, tag) && d.clash_mode === "rule" && !d.invert, tag + " DNS 优先级错误");
+    if (dir === "reject") {
+      check(d.action === "predefined" && d.rcode === "NXDOMAIN", tag + " DNS 未拦截");
+    } else {
+      const role = dir === "direct" ? "local" : "remote";
+      check(d.action === "route" && servers.has(d.server) && (!usedDNS.has(role) || usedDNS.get(role) === d.server),
+        tag + " DNS 方向不一致");
+      usedDNS.set(role, d.server);
+    }
+  }
+  check(sets.size === config.route.rule_set.length && [...sets.keys()].filter(t => t.startsWith("rr.")).length === srs,
+    "重复或多余的规则集");
+  const detour = servers.get(usedDNS.get("remote"))?.detour;
+  check(usedDNS.get("remote") !== usedDNS.get("local") && out.has(detour)
+    && !["block", "direct"].includes(out.get(detour).type), "请核对远程 DNS 的代理出口");
+  return { platforms: names.length, nodesPerPlatform: nodes.length, binarySets: srs,
+    routeRules: plan.length, dnsRules: hostCount };
+}
+
+if (require.main === module) {
+  try {
+    const [file, count] = process.argv.slice(2);
+    check(file && (!count || /^[1-9]\d*$/.test(count)), "用法 node check-profile.cjs <生成的完整 JSON 路径> [预期节点数]");
+    let config;
+    try { config = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")); }
+    catch { fail("未能读取完整的 JSON。请检查本机文件和格式，不要上传配置。"); }
+    console.log("静态结构通过", inspect(config, Number(count || 0)));
+  } catch (e) {
+    console.error(e instanceof TypeError ? "缺少生成配置的必要字段" : e.message);
+    process.exitCode = 1;
+  }
+}
+module.exports = { inspect, labels, plan, source };

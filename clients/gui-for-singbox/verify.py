@@ -1,0 +1,221 @@
+"""Validate the GUI script against one real release. No GUI settings or devices are opened."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tarfile
+import tempfile
+import time
+import urllib.request
+
+from loopback import exercise, exercise_directory, lab
+
+HERE = Path(__file__).resolve().parent
+TOOLS = Path(os.getenv("ROUTING_TOOLS", HERE.parents[1] / ".cache" / "p2tools")).resolve()
+REPO = "Ghostdehole/routing-rules"
+LIMITS = {"release.json": 512_000, "policy.json": 4 << 20, "catalog.json": 4 << 20, "router-manifest.json": 512_000,
+          "router.tar.gz": 12 << 20}
+URL = f"https://raw.githubusercontent.com/{REPO}/feeds/"
+CORES = {"sing-box": "1.14.9", "sing-box-compat": "1.14.7"}
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def fetch(url, limit):
+    for n in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "routing-rules-desktop-check"})
+            with urllib.request.urlopen(req, timeout=40) as response:
+                data = response.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError("Release asset too large")
+            return data
+        except OSError:
+            if n == 2:
+                raise
+            time.sleep(2 ** n)
+
+
+def release(directory):
+    def read(name, url, limit):
+        if directory is None:
+            return fetch(url, limit)
+        path = directory / name
+        if path.stat().st_size > limit:
+            raise ValueError(name)
+        return path.read_bytes()
+
+    meta = json.loads(read("latest.json", f"https://api.github.com/repos/{REPO}/releases/latest", 2 << 20))
+    tag = meta["tag_name"]
+    if not re.fullmatch(r"rules-\d{12}-[a-f0-9]{12}", tag) or meta.get("draft") or meta.get("prerelease"):
+        raise ValueError("Expected a stable rules release")
+    assets = {row["name"]: row for row in meta["assets"]}
+    raw = {}
+    for name, limit in LIMITS.items():
+        data = read(name, f"https://github.com/{REPO}/releases/download/{tag}/{name}", limit)
+        if len(data) != assets[name]["size"] or "sha256:" + digest(data) != assets[name]["digest"]:
+            raise ValueError(f"GitHub digest mismatch for {name}")
+        raw[name] = data
+    manifest = json.loads(raw["release.json"])
+    for name, data in raw.items():
+        if name != "release.json" and digest(data) != manifest["sha256"][name]:
+            raise ValueError(f"Mixed releases for {name}")
+    bundle = json.loads(raw["router-manifest.json"])
+    assert manifest["refs"]["canonical"] == bundle["canonical_tag"] == tag
+    assert digest(raw["router.tar.gz"]) == bundle["router"]["sha256"]
+    feed = manifest["refs"]["feed"]
+    assert re.fullmatch(r"feeds-[0-9a-f-]+", feed)
+    pinned = f"https://raw.githubusercontent.com/{REPO}/{feed}/"
+    index = read("index.json", pinned + "index.json", 2 << 20)
+    assert digest(index) == manifest["refs"]["feed_index_sha256"]
+    index = json.loads(index)
+    assert index["stable"] == URL and index["canonical_tag"] == tag and index["feed_tag"] == feed
+    checksums = read("SHA256SUMS", pinned + "SHA256SUMS", 4 << 20)
+    assert digest(checksums) == index["client_checksums_sha256"]
+    sums = {name: sha for sha, name in (line.split("  ", 1) for line in checksums.decode().splitlines())}
+    print(f"Release {tag}, {len(raw)} assets and pinned feeds manifest verified", flush=True)
+    return json.loads(raw["policy.json"]), json.loads(raw["catalog.json"]), bundle, raw["router.tar.gz"], sums
+
+
+def check_plan(result, platforms, catalog, bundle, data):
+    labels, config = result["labels"], result["config"]
+    directions = {row["id"]: row["outbound"] for row in platforms}
+    assert len(directions) == len(platforms) == len(set(labels.values()))
+    assert set(labels) == set(directions), "Review added or removed platform IDs"
+    assert all(re.search(r"[\u4e00-\u9fff]", text) for text in labels.values())
+    aliases = {"PfSteamCommunity": "PfSteam", "PfSteamStore": "PfSteam", "PfAppleIntelligence": "PfApple"}
+    assert set(bundle["profile_promotions"]) == set(aliases)
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        members = {}
+        total = 0
+        for member in tar:
+            total += member.size
+            if (not member.isfile() or member.name in members or member.size > 4 << 20
+                    or total > 64 << 20 or len(members) > 5000):
+                raise ValueError("Invalid rule archive")
+            members[member.name] = member
+        # Read by verified content hash. Never extract archive paths to disk.
+        layout = tar.extractfile(members["layout.json"]).read()
+        assert digest(layout) == bundle["router"]["layout_sha256"]
+        manifest = json.loads(layout)
+        assert manifest["canonical_tag"] == bundle["canonical_tag"]
+
+        def read(key):
+            sha = manifest["links"][key]
+            item = tar.extractfile(members["objects/" + sha]).read()
+            if digest(item) != sha:
+                raise ValueError(key)
+            return item
+
+        policy = json.loads(read("policy.json"))
+        slots = {slot["id"]: slot for slot in policy["optional_slots"]}
+        assert {r["id"] for r in platforms if r.get("locked") or r.get("private")} == {
+            "PfLocalDirect", "PfWechat", "PfEducationBistu", "PfEducationChaoxing"}
+        assert len(catalog) == len(result["catalog"]) == len({row["id"] for row in catalog})
+        assert not (set(directions) & {row["id"] for row in catalog})
+        assert [r["rank"] for r in catalog] == sorted(r["rank"] for r in catalog)
+        optional = {}
+        controls = 0
+        for row, actual in zip(catalog, result["catalog"], strict=True):
+            key = row["id"]
+            assert re.fullmatch(r"Pf[A-Za-z0-9]+", key), key
+            assert row["outbound"] == "inherit" and not row["ips"] and not row.get("locked") and not row.get("private")
+            before = {"before_world": "PfOverseasRegion", "before_proxyfront": "hong-kong"}[row["position"]]
+            if key in slots:
+                before = slots[key]["before"]
+                assert slots[key]["file"] == f"sing-box/{key}.srs" and slots[key]["part"] == "names"
+                assert (slots[key]["choices"] == ["reject"]) == (before == "PfAdsSafe")
+            if key in aliases:
+                before = ""
+            wanted = [key, row["label"], before]
+            if row.get("aliases"):
+                wanted.append(" ".join(row["aliases"]))
+            assert actual == wanted, f"Directory drift at {key}"
+            controls += int(before == "PfAdsSafe")
+            name = f"sing-box/{key}.srs"
+            optional[name] = read(name)
+            assert optional[name].startswith(b"SRS")
+        assert controls == 168
+        print(f"Directory: {len(catalog) + len(platforms) - 4 - controls} outbound choices + {controls} controls")
+        ordered = policy["order"]
+        assert len(ordered) == len(result["plan"])
+        seen = set()
+        blobs = {}
+        for i, row in enumerate(ordered, start=1):
+            assert row["priority"] == i
+            key, kind, direction = row["id"], row["part"], row["outbound"]
+            assert kind in {"names", "ranges", "transport", "protocol"}
+            value = row["protocol"] if kind == "protocol" else row["file"]
+            assert result["plan"][i - 1] == [key, kind, direction, value], f"Policy drift at {i} ({key})"
+            fields = {"priority", "id", "outbound", "part", "protocol" if kind == "protocol" else "file"}
+            if "dns_rcode" in row:
+                assert kind == "names" and direction == "reject" and row["dns_rcode"] == "NXDOMAIN"
+                fields.add("dns_rcode")
+            assert set(row) == fields | ({"dns"} if kind == "names" else set()), (i, key, set(row))
+            if kind == "names":
+                assert row["dns"] == {"direct": "adg", "reject": "reject"}.get(direction, "remote")
+            if key.startswith("Pf"):
+                owner = aliases.get(key, key)
+                assert directions[owner] == direction
+                seen.add(owner)
+            if kind != "protocol":
+                assert re.fullmatch(r"(?:split|sing-box|network)/[A-Za-z0-9_.-]+\.srs", value)
+                blob = read(value)
+                assert blob[:3] == b"SRS" and value not in blobs
+                blobs[value] = blob
+        assert seen == set(labels)
+        assert {s["url"] for s in config["route"]["rule_set"] if s["tag"].startswith("rr.")} == {
+            URL + file for file in blobs}
+    print("GUI", result["info"], "all bindings and policies verified", flush=True)
+    return {**blobs, **optional}
+
+
+def main():
+    if not __debug__:
+        raise SystemExit("Run without Python optimization to keep all checks enabled")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--from-dir", type=Path, help="Offline fixture with latest.json, five assets, index.json and SHA256SUMS")
+    parser.add_argument("--vue", type=Path, help="Also run the isolated Vue view via Playwright Core")
+    parser.add_argument("--include-1-14-10", action="store_true", help="Check the desktop 1.14.10 core too")
+    args = parser.parse_args()
+    platforms, catalog, bundle, package, sums = release(args.from_dir)
+    with tempfile.TemporaryDirectory(prefix="gui-singbox-") as temp, lab() as env:
+        base = Path(temp)
+        result = json.loads(subprocess.check_output(
+            ["node", str(HERE / "test.cjs")], input=json.dumps(env.ports).encode(), cwd=base, timeout=30))
+        env.files = check_plan(result, platforms, catalog, bundle, package)
+        for key, blob in env.files.items():
+            assert digest(blob) == sums[key], f"Published client checksum mismatch for {key}"
+        if args.vue:
+            view = base / "gui-example.json"
+            view.write_text(json.dumps(result["example"], ensure_ascii=False), encoding="utf-8")
+            subprocess.run(["node", str(HERE / "ui-test.cjs"), str(view), str(args.vue.resolve())],
+                           cwd=base, check=True, timeout=45)
+        original = base / "generated.json"
+        original.write_text(json.dumps(result["config"], ensure_ascii=False), encoding="utf-8")
+        subprocess.run(["node", str(HERE / "check-profile.cjs"), str(original), "66"], check=True, timeout=15)
+        cores = dict(CORES)
+        if args.include_1_14_10:
+            cores["sing-box-desktop"] = "1.14.10"
+        for name, expected in cores.items():
+            exe = TOOLS / (name + (".exe" if os.name == "nt" else ""))
+            version = subprocess.check_output([exe, "version"], timeout=10).decode().splitlines()[0]
+            assert version.split()[-1] == expected, version
+            folder = base / name
+            folder.mkdir()
+            subprocess.run([exe, "check", "-c", original], cwd=folder, timeout=30, check=True)
+            exercise(exe, folder, result, env, URL)
+            exercise_directory(exe, folder, result, env, URL, base / "assets")
+            print(version, "passed", flush=True)
+
+
+if __name__ == "__main__":
+    main()

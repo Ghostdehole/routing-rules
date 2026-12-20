@@ -1,0 +1,52 @@
+name: GUI.for.SingBox desktop
+on:
+  push:
+    branches: [main, 'verify/**']
+    paths: ['clients/gui-for-singbox/**', '.github/workflows/gui-for-singbox.yml']
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Refresh routing rules']
+    branches: [main]
+    types: [completed]
+
+# This desktop consumer is intentionally downstream. Never write, publish or deploy rules here.
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check the script and install pinned sing-box 1.14.7, 1.14.9 and 1.14.10
+        run: |
+          set -euo pipefail
+          node --check clients/gui-for-singbox/on-generate.js
+          python3 -m routing_rules.delivery.toolchain --only sing-box --only sing-box-compat
+          curl -fsSL --retry 3 --max-time 120 https://github.com/SagerNet/sing-box/releases/download/v1.14.10/sing-box-1.14.10-linux-amd64.tar.gz -o "$RUNNER_TEMP/desktop.tar.gz"
+          echo "735c69efe07748af75f29ab5cb6c75b233980cc8591cb8439b037e2d1d1d00ef  $RUNNER_TEMP/desktop.tar.gz" | sha256sum --check
+          tar xOf "$RUNNER_TEMP/desktop.tar.gz" sing-box-1.14.10-linux-amd64/sing-box > .cache/p2tools/sing-box-desktop
+          chmod +x .cache/p2tools/sing-box-desktop
+      - name: Prepare isolated UI checks with Vue and Playwright Core
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          mkdir -p node_modules/playwright-core
+          curl -fsSL --retry 3 --max-time 90 https://registry.npmjs.org/playwright-core/-/playwright-core-1.62.1.tgz -o pw.tgz
+          test "$(openssl dgst -sha512 -binary pw.tgz | openssl base64 -A)" = 'wPYSwEBJY9GHraISXqyqtx0na0LpO3XEX7jNDhntbex7tzUS7kLnZsOlFruFJB4Hi/rhDMjXGqHewDZ68nYZVw=='
+          tar xzf pw.tgz --strip-components=1 -C node_modules/playwright-core
+          curl -fsSL --retry 3 --max-time 90 https://registry.npmjs.org/vue/-/vue-3.5.44.tgz -o vue.tgz
+          test "$(openssl dgst -sha512 -binary vue.tgz | openssl base64 -A)" = 'dvvmaOCG7lAMkJTPqPwWeGMsPS6DIsFsfZDUgBp9V6mHf9b3+/wyVwYR4Es+WV6uJC0FKRxp81Obcq0ZwUcGFQ=='
+          tar xOf vue.tgz package/dist/vue.runtime.global.prod.js > vue.js
+      - name: Verify published SRS, GUI selections, real routing, DNS and restart
+        env:
+          NODE_PATH: ${{ runner.temp }}/node_modules
+        run: |
+          set -euo pipefail
+          BROWSER_PATH="$(command -v google-chrome)"
+          export BROWSER_PATH
+          python3 -B clients/gui-for-singbox/verify.py --vue "$RUNNER_TEMP/vue.js" --include-1-14-10
