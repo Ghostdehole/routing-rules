@@ -1,8 +1,8 @@
 name: Refresh routing rules
 on:
   schedule:
-    # Beijing 13:30 (UTC+08). The device checks for a verified release at 14:00.
-    - cron: '30 5 * * *'
+    # 06:53 Beijing = 22:53 UTC on the preceding day. The router checks at 14:00 Beijing.
+    - cron: '53 22 * * *'
   workflow_dispatch:
   push:
     branches: [main, 'verify/**']

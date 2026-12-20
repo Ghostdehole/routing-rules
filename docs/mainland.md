@@ -12,7 +12,7 @@
 
 | 层级 | 已核实的行为 | 下一步 |
 |---|---|---|
-| 主规则 | [主工作流](../.github/workflows/rules.yml)按北京时间每天 13:30 计划运行。现有 GeoSite、GeoIP、国内补集、教育和广告各自有输入及检查 | 在正式发布之前加入官方规则差异检查 |
+| 主规则 | [主工作流](../.github/workflows/rules.yml)计划于每天北京时间 06:53 运行。现有 GeoSite、GeoIP、国内补集、教育和广告各自有输入及检查 | 在正式发布之前加入官方规则差异检查 |
 | sing-box 官方域名 | [SagerNet/sing-geosite](https://github.com/SagerNet/sing-geosite/tree/2c9e1a63fdf5170a0c7c11cd4bf8ed1e33e217fe) 索引 2,016 份 SRS，例检 `geosite-youtube.srs` | 每日比较中国大陆分类、区域例外及重点平台，按内容哈希增量检查其他组 |
 | sing-box 官方 IP | [SagerNet/sing-geoip](https://github.com/SagerNet/sing-geoip/tree/66c864fcfe1535549e0658569cb514dbd35756ba) 索引 238 份 SRS，例检 `geoip-cn.srs` | IPv4、IPv6 分别比较地址区间，单列争议地址 |
 | 订阅导出 | [订阅工作流](../.github/workflows/feeds.yml)在主流程成功后运行。[索引器](../routing_rules/clients/feeds_extra.py#L115-L152)保存提交、文件名、长度和 Git 对象摘要，并实际取每仓各一份样本 | 两个流程读取同一份锁定输入，避免主规则和订阅报告使用不同日期的证据 |

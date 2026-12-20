@@ -97,6 +97,8 @@ python3 -m routing_rules.checks.validate dist export
 python3 -m routing_rules.checks.check_wechat export
 ```
 
-首次构建需要上一次已验证的正式发布。重新构建时使用空的输出目录。main 保存生成器、证据、测试和模板，feeds 与 extensions 保存订阅成品。每天北京时间 13:30 开始构建，SagerNet 对照、微信回归、客户端校验和整版只读预演通过后才发布。高校和工信部来源不可达时保留核验快照并披露日期，不凭海外 CI 的网络可达性删除国内域名。
+首次构建需要上一次已验证的正式发布。重新构建时使用空的输出目录。main 保存生成器、证据、测试和模板，feeds 与 extensions 保存订阅成品。每天北京时间 06:53 计划构建，SagerNet 对照、微信回归、客户端校验和整版只读预演通过后才发布。高校和工信部来源不可达时保留核验快照并披露日期，不凭海外 CI 的网络可达性删除国内域名。
+
+[配套更新器](https://github.com/Ghostdehole/gl-inet-onescript/blob/master/router/mt3600be/personal/rules/check-scheduled.sh)以 GitHub 的 `published_at` 划分每日批次，从北京时间 06:53 起至次日 06:53 前。当天 14:00 首查，未就绪时约 14:15、14:30 重试，之后整点补查。开机时若未到 14:00，只补上一批次。错过旧版且新一批已发布时，保留现用规则至 14:00。检查成功后记录批次和当前规则指针，避免重复下载。
 
 [发布记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml) · [差异报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/diff.md) · [覆盖报告](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/coverage.md) · [官方 sing-box 规则集](https://sing-box.sagernet.org/configuration/rule-set/) · [Mihomo 格式](https://wiki.metacubex.one/en/config/rule-providers/) · [Firefox 金丝雀](https://support.mozilla.org/en-US/kb/canary-domain-use-application-dnsnet) · [Cloudflare TURN](https://developers.cloudflare.com/realtime/turn/)
