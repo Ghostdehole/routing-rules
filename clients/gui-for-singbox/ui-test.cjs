@@ -25,14 +25,26 @@ async function test() {
       const profile = { id: "copy-A", script: { code: source }, experimental: config.experimental };
       const profiles = reactive({ profiles: [profile], currentProfile: profile });
       const nav = document.querySelector("nav");
-      const app = {
-        removeCustomActions: () => { nav.replaceChildren(); },
-        addCustomActions: (_, action) => {
+      // The 1.29.0 CustomAction component reuses the first resolved action with a given ID
+      // when the store removes and adds items in the same Vue update.
+      const entries = Vue.ref([]);
+      let cached = new Map();
+      Vue.watch(entries, actions => {
+        cached = new Map(actions.map(a => [a.id, cached.get(a.id) || a]));
+        nav.replaceChildren();
+        for (const item of cached.values()) {
           const button = document.createElement("button");
-          button.textContent = action.componentSlots.default;
-          button.onclick = action.componentProps.onClick;
+          button.textContent = item.componentSlots.default;
+          button.onclick = item.componentProps.onClick;
           nav.append(button);
-          return () => button.remove();
+        }
+      }, { deep: true });
+      const app = {
+        removeCustomActions: (_, id) => { entries.value = entries.value.filter(x => x.id !== id); },
+        addCustomActions: (target, action) => {
+          if (target !== "core_state") throw Error("Unknown slot");
+          entries.value.push(action);
+          return () => app.removeCustomActions(target, action.id);
         }
       };
       const kernel = { running: true, proxies: {} };
@@ -43,12 +55,22 @@ async function test() {
           const elem = document.querySelector("main");
           const view = createApp({ render: () => [h("h2", opts.title), slots.default()] });
           elem.style.width = opts.width + "%";
-          return { open: () => view.mount(elem), close: opts.afterClose, destroy: () => view.unmount() };
+          const close = () => {
+            opts.afterClose?.(false);
+            if (opts.destroyOnClose !== false) view.unmount();
+          };
+          return { open: () => view.mount(elem), close, destroy: () => { throw Error("Double dismissal"); } };
         }
       };
       const fn = new (Object.getPrototypeOf(async function () {}).constructor)("config", source + ";return await onGenerate(config)");
       window.preview = () => fn(config);
       window.switchProfile = () => profiles.currentProfile = { id: "copy-B" };
+      window.replaceNode = (before, after) => {
+        config.outbounds.find(o => o.tag === before).tag = after;
+        for (const group of config.outbounds.filter(o => o.outbounds))
+          group.outbounds = group.outbounds.map(t => t === before ? after : t);
+        return preview();
+      };
       await window.preview();
       await window.preview();
     }, { source, config: example });
@@ -91,10 +113,16 @@ async function test() {
     await button("撤销更改").click();
     assert.equal(await select("PfGoogleGmail").inputValue(), "node:测试节点 2");
     await button("关闭").click();
+    await page.evaluate(() => replaceNode("测试节点 2", "更新后的节点"));
+    await button("平台出站目录").click();
+    await button("节点失效 2").click();
+    assert.equal(await select("PfGoogleGmail").getByText("更新后的节点", { exact: true }).count(), 1);
+    assert.equal(await select("PfSteamCommunity").locator("option:checked").isDisabled(), true);
+    await button("关闭").click();
     await page.evaluate(() => switchProfile());
     await button("平台出站目录").waitFor({ state: "detached" });
     assert.deepEqual(errors, []);
-    console.log("Vue UI passed: collapsed categories, search, 66 nodes, safe controls, save, undo and profile change");
+    console.log("Vue UI passed: collapsed categories, search, 66 nodes, safe controls, save, undo, node refresh and profile change");
   } finally {
     await browser.close();
   }

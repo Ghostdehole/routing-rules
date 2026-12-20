@@ -1541,7 +1541,7 @@ const onGenerate = async (config) => {
   ensure(Array.isArray(originalOutbounds) && route && Array.isArray(dns?.servers),
     "请在 GUI 的配置副本上运行，保留原出站、路由和 DNS。");
   ensure(config.experimental?.clash_api?.external_controller,
-    "请在配置副本启用本机 Clash API，供首页显示代理组。");
+    "请在配置副本启用本机 Clash API，供首页的控制器显示代理组。");
   const oldSets = route.rule_set ?? [];
   const oldRoutes = route.rules ?? [];
   const oldDNS = dns.rules ?? [];
@@ -1757,9 +1757,13 @@ const onGenerate = async (config) => {
   if (storageKey && profiles.currentProfile?.id === profile.id && globalThis.Vue && gui.modal) {
     const { h, ref, watch } = globalThis.Vue;
     const app = gui.useAppStore();
-    const id = "routing-rules-platform-directory";
+    // GUI 1.29.0 会按动作 ID 复用按钮及其回调。每次生成绑定新的节点清单。
+    const registry = globalThis[Symbol.for("routing-rules/gui-platforms/action")] ??= { sequence: 0 };
+    registry.dispose?.();
+    const generation = ++registry.sequence;
+    const id = "routing-rules-platform-directory-" + generation;
     const target = "core_state";
-    const current = () => profiles.currentProfile?.id === profile.id &&
+    const current = () => registry.sequence === generation && profiles.currentProfile?.id === profile.id &&
       profiles.currentProfile?.script?.code?.includes("routing-rules/gui-platforms");
     const order = new Map(groupNames.flatMap(([, list]) => list.split(" ")).map((key, i) => ["Pf" + key, i]));
     const weight = row => order.get(row.id) ?? (row.control ? 3000 : row.group.startsWith("其他 ") ? 4000 : 2000);
@@ -1898,7 +1902,7 @@ const onGenerate = async (config) => {
             ]),
           h("div", { style: { ...flex, justifyContent: "space-between" } }, [
             h("span", { style: { flex: "1 1 220px", fontSize: "12px" } },
-              "目录变更在重启核心后生效。已启用的平台可在「代理组」即时换节点。"),
+              "保存后重启核心生效。代理节点之间可在首页「控制器」即时切换。"),
             btn(pending ? "放弃并关闭" : "关闭", () => modal.close()),
             btn("撤销更改", () => { edits.value = {}; }, false, !pending),
             btn("保存选择", save, true, !pending)
@@ -1906,18 +1910,19 @@ const onGenerate = async (config) => {
         ]);
       };
       const modal = gui.modal({ title: "平台出站目录", width: "87", maxHeight: "92",
-        maskClosable: false, footer: false, afterClose: () => modal.destroy() }, { default: render });
+        maskClosable: false, footer: false, destroyOnClose: true }, { default: render });
       modal.open();
     }
-    const cleanupKey = Symbol.for("routing-rules/gui-platforms/cleanup");
-    globalThis[cleanupKey]?.();
-    app.removeCustomActions(target, id);
     const remove = app.addCustomActions(target, { id, component: "Button",
       componentProps: { type: "link", size: "small", onClick: open },
       componentSlots: { default: "平台出站目录" } });
-    const dispose = () => { remove(); stop?.(); delete globalThis[cleanupKey]; };
+    const dispose = () => {
+      stop?.();
+      remove();
+      if (registry.dispose === dispose) delete registry.dispose;
+    };
     const stop = watch?.(current, ok => { if (!ok) dispose(); });
-    globalThis[cleanupKey] = dispose;
+    registry.dispose = dispose;
   }
 
   // 保留 GUI 的嗅探、DNS 接管与模式控制。仅在规则模式先匹配本仓库，再交回原配置。
