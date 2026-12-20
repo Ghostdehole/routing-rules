@@ -1,6 +1,6 @@
 # 接手 routing-rules
 
-处理 GUI.for.SingBox 桌面配置时先读 [客户端操作说明](clients/gui-for-singbox/AI.md)。按平台 ID 建独立选择器，动态读取本机候选节点。原生导入需同时核对顶部远程二进制规则库和配置副本中的远程规则、路由与 DNS。保留原配置、当前选择、节点和代理开关。
+处理 GUI.for.SingBox 桌面配置时先读 [客户端操作说明](clients/gui-for-singbox/AI.md)。默认用 native.cjs 生成全量原生副本。按分类表逐 ID 建独立选择器，逐组核对原有选择组、测速组、direct、block 和本机有效节点。核对顶部远程二进制规则库和副本中的远程规则、首条命中、路由与 DNS。保留原配置、当前选择、节点和代理开关。只粘贴脚本无法完成原生导入。
 
 先读 [维护与验收](docs/maintenance.md) 和 [分流优先级](policies/precedence.json)，再看当前分支、工作区、最近一次发布及对应 CI。接续部署时，核对 GL-MT3600BE-Notes 最近的实机记录和设备当前状态。把上次的计划、仓库已发布、设备已生效分别记清。遇到新的用户决定，以最新约定为准，更新相关测试和记录。
 

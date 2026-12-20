@@ -26,7 +26,7 @@
 
 面向中国大陆网络，先处理局域网、校园认证、明示直连的域名和教育业务，再安排独立海外平台和中外子服务，最后才用境内域名、境内 IP 和默认海外出站兜底。不可根据同一 CDN 的一个地址推断整个平台或所有租户的出口。YouTube 可绑 HY2；Steam 大陆及全球下载可以各自选择。按域名分流时，客户端需要实际获得域名，裸 IP 请求只能依据已有地址证据处理。
 
-- **GUI.for.SingBox** 需要独立平台出站时，请使用[原生远程规则集与平台出站指南](../clients/gui-for-singbox/README.md)。它从本机代理组获取可选节点，按服务生成选择器并绑定域名、IP 和 DNS 规则。
+- **GUI.for.SingBox** 可按[全量原生导入指南](../clients/gui-for-singbox/README.md)生成 1,160 个独立选择器，每组可选原有组、直连、拦截及本机节点。顶栏规则库与核心均使用 1,240 个稳定的远程二进制地址，各自更新缓存。
 - **sing-box** 只接入单组时，选择远程规则集，格式选 `binary`，粘贴目录 `files.srs` 的完整地址，再将规则集绑定到所需出站。源码对应 `files.sing-box`。本库使用 sing-box 1.14.9 编译，并使用 1.14.7 检查兼容性。[官方规则集文档](https://sing-box.sagernet.org/configuration/rule-set/)
 - **Mihomo** 在 `rule-providers` 中用 `type: http`、`behavior: classical`、`format: text` 和 `interval: 86400`。URL 使用 `files.mihomo`，路由中用 `RULE-SET,提供者名称,策略组`。[官方提供者文档](https://wiki.metacubex.one/en/config/rule-providers/)
 - **Surge** 在 `[Rule]` 中填写 `RULE-SET,订阅地址,策略组`，URL 使用 `files.classical`。需要仅对已有目标 IP 进行匹配时，可在对应规则上添加 `no-resolve`。[官方规则集手册](https://manual.nssurge.com/rules/ruleset.html)

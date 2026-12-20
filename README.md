@@ -2,7 +2,7 @@
 
 **面向中国大陆网络的多客户端分流规则**　[下载订阅目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/subscriptions.html) · [查看最新发布](https://github.com/Ghostdehole/routing-rules/releases/latest) · [查看构建状态](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)
 
-**GUI.for.SingBox 想给每个平台单独选节点？** [按原生界面导入](clients/gui-for-singbox/README.md) · [查看远程二进制清单](clients/gui-for-singbox/rulesets.yaml) · [给 AI 的操作说明](clients/gui-for-singbox/AI.md)。在「规则集」里查看远程文件，在独立配置副本里分别设置 YouTube、GitHub、Steam 等平台出站。候选节点来自你自己的订阅。
+**在 GUI.for.SingBox 里给每个平台选出口。** [导入全量原生副本](clients/gui-for-singbox/README.md) · [查看 71 类出站](clients/gui-for-singbox/families.json) · [远程二进制清单](clients/gui-for-singbox/rulesets.yaml) · [给 AI 的操作说明](clients/gui-for-singbox/AI.md)。1,160 个服务各有独立选择器，支持直连、拦截、原有出站组和自己的订阅节点。Steam 下载、商店和社区可以分开选。
 
 ## 规则从哪里来
 

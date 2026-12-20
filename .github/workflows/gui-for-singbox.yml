@@ -57,7 +57,12 @@ jobs:
           done
           # native-test checks the three pinned digests before processing any source.
           npm ci --prefix clients/gui-for-singbox --ignore-scripts --no-audit --no-fund
-      - name: Verify published SRS, GUI selections, real routing, DNS and restart
+      - name: Check the published native library agrees with the desktop template
+        run: |
+          set -euo pipefail
+          node clients/gui-for-singbox/native.cjs --library > "$RUNNER_TEMP/desktop-rulesets.yaml"
+          cmp clients/gui-for-singbox/rulesets.yaml "$RUNNER_TEMP/desktop-rulesets.yaml"
+      - name: Verify 1160 service exits, original groups, remote SRS, DNS and restart
         env:
           NODE_PATH: ${{ runner.temp }}/node_modules
         run: |
