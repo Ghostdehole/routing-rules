@@ -178,7 +178,16 @@ def isolate_native(data, mock, ports):
     config = copy.deepcopy(data)
     config["experimental"] = copy.deepcopy(mock["experimental"])
     config["inbounds"] = copy.deepcopy(mock["inbounds"])
+    # Copy the loopback transports, never the mock profile's outbound names.
+    # The official generator localizes the selector and its detour together.
+    remote = next(s for s in data["dns"]["servers"] if s["tag"] == "Remote-DNS")
+    tags = {o["tag"] for o in config["outbounds"] if o["type"] == "selector"}
+    assert remote["detour"] in tags, "Native remote DNS must use an existing selector"
     config["dns"]["servers"] = copy.deepcopy(mock["dns"]["servers"])
+    for server in config["dns"]["servers"]:
+        if server["tag"] == "Remote-DNS":
+            server["detour"] = remote["detour"]
+    assert all(not s.get("detour") or s["detour"] in tags for s in config["dns"]["servers"])
     config["route"]["default_domain_resolver"] = {"server": "Local-DNS"}
     # The GUI's stock example has its own remote providers. They must never be
     # queried by the loopback run. Preserve their references with inert content.
