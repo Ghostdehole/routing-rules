@@ -172,7 +172,36 @@ def running(exe, cwd, config, ports):
                     proc.wait()
 
 
-def exercise(exe, cwd, result, env, root):
+
+def isolate_native(data, mock, ports):
+    """Keep all native selector and policy bindings. Replace only external I/O with test fixtures."""
+    config = copy.deepcopy(data)
+    config["experimental"] = copy.deepcopy(mock["experimental"])
+    config["inbounds"] = copy.deepcopy(mock["inbounds"])
+    config["dns"]["servers"] = copy.deepcopy(mock["dns"]["servers"])
+    config["route"]["default_domain_resolver"] = {"server": "Local-DNS"}
+    # The GUI's stock example has its own remote providers. They must never be
+    # queried by the loopback run. Preserve their references with inert content.
+    for s in config["route"]["rule_set"]:
+        if not s["tag"].startswith("rr."):
+            tag = s["tag"]
+            s.clear()
+            s.update(type="inline", tag=tag, rules=[{"domain": ["unused.invalid"]}])
+    for o in config["outbounds"]:
+        if o["type"] == "socks":
+            assert o["server"] == HOST
+            o["server_port"] = ports["b"] if o["tag"] == "候选 1" else ports["a"]
+        elif o["type"] == "urltest":
+            # Stop the GUI's synthetic health-check group from probing any URL.
+            o["type"] = "selector"
+            for k in ("url", "interval", "tolerance"):
+                o.pop(k, None)
+    config["route"]["rules"][:0] = [{"action": "sniff", "timeout": "100ms"},
+                                   {"inbound": ["test-dns"], "action": "hijack-dns"}]
+    return config
+
+
+def exercise(exe, cwd, result, env, root, second="测试节点 2"):
     config, labels, ports = copy.deepcopy(result["config"]), result["labels"], env.ports
     env.loaded.clear()
     for entry in config["route"]["rule_set"]:
@@ -192,7 +221,7 @@ def exercise(exe, cwd, result, env, root):
             assert item["now"] == obj["default"], label
 
         def switch(key):
-            api("proxies/" + quote(labels[key], safe=""), "PUT", {"name": "测试节点 2"})
+            api("proxies/" + quote(labels[key], safe=""), "PUT", {"name": second})
 
         probe(ports, "www.youtube.com", "a")
         switch("PfYoutube")
@@ -224,7 +253,7 @@ def exercise(exe, cwd, result, env, root):
         groups = api("proxies")["proxies"]
         changed = {labels[k] for k in ("PfYoutube", "PfGithub", "PfSteam")}
         for label, obj in expected.items():
-            assert groups[label]["now"] == ("测试节点 2" if label in changed else obj["default"]), label
+            assert groups[label]["now"] == (second if label in changed else obj["default"]), label
         probe(ports, "www.youtube.com", "b")
     print("Loaded all SRS, independent selectors, DNS, modes and restart persistence OK", flush=True)
 

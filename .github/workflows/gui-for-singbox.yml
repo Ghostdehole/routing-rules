@@ -42,6 +42,15 @@ jobs:
           curl -fsSL --retry 3 --max-time 90 https://registry.npmjs.org/vue/-/vue-3.5.44.tgz -o vue.tgz
           test "$(openssl dgst -sha512 -binary vue.tgz | openssl base64 -A)" = 'dvvmaOCG7lAMkJTPqPwWeGMsPS6DIsFsfZDUgBp9V6mHf9b3+/wyVwYR4Es+WV6uJC0FKRxp81Obcq0ZwUcGFQ=='
           tar xOf vue.tgz package/dist/vue.runtime.global.prod.js > vue.js
+      - name: Prepare GUI.for.SingBox 1.29.0 native generator checks
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/gui-source"
+          for file in constant/profile.ts enums/kernel.ts utils/generator.ts; do
+            curl -fsSL --retry 3 --max-time 90 "https://raw.githubusercontent.com/GUI-for-Cores/GUI.for.SingBox/v1.29.0/frontend/src/$file" -o "$RUNNER_TEMP/gui-source/${file##*/}"
+          done
+          # native-test checks the three pinned digests before processing any source.
+          npm ci --prefix clients/gui-for-singbox --ignore-scripts --no-audit --no-fund
       - name: Verify published SRS, GUI selections, real routing, DNS and restart
         env:
           NODE_PATH: ${{ runner.temp }}/node_modules
@@ -49,4 +58,4 @@ jobs:
           set -euo pipefail
           BROWSER_PATH="$(command -v google-chrome)"
           export BROWSER_PATH
-          python3 -B clients/gui-for-singbox/verify.py --vue "$RUNNER_TEMP/vue.js" --include-1-14-10
+          python3 -B clients/gui-for-singbox/verify.py --vue "$RUNNER_TEMP/vue.js" --include-1-14-10 --gui-source "$RUNNER_TEMP/gui-source"

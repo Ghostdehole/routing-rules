@@ -14,7 +14,7 @@ import tempfile
 import time
 import urllib.request
 
-from loopback import exercise, exercise_directory, lab
+from loopback import exercise, exercise_directory, isolate_native, lab
 
 HERE = Path(__file__).resolve().parent
 TOOLS = Path(os.getenv("ROUTING_TOOLS", HERE.parents[1] / ".cache" / "p2tools")).resolve()
@@ -184,6 +184,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from-dir", type=Path, help="Offline fixture with latest.json, five assets, index.json and SHA256SUMS")
     parser.add_argument("--vue", type=Path, help="Also run the isolated Vue view via Playwright Core")
+    parser.add_argument("--gui-source", type=Path, help="Directory with pinned 1.29.0 frontend sources for native checks")
     parser.add_argument("--include-1-14-10", action="store_true", help="Check the desktop 1.14.10 core too")
     args = parser.parse_args()
     platforms, catalog, bundle, package, sums = release(args.from_dir)
@@ -202,6 +203,10 @@ def main():
         original = base / "generated.json"
         original.write_text(json.dumps(result["config"], ensure_ascii=False), encoding="utf-8")
         subprocess.run(["node", str(HERE / "check-profile.cjs"), str(original), "66"], check=True, timeout=15)
+        if args.gui_source:
+            subprocess.run(["node", str(HERE / "native-test.cjs"), str(args.gui_source.resolve()), str(base)],
+                           cwd=base, check=True, timeout=65)
+            native = isolate_native(json.loads((base / "native.json").read_bytes()), result["example"], env.ports)
         cores = dict(CORES)
         if args.include_1_14_10:
             cores["sing-box-desktop"] = "1.14.10"
@@ -213,6 +218,12 @@ def main():
             folder.mkdir()
             subprocess.run([exe, "check", "-c", original], cwd=folder, timeout=30, check=True)
             exercise(exe, folder, result, env, URL)
+            if args.gui_source:
+                for filename in ("native.json", "native-custom.json"):
+                    subprocess.run([exe, "check", "-c", base / filename], cwd=folder, timeout=30, check=True)
+                (folder / "native").mkdir()
+                exercise(exe, folder / "native", {"config": native, "labels": result["labels"]}, env, URL, second="候选 1")
+                print("Native GUI subscription routing passed", flush=True)
             exercise_directory(exe, folder, result, env, URL, base / "assets")
             print(version, "passed", flush=True)
 

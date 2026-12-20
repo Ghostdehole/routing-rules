@@ -1542,9 +1542,9 @@ const onGenerate = async (config) => {
     "请在 GUI 的配置副本上运行，保留原出站、路由和 DNS。");
   ensure(config.experimental?.clash_api?.external_controller,
     "请在配置副本启用本机 Clash API，供首页的控制器显示代理组。");
-  const oldSets = route.rule_set ?? [];
-  const oldRoutes = route.rules ?? [];
-  const oldDNS = dns.rules ?? [];
+  let oldSets = route.rule_set ?? [];
+  let oldRoutes = route.rules ?? [];
+  let oldDNS = dns.rules ?? [];
   ensure([oldSets, oldRoutes, oldDNS].every(Array.isArray), "路由与 DNS 的规则应为数组。");
   const unique = (items, kind) => {
     const result = new Map();
@@ -1555,6 +1555,43 @@ const onGenerate = async (config) => {
     }
     return result;
   };
+  // 原生导入的副本先由 GUI 展开出站和引用。按实际 ID 读回有序绑定，
+  // 后面只叠加目录选择及规则模式约束。拒绝缺项，避免悄悄生成另一套覆盖编辑器。
+  const reserved = new Set(Object.values(labels));
+  const native = oldSets.some(s => s.tag === "rr.local-net.ranges")
+    && originalOutbounds.some(o => reserved.has(o.tag));
+  const nativeSets = new Map(), nativeRoutes = new Map(), nativeDNS = new Map(), nativeGroups = new Map();
+  if (native) {
+    const keys = plan.map(([id, part]) => "rr." + id + "." + part);
+    const expected = new Set(keys);
+    oldSets = oldSets.filter(s => {
+      if (!expected.has(s.tag)) return true;
+      ensure(!nativeSets.has(s.tag), "原生规则集重复，请核对副本。");
+      nativeSets.set(s.tag, s);
+      return false;
+    });
+    for (const [i, [, part, , file]] of plan.entries()) {
+      if (part === "protocol") continue;
+      const item = nativeSets.get(keys[i]);
+      ensure(item?.type === "remote" && item.format === "binary" && item.url === base + file
+        && item.update_interval === "1d", "请核对原生远程规则集 " + keys[i] + " 的地址、格式和更新周期。");
+    }
+    const unpack = (items, target, dnsMode) => {
+      const wanted = keys.filter((_, i) => !dnsMode || plan[i][1] === "names");
+      const start = items.findIndex(r => r.rule_set?.[0] === wanted[0]);
+      ensure(start >= 0, "原生策略起始位置缺失。");
+      for (const [i, k] of wanted.entries()) {
+        const item = items[start + i];
+        const valid = k.endsWith(".protocol") ? item?.protocol === "stun"
+          : item?.rule_set?.length === 1 && item.rule_set[0] === k;
+        ensure(valid && !item.invert, "原生匹配顺序或条件与模板不一致，请核对 " + k);
+        target.set(k, item);
+      }
+      return [...items.slice(0, start), ...items.slice(start + wanted.length)];
+    };
+    oldRoutes = unpack(oldRoutes, nativeRoutes, false);
+    oldDNS = unpack(oldDNS, nativeDNS, true);
+  }
   // GUI 会把同名订阅节点原样交给脚本。仅在生成副本中给重名节点编号，
   // 并同步修正选择组和测速组的对应引用。原订阅、第一项和既有默认标签不变。
   const isNode = o => typeof o.server === "string" && o.server.trim()
@@ -1573,7 +1610,7 @@ const onGenerate = async (config) => {
     list.push(tag);
     return { ...o, tag };
   });
-  const outbounds = renamed.map(o => {
+  let outbounds = renamed.map(o => {
     if (!["selector", "urltest"].includes(o.type) || !Array.isArray(o.outbounds)) return o;
     const offsets = new Map();
     const members = o.outbounds.map(t => {
@@ -1585,6 +1622,15 @@ const onGenerate = async (config) => {
     });
     return offsets.size ? { ...o, outbounds: members } : o;
   });
+  if (native) {
+    outbounds = outbounds.filter(o => {
+      if (!reserved.has(o.tag)) return true;
+      ensure(o.type === "selector" && !nativeGroups.has(o.tag), "原生平台出站类型错误或重名。");
+      nativeGroups.set(o.tag, o);
+      return false;
+    });
+    ensure(nativeGroups.size === reserved.size, "原生平台出站不完整，请核对配置副本。");
+  }
   const outboundByTag = unique(outbounds, "出站");
   const servers = unique(dns.servers, "DNS");
   const remote = servers.get(remoteDNS);
@@ -1723,14 +1769,30 @@ const onGenerate = async (config) => {
       ensure(!defaults.has(key) || defaults.get(key) === target, "同一平台有冲突的默认出口。");
       defaults.set(key, target);
     }
-    const condition = { ...mode };
+    const nativeKey = "rr." + id + "." + part;
+    const raw = nativeRoutes.get(nativeKey);
+    if (raw) {
+      const expected = labels[parent[id] || id];
+      const same = expected ? raw.outbound === expected : original === "reject" ? raw.action === "reject"
+        : original === "direct" ? outboundByTag.get(raw.outbound)?.outbounds?.[0] === initial.direct
+        : raw.outbound === preferred;
+      ensure(same && raw.action === (original === "reject" && !expected ? "reject" : "route"),
+        "请核对原生出站绑定 " + id + "。更改方向请通过平台目录保存。");
+      if (part === "names") {
+        const resolver = nativeDNS.get(nativeKey);
+        ensure(original === "reject" ? resolver.action === "predefined" && resolver.rcode === "NXDOMAIN"
+          : resolver.action === "route" && resolver.server === (original === "direct" ? localDNS : remoteDNS),
+          "请核对原生 DNS 绑定 " + id);
+      }
+    }
+    const condition = { ...raw, ...mode };
     if (part === "protocol") {
       condition.protocol = value;
     } else {
       const tag = "rr." + id + "." + part;
       ensure(!used.has(tag), "规则集重名。请从未套用脚本的原始配置生成一次。");
       used.add(tag);
-      ruleSets.push({ type: "remote", tag, format: "binary", url: base + value, update_interval: "1d" });
+      ruleSets.push(nativeSets.get(tag) || { type: "remote", tag, format: "binary", url: base + value, update_interval: "1d" });
       condition.rule_set = [tag];
     }
     routes.push(!label && direction === "reject"
@@ -1738,15 +1800,26 @@ const onGenerate = async (config) => {
       : { ...condition, action: "route", outbound: label || target });
     // 仅域名参与 DNS。公共加密 DNS 和广告保持策略的 DNS 保护，不导入路由器地址。
     if (part === "names") {
-      dnsRules.push(direction === "reject"
-        ? { ...condition, action: "predefined", rcode: "NXDOMAIN" }
-        : { ...condition, action: "route", server: direction === "direct" ? localDNS : remoteDNS });
+      const dnsCondition = { ...mode, rule_set: condition.rule_set };
+      const resolver = nativeDNS.get(nativeKey);
+      if (resolver && !entry) dnsRules.push({ ...resolver, ...mode });
+      else dnsRules.push(direction === "reject"
+        ? { ...dnsCondition, action: "predefined", rcode: "NXDOMAIN" }
+        : { ...dnsCondition, action: "route", server: direction === "direct" ? localDNS : remoteDNS });
     }
   }
   const selectors = [...active].map(([id, tag]) => {
     ensure(!outboundByTag.has(tag), "平台名与已有出站冲突，请移除重复的脚本或改用干净副本。");
     const first = defaults.get(id);
     ensure(first, "有未绑定路由的平台，请更新模板。");
+    const group = nativeGroups.get(labels[id]);
+    if (group && !choices[id]) {
+      const members = new Set(group.outbounds);
+      ensure(group.outbounds[0] === first && members.size === group.outbounds.length
+        && members.size === new Set([first, ...nodes]).size && nodes.every(n => members.has(n)),
+        "原生选择器的订阅、筛选条件或初始方向不一致，请核对 " + id);
+      return { ...group, default: first };
+    }
     return {
       type: "selector", tag, default: first,
       outbounds: [...new Set([first, ...nodes])], interrupt_exist_connections: false

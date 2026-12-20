@@ -152,7 +152,9 @@ async function test() {
     assert.deepEqual(got.dns.servers, raw.dns.servers);
     assert.deepEqual(got.route.rule_set[0], raw.route.rule_set[0]);
     assert(!got.outbounds.some(o => /hy2/i.test(o.tag)));
-    await assert.rejects(generate(got), /重名/);
+    // Reprocessing the final JSON as a GUI profile must fail. GUI bindings
+    // reference a real direct group, whereas finalized local-net uses the leaf.
+    await assert.rejects(generate(got), /原生出站绑定 local-net/);
   }
   const filtered = example(4);
   filtered.outbounds[0].outbounds.pop();
