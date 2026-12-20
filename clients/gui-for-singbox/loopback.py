@@ -65,8 +65,18 @@ class Stub(socketserver.BaseRequestHandler):
                 return dns_answer(sock, LOCAL)
             # Only reply to the synthetic profile. Never dial the requested destination.
             assert take(sock, 1) == b"\x05"
-            take(sock, take(sock, 1)[0])
-            sock.sendall(b"\x05\x00")
+            methods = take(sock, take(sock, 1)[0])
+            identity = self.server.role
+            if identity == "witness":
+                assert 2 in methods
+                sock.sendall(b"\x05\x02")
+                assert take(sock, 1) == b"\x01"
+                identity = take(sock, take(sock, 1)[0]).decode("ascii")
+                assert identity.startswith("Pf") and identity.isalnum()
+                assert take(sock, take(sock, 1)[0]) == b"fixture-only"
+                sock.sendall(b"\x01\x00")
+            else:
+                sock.sendall(b"\x05\x00")
             version, command, _, kind = take(sock, 4)
             assert (version, command) == (5, 1)
             if kind == 3:
@@ -82,7 +92,7 @@ class Stub(socketserver.BaseRequestHandler):
                 return dns_answer(sock, REMOTE)
             assert port == 80
             sock.recv(2048)
-            value = (self.server.role + " " + host).encode()
+            value = (identity + " " + host).encode()
             sock.sendall(b"HTTP/1.0 200 OK\r\n\r\n" + value)
         except (OSError, EOFError):
             pass
@@ -97,7 +107,7 @@ class Server(socketserver.ThreadingTCPServer):
 def lab():
     env = SimpleNamespace(ports={"secret": secrets.token_hex(20)}, loaded=set(), files={})
     with ExitStack() as stack:
-        for role in ("a", "b", "local"):
+        for role in ("a", "b", "local", "witness"):
             server = stack.enter_context(Server((HOST, 0), Stub))
             server.role, server.env = role, env
             env.ports[role] = server.server_address[1]
@@ -246,6 +256,18 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
         switch("PfGithub")
         probe(ports, "github.com", "b")
         if "PfSteamStore" in labels:
+            # Exercise every built-in and pre-existing group individually. The only
+            # other controller changes here are intentional per-platform switches.
+            target = labels["PfGoogleGmail"]
+            choices = [o["tag"] for o in config["outbounds"] if o["type"] in ("selector", "urltest", "block", "direct")
+                       and o["tag"] not in expected]
+            assert len(choices) == 8
+            for option in choices + [expected[target]["default"]]:
+                api("proxies/" + quote(target, safe=""), "PUT", {"name": option})
+                current = api("proxies")["proxies"]
+                assert current[target]["now"] == option
+                assert current[labels["PfGoogle"]]["now"] == expected[labels["PfGoogle"]]["default"]
+                assert current[labels["PfYoutube"]]["now"] == second
             # A child must win over its family and switching one must not move its sibling.
             switch("PfSteamStore")
             probe(ports, "store.steampowered.com", "b")

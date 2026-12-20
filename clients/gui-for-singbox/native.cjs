@@ -65,6 +65,35 @@ function insertAtMarker(list, addition) {
   return [...list.slice(0, at + 1), ...addition, ...list.slice(at + 1)];
 }
 
+// Existing groups are valid choices only if their entire dependency graph
+// terminates in the base configuration. Never add a sibling platform as a member.
+function baseChoices(outbounds) {
+  const groups = outbounds.filter(o => ["selector", "urltest"].includes(o.type));
+  const byId = new Map(groups.map(o => [o.id, o]));
+  const done = new Set(), visiting = new Set();
+  const check = group => {
+    if (done.has(group.id)) return;
+    ensure(!visiting.has(group.id), "原始出站存在循环引用，请先修正基础配置。");
+    visiting.add(group.id);
+    ensure(group.outbounds?.length, "原始出站有空组，请先补齐引用。");
+    for (const ref of group.outbounds) {
+      if (ref.type !== "Built-in") continue;
+      if (["direct", "block"].includes(ref.id)) {
+        ensure(ref.tag === ref.id, "原始直连或拦截引用不符。");
+        continue;
+      }
+      const nested = byId.get(ref.id);
+      ensure(nested && nested.tag === ref.tag, "原始组引用失效或名称不一致。");
+      check(nested);
+    }
+    visiting.delete(group.id);
+    done.add(group.id);
+  };
+  groups.forEach(check);
+  return [...groups.map(({ id, tag }) => ({ id, tag })),
+    { id: "direct", tag: "direct" }, { id: "block", tag: "block" }];
+}
+
 // Only prepare a new object. No reads from subscriptions, writes to the GUI, or core launches.
 function asNative(original, opts = {}) {
   const p = structuredClone(original);
@@ -81,6 +110,7 @@ function asNative(original, opts = {}) {
     r.enable && r.type === "clash_mode" && r.payload === "direct")?.outbound);
   ensure(local && remote && preferred && direct && direct.outbounds[0]?.id === "direct",
     "请检查本地和远程 DNS、远程 DNS 代理组、直连组。");
+  const options = baseChoices(p.outbounds);
   const inputs = new Map();
   const filters = new Set();
   for (const group of p.outbounds) {
@@ -101,7 +131,8 @@ function asNative(original, opts = {}) {
       : defaults[id] === "reject" ? { id: "block", tag: "block" }
       : { id: preferred.id, tag: preferred.tag };
     return { id: stable(id), tag, type: "selector",
-      outbounds: [{ type: "Built-in", ...first }, ...structuredClone(subscriptions)],
+      outbounds: [...[first, ...options.filter(o => o.id !== first.id)].map(o => ({ type: "Built-in", ...o })),
+        ...structuredClone(subscriptions)],
       interrupt_exist_connections: false, url: "", interval: "3m", tolerance: 150, include, exclude, icon: "", hidden: false };
   });
   p.outbounds.push(...nativeSelectors);

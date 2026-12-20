@@ -2,6 +2,7 @@
 // Pure desktop projection. The compact policy, ordered slots and family names
 // are public inputs. An outbound's display position never sets its priority.
 const families = require("./families.json");
+const priority = require("./precedence.json");
 const protectedIds = ["PfWechat", "PfEducationBistu", "PfEducationChaoxing", "PfLocalDirect"];
 const marker = "// routing-rules/gui-platforms/native-full";
 const name = "分流规则 · 全量平台出站";
@@ -40,15 +41,37 @@ function expand(compact, groups = families) {
   }
   assert(!expected.size && !promoted.size, "分类缺少服务，请先按正式发布补齐 " + [...expected].join(", "));
   assert(new Set(Object.values(labels)).size === Object.keys(labels).length, "出站标题重复");
-  const plan = [];
+  const anchored = [];
   for (const row of base) {
     if (anchors.has(row[0])) {
-      plan.push(...anchors.get(row[0]));
+      anchored.push(...anchors.get(row[0]));
       anchors.delete(row[0]);
+    }
+    anchored.push(row);
+  }
+  assert(!anchors.size, "缺少子服务插入位置");
+  // Promoting the entire optional catalog also promotes parent lists like
+  // Alphabet, Sony and NVIDIA. Move only reviewed desktop slots. Stable order
+  // of base policy rows and all locked protection rules is preserved.
+  const moved = Object.values(priority.before).flat();
+  const extras = new Set(catalog.filter(r => r[2] && r[2] !== "PfAdsSafe").map(r => r[0]));
+  assert(moved.every(k => extras.has(k)) && moved.length === new Set(moved).size,
+    "重排只能移动独立服务，且每项只能移动一次");
+  const postponed = new Map(anchored.filter(r => moved.includes(r[0])).map(r => [r[0], r]));
+  assert(postponed.size === moved.length && priority.rejectByDefault.length === 1 &&
+    priority.rejectByDefault[0] === "PfTaboola", "独立广告服务应保持默认拦截");
+  const plan = [];
+  for (const row of anchored) {
+    if (moved.includes(row[0])) continue;
+    if (row[1] === "names") for (const id of priority.before[row[0]] ?? []) {
+      const slot = postponed.get(id);
+      assert(slot && slot[1] === "names", "分类锚点重复或失效 " + id);
+      plan.push(priority.rejectByDefault.includes(id) ? [id, "names", "reject", slot[3]] : slot);
+      postponed.delete(id);
     }
     plan.push(row);
   }
-  assert(!anchors.size, "缺少子服务插入位置");
+  assert(!postponed.size && plan.length === anchored.length, "存在没有安放的服务");
   const keys = new Set(plan.map(([id]) => id));
   assert(Object.keys(labels).every(id => keys.has(id)), "存在无路由的选择器");
   for (const id of protectedIds) {

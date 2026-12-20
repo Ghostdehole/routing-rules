@@ -29,6 +29,8 @@ function inspect(config, expectedNodes = 0, spec = compact) {
   check(new Set(names).size === names.length, "平台标签重复");
   const dirs = {};
   for (const [id, , dir] of plan) if (labels[id]) dirs[id] = dir;
+  const baseTags = spec === full ? [...groups.map(g => g.tag), ...config.outbounds.filter(o =>
+    ["direct", "block"].includes(o.type)).map(o => o.tag)] : [];
   const preferred = out.get(labels.PfGoogle)?.default;
   check(preferred && !names.includes(preferred) && out.has(preferred)
     && !["direct", "block", "dns"].includes(out.get(preferred).type), "代理初始出口无效");
@@ -37,7 +39,8 @@ function inspect(config, expectedNodes = 0, spec = compact) {
     check(group?.type === "selector", id + " 缺少独立选择器");
     const members = new Set(group.outbounds);
     check(members.has(group.default) && members.size === group.outbounds.length
-      && members.size === new Set([group.default, ...nodes]).size && nodes.every(t => members.has(t)),
+      && members.size === new Set([group.default, ...baseTags, ...nodes]).size
+      && baseTags.every(t => members.has(t)) && nodes.every(t => members.has(t)),
       id + " 的候选节点不完整或混入了其他组");
     const kind = {direct: "direct", reject: "block"}[dirs[id]];
     check(kind ? out.get(group.default)?.type === kind : group.default === preferred, id + " 初始方向不符");

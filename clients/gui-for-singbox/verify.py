@@ -200,7 +200,23 @@ def check_native(base, result, native):
     for row in result["plan"]:
         order.extend(extra.pop(row[0], []))
         order.append(row)
-    assert not extra and order == plan and len(order) == 1241
+    assert not extra
+    moves = json.loads((HERE / "precedence.json").read_bytes())
+    anchor_ids = [item for group in moves["before"].values() for item in group]
+    assert len(anchor_ids) == len(set(anchor_ids))
+    assert set(anchor_ids) <= {r[0] for r in result["catalog"] if r[2] and r[2] != "PfAdsSafe"}
+    assert moves["rejectByDefault"] == moves["before"]["PfAdsSafe"] == ["PfTaboola"]
+    for target, anchors in moves["before"].items():
+        for service in anchors:
+            index = next(i for i, row in enumerate(order) if row[0] == service)
+            slot = order.pop(index)
+            if service == "PfTaboola":
+                slot[2] = "reject"
+            target_index = next(i for i, row in enumerate(order) if row[0] == target and row[1] == "names")
+            order.insert(target_index, slot)
+    assert order == plan and len(order) == 1241
+    base_ids = {row[0] for row in result["plan"]}
+    assert [row for row in plan if row[0] in base_ids] == result["plan"]
     rr = [s for s in native["route"]["rule_set"] if s["tag"].startswith("rr.")]
     assert len(rr) == 1240 and {s["url"] for s in rr} == {URL + row[3] for row in order if row[1] != "protocol"}
     assert all(s["type"] == "remote" and s["format"] == "binary" and s["update_interval"] == "1d" for s in rr)
@@ -276,6 +292,9 @@ def main():
                     subprocess.run([exe, "check", "-c", base / filename], cwd=folder, timeout=30, check=True)
                 (folder / "native").mkdir()
                 exercise(exe, folder / "native", {"config": native, "labels": native_labels}, env, URL, second="候选 1")
+                if expected == "1.14.10":
+                    from first_hit import verify_services
+                    verify_services(exe, folder, native, native_labels, env, URL)
                 print("Native GUI subscription routing passed", flush=True)
             exercise_directory(exe, folder, result, env, URL, base / "assets")
             print(version, "passed", flush=True)

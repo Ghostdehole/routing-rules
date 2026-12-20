@@ -1,0 +1,37 @@
+{
+  "before": {
+    "PfBilibiliIntl": [
+      "PfBilibiliCdnIntl"
+    ],
+    "PfBytedanceIntl": [
+      "PfDola",
+      "PfBytedanceAiCn"
+    ],
+    "PfAlibabaIntl": [
+      "PfAlibabacloudIntl",
+      "PfAliyunIntl"
+    ],
+    "PfTvb": [
+      "PfMytvsuper"
+    ],
+    "PfVerisign": [
+      "PfVerisignPki"
+    ],
+    "PfAdsSafe": [
+      "PfTaboola"
+    ],
+    "shopping-global": [
+      "PfAlphabet",
+      "PfNvidia",
+      "PfSony",
+      "PfActivisionBlizzard"
+    ],
+    "PfDomainsWorld": [
+      "PfAkamai",
+      "PfGoogleRegistryTld"
+    ]
+  },
+  "rejectByDefault": [
+    "PfTaboola"
+  ]
+}

@@ -73,6 +73,9 @@ async function main() {
   const profile = yaml.stringify([initial], { lineWidth: 0 });
   const registry = resources();
   assert.equal(registry.length, 1240);
+  const cycle = structuredClone(initial);
+  cycle.outbounds[0].outbounds.push({ id: cycle.outbounds.at(-1).id, type: "Built-in", tag: cycle.outbounds.at(-1).tag });
+  assert.throws(() => asNative(cycle), /循环引用/);
   const wrong = structuredClone(initial);
   wrong.route.rule_set[0].type = "local";
   assert.throws(() => asNative(wrong), /二进制/);
@@ -139,6 +142,7 @@ async function main() {
   }
   assert.equal(copy.route.rule_set.length, initial.route.rule_set.length + 1240);
   const generate = (p, scripts = true) => generateConfig(p, { enablePluginProcessing: false, enableScriptProcessing: scripts });
+  const baseTags = [...initial.outbounds.map(o => o.tag), "direct", "block"];
   for (const n of [1, 4, 37, 71]) {
     const members = Array.from({ length: n }, (_, i) =>
       ({ type: "socks", tag: "候选 " + i, server: "127.0.0.1", server_port: 1080 + i }));
@@ -148,12 +152,14 @@ async function main() {
     for (const tag of Object.values(labels)) {
       const s = raw.outbounds.find(o => o.tag === tag);
       assert.equal(s.type, "selector");
-      assert.deepEqual(s.outbounds.slice(1), members.map(m => m.tag));
+      assert.deepEqual(new Set(s.outbounds.slice(0, baseTags.length)), new Set(baseTags));
+      assert.deepEqual(s.outbounds.slice(baseTags.length), members.map(m => m.tag));
     }
     const generated = await generate(copy);
     console.log("native", n, "nodes, GUI generator with + without script (ms)", Math.round(performance.now() - start));
     assert.equal(inspect(generated, n, full).nodesPerPlatform, n);
-    assert.equal(generated.outbounds.filter(o => Object.values(labels).includes(o.tag)).length, 1160);
+    const names = new Set(Object.values(labels));
+    assert.equal(generated.outbounds.filter(o => names.has(o.tag)).length, 1160);
     assert(!full.protectedIds.some(id => labels[id]));
     if (n === 37) {
       const badCopy = structuredClone(generated);

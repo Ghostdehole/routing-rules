@@ -1668,6 +1668,22 @@ const onGenerate = async (config) => {
     return found.tag;
   };
   const initial = { direct: builtin("direct"), reject: builtin("block"), default: preferred, hy2: preferred };
+  // 全量原生副本保留基础配置中的所有选择组、测速组与内置直连、拦截。
+  const baseTags = fullNative ? [...groups.map(o => o.tag), initial.direct, initial.reject] : [];
+  const nativeOptions = [...baseTags, ...nodes];
+  if (fullNative) {
+    const done = new Set(), visiting = new Set();
+    const visit = tag => {
+      if (done.has(tag)) return;
+      const obj = outboundByTag.get(tag);
+      ensure(obj && !visiting.has(tag), "基础出站有循环或失效引用。");
+      visiting.add(tag);
+      if (["selector", "urltest"].includes(obj.type)) obj.outbounds.forEach(visit);
+      visiting.delete(tag);
+      done.add(tag);
+    };
+    baseTags.forEach(visit);
+  }
   // 目录只列出可编辑的服务。固定保护项仍使用正式策略的原始顺序和直连默认值。
   const protectedIds = new Set(["PfLocalDirect", "PfWechat", "PfEducationBistu", "PfEducationChaoxing"]);
   const groupNames = fullNative ? [] : [
@@ -1819,13 +1835,13 @@ const onGenerate = async (config) => {
     if (group && !choices[id]) {
       const members = new Set(group.outbounds);
       ensure(group.outbounds[0] === first && members.size === group.outbounds.length
-        && members.size === new Set([first, ...nodes]).size && nodes.every(n => members.has(n)),
+        && members.size === new Set([first, ...nativeOptions]).size && nativeOptions.every(n => members.has(n)),
         "原生选择器的订阅、筛选条件或初始方向不一致，请核对 " + id);
       return { ...group, default: first };
     }
     return {
       type: "selector", tag, default: first,
-      outbounds: [...new Set([first, ...nodes])], interrupt_exist_connections: false
+      outbounds: [...new Set([first, ...nativeOptions])], interrupt_exist_connections: false
     };
   });
   unique(selectors, "平台");
