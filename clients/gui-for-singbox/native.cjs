@@ -201,12 +201,92 @@ function prepare(input, output, selection = "") {
     httpBinary: resources().length, libraryTotal: library.length, userSettingsChanged: false };
 }
 
-module.exports = { resources, asNative, mergeLibrary, prepare, libraryText };
+// Local, data-only verification. Never execute the profile script or read subscriptions.
+function audit(input, sumsPath) {
+  const fs = require("node:fs"), path = require("node:path");
+  const yaml = require("yaml"), equal = require("node:util").isDeepStrictEqual;
+  const dir = fs.realpathSync(input);
+  const read = name => yaml.parse(fs.readFileSync(path.join(dir, name + ".yaml"), "utf8"),
+    { logLevel: "silent", maxAliasCount: 100 });
+  const profiles = read("profiles");
+  const found = profiles.filter(p => p.script?.code?.includes("routing-rules/gui-platforms"));
+  ensure(found.length === 1, "未找到唯一的平台副本，请检查配置文件。");
+  const p = found[0];
+  const normalize = code => code.replaceAll("\r\n", "\n").trimEnd();
+  ensure(normalize(p.script.code) === normalize(source), "副本脚本与检查工具不是同一份模板。");
+  const cacheId = p.experimental?.cache_file?.cache_id;
+  ensure(p.id && cacheId && p.experimental.cache_file.enabled && profiles.every(o => o === p ||
+    (o.id !== p.id && o.experimental?.cache_file?.cache_id !== cacheId)), "副本的配置或缓存 ID 冲突。");
+  const expected = resources();
+  ensure(fs.existsSync(path.join(dir, "rulesets.yaml")), "未找到原生规则库，请同时安装两份草稿。");
+  const library = read("rulesets");
+  ensure(Array.isArray(library), "原生规则库格式错误。");
+  const tags = new Set(Object.keys(labels).map(stable));
+  const sets = new Set(expected.map(r => r.id));
+  const routes = new Set(plan.map(([id, part]) => stable("route/" + key(id, part))));
+  const dns = new Set(plan.filter(r => r[1] === "names").map(([id, part]) => stable("dns/" + key(id, part))));
+  // Reconstruct only the public bindings, using the copy's own groups and original filters.
+  const base = structuredClone(p);
+  const without = (items, ids) => items.filter(r => !ids.has(r.id));
+  base.outbounds = without(base.outbounds, tags);
+  base.route.rule_set = without(base.route.rule_set, sets);
+  base.route.rules = without(base.route.rules, routes);
+  base.dns.rules = without(base.dns.rules, dns);
+  const rebuilt = asNative(base, { id: p.id, cacheId, name: p.name });
+  ensure(equal(p.outbounds, rebuilt.outbounds), "原生平台出站缺失或订阅引用不一致。");
+  ensure(equal(p.route.rule_set, rebuilt.route.rule_set), "原生远程文件、地址或更新间隔不一致。");
+  ensure(equal(p.route.rules, rebuilt.route.rules), "原生路由绑定或优先级不一致。");
+  ensure(equal(p.dns.rules, rebuilt.dns.rules), "原生 DNS 绑定或优先级不一致。");
+  const sums = new Map();
+  if (sumsPath) {
+    for (const line of fs.readFileSync(sumsPath, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
+      if (!line) continue;
+      const m = /^([a-f0-9]{64})  (.+)$/.exec(line);
+      ensure(m && !sums.has(m[2]), "校验清单格式错误或有重复项。");
+      sums.set(m[2], m[1]);
+    }
+  }
+  let files = 0, bytes = 0, verified = 0;
+  for (const row of expected) {
+    const matches = library.filter(r => r.id === row.id || r.url === row.url
+      || r.path?.toLowerCase() === row.path.toLowerCase());
+    ensure(matches.length === 1 && !matches[0].disabled &&
+      ["id", "type", "format", "url", "path"].every(k => matches[0][k] === row[k]),
+      "规则库缺项、重复、禁用或地址不符，检查 " + row.name);
+    // Read only the public filenames fixed by this template, never a path supplied in YAML.
+    const file = path.join(dir, "rulesets", path.basename(row.path));
+    if (!fs.existsSync(file)) {
+      ensure(!sumsPath, "尚未下载文件，请先更新规则集，检查 " + row.name);
+      continue;
+    }
+    const info = fs.lstatSync(file);
+    ensure(info.isFile() && info.size > 4 && info.size <= 4 * 1024 * 1024, "规则文件类型或大小异常，检查 " + row.name);
+    const data = fs.readFileSync(file);
+    ensure(data.subarray(0, 3).toString() === "SRS", "文件缺少 SRS 标头，检查 " + row.name);
+    files++;
+    bytes += data.length;
+    if (sumsPath) {
+      ensure(createHash("sha256").update(data).digest("hex") === sums.get(row.url.slice(feed.length)),
+        "文件与指定的 feeds 批次不一致，检查 " + row.name);
+      verified++;
+    }
+  }
+  return { platforms: tags.size, registered: expected.length, routeRules: routes.size, dnsRules: dns.size,
+    remoteTotal: p.route.rule_set.filter(s => s.type === "remote").length,
+    downloaded: files, missing: expected.length - files, bytes, sha256Verified: verified };
+}
+
+module.exports = { resources, asNative, mergeLibrary, prepare, libraryText, audit };
 if (require.main === module) {
   try {
     const args = process.argv.slice(2);
     if (args[0] === "--library" && args.length === 1) process.stdout.write(libraryText());
-    else {
+    else if (args[0] === "--check") {
+      ensure(args.length === 2 || args.length === 3, "用法 node native.cjs --check <数据目录或草稿目录> [feeds 校验清单]");
+      const info = audit(args[1], args[2]);
+      console.log("原生绑定核对通过。", info);
+      if (info.missing) console.log("部分 GUI 缓存尚未下载，可在规则集页更新。");
+    } else {
       ensure(args.length === 2 || args.length === 3, "用法 node native.cjs <GUI 数据目录> <新输出目录> [原配置序号]");
       console.log("草稿生成并回读成功。未修改原文件。", prepare(...args));
     }

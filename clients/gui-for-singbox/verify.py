@@ -207,6 +207,18 @@ def main():
             subprocess.run(["node", str(HERE / "native-test.cjs"), str(args.gui_source.resolve()), str(base)],
                            cwd=base, check=True, timeout=65)
             native = isolate_native(json.loads((base / "native.json").read_bytes()), result["example"], env.ports)
+            # Replay the native library download using the actual published bytes.
+            # This tests the same installed-state check end users run, with no GUI or credentials.
+            draft = base / "draft"
+            checksum_file = base / "SHA256SUMS"
+            checksum_file.write_text("".join(f"{sha}  {key}\n" for key, sha in sums.items()), encoding="utf-8")
+            for item in native["route"]["rule_set"]:
+                if item["tag"].startswith("rr."):
+                    assert item["url"].startswith(URL)
+                    target = draft / "rulesets" / (item["tag"] + ".srs")
+                    target.write_bytes(env.files[item["url"][len(URL):]])
+            subprocess.run(["node", str(HERE / "native.cjs"), "--check", draft, checksum_file],
+                           cwd=base, check=True, timeout=20)
         cores = dict(CORES)
         if args.include_1_14_10:
             cores["sing-box-desktop"] = "1.14.10"

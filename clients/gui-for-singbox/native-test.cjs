@@ -9,7 +9,7 @@ const { stripTypeScriptTypes } = require("node:module");
 const { spawnSync } = require("node:child_process");
 const yaml = require("yaml");
 const { inspect, labels } = require("./check-profile.cjs");
-const { resources, mergeLibrary, libraryText, asNative } = require("./native.cjs");
+const { resources, mergeLibrary, libraryText, asNative, audit } = require("./native.cjs");
 
 const pins = {
   "constant/profile.ts": "6bcc5734b4d2bd315f2e703cf29ca95330c4055232e56153c8b4e1ac51a035f9",
@@ -87,6 +87,32 @@ async function main() {
   assert.notEqual(copy.experimental.cache_file.cache_id, initial.experimental.cache_file.cache_id);
   const lib = yaml.parse(fs.readFileSync(path.join(output, "rulesets.yaml"), "utf8"));
   assert.deepEqual(lib, [existing, ...registry]);
+  assert.equal(cmd("--check", output).status, 0);
+  assert.deepEqual(audit(output), { platforms: 95, registered: 174, routeRules: 175, dnsRules: 153,
+    remoteTotal: initial.route.rule_set.filter(s => s.type === "remote").length + 174,
+    downloaded: 0, missing: 174, bytes: 0, sha256Verified: 0 });
+  const indexPath = path.join(output, "rulesets.yaml");
+  const indexBefore = fs.readFileSync(indexPath);
+  fs.writeFileSync(indexPath, yaml.stringify(lib.slice(1, -1)));
+  assert.throws(() => audit(output), /规则库缺项/);
+  fs.writeFileSync(indexPath, indexBefore);
+  const missingDNS = structuredClone(copy);
+  missingDNS.dns.rules.splice(missingDNS.dns.rules.findIndex(r => r.payload ===
+    missingDNS.route.rule_set.find(s => s.tag === "rr.PfYoutube.names").id), 1);
+  fs.writeFileSync(path.join(output, "profiles.yaml"), yaml.stringify([before, missingDNS]));
+  assert.throws(() => audit(output), /DNS 绑定/);
+  fs.writeFileSync(path.join(output, "profiles.yaml"), saved);
+  const noSums = path.join(work, "test-sums");
+  fs.writeFileSync(noSums, "");
+  assert.throws(() => audit(output, noSums), /尚未下载/);
+  const folder = path.join(output, "rulesets");
+  fs.mkdirSync(folder);
+  const invalid = path.join(folder, path.basename(registry[0].path));
+  fs.writeFileSync(invalid, "<html>download failed</html>");
+  assert.throws(() => audit(output), /SRS 标头/);
+  fs.writeFileSync(invalid, "SRS!corrupted");
+  assert.throws(() => audit(output, noSums), /批次不一致/);
+  fs.unlinkSync(invalid);
   assert.throws(() => asNative(copy), /重复导入/);
   assert.equal(copy.outbounds.length - before.outbounds.length, 95);
   assert.equal(copy.route.rules.length - before.route.rules.length, 175);
