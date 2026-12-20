@@ -62,6 +62,7 @@ HOST-SUFFIX,anythingllm.com,proxy
 HOST-SUFFIX,arena.ai,proxy
 HOST-SUFFIX,artificialanalysis.ai,proxy
 HOST-SUFFIX,bard.google.com,proxy
+HOST-SUFFIX,bolt.new,proxy
 HOST-SUFFIX,cerebras.ai,proxy
 HOST-SUFFIX,chat.com,proxy
 HOST-SUFFIX,chatbotclaude.com,proxy
@@ -165,6 +166,9 @@ HOST-SUFFIX,langchain.com,proxy
 HOST-SUFFIX,liveperson.net,proxy
 HOST-SUFFIX,llama.com,proxy
 HOST-SUFFIX,lmstudio.ai,proxy
+HOST-SUFFIX,lovable.app,proxy
+HOST-SUFFIX,lovable.dev,proxy
+HOST-SUFFIX,lovableproject.com,proxy
 HOST-SUFFIX,lovart.ai,proxy
 HOST-SUFFIX,lpsnmedia.net,proxy
 HOST-SUFFIX,magnific.com,proxy
@@ -222,6 +226,8 @@ HOST-SUFFIX,sider.ai,proxy
 HOST-SUFFIX,sora.com,proxy
 HOST-SUFFIX,spicywriter.com,proxy
 HOST-SUFFIX,stitch.withgoogle.com,proxy
+HOST-SUFFIX,suno.ai,proxy
+HOST-SUFFIX,suno.com,proxy
 HOST-SUFFIX,syntx.ai,proxy
 HOST-SUFFIX,tabbit.ai,proxy
 HOST-SUFFIX,talkai.info,proxy
@@ -232,6 +238,8 @@ HOST-SUFFIX,tripo3d.ai,proxy
 HOST-SUFFIX,turn.livekit.cloud,proxy
 HOST-SUFFIX,typesafe.ai,proxy
 HOST-SUFFIX,undetectable.ai,proxy
+HOST-SUFFIX,v0.app,proxy
+HOST-SUFFIX,v0.dev,proxy
 HOST-SUFFIX,vibes.ai,proxy
 HOST-SUFFIX,windsurf.build,proxy
 HOST-SUFFIX,windsurf.com,proxy

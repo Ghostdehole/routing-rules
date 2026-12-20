@@ -438,6 +438,7 @@
 | GitHub1s · PfGithub1s | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfGithub1s.yaml) | 同左 | 0 |
 | globalvoices · PfGlobalvoices | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfGlobalvoices.yaml) | 同左 | 0 |
 | goodreads · PfGoodreads | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfGoodreads.yaml) | 同左 | 0 |
+| goqsystem · PfGoqsystem | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfGoqsystem.yaml) | 同左 | 0 |
 | grafanalabs · PfGrafanalabs | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfGrafanalabs.yaml) | 同左 | 0 |
 | habr · PfHabr | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfHabr.yaml) | 同左 | 0 |
 | haveibeenpwned · PfHaveibeenpwned | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfHaveibeenpwned.yaml) | 同左 | 0 |
@@ -1192,7 +1193,6 @@
 | stackexchange · PfStackexchange | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfStackexchange.yaml) | 同左 | 0 |
 | vatsim · PfVatsim | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfVatsim.yaml) | 同左 | 0 |
 | samsung · PfSamsung | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfSamsung.yaml) | 同左 | 0 |
-| vercel · PfVercel | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfVercel.yaml) | 同左 | 0 |
 | vokino · PfVokino | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfVokino.yaml) | 同左 | 0 |
 | bbc · PfBbc | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfBbc.yaml) | 同左 | 0 |
 | Discord · PfDiscord | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfDiscord.yaml) | 同左 | 0 |
@@ -1216,6 +1216,7 @@
 | misskey-universe · PfMisskeyUniverse | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfMisskeyUniverse.yaml) | 同左 | 0 |
 | reagroup · PfReagroup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfReagroup.yaml) | 同左 | 0 |
 | thomsonreuters · PfThomsonreuters | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfThomsonreuters.yaml) | 同左 | 0 |
+| vercel · PfVercel | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfVercel.yaml) | 同左 | 0 |
 | anexia · PfAnexia | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfAnexia.yaml) | 同左 | 0 |
 | Epic Games · PfEpicgames | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfEpicgames.yaml) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/egern/PfEpicgames.yaml) | 0 |
 | nbcuniversal · PfNbcuniversal | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/egern/PfNbcuniversal.yaml) | 同左 | 0 |

@@ -6,9 +6,14 @@ HOST-SUFFIX,now.sh,proxy
 HOST-SUFFIX,skills.sh,proxy
 HOST-SUFFIX,static.fun,proxy
 HOST-SUFFIX,title.sh,proxy
+HOST-SUFFIX,turborepo.dev,proxy
 HOST-SUFFIX,turborepo.org,proxy
+HOST-SUFFIX,v0.app,proxy
+HOST-SUFFIX,v0.com,proxy
 HOST-SUFFIX,vercel-dns.com,proxy
+HOST-SUFFIX,vercel-insights.com,proxy
 HOST-SUFFIX,vercel-status.com,proxy
+HOST-SUFFIX,vercel-storage.com,proxy
 HOST-SUFFIX,vercel.app,proxy
 HOST-SUFFIX,vercel.blog,proxy
 HOST-SUFFIX,vercel.com,proxy

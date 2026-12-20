@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:goq.co.jp","domain:goqsystem.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}
