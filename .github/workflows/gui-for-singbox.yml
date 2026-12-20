@@ -22,6 +22,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Read the public release metadata using the job's read-only quota
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Ghostdehole/routing-rules/releases/latest > "$RUNNER_TEMP/desktop-release.json"
       - name: Check the script and install pinned sing-box 1.14.7, 1.14.9 and 1.14.10
         run: |
           set -euo pipefail
@@ -58,4 +64,4 @@ jobs:
           set -euo pipefail
           BROWSER_PATH="$(command -v google-chrome)"
           export BROWSER_PATH
-          python3 -B clients/gui-for-singbox/verify.py --vue "$RUNNER_TEMP/vue.js" --include-1-14-10 --gui-source "$RUNNER_TEMP/gui-source"
+          python3 -B clients/gui-for-singbox/verify.py --release-meta "$RUNNER_TEMP/desktop-release.json" --vue "$RUNNER_TEMP/vue.js" --include-1-14-10 --gui-source "$RUNNER_TEMP/gui-source"

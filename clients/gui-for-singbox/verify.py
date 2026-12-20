@@ -44,11 +44,14 @@ def fetch(url, limit):
             time.sleep(2 ** n)
 
 
-def release(directory):
+def release(directory, release_meta=None):
     def read(name, url, limit):
-        if directory is None:
+        if name == "latest.json" and release_meta is not None:
+            path = release_meta
+        elif directory is not None:
+            path = directory / name
+        else:
             return fetch(url, limit)
-        path = directory / name
         if path.stat().st_size > limit:
             raise ValueError(name)
         return path.read_bytes()
@@ -182,12 +185,14 @@ def main():
     if not __debug__:
         raise SystemExit("Run without Python optimization to keep all checks enabled")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--from-dir", type=Path, help="Offline fixture with latest.json, five assets, index.json and SHA256SUMS")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--from-dir", type=Path, help="Offline fixture with latest.json, five assets, index.json and SHA256SUMS")
+    inputs.add_argument("--release-meta", type=Path, help="Use the latest release response fetched by a separate CI step")
     parser.add_argument("--vue", type=Path, help="Also run the isolated Vue view via Playwright Core")
     parser.add_argument("--gui-source", type=Path, help="Directory with pinned 1.29.0 frontend sources for native checks")
     parser.add_argument("--include-1-14-10", action="store_true", help="Check the desktop 1.14.10 core too")
     args = parser.parse_args()
-    platforms, catalog, bundle, package, sums = release(args.from_dir)
+    platforms, catalog, bundle, package, sums = release(args.from_dir, args.release_meta)
     with tempfile.TemporaryDirectory(prefix="gui-singbox-") as temp, lab() as env:
         base = Path(temp)
         result = json.loads(subprocess.check_output(
