@@ -3,6 +3,19 @@
 // are public inputs. An outbound's display position never sets its priority.
 const families = require("./families.json");
 const priority = require("./precedence.json");
+const { protection } = require("./protection.cjs");
+// Only fully covered non-selector fallbacks are folded. Each daily check
+// proves earlier coverage against the published binaries, not the titles.
+const covered = {
+  "gov-provinces-cn.names": [],
+  "academic-ieee.names": ["PfIeee"],
+  "academic-global.names": ["PfElsevier", "PfSpringer"],
+  "shopping-global.names": ["PfAmazon", "PfDomesticRegion", "PfEbay", "PfShopify"],
+  "payments-global.names": ["PfPaypal", "PfStripe", "PfWise"],
+  "non-mainland.names": ["PfDomainsWorld"],
+  "PfDomesticRegion.ranges": []
+};
+const encrypted = { "dns-public-cn": "direct", "dns-public-world": "default", "dot-doq": "default" };
 const protectedIds = ["PfWechat", "PfEducationBistu", "PfEducationChaoxing", "PfLocalDirect"];
 const marker = "// routing-rules/gui-platforms/native-full";
 const name = "分流规则 · 全量平台出站";
@@ -60,18 +73,29 @@ function expand(compact, groups = families) {
   const postponed = new Map(anchored.filter(r => moved.includes(r[0])).map(r => [r[0], r]));
   assert(postponed.size === moved.length && priority.rejectByDefault.length === 1 &&
     priority.rejectByDefault[0] === "PfTaboola", "独立广告服务应保持默认拦截");
-  const plan = [];
+  const previous = [];
   for (const row of anchored) {
     if (moved.includes(row[0])) continue;
     if (row[1] === "names") for (const id of priority.before[row[0]] ?? []) {
       const slot = postponed.get(id);
       assert(slot && slot[1] === "names", "分类锚点重复或失效 " + id);
-      plan.push(priority.rejectByDefault.includes(id) ? [id, "names", "reject", slot[3]] : slot);
+      previous.push(priority.rejectByDefault.includes(id) ? [id, "names", "reject", slot[3]] : slot);
       postponed.delete(id);
     }
-    plan.push(row);
+    previous.push(row);
   }
-  assert(!postponed.size && plan.length === anchored.length, "存在没有安放的服务");
+  assert(!postponed.size && previous.length === anchored.length, "存在没有安放的服务");
+  const reserves = [], plan = [];
+  for (const row of previous) {
+    const [id, part, dir, file] = row;
+    const owners = covered[id + "." + part];
+    if (owners) {
+      reserves.push([plan.length, row, owners]);
+      continue;
+    }
+    plan.push([id, part, encrypted[id] || dir, file]);
+  }
+  assert(reserves.length === Object.keys(covered).length, "桌面去重清单与发布不符");
   const keys = new Set(plan.map(([id]) => id));
   assert(Object.keys(labels).every(id => keys.has(id)), "存在无路由的选择器");
   for (const id of protectedIds) {
@@ -83,12 +107,15 @@ function expand(compact, groups = families) {
   assert(parts.length === 3, "平台模板边界不完整");
   const script = marker + "\n" + parts[0] + [
     "  const fullNative = true;",
+    "  const protectionSeed = null;",
+    "  const shield = (" + protection.toString() + ")(protectionSeed?.counts);",
+    "  const reserves = " + JSON.stringify(reserves) + ";",
     "  const labels = " + JSON.stringify(labels) + ";",
     "  const parent = {};",
     "  const plan = " + JSON.stringify(plan) + ";",
     "  const catalog = " + JSON.stringify(controls) + ";",
   ].join("\n") + parts[2];
-  return { labels, plan, source: script, alias: {}, controls, protectedIds, marker, name };
+  return { labels, plan, previous, reserves, source: script, alias: {}, controls, protectedIds, marker, name };
 }
 
 module.exports = { expand, families, marker, name };

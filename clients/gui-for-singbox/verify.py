@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import hashlib
 import io
 import json
@@ -12,6 +14,7 @@ import subprocess
 import tarfile
 import tempfile
 import time
+from types import SimpleNamespace
 import urllib.request
 
 from loopback import exercise, exercise_directory, isolate_native, lab
@@ -85,7 +88,48 @@ def release(directory, release_meta=None):
     assert digest(checksums) == index["client_checksums_sha256"]
     sums = {name: sha for sha, name in (line.split("  ", 1) for line in checksums.decode().splitlines())}
     print(f"Release {tag}, {len(raw)} assets and pinned feeds manifest verified", flush=True)
-    return json.loads(raw["policy.json"]), json.loads(raw["catalog.json"]), bundle, raw["router.tar.gz"], sums
+    return json.loads(raw["policy.json"]), json.loads(raw["catalog.json"]), bundle, raw["router.tar.gz"], sums, manifest["refs"]
+
+
+def extensions(directory, refs, base, sums):
+    """Read exactly the edition sealed by this release. Never trust an index-provided origin."""
+    tag = refs["extensions"]
+    assert re.fullmatch(r"extensions-\d{12}-[a-f0-9]{12}-[0-9a-f]{16}", tag)
+    root = f"https://raw.githubusercontent.com/{REPO}/{tag}/"
+
+    def read(name, sha):
+        assert re.fullmatch(r"[0-9a-f]{64}", sha)
+        payload = (directory / "extensions" / name).read_bytes() if directory else fetch(root + name, 3 << 20)
+        assert len(payload) <= 3 << 20 and digest(payload) == sha, f"Invalid extension asset {name}"
+        return payload
+
+    raw = read("index.json", refs["extensions_index_sha256"])
+    x = json.loads(raw)
+    assert x["pinned"] == root and x["tag"] == tag
+    assert x["core"]["canonical_tag"] == refs["canonical"] and x["core"]["feed_tag"] == refs["feed"]
+    assert x["core"]["client_checksums_sha256"] == digest(sums)
+    (base / "extensions.json").write_bytes(raw)
+    checks = read("SHA256SUMS", x["checksums_sha256"])
+    indexed = {path: sha for sha, path in (line.split("  ", 1) for line in checks.decode().splitlines())}
+    names = ("balanced-combined", "phishing-active", "global-pro", "cn-app-lite")
+    groups = x["groups"]
+    parts = [s for k in names for s in groups[k]["shards"]] + groups[names[0]]["ad_guards"]
+    assert 6 <= len(parts) <= 130
+
+    def load(row):
+        info = row["files"]["srs"]
+        path = info["path"]
+        assert re.fullmatch(r"sing-box/[a-z0-9-]+\.srs", path) and path == "sing-box/" + row["id"] + ".srs"
+        assert indexed[path] == info["sha256"]
+        data = read(path, info["sha256"])
+        assert data.startswith(b"SRS") and len(data) == info["bytes"]
+        return "extensions/" + path, data
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        files = dict(pool.map(load, parts))
+    assert len(files) == len(parts) and sum(map(len, files.values())) <= 12 << 20
+    print("Desktop sidecars and expiry reserves:", len(files), "SRS verified against", tag, flush=True)
+    return files, x
 
 
 def check_plan(result, platforms, catalog, bundle, data):
@@ -181,7 +225,7 @@ def check_plan(result, platforms, catalog, bundle, data):
     return {**blobs, **optional}
 
 
-def check_native(base, result, native):
+def check_native(base, result, native, sidecar):
     """Recompute the full projection independently from the pinned release rows."""
     labels = json.loads((base / "native-labels.json").read_bytes())
     plan = json.loads((base / "native-plan.json").read_bytes())
@@ -214,18 +258,25 @@ def check_native(base, result, native):
                 slot[2] = "reject"
             target_index = next(i for i, row in enumerate(order) if row[0] == target and row[1] == "names")
             order.insert(target_index, slot)
-    assert order == plan and len(order) == 1241
-    base_ids = {row[0] for row in result["plan"]}
-    assert [row for row in plan if row[0] in base_ids] == result["plan"]
+    assert len(order) == 1241
+    from first_hit import COVERED
+    encrypted = {"dns-public-cn": "direct", "dns-public-world": "default", "dot-doq": "default"}
+    order = [[key, part, encrypted.get(key, outbound), path] for key, part, outbound, path in order
+             if key + "." + part not in COVERED]
+    assert order == plan and len(order) == 1234
     rr = [s for s in native["route"]["rule_set"] if s["tag"].startswith("rr.")]
-    assert len(rr) == 1240 and {s["url"] for s in rr} == {URL + row[3] for row in order if row[1] != "protocol"}
+    assert len(rr) == 1233 and {s["url"] for s in rr} == {URL + row[3] for row in order if row[1] != "protocol"}
     assert all(s["type"] == "remote" and s["format"] == "binary" and s["update_interval"] == "1d" for s in rr)
-    assert len([r for r in order if r[1] == "names"]) == 1219
+    assert len([r for r in order if r[1] == "names"]) == 1213
+    filters = [s for s in native["route"]["rule_set"] if s["tag"].startswith("rrfilter.")]
+    assert filters and all(s["url"].startswith(sidecar["pinned"]) for s in filters)
+    assert len({s["url"] for s in native["route"]["rule_set"]}) == len(native["route"]["rule_set"])
+    assert not {"GeoIP-CN", "Category-Ads"}.intersection(s["tag"] for s in native["route"]["rule_set"])
     # Exercise both the raw and final native bindings before replacing any I/O.
     for key, label in labels.items():
         assert any(r.get("outbound") == label and r.get("rule_set", [""])[0].startswith("rr." + key + ".")
                    for r in native["route"]["rules"]), key
-    print(f"Full native preset: {len(expected)} independent platforms, {len(rr)} remote SRS, "
+    print(f"Full native preset: {len(expected)} independent platforms, {len(rr)} core + {len(filters)} protection SRS, "
           f"{len(locked)} protected services, approved order verified", flush=True)
     return labels
 
@@ -240,9 +291,14 @@ def main():
     parser.add_argument("--vue", type=Path, help="Also run the isolated Vue view via Playwright Core")
     parser.add_argument("--gui-source", type=Path, help="Directory with pinned 1.29.0 frontend sources for native checks")
     parser.add_argument("--include-1-14-10", action="store_true", help="Check the desktop 1.14.10 core too")
+    parser.add_argument("--check-only", action="store_true", help="No listeners or core service. Use CLI check and offline binary audits only.")
+    parser.add_argument("--desktop-core", type=Path, help="Local path of sing-box 1.14.10 for --include-1-14-10")
     args = parser.parse_args()
-    platforms, catalog, bundle, package, sums = release(args.from_dir, args.release_meta)
-    with tempfile.TemporaryDirectory(prefix="gui-singbox-") as temp, lab() as env:
+    platforms, catalog, bundle, package, sums, refs = release(args.from_dir, args.release_meta)
+    ports = dict(zip(("a", "b", "local", "remote", "control", "mixed", "dns", "origin", "witness"),
+                     range(40100, 40109)), secret="check-only")
+    env_context = nullcontext(SimpleNamespace(ports=ports)) if args.check_only else lab()
+    with tempfile.TemporaryDirectory(prefix="gui-singbox-") as temp, env_context as env:
         base = Path(temp)
         result = json.loads(subprocess.check_output(
             ["node", str(HERE / "test.cjs")], input=json.dumps(env.ports).encode(), cwd=base, timeout=30))
@@ -258,45 +314,54 @@ def main():
         original.write_text(json.dumps(result["config"], ensure_ascii=False), encoding="utf-8")
         subprocess.run(["node", str(HERE / "check-profile.cjs"), "--compact", str(original), "66"], check=True, timeout=15)
         if args.gui_source:
+            checksum_file = base / "SHA256SUMS"
+            checksum_file.write_bytes("".join(f"{sha}  {key}\n" for key, sha in sums.items()).encode())
+            sidecar_files, sidecar = extensions(args.from_dir, refs, base, checksum_file.read_bytes())
+            env.files.update(sidecar_files)
             subprocess.run(["node", str(HERE / "native-test.cjs"), str(args.gui_source.resolve()), str(base)],
                            cwd=base, check=True, timeout=115)
             raw_native = json.loads((base / "native.json").read_bytes())
-            native_labels = check_native(base, result, raw_native)
+            native_labels = check_native(base, result, raw_native, sidecar)
             subprocess.run(["node", str(HERE / "check-profile.cjs"), base / "native.json", "37"], check=True, timeout=20)
             native = isolate_native(raw_native, result["example"], env.ports)
             # Replay the native library download using the actual published bytes.
             # This tests the same installed-state check end users run, with no GUI or credentials.
             draft = base / "draft"
-            checksum_file = base / "SHA256SUMS"
-            checksum_file.write_text("".join(f"{sha}  {key}\n" for key, sha in sums.items()), encoding="utf-8")
+            for name, data in sidecar_files.items():
+                (draft / "rulesets" / ("rrfilter." + Path(name).name)).write_bytes(data)
             for item in native["route"]["rule_set"]:
                 if item["tag"].startswith("rr."):
                     assert item["url"].startswith(URL)
                     target = draft / "rulesets" / (item["tag"] + ".srs")
                     target.write_bytes(env.files[item["url"][len(URL):]])
-            subprocess.run(["node", str(HERE / "native.cjs"), "--check", draft, checksum_file],
+            subprocess.run(["node", str(HERE / "native.cjs"), "--check", draft, checksum_file, base / "extensions.json"],
                            cwd=base, check=True, timeout=20)
         cores = dict(CORES)
         if args.include_1_14_10:
             cores["sing-box-desktop"] = "1.14.10"
         for name, expected in cores.items():
             exe = TOOLS / (name + (".exe" if os.name == "nt" else ""))
+            if name == "sing-box-desktop" and args.desktop_core:
+                exe = args.desktop_core.resolve()
             version = subprocess.check_output([exe, "version"], timeout=10).decode().splitlines()[0]
             assert version.split()[-1] == expected, version
             folder = base / name
             folder.mkdir()
             subprocess.run([exe, "check", "-c", original], cwd=folder, timeout=30, check=True)
-            exercise(exe, folder, result, env, URL)
+            if not args.check_only:
+                exercise(exe, folder, result, env, URL)
             if args.gui_source:
-                for filename in ("native.json", "native-custom.json"):
+                for filename in ("native.json", "native-custom.json", "native-expired.json"):
                     subprocess.run([exe, "check", "-c", base / filename], cwd=folder, timeout=30, check=True)
                 (folder / "native").mkdir()
-                exercise(exe, folder / "native", {"config": native, "labels": native_labels}, env, URL, second="候选 1")
+                if not args.check_only:
+                    exercise(exe, folder / "native", {"config": native, "labels": native_labels}, env, URL, second="候选 1")
                 if expected == "1.14.10":
                     from first_hit import verify_services
-                    verify_services(exe, folder, native, native_labels, env, URL)
-                print("Native GUI subscription routing passed", flush=True)
-            exercise_directory(exe, folder, result, env, URL, base / "assets")
+                    verify_services(exe, folder, native, native_labels, env, URL, result["plan"], args.check_only)
+                print("Native GUI offline validation passed" if args.check_only else "Native GUI subscription routing passed", flush=True)
+            if not args.check_only:
+                exercise_directory(exe, folder, result, env, URL, base / "assets")
             print(version, "passed", flush=True)
 
 

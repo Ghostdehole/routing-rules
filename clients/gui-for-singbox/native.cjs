@@ -3,6 +3,9 @@
 // definition separately. Both are derived from the same ordered policy here.
 const { createHash, randomBytes } = require("node:crypto");
 const { full, compact } = require("./check-profile.cjs");
+const { isDeepStrictEqual: equal } = require("node:util");
+const { protection } = require("./protection.cjs");
+const shield = protection();
 const { labels, plan, source } = full;
 const feed = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/";
 const groups = {
@@ -35,8 +38,8 @@ const ensure = (flag, msg) => { if (!flag) throw Error(msg); };
 const distinct = fields => fields.every(x => x && typeof x === "string") && new Set(fields).size === fields.length;
 const key = (id, part) => "rr." + id + "." + part;
 const stable = tag => "ID_rr" + createHash("sha256").update(tag).digest("hex").slice(0, 12);
-function resources() {
-  const items = plan.filter(row => row[1] !== "protocol").map(([id, part, , file]) => {
+function resources(seed, previous = false) {
+  const items = (previous ? full.previous : plan).filter(row => row[1] !== "protocol").map(([id, part, , file]) => {
     const tag = key(id, part);
     const title = labels[id] || compact.labels[id] || groups[id];
     ensure(title && dimension[part] && /^(split|network|sing-box)\/[A-Za-z0-9_.-]+\.srs$/.test(file), tag);
@@ -44,6 +47,11 @@ function resources() {
       format: "binary", type: "Http", url: feed + file, count: 0,
       path: "data/rulesets/" + tag + ".srs", disabled: false };
   });
+  if (!previous) for (const [id, name] of protection(seed?.counts).library) {
+    const tag = shield.tag(id);
+    items.push({ id: stable(tag), name, updateTime: 0, format: "binary", type: "Http",
+      url: shield.url(id), count: 0, path: "data/rulesets/" + tag + ".srs", disabled: false });
+  }
   for (const k of ["id", "name", "path", "url"]) ensure(distinct(items.map(x => x[k].toLowerCase())), "重复字段 " + k);
   // Sort the library by family only. Never sort route or DNS rules here.
   const rank = new Map(Object.keys(labels).map((id, index) => [id, index]));
@@ -94,15 +102,63 @@ function baseChoices(outbounds) {
     { id: "direct", tag: "direct" }, { id: "block", tag: "block" }];
 }
 
+// Fold only untouched stock fallbacks. A user-defined route with the same
+// name, a different URL, or another reference must never be removed.
+function foldStock(p) {
+  const stock = [
+    ["Category-Ads", "geosite/category-ads-all", "block"],
+    ["GeoIP-CN", "geoip/cn", "direct"]
+  ];
+  for (const [tag, file, first] of stock) {
+    const url = "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@sing/geo/" + file + ".srs";
+    const row = p.route.rule_set.find(s => s.tag === tag);
+    if (!row) continue;
+    const refs = [...p.route.rules, ...p.dns.rules].filter(r => r.payload?.includes(row.id));
+    const rule = refs[0];
+    const built = p.outbounds.find(o => o.id === rule?.outbound)?.outbounds?.[0];
+    ensure(row.id === tag && row.url === url && !row.http_client && !row.update_interval &&
+      refs.length === 1 && p.route.rules.includes(rule) && rule.type === "rule_set" &&
+      rule.payload === tag && rule.action === "route" && rule.enable && !rule.invert &&
+      built?.type === "Built-in" && built.id === first, "遇到自定义的旧规则，不能自动合并 " + tag);
+    p.route.rule_set = p.route.rule_set.filter(s => s !== row);
+    p.route.rules = p.route.rules.filter(r => r !== rule);
+  }
+}
+const normalize = code => code.replaceAll("\r\n", "\n").trimEnd();
+const profileSource = seed => normalize(source).replace("const protectionSeed = null;",
+  "const protectionSeed = " + JSON.stringify(seed ? shield.validate(seed) : null) + ";");
+function readSeed(code) {
+  const text = normalize(code);
+  const match = text.match(/^  const protectionSeed = (null|\{[^\n]+\});$/m);
+  ensure(match && match[1].length < 650, "未识别的桌面防护脚本。");
+  const data = JSON.parse(match[1]);
+  ensure(text === profileSource(data), "副本脚本与检查工具不是同一份模板。");
+  return data;
+}
+function indexSeed(input) {
+  const raw = require("node:fs").readFileSync(input, "utf8").trimEnd();
+  const index = JSON.parse(raw);
+  const seed = shield.fromIndex(index);
+  const body = shield.bodyOf(raw, index);
+  ensure(createHash("sha256").update(body).digest("hex").slice(0, 16) === seed.tag.slice(-16),
+    "扩展索引的内容与批次不一致。");
+  return seed;
+}
+const protectionId = (kind, i) => stable(kind + "/rrfilter." + ["phishing", "guarded"][i]);
+
 // Only prepare a new object. No reads from subscriptions, writes to the GUI, or core launches.
 function asNative(original, opts = {}) {
+  return project(original, opts, false);
+}
+function project(original, opts, previous) {
   const p = structuredClone(original);
   ensure(p.experimental?.clash_api?.external_controller && p.experimental.cache_file
     && p.route?.rule_set && p.dns?.servers && Array.isArray(p.outbounds), "缺少 GUI 配置字段");
-  ensure(!p.route.rule_set.some(s => s.tag.startsWith("rr.")) &&
+  ensure(!p.route.rule_set.some(s => s.tag.startsWith("rr.") || s.tag.startsWith("rrfilter.")) &&
     !p.outbounds.some(o => Object.values(labels).includes(o.tag)), "该配置已包含平台，请勿重复导入");
   ensure(p.route.rule_set.every(s => s.type === "remote" && s.format === "binary" &&
     /^https:\/\//.test(s.url)), "基础配置包含非 HTTPS 远程二进制规则，请选择其他基础配置。");
+  if (!previous) foldStock(p);
   const local = p.dns.servers.find(s => s.tag === "Local-DNS");
   const remote = p.dns.servers.find(s => s.tag === "Remote-DNS");
   const preferred = p.outbounds.find(o => o.id === remote?.detour);
@@ -137,13 +193,24 @@ function asNative(original, opts = {}) {
   });
   p.outbounds.push(...nativeSelectors);
   ensure(distinct(p.outbounds.map(o => o.id)) && distinct(p.outbounds.map(o => o.tag)), "出站重名");
-  const lib = resources();
+  const layout = protection(opts.seed?.counts);
+  const active = new Set(layout.ids(layout.initial).map(id => layout.url(id)));
+  const lib = resources(opts.seed, previous).filter(r => r.url.startsWith(feed) || active.has(r.url));
   const sets = lib.map(r => ({ id: r.id, tag: r.path.slice("data/rulesets/".length, -4), type: "remote",
     format: r.format, url: r.url, http_client: "", update_interval: "1d", rules: "", path: "" }));
   p.route.rule_set = [...sets, ...p.route.rule_set];
   ensure(distinct(p.route.rule_set.map(s => s.id)) && distinct(p.route.rule_set.map(s => s.tag)), "规则集标签或 ID 重复");
   const routes = [], dns = [];
-  for (const [id, part, dir, file] of plan) {
+  for (const [id, part, dir, file] of previous ? full.previous : plan) {
+    if (!previous && id === "PfAdsSafe" && part === "names") {
+      for (const [i, match] of layout.conditions(layout.initial).entries()) {
+        const common = { type: "inline", enable: true, payload: JSON.stringify(match), invert: false };
+        routes.push({ ...common, id: protectionId("route", i), action: "reject", outbound: "default",
+          sniffer: [], strategy: "default", server: "" });
+        dns.push({ ...common, id: protectionId("dns", i), action: "predefined", server: '{"rcode":"NXDOMAIN"}',
+          match_response: "", tag: "", disable_cache: false, client_subnet: "" });
+      }
+    }
     const tag = key(id, part);
     const owner = id;
     const reject = dir === "reject" && !labels[owner];
@@ -164,15 +231,15 @@ function asNative(original, opts = {}) {
   p.id = opts.id || freshId();
   p.name = opts.name || full.name;
   p.experimental.cache_file.cache_id = opts.cacheId || freshId();
-  p.script = { ...p.script, code: source.trimEnd() };
+  if (!previous) p.script = { ...p.script, code: profileSource(opts.seed) };
   return p;
 }
 
 
-function mergeLibrary(existing) {
+function mergeLibrary(existing, seed) {
   const all = structuredClone(existing || []);
   ensure(Array.isArray(all), "规则集清单格式错误。");
-  for (const row of resources()) {
+  for (const row of resources(seed)) {
     const match = all.find(x => x.id === row.id);
     if (match) {
       ensure(["id", "url", "format", "type", "path"].every(k => match[k] === row[k]) && !match.disabled,
@@ -200,6 +267,7 @@ function baseProfile(input) {
     return p;
   const digest = createHash("sha256").update(code).digest("hex");
   ensure(code === compact.source.replaceAll("\r\n", "\n").trimEnd() ||
+    digest === "b828c8d1af58be7ea8213d0237402ac524a22944df7eb5c572f1ff2f9dcc13d0" ||
     digest === "f8735e9426dcd16ef048ba9f33a31078b7fafe3212941c75907b77a482f8f7fc",
     "所选配置含其他脚本，请选原始基础配置。");
   const without = (rows, expected) => {
@@ -217,8 +285,48 @@ function baseProfile(input) {
   return p;
 }
 
+const legacyDigest = "b6ca749888b9376a675e03fe57c668e9ce3b04585c526d9b9120a371c718f2f8";
+// Only strip bindings we can reproduce exactly. A local customization is a
+// reason to stop, never a reason to silently re-create its selector defaults.
+function unbind(p, previous = false, seed) {
+  const rows = previous ? full.previous : plan;
+  const tags = new Set(Object.keys(labels).map(stable));
+  const sets = new Set(resources(seed, previous).map(r => r.id));
+  const routes = new Set(rows.map(([id, part]) => stable("route/" + key(id, part))));
+  const dns = new Set(rows.filter(r => r[1] === "names").map(([id, part]) => stable("dns/" + key(id, part))));
+  if (!previous) for (const i of [0, 1]) {
+    routes.add(protectionId("route", i));
+    dns.add(protectionId("dns", i));
+  }
+  const base = structuredClone(p);
+  const without = (items, ids) => items.filter(r => !ids.has(r.id));
+  base.outbounds = without(base.outbounds, tags);
+  base.route.rule_set = without(base.route.rule_set, sets);
+  base.route.rules = without(base.route.rules, routes);
+  base.dns.rules = without(base.dns.rules, dns);
+  const opts = { id: p.id, cacheId: p.experimental.cache_file.cache_id, name: p.name, seed };
+  const rebuilt = project(base, opts, previous);
+  ensure(equal(p.outbounds, rebuilt.outbounds), "原生平台出站缺失或订阅引用不一致。");
+  ensure(equal(p.route.rule_set, rebuilt.route.rule_set), "原生远程文件、地址或更新间隔不一致。");
+  ensure(equal(p.route.rules, rebuilt.route.rules), "原生路由绑定或优先级不一致。");
+  ensure(equal(p.dns.rules, rebuilt.dns.rules), "原生 DNS 绑定或优先级不一致。");
+  return { base, opts, tags, routes, dns };
+}
+function upgrade(p, seed) {
+  ensure(!p.mixin?.config?.trim() && p.id && p.experimental?.cache_file?.enabled && p.experimental.cache_file.cache_id,
+    "现有全量副本有混入或缺少独立缓存。");
+  const code = normalize(p.script?.code || "");
+  const previous = createHash("sha256").update(code).digest("hex") === legacyDigest;
+  const oldSeed = previous ? null : readSeed(code);
+  const { base, opts } = unbind(p, previous, oldSeed);
+  const next = asNative(base, { ...opts, seed: seed || oldSeed });
+  ensure(equal(p.outbounds, next.outbounds) && equal(p.experimental, next.experimental),
+    "升级将影响原有出站或缓存，已中止。");
+  return next;
+}
+
 // This utility emits a pair of drafts. It never writes to the live GUI directory.
-function prepare(input, output, selection = "") {
+function prepare(input, output, selection = "", options = {}) {
   const path = require("node:path");
   const fs = require("node:fs");
   const yaml = require("yaml");
@@ -238,29 +346,38 @@ function prepare(input, output, selection = "") {
   const index = selection ? Number(selection) - 1 : profiles.findIndex(p => p.id === chosen);
   const base = profiles[index];
   ensure(Number.isInteger(index) && base && (!selection || /^[1-9][0-9]*$/.test(selection)), "请指定已有配置的序号，从 1 开始。");
-  ensure(!profiles.some(p => p.name === full.name || p.script?.code?.includes(full.marker)),
-    "已存在全量平台副本，请勿重复生成。");
+  const copies = profiles.filter(p => p.name === full.name || p.script?.code?.includes(full.marker));
+  if (options.upgrade)
+    ensure(copies.length === 1 && copies[0] === base && profiles.every(p => p === base ||
+      (p.id !== base.id && p.experimental?.cache_file?.cache_id !== base.experimental?.cache_file?.cache_id)),
+      "升级须选中唯一的全量平台副本，且配置和缓存标识不可冲突。");
+  else ensure(!copies.length, "已存在全量平台副本，请勿重复生成。");
   ensure(base.experimental?.cache_file?.enabled && base.dns.servers.every(s => s.type !== "fakeip"
     || (base.dns.final !== s.id && !base.dns.rules.some(r => r.enable && r.server === s.id))),
     "需要普通 DNS 配置和独立的缓存文件。");
-  const added = asNative(baseProfile(base));
+  const seed = options.index && indexSeed(options.index);
+  const added = options.upgrade ? upgrade(base, seed) : asNative(baseProfile(base), { seed });
   const existing = fs.existsSync(path.join(dir, "rulesets.yaml")) ? clean(read("rulesets")) : [];
-  const library = mergeLibrary(existing);
+  const layoutSeed = readSeed(added.script.code);
+  const library = mergeLibrary(existing, layoutSeed);
   const encode = x => yaml.stringify(x, { lineWidth: 0, aliasDuplicateObjects: false });
-  const result = raw + (raw.endsWith("\n") ? "" : "\n") + encode([added]);
+  const next = profiles.slice();
+  if (options.upgrade) next[index] = added;
+  else next.push(added);
+  const result = options.upgrade ? encode(next) : raw + (raw.endsWith("\n") ? "" : "\n") + encode([added]);
   const records = encode(library);
-  ensure(isSame(clean(result), [...profiles, added]) && isSame(clean(records), library),
+  ensure(isSame(clean(result), next) && isSame(clean(records), library),
     "原配置格式无法无损追加，未生成副本。");
   fs.mkdirSync(dest, { mode: 0o700 });
   for (const [name, bytes] of [["profiles", result], ["rulesets", records]]) {
     fs.writeFileSync(path.join(dest, name + ".yaml"), bytes, { mode: 0o600, flag: "wx" });
   }
-  return { previousProfiles: profiles.length, profiles: profiles.length + 1, platforms: Object.keys(labels).length,
-    httpBinary: resources().length, libraryTotal: library.length, userSettingsChanged: false };
+  return { previousProfiles: profiles.length, profiles: next.length, platforms: Object.keys(labels).length,
+    httpBinary: resources(layoutSeed).length, libraryTotal: library.length, userSettingsChanged: false };
 }
 
 // Local, data-only verification. Never execute the profile script or read subscriptions.
-function audit(input, sumsPath) {
+function audit(input, sumsPath, extPath) {
   const fs = require("node:fs"), path = require("node:path");
   const yaml = require("yaml"), equal = require("node:util").isDeepStrictEqual;
   const dir = fs.realpathSync(input);
@@ -270,32 +387,26 @@ function audit(input, sumsPath) {
   const found = profiles.filter(p => p.script?.code?.includes(full.marker));
   ensure(found.length === 1, "未找到唯一的平台副本，请检查配置文件。");
   const p = found[0];
-  const normalize = code => code.replaceAll("\r\n", "\n").trimEnd();
-  ensure(normalize(p.script.code) === normalize(source), "副本脚本与检查工具不是同一份模板。");
+  const seed = readSeed(p.script.code);
   const cacheId = p.experimental?.cache_file?.cache_id;
   ensure(p.id && cacheId && p.experimental.cache_file.enabled && profiles.every(o => o === p ||
     (o.id !== p.id && o.experimental?.cache_file?.cache_id !== cacheId)), "副本的配置或缓存 ID 冲突。");
-  const expected = resources();
+  const expected = resources(seed);
   ensure(fs.existsSync(path.join(dir, "rulesets.yaml")), "未找到原生规则库，请同时安装两份草稿。");
   const library = read("rulesets");
   ensure(Array.isArray(library), "原生规则库格式错误。");
-  const tags = new Set(Object.keys(labels).map(stable));
-  const sets = new Set(expected.map(r => r.id));
-  const routes = new Set(plan.map(([id, part]) => stable("route/" + key(id, part))));
-  const dns = new Set(plan.filter(r => r[1] === "names").map(([id, part]) => stable("dns/" + key(id, part))));
-  // Reconstruct only the public bindings, using the copy's own groups and original filters.
-  const base = structuredClone(p);
-  const without = (items, ids) => items.filter(r => !ids.has(r.id));
-  base.outbounds = without(base.outbounds, tags);
-  base.route.rule_set = without(base.route.rule_set, sets);
-  base.route.rules = without(base.route.rules, routes);
-  base.dns.rules = without(base.dns.rules, dns);
-  const rebuilt = asNative(base, { id: p.id, cacheId, name: p.name });
-  ensure(equal(p.outbounds, rebuilt.outbounds), "原生平台出站缺失或订阅引用不一致。");
-  ensure(equal(p.route.rule_set, rebuilt.route.rule_set), "原生远程文件、地址或更新间隔不一致。");
-  ensure(equal(p.route.rules, rebuilt.route.rules), "原生路由绑定或优先级不一致。");
-  ensure(equal(p.dns.rules, rebuilt.dns.rules), "原生 DNS 绑定或优先级不一致。");
+  const { tags, routes, dns } = unbind(p, false, seed);
   const sums = new Map();
+  const extension = new Map();
+  if (extPath) {
+    const manifest = JSON.parse(fs.readFileSync(extPath, "utf8"));
+    const current = indexSeed(extPath);
+    ensure(sumsPath && createHash("sha256").update(fs.readFileSync(sumsPath)).digest("hex") ===
+      manifest.core.client_checksums_sha256, "核心和扩展的校验批次不一致。");
+    for (const r of [...shield.groups.flatMap(k => manifest.groups[k].shards),
+      ...manifest.groups["balanced-combined"].ad_guards]) extension.set(shield.url(r.id), r.files.srs.sha256);
+    ensure(!seed || current.tag !== seed.tag || equal(seed, current), "安装快照与清单冲突。");
+  }
   if (sumsPath) {
     for (const line of fs.readFileSync(sumsPath, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
       if (!line) continue;
@@ -324,8 +435,9 @@ function audit(input, sumsPath) {
     files++;
     bytes += data.length;
     if (sumsPath) {
-      ensure(createHash("sha256").update(data).digest("hex") === sums.get(row.url.slice(feed.length)),
-        "文件与指定的 feeds 批次不一致，检查 " + row.name);
+      const hash = row.url.startsWith(feed) ? sums.get(row.url.slice(feed.length)) : extension.get(row.url);
+      ensure(createHash("sha256").update(data).digest("hex") === hash,
+        "文件与指定的核心或扩展批次不一致，检查 " + row.name);
       verified++;
     }
   }
@@ -334,19 +446,22 @@ function audit(input, sumsPath) {
     downloaded: files, missing: expected.length - files, bytes, sha256Verified: verified };
 }
 
-module.exports = { baseProfile, resources, asNative, mergeLibrary, prepare, libraryText, audit };
+module.exports = { baseProfile, resources, asNative, mergeLibrary, prepare, libraryText, audit, indexSeed, upgrade };
 if (require.main === module) {
   try {
     const args = process.argv.slice(2);
     if (args[0] === "--library" && args.length === 1) process.stdout.write(libraryText());
     else if (args[0] === "--check") {
-      ensure(args.length === 2 || args.length === 3, "用法 node native.cjs --check <数据目录或草稿目录> [feeds 校验清单]");
-      const info = audit(args[1], args[2]);
+      ensure([2, 4].includes(args.length), "用法 node native.cjs --check <数据目录或草稿目录> [feeds 校验清单 extensions 索引]");
+      const info = audit(args[1], args[2], args[3]);
       console.log("原生绑定核对通过。", info);
       if (info.missing) console.log("部分 GUI 缓存尚未下载，可在规则集页更新。");
     } else {
-      ensure(args.length === 2 || args.length === 3, "用法 node native.cjs <GUI 数据目录> <新输出目录> [原配置序号]");
-      console.log("草稿生成并回读成功。未修改原文件。", prepare(...args));
+      const upgrade = args[0] === "--upgrade";
+      if (upgrade) args.shift();
+      const index = args[0] === "--index" ? args.splice(0, 2)[1] : undefined;
+      ensure(args.length === 2 || args.length === 3, "用法 node native.cjs [--upgrade] [--index 扩展索引] <GUI 数据目录> <新输出目录> [原配置序号]");
+      console.log("草稿生成并回读成功。未修改原文件。", prepare(args[0], args[1], args[2], { upgrade, index }));
     }
   } catch (error) {
     // Never report YAML fragments, subscription identifiers, or private paths.

@@ -6,25 +6,81 @@ import json
 import re
 import subprocess
 from pathlib import Path
+import socket
 
 from loopback import HOST, LOCAL, REMOTE, lookup, probe, running
 
 
-def proxy_samples(order, labels, rules):
+# Explicit predecessors only. Do not infer that coverage of today's sample
+# implies that a broader service file may be permanently removed.
+COVERED = {
+    "gov-provinces-cn.names": ["gov-direct.names"],
+    "academic-ieee.names": ["PfIeee.names"],
+    "academic-global.names": ["PfElsevier.names", "PfSpringer.names"],
+    "shopping-global.names": ["PfAmazon.names", "PfEbay.names", "PfDomesticRegion.names", "PfShopify.names"],
+    "payments-global.names": ["PfPaypal.names", "PfStripe.names", "PfWise.names"],
+    "non-mainland.names": ["PfDomainsWorld.names"],
+    "PfDomesticRegion.ranges": ["education-direct.ranges"],
+}
+
+
+def verify_coverage(exe, cwd, rows, files):
+    paths = {key + "." + part: path for key, part, _, path in rows}
+    cache = {}
+
+    def terms(name):
+        if name in cache:
+            return cache[name]
+        binary = cwd / ("cover-" + name + ".srs")
+        target = binary.with_suffix(".json")
+        binary.write_bytes(files[paths.get(name, "sing-box/" + name.split(".")[0] + ".srs")])
+        subprocess.run([exe, "rule-set", "decompile", "-o", target, binary],
+                       check=True, timeout=15, stdout=subprocess.DEVNULL)
+        result = set()
+        for row in json.loads(target.read_bytes())["rules"]:
+            assert set(row) <= {"domain", "domain_suffix", "domain_regex", "ip_cidr"}
+            for field, values in row.items():
+                result.update((field, v) for v in (values if isinstance(values, list) else [values]))
+        cache[name] = result
+        return result
+
+    for hidden, owners in COVERED.items():
+        earlier = set().union(*(terms(o) for o in owners))
+        assert terms(hidden) and terms(hidden) <= earlier, f"Restore {hidden}: a new term has no prior match"
+    ports = cwd / "dot.json"
+    src = ports.with_suffix(".srs")
+    src.write_bytes(files[paths["dot-doq.transport"]])
+    subprocess.run([exe, "rule-set", "decompile", "-o", ports, src], check=True, timeout=15, stdout=subprocess.DEVNULL)
+    assert json.loads(ports.read_bytes())["rules"] == [{"network": ["tcp", "udp"], "port": 853}]
+    print(f"Proved complete earlier coverage of {len(COVERED)} folded sets and TCP/UDP 853", flush=True)
+
+
+def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=()):
     seen_names, seen_suffixes = set(), set()
+    under = {}
+    for domain in exceptions:
+        parts = domain.split(".")
+        for i in range(1, len(parts)):
+            under.setdefault(".".join(parts[i:]), set()).add(domain)
     selected = {}
+    protected = False
     for key in order:
+        if key == "PfAdsSafe":
+            protected = True
         raw = rules[key]
         direct = set(raw["d"])
         suffix = set(raw["s"])
         def candidates():
-            for domain in direct | suffix:
+            # A protected subdomain can still reach its selector even if the
+            # root is blocked (e.g. an account portal on a telemetry domain).
+            extra = {name for root in suffix if root in under for name in under[root]}
+            for domain in direct | suffix | extra:
                 if "." not in domain and domain in suffix:
                     domain = "routing-rules-fixture." + domain
                 if domain in seen_names or "." not in domain or not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", domain):
                     continue
                 parts = domain.split(".")
-                if not any(".".join(parts[i:]) in seen_suffixes for i in range(len(parts))):
+                if not any(".".join(parts[i:]) in seen_suffixes for i in range(len(parts))) and not (protected and blocked(domain)):
                     yield domain
         if key in labels:
             selected[key] = min(candidates(), key=lambda d:(len(d),d), default=None)
@@ -33,15 +89,16 @@ def proxy_samples(order, labels, rules):
     return selected
 
 
-def verify_services(exe, folder, config, labels, env, url):
+def verify_services(exe, folder, config, labels, env, url, plan, check_only=False):
     # Decode the pinned binaries with the tested CLI. No DNS or HTTP traffic to
     # domain owners. All candidate requests below terminate inside this job.
     cwd = folder / "witnesses"
     cwd.mkdir()
+    verify_coverage(exe, cwd, plan, env.files)
     config = copy.deepcopy(config)
     assets = []
     for item in config["route"]["rule_set"]:
-        if not item["tag"].startswith("rr."):
+        if not item["tag"].startswith(("rr.", "rrfilter.")):
             continue
         data = env.files[item.pop("url").removeprefix(url)]
         target = cwd / (hashlib.sha256(data).hexdigest() + ".srs")
@@ -51,6 +108,8 @@ def verify_services(exe, folder, config, labels, env, url):
         item.pop("http_client", None)
         item.update(type="local", path=str(target))
         if item["tag"].endswith(".names"):
+            assets.append((item["tag"].split(".")[1], target))
+        if item["tag"].startswith("rrfilter."):
             assets.append((item["tag"].split(".")[1], target))
 
     def unpack(pair):
@@ -72,15 +131,46 @@ def verify_services(exe, folder, config, labels, env, url):
         decoded = dict(pool.map(unpack, assets))
     order = [row["rule_set"][0].split(".")[1] for row in config["route"]["rules"]
              if (row.get("rule_set") or [""])[0].startswith("rr.") and row["rule_set"][0].endswith(".names")]
-    samples = proxy_samples(order, labels, decoded)
-    assert samples.keys() == labels.keys()
-    hidden = [k for k, domain in samples.items() if not domain]
+    baseline = proxy_samples(order, labels, decoded)
+    assert baseline.keys() == labels.keys()
+    hidden = [k for k, domain in baseline.items() if not domain]
     assert not hidden, f"No unique first-match example for {hidden}"
-    assert len(set(samples.values())) == len(samples)
+    assert len(set(baseline.values())) == len(baseline)
+
+    def joined(prefix):
+        groups = [raw for key, raw in decoded.items() if key.startswith(prefix)]
+        return {f: set().union(*(d[f] for d in groups)) for f in ("d", "s")}
+
+    def matches(name, obj):
+        pieces = name.split(".")
+        return name in obj["d"] or any(".".join(pieces[i:]) in obj["s"] for i in range(len(pieces)))
+
+    phishing = joined("phishing-active-")
+    assert not phishing["s"], "Phishing must never match by suffix"
+    ads = joined(("balanced-combined-", "global-pro-", "cn-app-lite-"))
+    guards = joined("ad-guard-")
+    assert guards["s"] or guards["d"]
+    assert ads["s"] or ads["d"]
+
+    def blocked(domain):
+        return matches(domain, phishing) or (matches(domain, ads) and not matches(domain, guards))
+
+    samples = proxy_samples(order, labels, decoded, blocked, guards["d"] | guards["s"])
+    suppressed = {key for key, sample in samples.items() if not sample}
+    assert all(blocked(baseline[k]) for k in suppressed)
+    assert all(k not in suppressed for k in ("PfGoogle", "PfYoutube", "PfSteamStore", "PfGithub", "PfNetflix"))
+    for name in ("www.bilibili.com", "iproyal.com", "cms.iproyal.com", "servicewechat.com", "long.weixin.qq.com",
+                 "www.bistu.edu.cn", "www.chaoxing.com", "dns.alidns.com", "dns.google"):
+        assert not blocked(name), name
+    print("Protection takes precedence for all available samples of", sorted(suppressed), flush=True)
     # This exception stays rejected. An unrelated list change must not silently
     # exempt additional services from the conservative advertising policy.
     assert decoded["PfTaboola"]["s"] == {"taboola.com"} and not decoded["PfTaboola"]["d"]
     assert "taboola.com" in decoded["PfAdsSafe"]["s"]
+    if check_only:
+        print(f"Offline only: {len(samples)} independent bindings, {len(samples)-len(suppressed)} unblocked witnesses", flush=True)
+        return
+    exercise_protection(exe, cwd, config, env, bool(phishing["d"]))
 
     # Keep every production route/selector. Give each selector a distinct
     # synthetic, authenticated loopback sink and compare its observed ID.
@@ -101,8 +191,83 @@ def verify_services(exe, folder, config, labels, env, url):
                    if r.get("rule_set") and r["rule_set"][0].startswith("rr.")}
     with running(exe, cwd, config, env.ports):
         for key, domain in samples.items():
+            if not domain:
+                lookup(env.ports, baseline[key], "reject")
+                reject(env.ports, baseline[key])
+                continue
             probe(env.ports, domain, key)
             rule = initial_dns[f"rr.{key}.names"]
             wanted = "reject" if rule["action"] == "predefined" else LOCAL if rule["server"] == "Local-DNS" else REMOTE
             lookup(env.ports, domain, wanted)
-    print(f"Full first-hit replay: {len(samples)} different service exits and DNS outcomes verified", flush=True)
+    print(f"Full replay: {len(samples)-len(suppressed)} service exits and {len(suppressed)} verified protection overrides", flush=True)
+    if suppressed:
+        # Verify the affected selectors independently in a second offline
+        # fixture, without weakening or skipping the previous production test.
+        for section in ("route", "dns"):
+            config[section]["rules"] = [r for r in config[section]["rules"] if "rrfilter." not in json.dumps(r)]
+        clean = cwd / "binding-only"
+        clean.mkdir()
+        with running(exe, clean, config, env.ports):
+            for key in sorted(suppressed):
+                probe(env.ports, baseline[key], key)
+                lookup(env.ports, baseline[key], REMOTE)
+    print(f"Independent routing and DNS verified for all {len(samples)} selectors", flush=True)
+
+
+def reject(ports, name):
+    with socket.create_connection((HOST, ports["mixed"]), timeout=5) as sock:
+        try:
+            sock.sendall(f"GET http://{name}/ HTTP/1.0\r\nHost: {name}\r\n\r\n".encode())
+            data = sock.recv(1024)
+        except ConnectionResetError:
+            return
+    assert not data or data.startswith((b"HTTP/1.1 50", b"HTTP/1.0 50", b"HTTP/1.1 40")), data[:64]
+
+
+def exercise_protection(exe, cwd, config, env, phishing):
+    # Synthetic collisions only. Both direct and proxy lead to loopback
+    # witnesses, so even the public resolver IP tests cannot reach a network.
+    folder = cwd / "protection"
+    folder.mkdir()
+    check = copy.deepcopy(config)
+    ports = env.ports
+    for o in check["outbounds"]:
+        if o["type"] == "direct":
+            tag = o["tag"]
+            o.clear()
+            o.update(type="socks", tag=tag, server=HOST, server_port=ports["b"])
+    for name, domains in {
+        "test-ads": ["ad.invalid", "except.invalid", "servicewechat.com", "www.chaoxing.com", "dns.google"],
+        "test-except": ["except.invalid", "phishing.invalid"],
+        "test-phishing": ["phishing.invalid"]
+    }.items():
+        check["route"]["rule_set"].append({"tag": name, "type": "inline", "rules": [{"domain": domains}]})
+    for section in ("route", "dns"):
+        rules = check[section]["rules"]
+        guard = next(r for r in rules if r.get("type") == "logical" and "rrfilter." in json.dumps(r))
+        guard["rules"][0]["rule_set"].append("test-ads")
+        guard["rules"][1]["rule_set"].append("test-except")
+        if phishing:
+            row = next(r for r in rules if r.get("rule_set", [""])[0].startswith("rrfilter.phishing-active-"))
+            row["rule_set"].append("test-phishing")
+    with running(exe, folder, check, ports) as api:
+        for host, route, resolver in [
+            ("dns.alidns.com", "b", LOCAL), ("doh.pub", "b", LOCAL),
+            ("dns.google", "a", REMOTE), ("cloudflare-dns.com", "a", REMOTE),
+            ("servicewechat.com", "b", LOCAL), ("www.chaoxing.com", "b", LOCAL),
+            ("except.invalid", "a", REMOTE), ("cms.iproyal.com", "a", REMOTE)
+        ]:
+            lookup(ports, host, resolver)
+            probe(ports, host, route)
+        for host, route in (("223.5.5.5", "b"), ("119.29.29.29", "b"), ("1.1.1.1", "a"),
+                            ("8.8.8.8", "a"), ("dns.alidns.com", "b"), ("dns.google", "a"),
+                            ("unknown-resolver.invalid", "a")):
+            probe(ports, host, route, 853)
+        for host in ["ad.invalid"] + (["phishing.invalid"] if phishing else []):
+            lookup(ports, host, "reject")
+            reject(ports, host)
+        for mode, route, answer in (("global", "a", REMOTE), ("direct", "b", LOCAL)):
+            api("configs", "PATCH", {"mode": mode})
+            lookup(ports, "ad.invalid", answer)
+            probe(ports, "ad.invalid", route)
+    print("Encrypted DNS priorities, guard isolation, education, WeChat and mode switches passed", flush=True)

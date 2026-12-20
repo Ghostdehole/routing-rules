@@ -90,7 +90,7 @@ class Stub(socketserver.BaseRequestHandler):
                 return Origin(sock, self.client_address, self.server)
             if host == HOST and port == env.ports["remote"]:
                 return dns_answer(sock, REMOTE)
-            assert port == 80
+            assert port in (80, 853)
             sock.recv(2048)
             value = (identity + " " + host).encode()
             sock.sendall(b"HTTP/1.0 200 OK\r\n\r\n" + value)
@@ -134,9 +134,10 @@ def lookup(ports, domain, expected):
         assert answer[3] & 15 == 0 and socket.inet_ntoa(answer[-4:]) == expected, (domain, answer.hex())
 
 
-def probe(ports, domain, exit_name):
+def probe(ports, domain, exit_name, port=80):
     with socket.create_connection((HOST, ports["mixed"]), timeout=5) as sock:
-        sock.sendall(("GET http://" + domain + "/ HTTP/1.0\r\nHost: " + domain + "\r\n\r\n").encode())
+        host = domain if port == 80 else f"{domain}:{port}"
+        sock.sendall(("GET http://" + host + "/ HTTP/1.0\r\nHost: " + host + "\r\n\r\n").encode())
         with sock.makefile("rb") as f:
             data = f.read()
     assert data.endswith((exit_name + " " + domain).encode()), (domain, exit_name, data[-120:])
@@ -202,7 +203,11 @@ def isolate_native(data, mock, ports):
     # The GUI's stock example has its own remote providers. They must never be
     # queried by the loopback run. Preserve their references with inert content.
     for s in config["route"]["rule_set"]:
-        if not s["tag"].startswith("rr."):
+        if s["tag"].startswith("rrfilter."):
+            # Map the immutable extension origin into the same loopback-only
+            # namespace as the main feed, without changing the original output.
+            s["url"] = s["url"].split("/routing-rules/")[0] + "/routing-rules/feeds/extensions/sing-box/" + s["url"].split("/")[-1]
+        elif not s["tag"].startswith("rr."):
             tag = s["tag"]
             s.clear()
             s.update(type="inline", tag=tag, rules=[{"domain": ["unused.invalid"]}])
@@ -224,7 +229,7 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
     config, labels, ports = copy.deepcopy(result["config"]), result["labels"], env.ports
     env.loaded.clear()
     for entry in config["route"]["rule_set"]:
-        if entry["tag"].startswith("rr."):
+        if entry["tag"].startswith(("rr.", "rrfilter.")):
             assert entry["url"].startswith(root)
             entry["url"] = f"http://{HOST}:{ports['origin']}/" + entry["url"][len(root):]
     expected = {o["tag"]: o for o in config["outbounds"] if o["tag"] in labels.values()}
@@ -233,7 +238,7 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
         print(f"Remote cold start (loopback): {len(labels)} selectors, {len(env.loaded)} binaries, "
               f"{time.monotonic() - started:.2f}s", flush=True)
         assert env.loaded == {s["url"][len(root):] for s in result["config"]["route"]["rule_set"]
-                              if s["tag"].startswith("rr.")}, "Some SRS files were never requested"
+                              if s["tag"].startswith(("rr.", "rrfilter."))}, "Some SRS files were never requested"
         assert api("configs")["mode"] == "rule"
         groups = api("proxies")["proxies"]
         assert len(expected) == len(labels)
@@ -334,7 +339,7 @@ def exercise_directory(exe, folder, result, env, root, assets):
             entry.pop("update_interval")
             entry.update(type="local", path=str(assets / hashlib.sha256(env.files[file]).hexdigest()))
         if kind == "full":
-            assert expected == set(env.files)
+            assert expected == {name for name in env.files if not name.startswith("extensions/")}
         cwd = folder / kind
         cwd.mkdir()
         with running(exe, cwd, config, env.ports) as api:

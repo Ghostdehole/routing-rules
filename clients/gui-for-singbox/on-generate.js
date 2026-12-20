@@ -11,6 +11,7 @@ const onGenerate = async (config) => {
 
   // BEGIN PLATFORM DATA
   const fullNative = false;
+  const protectionSeed = null, shield = null, reserves = [];
   // 只调整显示顺序。每个正式平台对应一个选择器，标签也是本机选择缓存的键。
   const labels = {
     "PfWechat": "常用 · 微信 · 消息、支付与通话",
@@ -1564,6 +1565,10 @@ const onGenerate = async (config) => {
   const native = oldSets.some(s => s.tag === "rr.local-net.ranges")
     && originalOutbounds.some(o => reserved.has(o.tag));
   const nativeSets = new Map(), nativeRoutes = new Map(), nativeDNS = new Map(), nativeGroups = new Map();
+  let captured = new Map();
+  if (native && shield) {
+    ({ sets: oldSets, routes: oldRoutes, dns: oldDNS, captured } = shield.unwrap(oldSets, oldRoutes, oldDNS));
+  }
   if (native) {
     const keys = plan.map(([id, part]) => "rr." + id + "." + part);
     const expected = new Set(keys);
@@ -1755,7 +1760,11 @@ const onGenerate = async (config) => {
     additions.get(before).push([id, "names", "default", "sing-box/" + id + ".srs"]);
   }
   const expanded = [];
-  for (const row of plan) {
+  for (const [index, row] of plan.entries()) {
+    // A deliberate "off" can expose a previously unreachable fallback.
+    for (const [at, fallback, owners] of reserves) {
+      if (at === index && owners.some(id => choices[id]?.kind === "off")) expanded.push(fallback);
+    }
     if (additions.has(row[0])) {
       expanded.push(...additions.get(row[0]));
       additions.delete(row[0]);
@@ -1778,7 +1787,11 @@ const onGenerate = async (config) => {
   const dnsRules = [];
   const used = new Set(oldSets.map(s => s.tag));
   const mode = { clash_mode: "rule" };
+  const edition = shield && await shield.refresh(gui, protectionSeed);
   for (const [id, part, original, value] of expanded) {
+    // Insert even when the user explicitly disabled the base ads selector.
+    if (shield && id === "PfAdsSafe" && part === "names")
+      shield.apply(edition, captured, ruleSets, routes, dnsRules);
     const key = owner(id);
     const entry = choices[key];
     if (entry?.kind === "off") continue;

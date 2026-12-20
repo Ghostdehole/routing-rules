@@ -13,7 +13,56 @@ const check = (ok, msg) => { if (!ok) fail(msg); };
 
 const compact = { labels, plan, source, alias, catalog };
 const full = require("./full.cjs").expand(compact);
-function inspect(config, expectedNodes = 0, spec = compact) {
+const shield = require("./protection.cjs").protection();
+
+function inspectProtection(config, snapshot, now = Date.now()) {
+  const all = config.route.rule_set.filter(s => s.tag.startsWith("rrfilter."));
+  const map = new Map();
+  const base = root.slice(0, -"feeds/".length);
+  let edition;
+  for (const s of all) {
+    check(s.url?.startsWith(base) && s.type === "remote" && s.format === "binary"
+      && s.update_interval === "1d", "防护需要远程二进制规则集");
+    const [rev,, file] = s.url.slice(base.length).split("/");
+    const id = file?.slice(0, -4);
+    edition ||= rev;
+    const valid = /^extensions-\d{12}-[a-f0-9]{12}-[a-f0-9]{16}$/.test(rev);
+    check(edition === rev && (valid || rev === "extensions") && !map.has(id)
+      && s.url === shield.url(id, rev) && s.tag === shield.tag(id) + (valid ? "." + rev.slice(-16) : ""),
+      "防护批次、标签或地址不一致");
+    map.set(id, s.tag);
+  }
+  const shards = group => {
+    const rows = [...map.keys()].filter(id => id.startsWith(group + "-"));
+    check(rows.length <= 32 && rows.every((id, i) => id === group + "-" + String(i + 1).padStart(3, "0")),
+      "防护分片不连续");
+    return rows;
+  };
+  const [combo, phishing, pro, light] = shield.groups.map(shards);
+  const selected = { ads: combo.length ? combo : [...pro, ...light], phishing, guards: shield.guards };
+  check((combo.length ? !pro.length && !light.length : pro.length && light.length)
+    && map.size === shield.ids(selected).length && shield.guards.every(k => map.has(k)),
+    "防护有缺项、重复或未同时加载两份白名单");
+  if (snapshot !== undefined) {
+    check(edition === (snapshot?.tag || "extensions") &&
+      JSON.stringify(selected) === JSON.stringify(shield.selection(snapshot, now)), "有效期或分片与当前索引不一致");
+  }
+  const rows = shield.conditions(selected, id => map.get(id));
+  const equal = require("node:util").isDeepStrictEqual;
+  function strip(src, dns) {
+    const anchor = src.findIndex(r => r.rule_set?.[0] === "rr.PfAdsSafe.names");
+    check(anchor >= rows.length, "缺少广告策略锚点");
+    rows.forEach((condition, i) => {
+      const wanted = dns ? { ...condition, action: "predefined", rcode: "NXDOMAIN" } : { ...condition, action: "reject" };
+      check(equal(src[anchor - rows.length + i], wanted), "仿冒保护与广告例外条件或优先级不一致");
+    });
+    return [...src.slice(0, anchor - rows.length), ...src.slice(anchor)];
+  }
+  return { rules: strip(config.route.rules, false), dns: strip(config.dns.rules, true),
+    count: map.size, extra: rows.length, balanced: !!combo.length, phishing: !!phishing.length };
+}
+
+function inspect(config, expectedNodes = 0, spec = compact, snapshot, now) {
   const { labels, alias, plan } = spec;
   const out = new Map(config.outbounds.map(o => [o.tag, o]));
   const names = Object.values(labels);
@@ -52,8 +101,9 @@ function inspect(config, expectedNodes = 0, spec = compact) {
     check(config.outbounds.filter(o => nameSet.has(o.tag)).every((o, i) => o.tag === names[i]),
       "出站分类顺序不符");
   }
-  const rules = config.route.rules;
-  const dns = config.dns.rules;
+  const layer = spec === full ? inspectProtection(config, snapshot, now) : null;
+  const rules = layer?.rules || config.route.rules;
+  const dns = layer?.dns || config.dns.rules;
   const start = rules.findIndex(r => r.rule_set?.[0] === "rr.local-net.ranges");
   const dnsStart = dns.findIndex(r => r.rule_set?.[0] === "rr.PfWechat.names");
   const prelude = r => ["direct", "global"].includes(r.clash_mode)
@@ -101,8 +151,9 @@ function inspect(config, expectedNodes = 0, spec = compact) {
   const detour = servers.get(usedDNS.get("remote"))?.detour;
   check(usedDNS.get("remote") !== usedDNS.get("local") && out.has(detour)
     && !["block", "direct"].includes(out.get(detour).type), "请核对远程 DNS 的代理出口");
-  return { platforms: names.length, nodesPerPlatform: nodes.length, binarySets: srs,
-    routeRules: plan.length, dnsRules: hostCount };
+  return { platforms: names.length, nodesPerPlatform: nodes.length, binarySets: srs + (layer?.count || 0),
+    routeRules: plan.length + (layer?.extra || 0), dnsRules: hostCount + (layer?.extra || 0),
+    ...(layer && { protectionSets: layer.count, balanced: layer.balanced, phishing: layer.phishing }) };
 }
 
 if (require.main === module) {
@@ -120,4 +171,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { inspect, ...compact, full, compact };
+module.exports = { inspect, inspectProtection, ...compact, full, compact };
