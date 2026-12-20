@@ -8,7 +8,9 @@ const { createHash } = require("node:crypto");
 const { stripTypeScriptTypes } = require("node:module");
 const { spawnSync } = require("node:child_process");
 const yaml = require("yaml");
-const { inspect, labels } = require("./check-profile.cjs");
+const { inspect, full, compact } = require("./check-profile.cjs");
+const { labels } = full;
+const { expand, families } = require("./full.cjs");
 const { resources, mergeLibrary, libraryText, asNative, audit } = require("./native.cjs");
 
 const pins = {
@@ -17,16 +19,16 @@ const pins = {
   "utils/generator.ts": "6a9bf138c74bceec350a4070608dae48a543828838c63e9a5262e4b6cf76a55a"
 };
 const [src, work] = process.argv.slice(2);
-function upstream(key) {
-  const bytes = fs.readFileSync(path.join(src, path.basename(key)));
+function upstream(key, from) {
+  const bytes = fs.readFileSync(path.join(from, path.basename(key)));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), pins[key], key);
   return bytes.toString("utf8");
 }
 
-function adapter() {
-  const enums = upstream("enums/kernel.ts");
-  const p = upstream("constant/profile.ts");
-  const g = upstream("utils/generator.ts");
+function adapter(from = src) {
+  const enums = upstream("enums/kernel.ts", from);
+  const p = upstream("constant/profile.ts", from);
+  const g = upstream("utils/generator.ts", from);
   const code = [enums, p.slice(p.indexOf("const DefaultOutboundIds")),
     g.slice(g.indexOf("const _generateRule"), g.indexOf("export const generateConfigFile"))].join("\n");
   const js = stripTypeScriptTypes(code.replaceAll("export ", ""), { mode: "transform" });
@@ -55,6 +57,13 @@ function adapter() {
 
 async function main() {
   const { generateConfig, fresh, data } = adapter();
+  assert.equal(Object.keys(labels).length, 1160);
+  assert.equal(full.controls.length, 168);
+  const badFamilies = structuredClone(families);
+  delete badFamilies["谷歌"].PfGoogleGmail;
+  assert.throws(() => expand(compact, badFamilies), /分类缺少/);
+  assert.throws(() => expand(compact, { ...families, 额外: { PfGoogle: "Google" } }), /重复/);
+  assert.throws(() => expand(compact, { ...families, 额外: { PfWechat: "微信" } }), /固定/);
   const initial = fresh();
   const group = initial.outbounds[0];
   group.outbounds.push({ type: "Subscription", id: "demo", tag: "动态订阅" });
@@ -63,6 +72,10 @@ async function main() {
   initial.outbounds[1].exclude = group.exclude;
   const profile = yaml.stringify([initial], { lineWidth: 0 });
   const registry = resources();
+  assert.equal(registry.length, 1240);
+  const wrong = structuredClone(initial);
+  wrong.route.rule_set[0].type = "local";
+  assert.throws(() => asNative(wrong), /二进制/);
   assert.deepEqual(yaml.parse(fs.readFileSync(path.join(__dirname, "rulesets.yaml"), "utf8")), registry);
   assert.deepEqual(yaml.parse(libraryText()), registry);
   assert.deepEqual(mergeLibrary(registry), registry);
@@ -88,9 +101,9 @@ async function main() {
   const lib = yaml.parse(fs.readFileSync(path.join(output, "rulesets.yaml"), "utf8"));
   assert.deepEqual(lib, [existing, ...registry]);
   assert.equal(cmd("--check", output).status, 0);
-  assert.deepEqual(audit(output), { platforms: 95, registered: 174, routeRules: 175, dnsRules: 153,
-    remoteTotal: initial.route.rule_set.filter(s => s.type === "remote").length + 174,
-    downloaded: 0, missing: 174, bytes: 0, sha256Verified: 0 });
+  assert.deepEqual(audit(output), { platforms: 1160, registered: 1240, routeRules: 1241, dnsRules: 1219,
+    remoteTotal: initial.route.rule_set.filter(s => s.type === "remote").length + 1240,
+    downloaded: 0, missing: 1240, bytes: 0, sha256Verified: 0 });
   const indexPath = path.join(output, "rulesets.yaml");
   const indexBefore = fs.readFileSync(indexPath);
   fs.writeFileSync(indexPath, yaml.stringify(lib.slice(1, -1)));
@@ -114,9 +127,9 @@ async function main() {
   assert.throws(() => audit(output, noSums), /批次不一致/);
   fs.unlinkSync(invalid);
   assert.throws(() => asNative(copy), /重复导入/);
-  assert.equal(copy.outbounds.length - before.outbounds.length, 95);
-  assert.equal(copy.route.rules.length - before.route.rules.length, 175);
-  assert.equal(copy.dns.rules.length - before.dns.rules.length, 153);
+  assert.equal(copy.outbounds.length - before.outbounds.length, 1160);
+  assert.equal(copy.route.rules.length - before.route.rules.length, 1241);
+  assert.equal(copy.dns.rules.length - before.dns.rules.length, 1219);
   for (const r of registry) {
     const set = copy.route.rule_set.find(s => s.id === r.id);
     assert(set.type === "remote" && set.format === "binary" && set.url === r.url && set.update_interval === "1d");
@@ -124,12 +137,13 @@ async function main() {
     assert.equal(copy.dns.rules.some(rule => rule.type === "rule_set" && rule.enable && rule.payload === set.id),
       set.tag.endsWith(".names"));
   }
-  assert.equal(copy.route.rule_set.length, initial.route.rule_set.length + 174);
+  assert.equal(copy.route.rule_set.length, initial.route.rule_set.length + 1240);
   const generate = (p, scripts = true) => generateConfig(p, { enablePluginProcessing: false, enableScriptProcessing: scripts });
   for (const n of [1, 4, 37, 71]) {
     const members = Array.from({ length: n }, (_, i) =>
       ({ type: "socks", tag: "候选 " + i, server: "127.0.0.1", server_port: 1080 + i }));
     data.set("demo", [...members, { ...members[0], tag: "仅提示" }]);
+    const start = performance.now();
     const raw = await generate(copy, false);
     for (const tag of Object.values(labels)) {
       const s = raw.outbounds.find(o => o.tag === tag);
@@ -137,7 +151,17 @@ async function main() {
       assert.deepEqual(s.outbounds.slice(1), members.map(m => m.tag));
     }
     const generated = await generate(copy);
-    assert.equal(inspect(generated, n).nodesPerPlatform, n);
+    console.log("native", n, "nodes, GUI generator with + without script (ms)", Math.round(performance.now() - start));
+    assert.equal(inspect(generated, n, full).nodesPerPlatform, n);
+    assert.equal(generated.outbounds.filter(o => Object.values(labels).includes(o.tag)).length, 1160);
+    assert(!full.protectedIds.some(id => labels[id]));
+    if (n === 37) {
+      const badCopy = structuredClone(generated);
+      badCopy.route.rules.find(r => r.outbound === labels.PfGoogleGmail).outbound = labels.PfGoogle;
+      assert.throws(() => inspect(badCopy, n, full), /绑定/);
+      fs.writeFileSync(path.join(work, "native-labels.json"), JSON.stringify(labels));
+      fs.writeFileSync(path.join(work, "native-plan.json"), JSON.stringify(full.plan));
+    }
     for (const name of ["log", "inbounds", "experimental", "http_clients"])
       assert.deepEqual(generated[name], raw[name]);
     if (n === 37) fs.writeFileSync(path.join(work, "native.json"), JSON.stringify(generated));
@@ -167,6 +191,7 @@ async function main() {
   assert.equal(rule("PfDropbox"), undefined);
   assert.equal(rule("PfOptQihooBrowser").action, "reject");
   fs.writeFileSync(path.join(work, "native-custom.json"), JSON.stringify(custom));
-  console.log("GUI 1.29.0 native generator: subscriptions 1/4/37/71, 174 HTTP records and remote SRS, 95 selectors, 175 route and 153 DNS rows verified");
+  console.log("GUI 1.29.0 native generator: subscriptions 1/4/37/71, 1240 remote SRS, 1160 selectors, 1241 route and 1219 DNS rows verified");
 }
-main().catch(e => { console.error(e); process.exitCode = 1; });
+module.exports = { adapter };
+if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });

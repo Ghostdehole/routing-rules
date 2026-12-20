@@ -9,6 +9,8 @@ const onGenerate = async (config) => {
   const expectedNodes = 0; // 0 为自动。首次验收可临时填入订阅节点数，日常更新请改回 0。
   const base = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/";
 
+  // BEGIN PLATFORM DATA
+  const fullNative = false;
   // 只调整显示顺序。每个正式平台对应一个选择器，标签也是本机选择缓存的键。
   const labels = {
     "PfWechat": "常用 · 微信 · 消息、支付与通话",
@@ -1534,6 +1536,7 @@ const onGenerate = async (config) => {
     ["PfGoogleRegistryTld","google-registry-tld","hong-kong"]
   ];
 
+  // END PLATFORM DATA
   function ensure(ok, reason) {
     if (!ok) throw new Error("平台出站 · " + reason);
   }
@@ -1667,7 +1670,7 @@ const onGenerate = async (config) => {
   const initial = { direct: builtin("direct"), reject: builtin("block"), default: preferred, hy2: preferred };
   // 目录只列出可编辑的服务。固定保护项仍使用正式策略的原始顺序和直连默认值。
   const protectedIds = new Set(["PfLocalDirect", "PfWechat", "PfEducationBistu", "PfEducationChaoxing"]);
-  const groupNames = [
+  const groupNames = fullNative ? [] : [
     ["谷歌", "Google GoogleGmail GoogleDrive GoogleMaps GoogleScholar GoogleGemini Youtube YoutubeMusic Android GooglePlay Googlefcm GooglefcmIntl GoogleConnectivity Gstatic GoogleTrustServices GoogleRegistry GoogleRegistryTld Alphabet Firebase Flutter"],
     ["微软", "Microsoft Microsoft365 Onedrive Bing Linkedin MicrosoftCopilot Azure MicrosoftDev MicrosoftPki Msn Xbox Forza Mojang ActivisionBlizzard Activision Blizzard"],
     ["苹果", "Apple Icloud Icloudprivaterelay AppleMusic ApplePodcasts AppleTvplus AppleIntelligence AppleDev AppleUpdate Itunes Beats"],
@@ -1690,7 +1693,7 @@ const onGenerate = async (config) => {
   const orderDefaults = Object.fromEntries(plan.map(([id, , direction]) => [id, direction]));
   for (const [id, label] of Object.entries(labels)) {
     if (protectedIds.has(id)) continue;
-    directory.set(id, { id, label, group: family.get(id) || label.split(" · ")[0],
+    directory.set(id, { id, label, group: (fullNative ? null : family.get(id)) || label.split(" · ")[0],
       initial: orderDefaults[id] === "hy2" ? "default" : orderDefaults[id] });
   }
   for (const [id, title, before, alias] of catalog) {
@@ -1763,7 +1766,7 @@ const onGenerate = async (config) => {
     const label = active.get(key);
     const direction = entry?.kind === "node" ? "default" : entry?.kind || original;
     const target = entry?.kind === "node" && !missing.has(key) ? entry.node : initial[direction];
-    ensure(target && (!id.startsWith("Pf") || label || directory.get(key)?.control),
+    ensure(target && (!id.startsWith("Pf") || label || protectedIds.has(id) || directory.get(key)?.control),
       "策略缺少平台或方向映射，需更新桌面模板。");
     if (label) {
       ensure(!defaults.has(key) || defaults.get(key) === target, "同一平台有冲突的默认出口。");
@@ -1838,7 +1841,7 @@ const onGenerate = async (config) => {
     const target = "core_state";
     const current = () => registry.sequence === generation && profiles.currentProfile?.id === profile.id &&
       profiles.currentProfile?.script?.code?.includes("routing-rules/gui-platforms");
-    const order = new Map(groupNames.flatMap(([, list]) => list.split(" ")).map((key, i) => ["Pf" + key, i]));
+    const order = fullNative ? new Map(Object.keys(labels).map((id, i) => [id, i])) : new Map(groupNames.flatMap(([, list]) => list.split(" ")).map((key, i) => ["Pf" + key, i]));
     const weight = row => order.get(row.id) ?? (row.control ? 3000 : row.group.startsWith("其他 ") ? 4000 : 2000);
     const table = Array.from(directory.values()).sort((a, b) =>
       weight(a) - weight(b) || a.group.localeCompare(b.group, "zh-CN") || a.label.localeCompare(b.label, "zh-CN"));

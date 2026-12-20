@@ -2,7 +2,8 @@
 // GUI.for.SingBox 1.29.0 stores the public HTTP library and the active remote
 // definition separately. Both are derived from the same ordered policy here.
 const { createHash, randomBytes } = require("node:crypto");
-const { labels, plan, source } = require("./check-profile.cjs");
+const { full, compact } = require("./check-profile.cjs");
+const { labels, plan, source } = full;
 const feed = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/";
 const groups = {
   "local-net": "局域网与组网", "rtc-cn": "国内音视频连接", "education-direct": "教育直连",
@@ -29,7 +30,7 @@ const groups = {
   PfSteamCommunity: "游戏 · Steam 社区"
 };
 const dimension = { names: "域名", ranges: "IP", transport: "端口" };
-const owners = { PfAppleIntelligence: "PfApple", PfSteamStore: "PfSteam", PfSteamCommunity: "PfSteam" };
+
 const ensure = (flag, msg) => { if (!flag) throw Error(msg); };
 const distinct = fields => fields.every(x => x && typeof x === "string") && new Set(fields).size === fields.length;
 const key = (id, part) => "rr." + id + "." + part;
@@ -37,7 +38,7 @@ const stable = tag => "ID_rr" + createHash("sha256").update(tag).digest("hex").s
 function resources() {
   const items = plan.filter(row => row[1] !== "protocol").map(([id, part, , file]) => {
     const tag = key(id, part);
-    const title = labels[id] || groups[id];
+    const title = labels[id] || compact.labels[id] || groups[id];
     ensure(title && dimension[part] && /^(split|network|sing-box)\/[A-Za-z0-9_.-]+\.srs$/.test(file), tag);
     return { id: stable(tag), name: title + " · " + dimension[part], updateTime: 0,
       format: "binary", type: "Http", url: feed + file, count: 0,
@@ -48,7 +49,7 @@ function resources() {
   const rank = new Map(Object.keys(labels).map((id, index) => [id, index]));
   const weight = item => {
     const id = item.path.split(".")[1];
-    return rank.get(owners[id] || id) ?? 999;
+    return rank.get(id) ?? Number.MAX_SAFE_INTEGER;
   };
   return items.sort((a, b) => weight(a) - weight(b));
 }
@@ -71,6 +72,8 @@ function asNative(original, opts = {}) {
     && p.route?.rule_set && p.dns?.servers && Array.isArray(p.outbounds), "缺少 GUI 配置字段");
   ensure(!p.route.rule_set.some(s => s.tag.startsWith("rr.")) &&
     !p.outbounds.some(o => Object.values(labels).includes(o.tag)), "该配置已包含平台，请勿重复导入");
+  ensure(p.route.rule_set.every(s => s.type === "remote" && s.format === "binary" &&
+    /^https:\/\//.test(s.url)), "基础配置包含非 HTTPS 远程二进制规则，请选择其他基础配置。");
   const local = p.dns.servers.find(s => s.tag === "Local-DNS");
   const remote = p.dns.servers.find(s => s.tag === "Remote-DNS");
   const preferred = p.outbounds.find(o => o.id === remote?.detour);
@@ -111,7 +114,7 @@ function asNative(original, opts = {}) {
   const routes = [], dns = [];
   for (const [id, part, dir, file] of plan) {
     const tag = key(id, part);
-    const owner = owners[id] || id;
+    const owner = id;
     const reject = dir === "reject" && !labels[owner];
     const dest = labels[owner] ? stable(owner) : dir === "direct" ? direct.id : preferred.id;
     const rule = { type: part === "protocol" ? "protocol" : "rule_set", enable: true,
@@ -128,7 +131,7 @@ function asNative(original, opts = {}) {
   p.dns.rules = insertAtMarker(p.dns.rules, dns);
   const freshId = () => "ID_" + randomBytes(8).toString("hex");
   p.id = opts.id || freshId();
-  p.name = opts.name || "分流规则 · 平台出站";
+  p.name = opts.name || full.name;
   p.experimental.cache_file.cache_id = opts.cacheId || freshId();
   p.script = { ...p.script, code: source.trimEnd() };
   return p;
@@ -156,6 +159,33 @@ function libraryText() {
   return resources().map(x => "- " + JSON.stringify(x) + "\n").join("");
 }
 
+// Migrate a verified, previously generated 95-platform copy in memory. Only
+// our known rows are removed from this clone. No profile on disk is replaced.
+function baseProfile(input) {
+  const p = structuredClone(input);
+  const code = (p.script?.code || "").replaceAll("\r\n", "\n").trimEnd();
+  ensure(!p.mixin?.config?.trim(), "所选配置有自定义混入，请先准备一个干净的基础配置。");
+  if (!code || /^const onGenerate\s*=\s*async\s*\(config\)\s*=>\s*\{\s*return config;?\s*\};?$/.test(code))
+    return p;
+  const digest = createHash("sha256").update(code).digest("hex");
+  ensure(code === compact.source.replaceAll("\r\n", "\n").trimEnd() ||
+    digest === "f8735e9426dcd16ef048ba9f33a31078b7fafe3212941c75907b77a482f8f7fc",
+    "所选配置含其他脚本，请选原始基础配置。");
+  const without = (rows, expected) => {
+    const ids = new Set(expected);
+    const rest = rows.filter(row => !ids.delete(row.id));
+    ensure(!ids.size, "原生基础副本不完整，请选择原始基础配置。");
+    return rest;
+  };
+  const rows = compact.plan;
+  p.outbounds = without(p.outbounds, Object.keys(compact.labels).map(stable));
+  p.route.rule_set = without(p.route.rule_set, rows.filter(r => r[1] !== "protocol").map(([id, part]) => stable(key(id, part))));
+  p.route.rules = without(p.route.rules, rows.map(([id, part]) => stable("route/" + key(id, part))));
+  p.dns.rules = without(p.dns.rules, rows.filter(r => r[1] === "names").map(([id, part]) => stable("dns/" + key(id, part))));
+  p.script.code = "";
+  return p;
+}
+
 // This utility emits a pair of drafts. It never writes to the live GUI directory.
 function prepare(input, output, selection = "") {
   const path = require("node:path");
@@ -177,15 +207,12 @@ function prepare(input, output, selection = "") {
   const index = selection ? Number(selection) - 1 : profiles.findIndex(p => p.id === chosen);
   const base = profiles[index];
   ensure(Number.isInteger(index) && base && (!selection || /^[1-9][0-9]*$/.test(selection)), "请指定已有配置的序号，从 1 开始。");
-  ensure(!profiles.some(p => p.name === "分流规则 · 平台出站" || p.script?.code?.includes("routing-rules/gui-platforms")),
-    "已存在平台副本，请勿重复生成。");
-  ensure(!base.mixin?.config?.trim() && (!base.script?.code?.trim()
-    || /^const onGenerate\s*=\s*async\s*\(config\)\s*=>\s*\{\s*return config;?\s*\};?$/.test(base.script.code.trim())),
-    "所选配置有自定义脚本或混入，请先准备一个干净的基础配置。");
+  ensure(!profiles.some(p => p.name === full.name || p.script?.code?.includes(full.marker)),
+    "已存在全量平台副本，请勿重复生成。");
   ensure(base.experimental?.cache_file?.enabled && base.dns.servers.every(s => s.type !== "fakeip"
     || (base.dns.final !== s.id && !base.dns.rules.some(r => r.enable && r.server === s.id))),
     "需要普通 DNS 配置和独立的缓存文件。");
-  const added = asNative(base);
+  const added = asNative(baseProfile(base));
   const existing = fs.existsSync(path.join(dir, "rulesets.yaml")) ? clean(read("rulesets")) : [];
   const library = mergeLibrary(existing);
   const encode = x => yaml.stringify(x, { lineWidth: 0, aliasDuplicateObjects: false });
@@ -209,7 +236,7 @@ function audit(input, sumsPath) {
   const read = name => yaml.parse(fs.readFileSync(path.join(dir, name + ".yaml"), "utf8"),
     { logLevel: "silent", maxAliasCount: 100 });
   const profiles = read("profiles");
-  const found = profiles.filter(p => p.script?.code?.includes("routing-rules/gui-platforms"));
+  const found = profiles.filter(p => p.script?.code?.includes(full.marker));
   ensure(found.length === 1, "未找到唯一的平台副本，请检查配置文件。");
   const p = found[0];
   const normalize = code => code.replaceAll("\r\n", "\n").trimEnd();
@@ -276,7 +303,7 @@ function audit(input, sumsPath) {
     downloaded: files, missing: expected.length - files, bytes, sha256Verified: verified };
 }
 
-module.exports = { resources, asNative, mergeLibrary, prepare, libraryText, audit };
+module.exports = { baseProfile, resources, asNative, mergeLibrary, prepare, libraryText, audit };
 if (require.main === module) {
   try {
     const args = process.argv.slice(2);

@@ -218,7 +218,10 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
             assert entry["url"].startswith(root)
             entry["url"] = f"http://{HOST}:{ports['origin']}/" + entry["url"][len(root):]
     expected = {o["tag"]: o for o in config["outbounds"] if o["tag"] in labels.values()}
+    started = time.monotonic()
     with running(exe, cwd, config, ports) as api:
+        print(f"Remote cold start (loopback): {len(labels)} selectors, {len(env.loaded)} binaries, "
+              f"{time.monotonic() - started:.2f}s", flush=True)
         assert env.loaded == {s["url"][len(root):] for s in result["config"]["route"]["rule_set"]
                               if s["tag"].startswith("rr.")}, "Some SRS files were never requested"
         assert api("configs")["mode"] == "rule"
@@ -229,7 +232,10 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
             assert item["type"] == "Selector" and item["all"] == obj["outbounds"], label
             assert item["now"] == obj["default"], label
 
+        changed = set()
+
         def switch(key):
+            changed.add(labels[key])
             api("proxies/" + quote(labels[key], safe=""), "PUT", {"name": second})
 
         probe(ports, "www.youtube.com", "a")
@@ -239,7 +245,24 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
         probe(ports, "www.google.com", "a")
         switch("PfGithub")
         probe(ports, "github.com", "b")
-        switch("PfSteam")
+        if "PfSteamStore" in labels:
+            # A child must win over its family and switching one must not move its sibling.
+            switch("PfSteamStore")
+            probe(ports, "store.steampowered.com", "b")
+            probe(ports, "steamcommunity.com", "a")
+            switch("PfSteamCommunity")
+            probe(ports, "music.youtube.com", "a")
+            switch("PfYoutubeMusic")
+            probe(ports, "music.youtube.com", "b")
+            probe(ports, "mail.google.com", "a")
+            switch("PfGoogleGmail")
+            probe(ports, "mail.google.com", "b")
+            probe(ports, "www.google.com", "a")
+            probe(ports, "drive.google.com", "a")
+            switch("PfSignal")
+            probe(ports, "signal.org", "b")
+        else:
+            switch("PfSteam")
         probe(ports, "store.steampowered.com", "b")
         probe(ports, "steamcommunity.com", "b")
         probe(ports, "cdn.steamcontent.com", "a")
@@ -260,10 +283,12 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
         probe(ports, "www.youtube.com", "b")
     with running(exe, cwd, config, ports) as api:
         groups = api("proxies")["proxies"]
-        changed = {labels[k] for k in ("PfYoutube", "PfGithub", "PfSteam")}
         for label, obj in expected.items():
             assert groups[label]["now"] == (second if label in changed else obj["default"]), label
         probe(ports, "www.youtube.com", "b")
+        if "PfGoogleGmail" in labels:
+            probe(ports, "mail.google.com", "b")
+            probe(ports, "drive.google.com", "a")
     print("Loaded all SRS, independent selectors, DNS, modes and restart persistence OK", flush=True)
 
 

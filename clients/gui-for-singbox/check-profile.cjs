@@ -5,15 +5,20 @@ const path = require("node:path");
 const source = fs.readFileSync(path.join(__dirname, "on-generate.js"), "utf8");
 const labels = JSON.parse(source.match(/const labels = (\{[\s\S]*?\n  \});/)[1]);
 const plan = JSON.parse(source.match(/const plan = (\[[\s\S]*?\n  \]);/)[1]);
+const catalog = JSON.parse(source.match(/const catalog = (\[[\s\S]*?\n  \]);/)[1]);
 const alias = { PfSteamStore: "PfSteam", PfSteamCommunity: "PfSteam", PfAppleIntelligence: "PfApple" };
 const root = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/";
 const fail = msg => { throw new Error(msg); };
 const check = (ok, msg) => { if (!ok) fail(msg); };
 
-function inspect(config, expectedNodes = 0) {
+const compact = { labels, plan, source, alias, catalog };
+const full = require("./full.cjs").expand(compact);
+function inspect(config, expectedNodes = 0, spec = compact) {
+  const { labels, alias, plan } = spec;
   const out = new Map(config.outbounds.map(o => [o.tag, o]));
   const names = Object.values(labels);
-  const groups = config.outbounds.filter(o => ["selector", "urltest"].includes(o.type) && !names.includes(o.tag));
+  const nameSet = new Set(names);
+  const groups = config.outbounds.filter(o => ["selector", "urltest"].includes(o.type) && !nameSet.has(o.tag));
   const exposed = new Set(groups.flatMap(o => o.outbounds ?? []));
   const nodes = config.outbounds.filter(o => (!groups.length || exposed.has(o.tag))
     && typeof o.server === "string" && o.server.trim()
@@ -38,6 +43,12 @@ function inspect(config, expectedNodes = 0) {
     check(kind ? out.get(group.default)?.type === kind : group.default === preferred, id + " 初始方向不符");
   }
   const sets = new Map(config.route.rule_set.map(s => [s.tag, s]));
+  if (spec === full) {
+    check([...sets.values()].every(s => s.type === "remote" && s.format === "binary"
+      && /^https:\/\//.test(s.url)), "全量副本有非 HTTPS 远程二进制规则集");
+    check(config.outbounds.filter(o => nameSet.has(o.tag)).every((o, i) => o.tag === names[i]),
+      "出站分类顺序不符");
+  }
   const rules = config.route.rules;
   const dns = config.dns.rules;
   const start = rules.findIndex(r => r.rule_set?.[0] === "rr.local-net.ranges");
@@ -93,15 +104,17 @@ function inspect(config, expectedNodes = 0) {
 
 if (require.main === module) {
   try {
-    const [file, count] = process.argv.slice(2);
-    check(file && (!count || /^[1-9]\d*$/.test(count)), "用法 node check-profile.cjs <生成的完整 JSON 路径> [预期节点数]");
+    const args = process.argv.slice(2);
+    const spec = args[0] === "--compact" ? (args.shift(), compact) : full;
+    const [file, count] = args;
+    check(file && args.length <= 2 && (!count || /^[1-9]\d*$/.test(count)), "用法 node check-profile.cjs <生成的完整 JSON 路径> [预期节点数]");
     let config;
     try { config = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")); }
     catch { fail("未能读取完整的 JSON。请检查本机文件和格式，不要上传配置。"); }
-    console.log("静态结构通过", inspect(config, Number(count || 0)));
+    console.log("静态结构通过", inspect(config, Number(count || 0), spec));
   } catch (e) {
     console.error(e instanceof TypeError ? "缺少生成配置的必要字段" : e.message);
     process.exitCode = 1;
   }
 }
-module.exports = { inspect, labels, plan, source };
+module.exports = { inspect, ...compact, full, compact };

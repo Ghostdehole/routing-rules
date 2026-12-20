@@ -181,6 +181,39 @@ def check_plan(result, platforms, catalog, bundle, data):
     return {**blobs, **optional}
 
 
+def check_native(base, result, native):
+    """Recompute the full projection independently from the pinned release rows."""
+    labels = json.loads((base / "native-labels.json").read_bytes())
+    plan = json.loads((base / "native-plan.json").read_bytes())
+    locked = {"PfLocalDirect", "PfWechat", "PfEducationBistu", "PfEducationChaoxing"}
+    expected = set(result["labels"]) - locked
+    extra = {}
+    for key, _, before, *_ in result["catalog"]:
+        if before == "PfAdsSafe":
+            continue
+        expected.add(key)
+        if before:
+            extra.setdefault(before, []).append([key, "names", "default", f"sing-box/{key}.srs"])
+    assert set(labels) == expected and len(expected) == len(set(labels.values())) == 1160
+    assert all(re.search(r"[\u4e00-\u9fff]", title) for title in labels.values())
+    order = []
+    for row in result["plan"]:
+        order.extend(extra.pop(row[0], []))
+        order.append(row)
+    assert not extra and order == plan and len(order) == 1241
+    rr = [s for s in native["route"]["rule_set"] if s["tag"].startswith("rr.")]
+    assert len(rr) == 1240 and {s["url"] for s in rr} == {URL + row[3] for row in order if row[1] != "protocol"}
+    assert all(s["type"] == "remote" and s["format"] == "binary" and s["update_interval"] == "1d" for s in rr)
+    assert len([r for r in order if r[1] == "names"]) == 1219
+    # Exercise both the raw and final native bindings before replacing any I/O.
+    for key, label in labels.items():
+        assert any(r.get("outbound") == label and r.get("rule_set", [""])[0].startswith("rr." + key + ".")
+                   for r in native["route"]["rules"]), key
+    print(f"Full native preset: {len(expected)} independent platforms, {len(rr)} remote SRS, "
+          f"{len(locked)} protected services, approved order verified", flush=True)
+    return labels
+
+
 def main():
     if not __debug__:
         raise SystemExit("Run without Python optimization to keep all checks enabled")
@@ -207,11 +240,14 @@ def main():
                            cwd=base, check=True, timeout=45)
         original = base / "generated.json"
         original.write_text(json.dumps(result["config"], ensure_ascii=False), encoding="utf-8")
-        subprocess.run(["node", str(HERE / "check-profile.cjs"), str(original), "66"], check=True, timeout=15)
+        subprocess.run(["node", str(HERE / "check-profile.cjs"), "--compact", str(original), "66"], check=True, timeout=15)
         if args.gui_source:
             subprocess.run(["node", str(HERE / "native-test.cjs"), str(args.gui_source.resolve()), str(base)],
-                           cwd=base, check=True, timeout=65)
-            native = isolate_native(json.loads((base / "native.json").read_bytes()), result["example"], env.ports)
+                           cwd=base, check=True, timeout=115)
+            raw_native = json.loads((base / "native.json").read_bytes())
+            native_labels = check_native(base, result, raw_native)
+            subprocess.run(["node", str(HERE / "check-profile.cjs"), base / "native.json", "37"], check=True, timeout=20)
+            native = isolate_native(raw_native, result["example"], env.ports)
             # Replay the native library download using the actual published bytes.
             # This tests the same installed-state check end users run, with no GUI or credentials.
             draft = base / "draft"
@@ -239,7 +275,7 @@ def main():
                 for filename in ("native.json", "native-custom.json"):
                     subprocess.run([exe, "check", "-c", base / filename], cwd=folder, timeout=30, check=True)
                 (folder / "native").mkdir()
-                exercise(exe, folder / "native", {"config": native, "labels": result["labels"]}, env, URL, second="候选 1")
+                exercise(exe, folder / "native", {"config": native, "labels": native_labels}, env, URL, second="候选 1")
                 print("Native GUI subscription routing passed", flush=True)
             exercise_directory(exe, folder, result, env, URL, base / "assets")
             print(version, "passed", flush=True)
