@@ -183,6 +183,9 @@ async function main() {
   await bad(p => p.dns.rules.find(r => r.payload === youtube.id).enable = false, /匹配顺序/);
   const pref = { revision: 1, choices: {
     PfGoogleGmail: { revision: 1, kind: "node", node: "候选 2" },
+    PfGoogleDrive: { revision: 1, kind: "group", node: initial.outbounds[1].tag },
+    PfAppleMusic: { revision: 1, kind: "group", node: initial.outbounds[4].tag },
+    PfYoutubeMusic: { revision: 1, kind: "direct" },
     PfSteamDownloadCn: { revision: 1, kind: "default" }, PfNetflix: { revision: 1, kind: "reject" },
     PfDropbox: { revision: 1, kind: "off" }, PfOptQihooBrowser: { revision: 1, kind: "reject" }
   } };
@@ -192,10 +195,27 @@ async function main() {
   const rule = id => custom.route.rules.find(r => r.rule_set?.[0] === "rr." + id + ".names");
   const server = id => custom.dns.rules.find(r => r.rule_set?.[0] === "rr." + id + ".names");
   assert.equal(custom.outbounds.find(o => o.tag === rule("PfGoogleGmail").outbound).default, "候选 2");
+  for (const [name, target, resolver] of [
+    ["PfGoogleDrive", initial.outbounds[1].tag, "Remote-DNS"],
+    ["PfAppleMusic", initial.outbounds[4].tag, "Remote-DNS"],
+    ["PfYoutubeMusic", "direct", "Local-DNS"],
+    ["PfNetflix", "block", undefined]
+  ]) {
+    const selector = custom.outbounds.find(o => o.tag === rule(name).outbound);
+    assert.equal(selector.default, target);
+    assert.deepEqual(new Set(selector.outbounds), new Set([...baseTags,
+      ...Array.from({ length: 71 }, (_, i) => "候选 " + i)]));
+    assert.equal(server(name).server, resolver);
+  }
   assert.equal(server("PfSteamDownloadCn").server, "Remote-DNS");
   assert.equal(server("PfNetflix").rcode, "NXDOMAIN");
   assert.equal(rule("PfDropbox"), undefined);
   assert.equal(rule("PfOptQihooBrowser").action, "reject");
+  pref.choices.PfGoogleDrive.node = labels.PfGoogle;
+  const safe = await generate(copy);
+  assert.equal(safe.outbounds.find(o => o.tag === rule("PfGoogleDrive").outbound).default, group.tag);
+  pref.choices.PfOptQihooBrowser = { revision: 1, kind: "group", node: group.tag };
+  await assert.rejects(generate(copy), /无效的本机选择/);
   fs.writeFileSync(path.join(work, "native-custom.json"), JSON.stringify(custom));
   console.log("GUI 1.29.0 native generator: subscriptions 1/4/37/71, 1240 remote SRS, 1160 selectors, 1241 route and 1219 DNS rows verified");
 }

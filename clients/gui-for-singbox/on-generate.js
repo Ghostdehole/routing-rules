@@ -1669,7 +1669,8 @@ const onGenerate = async (config) => {
   };
   const initial = { direct: builtin("direct"), reject: builtin("block"), default: preferred, hy2: preferred };
   // 全量原生副本保留基础配置中的所有选择组、测速组与内置直连、拦截。
-  const baseTags = fullNative ? [...groups.map(o => o.tag), initial.direct, initial.reject] : [];
+  const groupTags = fullNative ? groups.map(o => o.tag) : [];
+  const baseTags = fullNative ? [...groupTags, initial.direct, initial.reject] : [];
   const nativeOptions = [...baseTags, ...nodes];
   if (fullNative) {
     const done = new Set(), visiting = new Set();
@@ -1739,9 +1740,11 @@ const onGenerate = async (config) => {
   for (const [id, entry] of Object.entries(choices)) {
     const item = directory.get(id);
     ensure(item && Number.isSafeInteger(entry.revision) && entry.revision > 0 && entry.revision <= prefs.revision
-      && (item.control ? ["off", "reject"] : ["off", "default", "direct", "reject", "node"]).includes(entry.kind),
+      && (item.control ? ["off", "reject"] : ["off", "default", "direct", "reject", "node",
+        ...(fullNative ? ["group"] : [])]).includes(entry.kind),
       "存在无效的本机选择。请检查脚本版本及配置副本。");
     if (entry.kind === "node" && !nodes.includes(entry.node)) missing.add(id);
+    if (entry.kind === "group" && !groupTags.includes(entry.node)) missing.add(id);
   }
   // 只为明确选中的子服务加规则。未启用的三个预置子服务沿用主平台。
   const owner = id => parent[id] && (!choices[id] || choices[id].kind === "off") ? parent[id] : id;
@@ -1780,8 +1783,10 @@ const onGenerate = async (config) => {
     const entry = choices[key];
     if (entry?.kind === "off") continue;
     const label = active.get(key);
-    const direction = entry?.kind === "node" ? "default" : entry?.kind || original;
-    const target = entry?.kind === "node" && !missing.has(key) ? entry.node : initial[direction];
+    // 选择整个原有组时仍经远程 DNS。组可以随时改选，不能靠组名猜测直连或拦截。
+    const nominated = entry?.kind === "node" || entry?.kind === "group";
+    const direction = nominated ? "default" : entry?.kind || original;
+    const target = nominated && !missing.has(key) ? entry.node : initial[direction];
     ensure(target && (!id.startsWith("Pf") || label || protectedIds.has(id) || directory.get(key)?.control),
       "策略缺少平台或方向映射，需更新桌面模板。");
     if (label) {
@@ -1879,15 +1884,17 @@ const onGenerate = async (config) => {
       const base = row => {
         const entry = saved.choices[row.id];
         const actual = before === snapshot && now(row);
-        if (!row.control && actual && nodeNames.includes(actual))
+        // 全量版把运行时的临时出口单独展示。同步 DNS 的持久选择随下次生成生效。
+        if (!fullNative && !row.control && actual && nodeNames.includes(actual))
           return { kind: "node", node: actual };
         return entry || { kind: row.initial };
       };
-      const val = choice => choice.kind === "node" ? "node:" + choice.node : choice.kind;
+      const val = choice => ["node", "group"].includes(choice.kind) ? choice.kind + ":" + choice.node : choice.kind;
       const choice = row => edits.value[row.id] || base(row);
       const change = (row, value) => {
         const next = { ...edits.value };
         if (value === val(base(row))) delete next[row.id];
+        else if (value.startsWith("group:")) next[row.id] = { kind: "group", node: value.slice(6) };
         else next[row.id] = value.startsWith("node:") ? { kind: "node", node: value.slice(5) } : { kind: value };
         edits.value = next;
       };
@@ -1921,10 +1928,11 @@ const onGenerate = async (config) => {
         style: { color: "CanvasText", background: "Canvas" } }, label);
       const renderRow = row => {
         const value = val(choice(row));
-        const absent = value.startsWith("node:") && !nodeNames.includes(value.slice(5));
+        const absent = value.startsWith("group:") ? !groupTags.includes(value.slice(6))
+          : value.startsWith("node:") && !nodeNames.includes(value.slice(5));
         const options = row.control ? ["off", "reject"] : ["off", "default", "direct", "reject"];
         const changed = Object.hasOwn(edits.value, row.id);
-        const desc = absent ? "所选节点已离开订阅，暂用默认节点" :
+        const desc = absent ? "所选出站已失效，暂用默认节点" :
           changed ? "待保存" : row.control ? "可选防护" : now(row) ? "运行中 · " + now(row) :
           row.initial === "off" ? "可单独指定出口" : "基础策略";
         return h("div", { key: row.id, style: { display: "grid", gap: "8px", alignItems: "center",
@@ -1938,7 +1946,9 @@ const onGenerate = async (config) => {
             style: { ...field, width: "100%", borderColor: changed ? "#4489ff" : "#8995a966" },
             onChange: e => change(row, e.target.value) }, [
             ...options.map(k => option(k, k === "off" && !row.control ? "关闭此项 · 继续匹配" : display(k))),
-            ...(absent ? [option(value, "已失效 · " + value.slice(5), true)] : []),
+            ...(absent ? [option(value, "已失效 · " + choice(row).node, true)] : []),
+            ...(row.control || !groupTags.length ? [] : [h("optgroup", { label: "原有出站组" },
+              groupTags.map(n => option("group:" + n, n)))]),
             ...(row.control ? [] : [h("optgroup", { label: "订阅节点 · " + nodeNames.length },
               nodeNames.map(n => option("node:" + n, n)))])
           ])
@@ -1950,6 +1960,7 @@ const onGenerate = async (config) => {
         const rows = table.filter(row => {
           const mode = scope.value;
           if (mode === "control" && !row.control) return false;
+          if (mode === "service" && row.control) return false;
           if (mode === "active" && choice(row).kind === "off") return false;
           if (mode === "changed" && !edits.value[row.id]) return false;
           if (mode === "missing" && !missing.has(row.id)) return false;
@@ -1961,9 +1972,10 @@ const onGenerate = async (config) => {
         const items = expandedGroup.value ? rows.filter(row => row.group === expandedGroup.value) : rows;
         const pages = Math.max(1, Math.ceil(items.length / size));
         const index = Math.min(page.value, pages - 1);
-        const tabs = [["all", "全部服务 " + table.length], ["active", "已启用"], ["control", "安全控制"],
+        const tabs = [...(fullNative ? [["all", "全部 " + table.length], ["service", "平台 " + Object.keys(labels).length]]
+          : [["all", "全部服务 " + table.length]]), ["active", "已启用"], ["control", "安全控制"],
           ["changed", "待保存 " + pending]];
-        if (missing.size) tabs.push(["missing", "节点失效 " + missing.size]);
+        if (missing.size) tabs.push(["missing", (fullNative ? "出站失效 " : "节点失效 ") + missing.size]);
         return h("div", { style: { display: "grid", gap: "12px", fontSize: "14px", lineHeight: "1.5",
           minWidth: "0", textAlign: "left" } }, [
           h("div", { style: flex }, [
@@ -1994,7 +2006,8 @@ const onGenerate = async (config) => {
             ]),
           h("div", { style: { ...flex, justifyContent: "space-between" } }, [
             h("span", { style: { flex: "1 1 220px", fontSize: "12px" } },
-              "保存后重启核心生效。代理节点之间可在首页「控制器」即时切换。"),
+              fullNative ? "选择下次启动的默认出站。直连和拦截同步调整 DNS，原有组使用远程 DNS。"
+                : "保存后重启核心生效。代理节点之间可在首页「控制器」即时切换。"),
             btn(pending ? "放弃并关闭" : "关闭", () => modal.close()),
             btn("撤销更改", () => { edits.value = {}; }, false, !pending),
             btn("保存选择", save, true, !pending)

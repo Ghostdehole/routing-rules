@@ -4,7 +4,7 @@ const { chromium } = require("playwright-core");
 const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
-const { source } = require("./check-profile.cjs");
+const { source, full } = require("./check-profile.cjs");
 async function test() {
   const [sample, vue, screenshots] = process.argv.slice(2);
   const example = JSON.parse(fs.readFileSync(sample, "utf8"));
@@ -64,6 +64,15 @@ async function test() {
       };
       const fn = new (Object.getPrototypeOf(async function () {}).constructor)("config", source + ";return await onGenerate(config)");
       window.preview = () => fn(config);
+      window.startFull = async (code) => {
+        const next = { ...profile, id: "copy-C", script: { code } };
+        profiles.profiles = [next];
+        profiles.currentProfile = next;
+        config.outbounds.push({ type: "urltest", tag: "自动选择", outbounds: ["测试节点 1", "更新后的节点"] });
+        const run = new (Object.getPrototypeOf(async function () {}).constructor)("config", code + ";return await onGenerate(config)");
+        window.preview = () => run(config);
+        await window.preview();
+      };
       window.switchProfile = () => profiles.currentProfile = { id: "copy-B" };
       window.replaceNode = (before, after) => {
         config.outbounds.find(o => o.tag === before).tag = after;
@@ -121,6 +130,37 @@ async function test() {
     await button("关闭").click();
     await page.evaluate(() => switchProfile());
     await button("平台出站目录").waitFor({ state: "detached" });
+    await page.evaluate(code => startFull(code), full.source);
+    await button("平台出站目录").click();
+    await button("平台 1160").click();
+    assert.equal(await page.locator("select").count(), 0);
+    await search.fill("PfGoogleGmail");
+    const original = select("PfGoogleGmail").locator('optgroup[label="原有出站组"] option');
+    assert.deepEqual(await original.allTextContents(), ["🚀 节点选择", "🎯 全球直连", "🛑 拦截", "漏网之鱼", "GLOBAL", "自动选择"]);
+    for (const [id, value] of [["PfGoogleGmail", "group:自动选择"], ["PfAppleMusic", "group:漏网之鱼"],
+      ["PfSteamCommunity", "direct"], ["PfNetflix", "reject"]]) {
+      await search.fill(id);
+      await select(id).selectOption(value);
+    }
+    await button("待保存 4").click();
+    await search.fill("");
+    await button("保存选择").click();
+    assert.deepEqual(await page.evaluate(async () => {
+      const output = await preview();
+      return ["PfGoogleGmail", "PfAppleMusic", "PfSteamCommunity", "PfNetflix"].map(id => {
+        const find = r => r.rule_set?.[0] === "rr." + id + ".names";
+        const r = output.route.rules.find(find);
+        const d = output.dns.rules.find(find);
+        return [output.outbounds.find(o => o.tag === r.outbound).default, d.server || d.rcode];
+      });
+    }), [["自动选择", "Remote-DNS"], ["漏网之鱼", "Remote-DNS"], ["direct", "Local-DNS"], ["block", "NXDOMAIN"]]);
+    await button("平台出站目录").click();
+    await search.fill("PfAppleMusic");
+    assert.equal(await select("PfAppleMusic").inputValue(), "group:漏网之鱼");
+    await search.fill("PfOptQihooBrowser");
+    assert.equal(await select("PfOptQihooBrowser").locator("option").count(), 2);
+    await button("关闭").click();
+    console.log("Full directory: 1160 services; original groups, direct and block with DNS verified");
     assert.deepEqual(errors, []);
     console.log("Vue UI passed: collapsed categories, search, 66 nodes, safe controls, save, undo, node refresh and profile change");
   } finally {
