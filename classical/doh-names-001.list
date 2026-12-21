@@ -93,6 +93,7 @@ DOMAIN-SUFFIX,adblock.benmeyer.net
 DOMAIN-SUFFIX,adblock.indianets.net
 DOMAIN-SUFFIX,adblock.krctech.dev
 DOMAIN-SUFFIX,adblock.leenit.kr
+DOMAIN-SUFFIX,adblock.mask.ad
 DOMAIN-SUFFIX,adblock.mydns.network
 DOMAIN-SUFFIX,adblock.opendoh.com
 DOMAIN-SUFFIX,adblock.renedis.nl
@@ -111,6 +112,7 @@ DOMAIN-SUFFIX,adfree.usableprivacy.net
 DOMAIN-SUFFIX,adfreedns.eu
 DOMAIN-SUFFIX,adfreedns.top
 DOMAIN-SUFFIX,adg-nl.h4nt3r.com
+DOMAIN-SUFFIX,adg-s1.delton.site
 DOMAIN-SUFFIX,adg-s2.delton.site
 DOMAIN-SUFFIX,adg-s3.delton.site
 DOMAIN-SUFFIX,adg.041312.xyz
@@ -135,6 +137,7 @@ DOMAIN-SUFFIX,adg.spacework.com.mx
 DOMAIN-SUFFIX,adg.tshost.no
 DOMAIN-SUFFIX,adg.twilightparadox.com
 DOMAIN-SUFFIX,adg.yybyy.wiki
+DOMAIN-SUFFIX,adg1.minhtuan.name.vn
 DOMAIN-SUFFIX,adg5yvi.ngatngay.net
 DOMAIN-SUFFIX,adgaurd.kazhdom.ir
 DOMAIN-SUFFIX,adgh-fj73eq29hrgf37278.peterge.de
@@ -152,6 +155,7 @@ DOMAIN-SUFFIX,adguard-server.pp.ua
 DOMAIN-SUFFIX,adguard-us1.cloudmini.net
 DOMAIN-SUFFIX,adguard-us2.cloudmini.net
 DOMAIN-SUFFIX,adguard-vn2.cloudmini.net
+DOMAIN-SUFFIX,adguard.0325.ru
 DOMAIN-SUFFIX,adguard.134514.xyz
 DOMAIN-SUFFIX,adguard.19151120.xyz
 DOMAIN-SUFFIX,adguard.aa4.co.uk
@@ -205,6 +209,7 @@ DOMAIN-SUFFIX,adguard.eximpius.xyz
 DOMAIN-SUFFIX,adguard.exium.net
 DOMAIN-SUFFIX,adguard.ext.devkon.org
 DOMAIN-SUFFIX,adguard.fam-rodenburg.nl
+DOMAIN-SUFFIX,adguard.fraiss-kollmanitsch.at
 DOMAIN-SUFFIX,adguard.frece.de
 DOMAIN-SUFFIX,adguard.gambini.org
 DOMAIN-SUFFIX,adguard.gattow.com
@@ -239,6 +244,7 @@ DOMAIN-SUFFIX,adguard.landropunk.xyz
 DOMAIN-SUFFIX,adguard.laurenlaufman.com
 DOMAIN-SUFFIX,adguard.lege.despagne.net
 DOMAIN-SUFFIX,adguard.londonwebnerd.cloud
+DOMAIN-SUFFIX,adguard.lubchenkoys.ru
 DOMAIN-SUFFIX,adguard.lucarius.nl
 DOMAIN-SUFFIX,adguard.maison.gifino.fr
 DOMAIN-SUFFIX,adguard.manmademagic.com
@@ -649,6 +655,7 @@ DOMAIN-SUFFIX,commons.host
 DOMAIN-SUFFIX,comss.one
 DOMAIN-SUFFIX,connect-with.click
 DOMAIN-SUFFIX,connectdns.hardon.cc
+DOMAIN-SUFFIX,contact.40spb.uk
 DOMAIN-SUFFIX,cph01.dnscry.pt
 DOMAIN-SUFFIX,cpru.dolbankoinc.lol
 DOMAIN-SUFFIX,cpt01.dnscry.pt
@@ -743,6 +750,8 @@ DOMAIN-SUFFIX,dns-cache2.switch.ch
 DOMAIN-SUFFIX,dns-cybersec.nordthreatprotection.com
 DOMAIN-SUFFIX,dns-family.adguard.com
 DOMAIN-SUFFIX,dns-family.esegece.com
+DOMAIN-SUFFIX,dns-filter.fmt-2.serverforge.org
+DOMAIN-SUFFIX,dns-filter.serverforge.org
 DOMAIN-SUFFIX,dns-free.link
 DOMAIN-SUFFIX,dns-gcp.aaflalo.me
 DOMAIN-SUFFIX,dns-idx1.itsec.my.id
@@ -828,6 +837,7 @@ DOMAIN-SUFFIX,dns.akashperera.online
 DOMAIN-SUFFIX,dns.akbxr.com
 DOMAIN-SUFFIX,dns.albony.xyz
 DOMAIN-SUFFIX,dns.aliyun.com
+DOMAIN-SUFFIX,dns.alkhateb.de
 DOMAIN-SUFFIX,dns.alloxr.info
 DOMAIN-SUFFIX,dns.almir1904.eu
 DOMAIN-SUFFIX,dns.alvosec.com
@@ -986,6 +996,7 @@ DOMAIN-SUFFIX,dns.dekedin.me
 DOMAIN-SUFFIX,dns.deldown.de
 DOMAIN-SUFFIX,dns.deltain.ru
 DOMAIN-SUFFIX,dns.demon-inc.tw
+DOMAIN-SUFFIX,dns.deuzenne.net
 DOMAIN-SUFFIX,dns.dev-umbrellagov.com
 DOMAIN-SUFFIX,dns.dewei.dev
 DOMAIN-SUFFIX,dns.dgea.fr
@@ -1494,6 +1505,7 @@ DOMAIN-SUFFIX,dns.rewire.bd
 DOMAIN-SUFFIX,dns.reytech.web.id
 DOMAIN-SUFFIX,dns.rgnv.dev
 DOMAIN-SUFFIX,dns.rhscz.eu
+DOMAIN-SUFFIX,dns.rhz.bid
 DOMAIN-SUFFIX,dns.rin.sh
 DOMAIN-SUFFIX,dns.rinux.win
 DOMAIN-SUFFIX,dns.rjls.me
@@ -2612,6 +2624,7 @@ DOMAIN-SUFFIX,nas.patrick-antoine.fr
 DOMAIN-SUFFIX,nas.stefanoperna.it
 DOMAIN-SUFFIX,nat64.tuxis.nl
 DOMAIN-SUFFIX,ncl01.dnscry.pt
+DOMAIN-SUFFIX,nd.knnomsk.ru
 DOMAIN-SUFFIX,nd.lgprk.com
 DOMAIN-SUFFIX,nebula.tru.io
 DOMAIN-SUFFIX,nelsonleung.org

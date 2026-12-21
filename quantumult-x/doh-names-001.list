@@ -93,6 +93,7 @@ HOST-SUFFIX,adblock.benmeyer.net,reject
 HOST-SUFFIX,adblock.indianets.net,reject
 HOST-SUFFIX,adblock.krctech.dev,reject
 HOST-SUFFIX,adblock.leenit.kr,reject
+HOST-SUFFIX,adblock.mask.ad,reject
 HOST-SUFFIX,adblock.mydns.network,reject
 HOST-SUFFIX,adblock.opendoh.com,reject
 HOST-SUFFIX,adblock.renedis.nl,reject
@@ -111,6 +112,7 @@ HOST-SUFFIX,adfree.usableprivacy.net,reject
 HOST-SUFFIX,adfreedns.eu,reject
 HOST-SUFFIX,adfreedns.top,reject
 HOST-SUFFIX,adg-nl.h4nt3r.com,reject
+HOST-SUFFIX,adg-s1.delton.site,reject
 HOST-SUFFIX,adg-s2.delton.site,reject
 HOST-SUFFIX,adg-s3.delton.site,reject
 HOST-SUFFIX,adg.041312.xyz,reject
@@ -135,6 +137,7 @@ HOST-SUFFIX,adg.spacework.com.mx,reject
 HOST-SUFFIX,adg.tshost.no,reject
 HOST-SUFFIX,adg.twilightparadox.com,reject
 HOST-SUFFIX,adg.yybyy.wiki,reject
+HOST-SUFFIX,adg1.minhtuan.name.vn,reject
 HOST-SUFFIX,adg5yvi.ngatngay.net,reject
 HOST-SUFFIX,adgaurd.kazhdom.ir,reject
 HOST-SUFFIX,adgh-fj73eq29hrgf37278.peterge.de,reject
@@ -152,6 +155,7 @@ HOST-SUFFIX,adguard-server.pp.ua,reject
 HOST-SUFFIX,adguard-us1.cloudmini.net,reject
 HOST-SUFFIX,adguard-us2.cloudmini.net,reject
 HOST-SUFFIX,adguard-vn2.cloudmini.net,reject
+HOST-SUFFIX,adguard.0325.ru,reject
 HOST-SUFFIX,adguard.134514.xyz,reject
 HOST-SUFFIX,adguard.19151120.xyz,reject
 HOST-SUFFIX,adguard.aa4.co.uk,reject
@@ -205,6 +209,7 @@ HOST-SUFFIX,adguard.eximpius.xyz,reject
 HOST-SUFFIX,adguard.exium.net,reject
 HOST-SUFFIX,adguard.ext.devkon.org,reject
 HOST-SUFFIX,adguard.fam-rodenburg.nl,reject
+HOST-SUFFIX,adguard.fraiss-kollmanitsch.at,reject
 HOST-SUFFIX,adguard.frece.de,reject
 HOST-SUFFIX,adguard.gambini.org,reject
 HOST-SUFFIX,adguard.gattow.com,reject
@@ -239,6 +244,7 @@ HOST-SUFFIX,adguard.landropunk.xyz,reject
 HOST-SUFFIX,adguard.laurenlaufman.com,reject
 HOST-SUFFIX,adguard.lege.despagne.net,reject
 HOST-SUFFIX,adguard.londonwebnerd.cloud,reject
+HOST-SUFFIX,adguard.lubchenkoys.ru,reject
 HOST-SUFFIX,adguard.lucarius.nl,reject
 HOST-SUFFIX,adguard.maison.gifino.fr,reject
 HOST-SUFFIX,adguard.manmademagic.com,reject
@@ -649,6 +655,7 @@ HOST-SUFFIX,commons.host,reject
 HOST-SUFFIX,comss.one,reject
 HOST-SUFFIX,connect-with.click,reject
 HOST-SUFFIX,connectdns.hardon.cc,reject
+HOST-SUFFIX,contact.40spb.uk,reject
 HOST-SUFFIX,cph01.dnscry.pt,reject
 HOST-SUFFIX,cpru.dolbankoinc.lol,reject
 HOST-SUFFIX,cpt01.dnscry.pt,reject
@@ -743,6 +750,8 @@ HOST-SUFFIX,dns-cache2.switch.ch,reject
 HOST-SUFFIX,dns-cybersec.nordthreatprotection.com,reject
 HOST-SUFFIX,dns-family.adguard.com,reject
 HOST-SUFFIX,dns-family.esegece.com,reject
+HOST-SUFFIX,dns-filter.fmt-2.serverforge.org,reject
+HOST-SUFFIX,dns-filter.serverforge.org,reject
 HOST-SUFFIX,dns-free.link,reject
 HOST-SUFFIX,dns-gcp.aaflalo.me,reject
 HOST-SUFFIX,dns-idx1.itsec.my.id,reject
@@ -828,6 +837,7 @@ HOST-SUFFIX,dns.akashperera.online,reject
 HOST-SUFFIX,dns.akbxr.com,reject
 HOST-SUFFIX,dns.albony.xyz,reject
 HOST-SUFFIX,dns.aliyun.com,reject
+HOST-SUFFIX,dns.alkhateb.de,reject
 HOST-SUFFIX,dns.alloxr.info,reject
 HOST-SUFFIX,dns.almir1904.eu,reject
 HOST-SUFFIX,dns.alvosec.com,reject
@@ -986,6 +996,7 @@ HOST-SUFFIX,dns.dekedin.me,reject
 HOST-SUFFIX,dns.deldown.de,reject
 HOST-SUFFIX,dns.deltain.ru,reject
 HOST-SUFFIX,dns.demon-inc.tw,reject
+HOST-SUFFIX,dns.deuzenne.net,reject
 HOST-SUFFIX,dns.dev-umbrellagov.com,reject
 HOST-SUFFIX,dns.dewei.dev,reject
 HOST-SUFFIX,dns.dgea.fr,reject
@@ -1494,6 +1505,7 @@ HOST-SUFFIX,dns.rewire.bd,reject
 HOST-SUFFIX,dns.reytech.web.id,reject
 HOST-SUFFIX,dns.rgnv.dev,reject
 HOST-SUFFIX,dns.rhscz.eu,reject
+HOST-SUFFIX,dns.rhz.bid,reject
 HOST-SUFFIX,dns.rin.sh,reject
 HOST-SUFFIX,dns.rinux.win,reject
 HOST-SUFFIX,dns.rjls.me,reject
@@ -2612,6 +2624,7 @@ HOST-SUFFIX,nas.patrick-antoine.fr,reject
 HOST-SUFFIX,nas.stefanoperna.it,reject
 HOST-SUFFIX,nat64.tuxis.nl,reject
 HOST-SUFFIX,ncl01.dnscry.pt,reject
+HOST-SUFFIX,nd.knnomsk.ru,reject
 HOST-SUFFIX,nd.lgprk.com,reject
 HOST-SUFFIX,nebula.tru.io,reject
 HOST-SUFFIX,nelsonleung.org,reject
