@@ -87,7 +87,8 @@ async function test() {
     const select = id => page.locator('[data-platform="' + id + '"]');
     const search = page.getByRole("searchbox");
     await button("平台出站目录").click();
-    await page.getByRole("button", { name: /^全部服务\s+1328$/ }).waitFor();
+    const platforms = Object.keys(full.labels).length;
+    await button("全部服务 " + (platforms + full.controls.length)).waitFor();
     assert.equal(await page.locator("select").count(), 0);
     if (screenshots) await page.screenshot({ path: path.join(screenshots, "directory.png") });
     await search.fill("Gmail");
@@ -132,35 +133,36 @@ async function test() {
     await button("平台出站目录").waitFor({ state: "detached" });
     await page.evaluate(code => startFull(code), full.source);
     await button("平台出站目录").click();
-    await button("平台 1160").click();
+    await button("平台 " + platforms).click();
     assert.equal(await page.locator("select").count(), 0);
     await search.fill("PfGoogleGmail");
     const original = select("PfGoogleGmail").locator('optgroup[label="原有出站组"] option');
     assert.deepEqual(await original.allTextContents(), ["🚀 节点选择", "🎯 全球直连", "🛑 拦截", "漏网之鱼", "GLOBAL", "自动选择"]);
     for (const [id, value] of [["PfGoogleGmail", "group:自动选择"], ["PfAppleMusic", "group:漏网之鱼"],
-      ["PfSteamCommunity", "direct"], ["PfNetflix", "reject"]]) {
+      ["PfSteamCommunity", "direct"], ["PfNetflix", "reject"], ["PfMrbeast", "group:GLOBAL"]]) {
       await search.fill(id);
       await select(id).selectOption(value);
     }
-    await button("待保存 4").click();
+    await button("待保存 5").click();
     await search.fill("");
     await button("保存选择").click();
     assert.deepEqual(await page.evaluate(async () => {
       const output = await preview();
-      return ["PfGoogleGmail", "PfAppleMusic", "PfSteamCommunity", "PfNetflix"].map(id => {
+      return ["PfGoogleGmail", "PfAppleMusic", "PfSteamCommunity", "PfNetflix", "PfMrbeast"].map(id => {
         const find = r => r.rule_set?.[0] === "rr." + id + ".names";
         const r = output.route.rules.find(find);
         const d = output.dns.rules.find(find);
         return [output.outbounds.find(o => o.tag === r.outbound).default, d.server || d.rcode];
       });
-    }), [["自动选择", "Remote-DNS"], ["漏网之鱼", "Remote-DNS"], ["direct", "Local-DNS"], ["block", "NXDOMAIN"]]);
+    }), [["自动选择", "Remote-DNS"], ["漏网之鱼", "Remote-DNS"], ["direct", "Local-DNS"],
+      ["block", "NXDOMAIN"], ["GLOBAL", "Remote-DNS"]]);
     await button("平台出站目录").click();
     await search.fill("PfAppleMusic");
     assert.equal(await select("PfAppleMusic").inputValue(), "group:漏网之鱼");
     await search.fill("PfOptQihooBrowser");
     assert.equal(await select("PfOptQihooBrowser").locator("option").count(), 2);
     await button("关闭").click();
-    console.log("Full directory: 1160 services; original groups, direct and block with DNS verified");
+    console.log("Full directory:", platforms, "services; MrBeast, original groups, direct and block with DNS verified");
     assert.deepEqual(errors, []);
     console.log("Vue UI passed: collapsed categories, search, 66 nodes, safe controls, save, undo, node refresh and profile change");
   } finally {

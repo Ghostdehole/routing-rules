@@ -15,28 +15,28 @@
 
 | 数据 | 正确做法 |
 | --- | --- |
-| 平台出站 | 按 [分类表](families.json) 的服务 ID 建独立 `selector`。本版有 71 类、1,160 项。关联的服务相邻显示，路由与 DNS 均按策略顺序。 |
+| 平台出站 | 按 [分类表](families.json) 的服务 ID 建独立 `selector`。已归类版本有 71 类、1,161 项。每日模板以 `desktop.json` 和分类表为准。关联的服务相邻显示，路由与 DNS 均按策略顺序。 |
 | 组内候选 | 对每一组比较集合，必须包含筛选后的全部订阅节点、所有原有选择组和测速组、内置 `direct` 与 `block`，各出现一次。拒绝循环引用。原有组数量、节点数量以本机为准。 |
 | 路由和 DNS | 每项域名、IP 或端口规则指向自己的平台。固定直连、基础协议等按策略处理。顶栏为 `Http + binary`，副本内为 `remote + binary + 1d`。 |
 | 可选安全控制 | 168 项只允许继续匹配或拦截，默认关闭。微信、北信科、超星和自定义直连保持固定保护。 |
 
-[policy.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) 中的 `outbound` 是初始方向。95 个基础 ID 扣除 4 项保护，再加 [catalog.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) 的 1,069 个服务，得到 1,160 个出站。不要停在 95 组，不要把全部规则直接绑到节点选择或全球直连，不要按文件数或方向数建组。不要新增 HY2 或移除订阅里原有的节点。
+[policy.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) 中的 `outbound` 是初始方向。95 个基础 ID 扣除 4 项保护，再加 [catalog.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) 的可调服务。例如 91 + 1,070 = 1,161 个出站。逐 ID 核对并排除安全控制，禁止用示例数量截断目录。不要停在 95 组，不要把全部规则直接绑到节点选择或全球直连，不要按文件数或方向数建组。不要新增 HY2 或移除订阅里原有的节点。
 
 ## 操作顺序
 
-1. 读[完整指南](README.md)与[最近一次桌面验证](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml)。使用同一提交的整个客户端目录。不要只下载单个脚本。原生适配基于 1.29.0，其他版本先复核数据结构。
+1. 读[完整指南](README.md)与[最近一次桌面验证](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml)。优先选 `main` 最近成功运行的 `desktop-template` 完整包，核对 `desktop.json` 的发布标签、平台数与新增项。也可使用同一提交的整个客户端目录。远程 SRS 更新不会自动创建新出站。不要只下载单个脚本。原生适配基于 1.29.0，其他版本先复核数据结构。
 2. 本机只读确认进程、当前配置、代理状态、订阅引用和筛选条件。不要在输出中展示订阅 URL、密钥、节点地址或原始配置。如果用户正在靠该代理上网，只在外部目录生成草稿，不得擅自退出或覆盖文件。
 3. 在模板目录执行 `npm ci --ignore-scripts --no-audit --no-fund`。下载公开扩展索引到电脑临时路径，保持原始字节。按 [安装指南](README.md) 区分两种情况。
    - 首次生成用 `node native.cjs --index "扩展索引" "数据目录" "新草稿目录"`。允许识别旧版 95 组原生副本，保留原配置，新增一个全量副本，使用独立 ID 和缓存。
-   - 已有唯一全量副本时，用 `node native.cjs --upgrade --index "扩展索引" "数据目录" "新草稿目录"`。默认升级当前选中项，也可在末尾加经核对的序号。核对数量未变、选中项未变、配置与缓存 ID 未变、所有原出站对象逐一相等。无法识别的脚本、混入、变更过的绑定或订阅引用需要停止复核。
+   - 已有唯一全量副本时，用 `node native.cjs --upgrade --index "扩展索引" "数据目录" "新草稿目录"`。默认升级当前选中项，也可在末尾加经核对的序号。核对配置副本数、选中项、配置与缓存 ID 未变。按稳定 ID 逐项比较原出站对象与相对顺序，只允许目录新增项增加选择器。无法识别的脚本、混入、变更过的绑定或订阅引用需要停止复核。
 4. 对草稿执行 `node native.cjs --check "新草稿目录"`。确认 GUI 已退出、备份能还原、输入未改变后，同时安装草稿里的 `profiles.yaml` 和 `rulesets.yaml`。保留 `user.yaml`、订阅、代理设置与缓存数据库。任一失败只回退本次写入。
-5. 基础 SRS 应有 1,233 个。按索引实际分片数计算扩展数量，启用时只使用三合一、仿冒和两份例外，顶栏另含到期备用。全量副本启用两项防护时模板新增 1,236 条路由和 1,215 条 DNS 规则，原配置和其他副本另计。对安装目录再次执行 `--check`。下载完成后执行 `node native.cjs --check "数据目录" "feeds 的 SHA256SUMS" "同批次扩展索引"`，对照已登记、已下载、哈希通过和实际加载四种状态。
+5. 按本批匹配清单核对基础 SRS，已归类版本为 1,234 个。按索引实际分片数计算扩展数量，启用时只使用三合一、仿冒和两份例外，顶栏另含到期备用。全量副本启用两项防护时，示例中模板包含 1,237 条路由和 1,216 条 DNS 规则，原配置和其他副本另计。对安装目录再次执行 `--check`。下载完成后执行 `node native.cjs --check "数据目录" "feeds 的 SHA256SUMS" "同批次扩展索引"`，对照已登记、已下载、哈希通过和实际加载四种状态。
 6. 用 `node check-profile.cjs "generated.json"` 和 `sing-box check -c "generated.json"` 检查首次生成的完整 JSON。均无需启动代理。禁止将私人配置交给测试。模板测试 `verify.py` 默认在 CI 启动本地隔离服务，用户不允许启动时只使用 `--check-only` 并传入公共测试素材。
 7. 汇报副本名称、每组的真实节点数与原有组数、独立出站数、规则文件数、检查结果、原选择和核心状态。清楚标明哪些仅在隔离环境验证过。未经明确授权，停在静态检查完成的状态。
 
 ## 验收时实际检查这些位置
 
 - 核心关闭时在「配置 → 分流规则 · 全量平台出站 → 编辑 → 出站设置」查看原生组。顶部「规则集」要有远程 `.srs`。只粘贴 [on-generate.js](on-generate.js) 会得到精简运行时模板，只复制 [rulesets.yaml](rulesets.yaml) 缺少出站与路由。
-- Google、Gmail、YouTube、YouTube Music 各自独立。Steam 主组、商店、社区、大陆下载、全球下载分开。改变其中一个，其他服务仍保持原选择。用实际首条命中验证，不能按编辑器里的排列猜测优先级。
+- Google、Gmail、YouTube、YouTube Music 各自独立。单独切换「在线视频 · MrBeast」时确认 `mrbeast.store` 和 `feastables.com` 使用它的选择，YouTube 与 Twitch 保留各自出口。Steam 主组、商店、社区、大陆下载、全球下载分开。改变其中一个，其他服务仍保持原选择。用实际首条命中验证，不能按编辑器里的排列猜测优先级。
 - 在用户明确许可启动后，才到「概览 → 控制器」实际切换。测试直连、阻断、原自动选择、漏网之鱼和两个不同节点。多数原有组可再次改选，不能根据名称把它当固定直连或拦截。
 - 控制器只切换流量出口。要改变域名解析方向，在「概览 → 平台出站目录」保存「直连」或「拦截」，下次生成时核对本地 DNS 或 NXDOMAIN。选择动态组或具体节点时仍使用原有远程 DNS。核心首次下载与顶栏缓存互相独立，禁止把顶栏文件齐全当作联网启动成功。

@@ -122,8 +122,10 @@ async function directoryTest() {
       unique.add(s.tag);
     }
   }
-  assert.equal(unique.size, 1069);
-  assert.equal(full.outbounds.length - config.outbounds.length, 1164);
+  const services = catalog.filter(([, , anchor]) => anchor !== "PfAdsSafe").length;
+  assert.equal(unique.size, services);
+  assert.equal(full.outbounds.length - config.outbounds.length, Object.keys(labels).length + services);
+  assert.notEqual(group(full, "PfMrbeast").tag, group(full, "PfYoutube").tag);
   for (const [a, b] of [["PfWechat", "PfEducationBistu"], ["PfEducationChaoxing", "PfOptAdGoogle"],
     ["PfOptAdGoogle", "PfAdsSafe"], ["PfGoogleGmail", "PfGoogle"], ["PfYoutubeMusic", "PfYoutube"],
     ["PfSteamCommunity", "PfSteam"], ["PfAppleUpdate", "PfApple"], ["PfSteamDownloadCn", "PfSteamDownloadWorld"]]) {

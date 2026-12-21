@@ -261,6 +261,13 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
         switch("PfGithub")
         probe(ports, "github.com", "b")
         if "PfSteamStore" in labels:
+            # A newly published platform must be independently switchable, including after restart.
+            probe(ports, "mrbeast.store", "a")
+            lookup(ports, "mrbeast.store", REMOTE)
+            switch("PfMrbeast")
+            probe(ports, "mrbeast.store", "b")
+            probe(ports, "feastables.com", "b")
+            probe(ports, "www.twitch.tv", "a")
             # Exercise every built-in and pre-existing group individually. The only
             # other controller changes here are intentional per-platform switches.
             target = labels["PfGoogleGmail"]
@@ -316,6 +323,7 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
         if "PfGoogleGmail" in labels:
             probe(ports, "mail.google.com", "b")
             probe(ports, "drive.google.com", "a")
+            probe(ports, "mrbeast.store", "b")
     print("Loaded all SRS, independent selectors, DNS, modes and restart persistence OK", flush=True)
 
 
@@ -363,7 +371,8 @@ def exercise_directory(exe, folder, result, env, root, assets):
                 lookup(env.ports, "signal.org", LOCAL)
                 lookup(env.ports, "long.weixin.qq.com", LOCAL)
             else:
-                assert len(selectors) == 1164
+                services = sum(row[2] != "PfAdsSafe" for row in result["catalog"])
+                assert len(selectors) == len(result["labels"]) + services
                 probe(env.ports, "www.youtube.com", "a")
                 lookup(env.ports, "long.weixin.qq.com", LOCAL)
                 lookup(env.ports, "servicewechat.com", LOCAL)

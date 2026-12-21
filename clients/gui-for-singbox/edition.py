@@ -1,0 +1,92 @@
+"""Prepare a desktop-only candidate. The router archive is the independent oracle in verify.py."""
+from itertools import groupby
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+# Never copy a working directory, subscriptions, npm dependencies or test profiles into the artifact.
+PUBLIC = ("on-generate.js", "families.json", "rulesets.yaml", "precedence.json", "check-profile.cjs",
+          "full.cjs", "native.cjs", "protection.cjs", "package.json", "package-lock.json", "README.md", "AI.md")
+TESTS = ("test.cjs", "ui-test.cjs", "native-test.cjs", "protection-test.cjs")
+
+
+def reconcile(plan, directory, platforms, catalog):
+    """Only ordinary inherited geosites can be added without a review."""
+    ids = [s["id"] for s in platforms + catalog]
+    ranks = [s["rank"] for s in platforms + catalog]
+    if len(set(k.lower() for k in ids)) != len(ids) or not all(re.fullmatch(r"Pf[A-Za-z0-9]{1,80}", k) for k in ids):
+        raise ValueError("Duplicate or invalid platform ID")
+    if (not all(type(rank) is int and rank > 0 for rank in ranks) or len(set(ranks)) != len(ranks)
+            or catalog != sorted(catalog, key=lambda row: row["rank"])):
+        raise ValueError("Ambiguous release priority")
+    known = {row[0]: row for row in directory}
+    missing = set(known) - {row["id"] for row in catalog}
+    if missing or len(known) != len(directory):
+        raise ValueError(f"Missing or duplicate desktop services, review required {sorted(missing)}")
+    result, additions = [], {}
+    for row in catalog:
+        key, label = row["id"], row["label"]
+        if key in known:
+            result.append(known[key])
+            continue
+        if (not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,63}", label) or key.startswith("PfOpt")
+                or row != dict(id=key, label=label, rank=row["rank"], domains=["geosite:" + label],
+                               ips=[], outbound="inherit", position="before_proxyfront", aliases=[])):
+            raise ValueError(f"New service {key} needs explicit review of its routing and protection")
+        additions[key] = label
+        result.append([key, label, "hong-kong"])
+    if [r for r in result if r[0] in known] != directory:
+        raise ValueError("Existing directory priority changed, review required")
+
+    # Allow rank changes only inside a run of independent default domain rules.
+    # Do not cross different actions, protocols, protected rules or the region fallback.
+    rank = {p["id"]: p["rank"] for p in platforms if p["outbound"] == "default"}
+
+    def movable(row):
+        return row[0] in rank and row[0] != "PfOverseasRegion" and row[1:3] == ["names", "default"]
+
+    ordered = []
+    for can_move, block in groupby(plan, movable):
+        ordered.extend(sorted(block, key=lambda r: rank[r[0]]) if can_move else block)
+    return ordered, result, additions
+
+
+def stage(dest, platforms, catalog):
+    source = (HERE / "on-generate.js").read_text(encoding="utf-8")
+    tables = {}
+    for name in ("plan", "catalog"):
+        pattern = rf"^  const {name} = (\[.*?\n  \]);$"
+        [tables[name]] = re.findall(pattern, source, re.MULTILINE | re.DOTALL)
+    old = json.loads(tables["plan"])
+    order, directory, additions = reconcile(old, json.loads(tables["catalog"]), platforms, catalog)
+    moves = [new[0] for orig, new in zip(old, order, strict=True) if orig != new]
+    print(f"Desktop projection, added {list(additions)}, rank changes {moves}", flush=True)
+    if not moves and not additions:
+        return HERE, additions
+    dest.mkdir()
+    for name in PUBLIC + TESTS:
+        shutil.copyfile(HERE / name, dest / name)
+    for key, rows in (("plan", order), ("catalog", directory)):
+        body = ",\n".join("    " + json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows)
+        source = source.replace(tables[key], "[\n" + body + "\n  ]")
+    (dest / "on-generate.js").write_text(source, encoding="utf-8", newline="\n")
+    families = json.loads((HERE / "families.json").read_bytes())
+    if additions:
+        families.setdefault("新增平台", {}).update(additions)
+    (dest / "families.json").write_text(json.dumps(families, ensure_ascii=False, indent=2) + "\n",
+                                       encoding="utf-8", newline="\n")
+    subprocess.run(["node", "--check", "on-generate.js"], cwd=dest, check=True, timeout=10)
+    library = subprocess.check_output(["node", "native.cjs", "--library"], cwd=dest, timeout=15)
+    (dest / "rulesets.yaml").write_bytes(library)
+    return dest, additions
+
+
+def export(template, dest, metadata):
+    dest.mkdir()
+    for name in PUBLIC:
+        shutil.copyfile(template / name, dest / name)
+    (dest / "desktop.json").write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n",
+                                      encoding="utf-8", newline="\n")

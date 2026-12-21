@@ -22,6 +22,15 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Load the reviewed pre-MrBeast generator for in-memory migration checks
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 44e79c558474d3aa74cc77218ef4a8678a10f2d3
+          path: .cache/desktop-baseline
+          sparse-checkout: clients/gui-for-singbox
+          persist-credentials: false
+      - name: Exercise additive catalogs and reject unsafe changes
+        run: python3 -B clients/gui-for-singbox/test_edition.py
       - name: Read the public release metadata using the job's read-only quota
         env:
           GH_TOKEN: ${{ github.token }}
@@ -62,11 +71,36 @@ jobs:
           set -euo pipefail
           node clients/gui-for-singbox/native.cjs --library > "$RUNNER_TEMP/desktop-rulesets.yaml"
           cmp clients/gui-for-singbox/rulesets.yaml "$RUNNER_TEMP/desktop-rulesets.yaml"
-      - name: Verify 1160 service exits, original groups, remote SRS, DNS and restart
+      - name: Verify every platform, upgrades, remote SRS, DNS, UI and restart
         env:
           NODE_PATH: ${{ runner.temp }}/node_modules
         run: |
           set -euo pipefail
           BROWSER_PATH="$(command -v google-chrome)"
           export BROWSER_PATH
-          python3 -B clients/gui-for-singbox/verify.py --release-meta "$RUNNER_TEMP/desktop-release.json" --vue "$RUNNER_TEMP/vue.js" --include-1-14-10 --gui-source "$RUNNER_TEMP/gui-source"
+          python3 -B clients/gui-for-singbox/verify.py \
+            --release-meta "$RUNNER_TEMP/desktop-release.json" --vue "$RUNNER_TEMP/vue.js" \
+            --include-1-14-10 --gui-source "$RUNNER_TEMP/gui-source" \
+            --upgrade-from .cache/desktop-baseline/clients/gui-for-singbox \
+            --bundle "$RUNNER_TEMP/desktop-template"
+          jq -r '
+            "### GUI.for.SingBox 桌面模板",
+            "规则批次 \(.release)",
+            "",
+            "| 验收项目 | 结果 |",
+            "| --- | --- |",
+            "| 独立出站 | \(.platforms) |",
+            "| 远程 SRS | 共登记 \(.library_srs) 份，生效 \(.core_srs) 份基础和 \(.active_protection_srs) 份防护 |",
+            "| 首次命中 | \(.platforms - (.protected_samples | length)) 项命中平台，\(.protected_samples | length) 项防护优先 |",
+            "| 防护优先的测试样本 | \(.protected_samples | join(", ")) |",
+            "| sing-box | \(.cores | join(" / ")) |",
+            "",
+            "已验证旧版升级、独立选择、DNS、界面和重启保留。只提供模板，未更新设备。"
+          ' "$RUNNER_TEMP/desktop-template/desktop.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Attach only the tested public desktop template
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: desktop-template
+          path: ${{ runner.temp }}/desktop-template/
+          if-no-files-found: error
+          retention-days: 7

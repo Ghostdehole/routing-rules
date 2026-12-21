@@ -158,7 +158,8 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
     samples = proxy_samples(order, labels, decoded, blocked, guards["d"] | guards["s"])
     suppressed = {key for key, sample in samples.items() if not sample}
     assert all(blocked(baseline[k]) for k in suppressed)
-    assert all(k not in suppressed for k in ("PfGoogle", "PfYoutube", "PfSteamStore", "PfGithub", "PfNetflix"))
+    for key in ("PfGoogle", "PfYoutube", "PfSteamStore", "PfGithub", "PfNetflix", "PfMrbeast"):
+        assert key in baseline and key not in suppressed, f"No unblocked first-match witness for {key}"
     for name in ("www.bilibili.com", "iproyal.com", "cms.iproyal.com", "servicewechat.com", "long.weixin.qq.com",
                  "www.bistu.edu.cn", "www.chaoxing.com", "dns.alidns.com", "dns.google"):
         assert not blocked(name), name
@@ -169,7 +170,7 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
     assert "taboola.com" in decoded["PfAdsSafe"]["s"]
     if check_only:
         print(f"Offline only: {len(samples)} independent bindings, {len(samples)-len(suppressed)} unblocked witnesses", flush=True)
-        return
+        return sorted(suppressed)
     exercise_protection(exe, cwd, config, env, bool(phishing["d"]))
 
     # Keep every production route/selector. Give each selector a distinct
@@ -212,6 +213,7 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
                 probe(env.ports, baseline[key], key)
                 lookup(env.ports, baseline[key], REMOTE)
     print(f"Independent routing and DNS verified for all {len(samples)} selectors", flush=True)
+    return sorted(suppressed)
 
 
 def reject(ports, name):

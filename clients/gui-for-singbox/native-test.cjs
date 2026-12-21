@@ -19,7 +19,7 @@ const pins = {
   "enums/kernel.ts": "5e34e8c8e3db4692942a88a2d6ca7f008f327cd7b469076988e398341d5635a0",
   "utils/generator.ts": "6a9bf138c74bceec350a4070608dae48a543828838c63e9a5262e4b6cf76a55a"
 };
-const [src, work] = process.argv.slice(2);
+const [src, work, baseline] = process.argv.slice(2);
 function upstream(key, from) {
   const bytes = fs.readFileSync(path.join(from, path.basename(key)));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), pins[key], key);
@@ -58,7 +58,13 @@ function adapter(from = src) {
 
 async function main() {
   const { generateConfig, fresh, data } = adapter();
-  assert.equal(Object.keys(labels).length, 1160);
+  const platforms = Object.keys(compact.labels).length - full.protectedIds.length
+    + compact.catalog.filter(([, , anchor]) => anchor !== "PfAdsSafe").length;
+  const core = full.plan.filter(row => row[1] !== "protocol").length;
+  const routes = full.plan.length + 2;
+  const dns = full.plan.filter(row => row[1] === "names").length + 2;
+  assert.equal(Object.keys(labels).length, platforms);
+  assert.equal(labels.PfMrbeast, "在线视频 · MrBeast");
   assert.equal(full.controls.length, 168);
   const badFamilies = structuredClone(families);
   delete badFamilies["谷歌"].PfGoogleGmail;
@@ -77,7 +83,7 @@ async function main() {
   const layer = protection(seed.counts);
   const registry = resources(seed);
   const selected = layer.ids(layer.initial).length;
-  assert.equal(registry.length, 1233 + layer.library.length);
+  assert.equal(registry.length, core + layer.library.length);
   const cycle = structuredClone(initial);
   cycle.outbounds[0].outbounds.push({ id: cycle.outbounds.at(-1).id, type: "Built-in", tag: cycle.outbounds.at(-1).tag });
   assert.throws(() => asNative(cycle), /循环引用/);
@@ -109,10 +115,37 @@ async function main() {
   const lib = yaml.parse(fs.readFileSync(path.join(output, "rulesets.yaml"), "utf8"));
   assert.deepEqual(lib, [existing, ...registry]);
   assert.equal(cmd("--check", output).status, 0);
-  assert.deepEqual(audit(output), { platforms: 1160, registered: registry.length, routeRules: 1236, dnsRules: 1215,
-    remoteTotal: initial.route.rule_set.filter(s => s.type === "remote").length - 2 + 1233 + selected,
+  assert.deepEqual(audit(output), { platforms, registered: registry.length, routeRules: routes, dnsRules: dns,
+    remoteTotal: initial.route.rule_set.filter(s => s.type === "remote").length - 2 + core + selected,
     downloaded: 0, missing: registry.length, bytes: 0, sha256Verified: 0 });
   assert.deepEqual(upgrade(copy, seed), copy);
+  if (baseline) {
+    // Use the real previous generator from the pinned source checkout, never a user's profile.
+    const old = require(path.join(baseline, "native.cjs"));
+    const opts = { id: copy.id, cacheId: copy.experimental.cache_file.cache_id, seed };
+    const earlier = old.asNative(initial, opts);
+    const retained = new Set(earlier.outbounds.map(o => o.id));
+    assert(!earlier.outbounds.some(o => o.tag === labels.PfMrbeast));
+    assert.deepEqual(copy.outbounds.filter(o => retained.has(o.id)), earlier.outbounds);
+    assert.deepEqual(upgrade(earlier, seed), copy);
+    assert.deepEqual(upgrade(old.asNative(initial, { ...opts, seed: null }), seed), copy);
+    const invalid = structuredClone(earlier);
+    invalid.script.code += "\n// customized";
+    assert.throws(() => upgrade(invalid, seed), /无法识别/);
+    const tampered = structuredClone(earlier);
+    tampered.outbounds.at(-1).outbounds.pop();
+    assert.throws(() => upgrade(tampered, seed), /出站缺失/);
+    const prior = path.join(work, "prior"), updated = path.join(work, "updated");
+    fs.mkdirSync(prior);
+    fs.writeFileSync(path.join(prior, "profiles.yaml"), yaml.stringify([initial, earlier], { lineWidth: 0 }));
+    fs.writeFileSync(path.join(prior, "rulesets.yaml"), old.libraryText());
+    const migrated = cmd("--upgrade", "--index", index, prior, updated, "2");
+    assert.equal(migrated.status, 0, migrated.stderr);
+    assert.equal(cmd("--check", updated).status, 0);
+    assert.deepEqual(yaml.parse(fs.readFileSync(path.join(updated, "profiles.yaml"), "utf8")), [initial, copy]);
+    console.log("Verified upgrade from", retained.size - initial.outbounds.length, "to", platforms,
+      "selectors, existing groups, subscription references, profile and cache IDs retained");
+  }
   const mutated = structuredClone(copy);
   mutated.route.rules.find(r => r.payload === copy.route.rule_set[0].id).enable = false;
   assert.throws(() => upgrade(mutated, seed), /路由绑定/);
@@ -145,9 +178,9 @@ async function main() {
   assert.throws(() => audit(output, noSums), /批次不一致/);
   fs.unlinkSync(invalid);
   assert.throws(() => asNative(copy), /重复导入/);
-  assert.equal(copy.outbounds.length - before.outbounds.length, 1160);
-  assert.equal(copy.route.rules.length - before.route.rules.length, 1236 - 2);
-  assert.equal(copy.dns.rules.length - before.dns.rules.length, 1215);
+  assert.equal(copy.outbounds.length - before.outbounds.length, platforms);
+  assert.equal(copy.route.rules.length - before.route.rules.length, routes - 2);
+  assert.equal(copy.dns.rules.length - before.dns.rules.length, dns);
   for (const r of registry) {
     const set = copy.route.rule_set.find(s => s.id === r.id);
     if (r.path.includes("/rrfilter.")) {
@@ -161,7 +194,7 @@ async function main() {
     assert.equal(copy.dns.rules.some(rule => rule.type === "rule_set" && rule.enable && rule.payload === set.id),
       set.tag.endsWith(".names"));
   }
-  assert.equal(copy.route.rule_set.length, initial.route.rule_set.length - 2 + 1233 + selected);
+  assert.equal(copy.route.rule_set.length, initial.route.rule_set.length - 2 + core + selected);
   const generate = (p, scripts = true) => generateConfig(p, { enablePluginProcessing: false, enableScriptProcessing: scripts });
   const baseTags = [...initial.outbounds.map(o => o.tag), "direct", "block"];
   for (const n of [1, 4, 37, 71]) {
@@ -182,7 +215,7 @@ async function main() {
     assert.equal(report.nodesPerPlatform, n);
     assert(!generated.route.rule_set.some(s => ["GeoIP-CN", "Category-Ads"].includes(s.tag)));
     const names = new Set(Object.values(labels));
-    assert.equal(generated.outbounds.filter(o => names.has(o.tag)).length, 1160);
+    assert.equal(generated.outbounds.filter(o => names.has(o.tag)).length, platforms);
     assert(!full.protectedIds.some(id => labels[id]));
     if (n === 37) {
       await require("./protection-test.cjs").testProtection(JSON.parse(fs.readFileSync(index)), copy, generate, full, work);
@@ -214,6 +247,7 @@ async function main() {
   await bad(p => p.dns.rules.find(r => r.payload === youtube.id).enable = false, /匹配顺序/);
   const pref = { revision: 1, choices: {
     PfGoogleGmail: { revision: 1, kind: "node", node: "候选 2" },
+    PfMrbeast: { revision: 1, kind: "node", node: "候选 3" },
     PfGoogleDrive: { revision: 1, kind: "group", node: initial.outbounds[1].tag },
     PfAppleMusic: { revision: 1, kind: "group", node: initial.outbounds[4].tag },
     PfYoutubeMusic: { revision: 1, kind: "direct" },
@@ -226,7 +260,10 @@ async function main() {
   const rule = id => custom.route.rules.find(r => r.rule_set?.[0] === "rr." + id + ".names");
   const server = id => custom.dns.rules.find(r => r.rule_set?.[0] === "rr." + id + ".names");
   assert.equal(custom.outbounds.find(o => o.tag === rule("PfGoogleGmail").outbound).default, "候选 2");
+  assert.equal(rule("PfMrbeast").outbound, labels.PfMrbeast + " 〔1〕");
+  assert.equal(custom.outbounds.find(o => o.tag === rule("PfYoutube").outbound).default, group.tag);
   for (const [name, target, resolver] of [
+    ["PfMrbeast", "候选 3", "Remote-DNS"],
     ["PfGoogleDrive", initial.outbounds[1].tag, "Remote-DNS"],
     ["PfAppleMusic", initial.outbounds[4].tag, "Remote-DNS"],
     ["PfYoutubeMusic", "direct", "Local-DNS"],
@@ -260,7 +297,7 @@ async function main() {
   await assert.rejects(generate(copy), /无效的本机选择/);
   fs.writeFileSync(path.join(work, "native-custom.json"), JSON.stringify(custom));
   console.log("GUI 1.29.0 native generator: subscriptions 1/4/37/71,", registry.length,
-    "remote library entries, 1160 selectors, encrypted DNS, protection, upgrade and rollback boundaries verified");
+    "remote library entries,", platforms, "selectors, encrypted DNS, protection, upgrade and rollback boundaries verified");
 }
 module.exports = { adapter };
 if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });

@@ -17,6 +17,7 @@ import time
 from types import SimpleNamespace
 import urllib.request
 
+import edition
 from loopback import exercise, exercise_directory, isolate_native, lab
 
 HERE = Path(__file__).resolve().parent
@@ -132,7 +133,7 @@ def extensions(directory, refs, base, sums):
     return files, x
 
 
-def check_plan(result, platforms, catalog, bundle, data):
+def check_plan(result, platforms, catalog, bundle, data, additions):
     labels, config = result["labels"], result["config"]
     directions = {row["id"]: row["outbound"] for row in platforms}
     assert len(directions) == len(platforms) == len(set(labels.values()))
@@ -164,9 +165,18 @@ def check_plan(result, platforms, catalog, bundle, data):
 
         policy = json.loads(read("policy.json"))
         slots = {slot["id"]: slot for slot in policy["optional_slots"]}
+        assert len(slots) == len(policy["optional_slots"]), "Duplicate optional slots"
+        assigned = additions.keys() & (slots.keys() | aliases.keys())
+        assert not assigned, f"New privileged slots need review {sorted(assigned)}"
         assert {r["id"] for r in platforms if r.get("locked") or r.get("private")} == {
             "PfLocalDirect", "PfWechat", "PfEducationBistu", "PfEducationChaoxing"}
-        assert len(catalog) == len(result["catalog"]) == len({row["id"] for row in catalog})
+        released = [row["id"] for row in catalog]
+        rendered = [row[0] for row in result["catalog"]]
+        assert len(released) == len(set(released)), "Duplicate catalog IDs in release"
+        assert len(rendered) == len(set(rendered)), "Duplicate catalog IDs in desktop template"
+        assert set(released) == set(rendered), (
+            f"Catalog mismatch (release {len(released)}, template {len(rendered)}), "
+            f"missing {sorted(set(released) - set(rendered))}, stale {sorted(set(rendered) - set(released))}")
         assert not (set(directions) & {row["id"] for row in catalog})
         assert [r["rank"] for r in catalog] == sorted(r["rank"] for r in catalog)
         optional = {}
@@ -185,7 +195,7 @@ def check_plan(result, platforms, catalog, bundle, data):
             wanted = [key, row["label"], before]
             if row.get("aliases"):
                 wanted.append(" ".join(row["aliases"]))
-            assert actual == wanted, f"Directory drift at {key}"
+            assert actual == wanted, f"Directory drift at {key}, expected {wanted!r}, got {actual!r}"
             controls += int(before == "PfAdsSafe")
             name = f"sing-box/{key}.srs"
             optional[name] = read(name)
@@ -201,7 +211,8 @@ def check_plan(result, platforms, catalog, bundle, data):
             key, kind, direction = row["id"], row["part"], row["outbound"]
             assert kind in {"names", "ranges", "transport", "protocol"}
             value = row["protocol"] if kind == "protocol" else row["file"]
-            assert result["plan"][i - 1] == [key, kind, direction, value], f"Policy drift at {i} ({key})"
+            actual = result["plan"][i - 1]
+            assert actual == [key, kind, direction, value], f"Policy drift at {i}, expected {key}/{kind}, got {actual!r}"
             fields = {"priority", "id", "outbound", "part", "protocol" if kind == "protocol" else "file"}
             if "dns_rcode" in row:
                 assert kind == "names" and direction == "reject" and row["dns_rcode"] == "NXDOMAIN"
@@ -238,7 +249,8 @@ def check_native(base, result, native, sidecar):
         expected.add(key)
         if before:
             extra.setdefault(before, []).append([key, "names", "default", f"sing-box/{key}.srs"])
-    assert set(labels) == expected and len(expected) == len(set(labels.values())) == 1160
+    assert set(labels) == expected, f"Selector mismatch {sorted(set(labels) ^ expected)}"
+    assert len(expected) == len(set(labels.values())), "Duplicate native selector titles"
     assert all(re.search(r"[\u4e00-\u9fff]", title) for title in labels.values())
     order = []
     for row in result["plan"]:
@@ -258,16 +270,21 @@ def check_native(base, result, native, sidecar):
                 slot[2] = "reject"
             target_index = next(i for i, row in enumerate(order) if row[0] == target and row[1] == "names")
             order.insert(target_index, slot)
-    assert len(order) == 1241
+    unfolded = len(result["plan"]) + sum(bool(r[2]) and r[2] != "PfAdsSafe" for r in result["catalog"])
+    assert len(order) == unfolded
     from first_hit import COVERED
+    assert set(COVERED) <= {key + "." + part for key, part, *_ in order}
     encrypted = {"dns-public-cn": "direct", "dns-public-world": "default", "dot-doq": "default"}
     order = [[key, part, encrypted.get(key, outbound), path] for key, part, outbound, path in order
              if key + "." + part not in COVERED]
-    assert order == plan and len(order) == 1234
+    assert order == plan and len(order) == unfolded - len(COVERED)
     rr = [s for s in native["route"]["rule_set"] if s["tag"].startswith("rr.")]
-    assert len(rr) == 1233 and {s["url"] for s in rr} == {URL + row[3] for row in order if row[1] != "protocol"}
+    files = {URL + row[3] for row in order if row[1] != "protocol"}
+    assert len(rr) == len(files) == len(order) - 1 and {s["url"] for s in rr} == files
     assert all(s["type"] == "remote" and s["format"] == "binary" and s["update_interval"] == "1d" for s in rr)
-    assert len([r for r in order if r[1] == "names"]) == 1213
+    assert sum(r[1] == "names" for r in order) == len(files) - 18 - 2
+    assert sum(r[1] == "ranges" for r in order) == 18
+    assert sum(r[1] == "transport" for r in order) == 2
     filters = [s for s in native["route"]["rule_set"] if s["tag"].startswith("rrfilter.")]
     assert filters and all(s["url"].startswith(sidecar["pinned"]) for s in filters)
     assert len({s["url"] for s in native["route"]["rule_set"]}) == len(native["route"]["rule_set"])
@@ -293,36 +310,44 @@ def main():
     parser.add_argument("--include-1-14-10", action="store_true", help="Check the desktop 1.14.10 core too")
     parser.add_argument("--check-only", action="store_true", help="No listeners or core service. Use CLI check and offline binary audits only.")
     parser.add_argument("--desktop-core", type=Path, help="Local path of sing-box 1.14.10 for --include-1-14-10")
+    parser.add_argument("--upgrade-from", type=Path, help="Trusted checkout of the previous desktop generator")
+    parser.add_argument("--bundle", type=Path, help="New folder for the verified public desktop template only")
     args = parser.parse_args()
+    if args.bundle and not (args.gui_source and args.include_1_14_10 and args.upgrade_from):
+        parser.error("--bundle requires the native, upgrade and three-core checks")
     platforms, catalog, bundle, package, sums, refs = release(args.from_dir, args.release_meta)
     ports = dict(zip(("a", "b", "local", "remote", "control", "mixed", "dns", "origin", "witness"),
                      range(40100, 40109)), secret="check-only")
     env_context = nullcontext(SimpleNamespace(ports=ports)) if args.check_only else lab()
     with tempfile.TemporaryDirectory(prefix="gui-singbox-") as temp, env_context as env:
         base = Path(temp)
+        template, additions = edition.stage(base / "template", platforms, catalog)
+        # Daily candidates and the trusted prior fixture use the pinned local dependencies.
+        os.environ["NODE_PATH"] = os.pathsep.join(filter(None, (str(HERE / "node_modules"), os.getenv("NODE_PATH"))))
         result = json.loads(subprocess.check_output(
-            ["node", str(HERE / "test.cjs")], input=json.dumps(env.ports).encode(), cwd=base, timeout=30))
-        env.files = check_plan(result, platforms, catalog, bundle, package)
+            ["node", str(template / "test.cjs")], input=json.dumps(env.ports).encode(), cwd=base, timeout=30))
+        env.files = check_plan(result, platforms, catalog, bundle, package, additions)
         for key, blob in env.files.items():
             assert digest(blob) == sums[key], f"Published client checksum mismatch for {key}"
         if args.vue:
             view = base / "gui-example.json"
             view.write_text(json.dumps(result["example"], ensure_ascii=False), encoding="utf-8")
-            subprocess.run(["node", str(HERE / "ui-test.cjs"), str(view), str(args.vue.resolve())],
+            subprocess.run(["node", str(template / "ui-test.cjs"), str(view), str(args.vue.resolve())],
                            cwd=base, check=True, timeout=45)
         original = base / "generated.json"
         original.write_text(json.dumps(result["config"], ensure_ascii=False), encoding="utf-8")
-        subprocess.run(["node", str(HERE / "check-profile.cjs"), "--compact", str(original), "66"], check=True, timeout=15)
+        subprocess.run(["node", str(template / "check-profile.cjs"), "--compact", str(original), "66"], check=True, timeout=15)
         if args.gui_source:
             checksum_file = base / "SHA256SUMS"
             checksum_file.write_bytes("".join(f"{sha}  {key}\n" for key, sha in sums.items()).encode())
             sidecar_files, sidecar = extensions(args.from_dir, refs, base, checksum_file.read_bytes())
             env.files.update(sidecar_files)
-            subprocess.run(["node", str(HERE / "native-test.cjs"), str(args.gui_source.resolve()), str(base)],
-                           cwd=base, check=True, timeout=115)
+            baseline = [str(args.upgrade_from.resolve())] if args.upgrade_from else []
+            subprocess.run(["node", str(template / "native-test.cjs"), str(args.gui_source.resolve()), str(base), *baseline],
+                           cwd=base, check=True, timeout=155)
             raw_native = json.loads((base / "native.json").read_bytes())
             native_labels = check_native(base, result, raw_native, sidecar)
-            subprocess.run(["node", str(HERE / "check-profile.cjs"), base / "native.json", "37"], check=True, timeout=20)
+            subprocess.run(["node", str(template / "check-profile.cjs"), base / "native.json", "37"], check=True, timeout=20)
             native = isolate_native(raw_native, result["example"], env.ports)
             # Replay the native library download using the actual published bytes.
             # This tests the same installed-state check end users run, with no GUI or credentials.
@@ -334,7 +359,7 @@ def main():
                     assert item["url"].startswith(URL)
                     target = draft / "rulesets" / (item["tag"] + ".srs")
                     target.write_bytes(env.files[item["url"][len(URL):]])
-            subprocess.run(["node", str(HERE / "native.cjs"), "--check", draft, checksum_file, base / "extensions.json"],
+            subprocess.run(["node", str(template / "native.cjs"), "--check", draft, checksum_file, base / "extensions.json"],
                            cwd=base, check=True, timeout=20)
         cores = dict(CORES)
         if args.include_1_14_10:
@@ -358,12 +383,28 @@ def main():
                     exercise(exe, folder / "native", {"config": native, "labels": native_labels}, env, URL, second="候选 1")
                 if expected == "1.14.10":
                     from first_hit import verify_services
-                    verify_services(exe, folder, native, native_labels, env, URL, result["plan"], args.check_only)
+                    protected = verify_services(exe, folder, native, native_labels, env, URL, result["plan"], args.check_only)
                 print("Native GUI offline validation passed" if args.check_only else "Native GUI subscription routing passed", flush=True)
             if not args.check_only:
                 exercise_directory(exe, folder, result, env, URL, base / "assets")
             print(version, "passed", flush=True)
+        if args.bundle:
+            core_sets = sum(s["tag"].startswith("rr.") for s in raw_native["route"]["rule_set"])
+            active = sum(s["tag"].startswith("rrfilter.") for s in raw_native["route"]["rule_set"])
+            edition.export(template, args.bundle, {
+                "release": refs["canonical"], "feeds": refs["feed"], "extensions": refs["extensions"],
+                "platforms": len(native_labels), "daily_additions": additions,
+                "library_srs": core_sets + len(sidecar_files), "core_srs": core_sets, "active_protection_srs": active,
+                "protected_samples": protected,
+                "cores": list(cores.values()), "loopback": not args.check_only, "ui": bool(args.vue),
+            })
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, AssertionError) as error:
+        if os.getenv("GITHUB_ACTIONS") == "true" and str(error):
+            reason = " ".join(str(error).splitlines())[:800].replace("%", "%25")
+            print(f"::error title=Desktop validation failed::{reason}", flush=True)
+        raise

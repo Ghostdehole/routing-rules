@@ -6,7 +6,7 @@ const { full, compact } = require("./check-profile.cjs");
 const { isDeepStrictEqual: equal } = require("node:util");
 const { protection } = require("./protection.cjs");
 const shield = protection();
-const { labels, plan, source } = full;
+const { labels, source } = full;
 const feed = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/";
 const groups = {
   "local-net": "局域网与组网", "rtc-cn": "国内音视频连接", "education-direct": "教育直连",
@@ -38,8 +38,9 @@ const ensure = (flag, msg) => { if (!flag) throw Error(msg); };
 const distinct = fields => fields.every(x => x && typeof x === "string") && new Set(fields).size === fields.length;
 const key = (id, part) => "rr." + id + "." + part;
 const stable = tag => "ID_rr" + createHash("sha256").update(tag).digest("hex").slice(0, 12);
-function resources(seed, previous = false) {
-  const items = (previous ? full.previous : plan).filter(row => row[1] !== "protocol").map(([id, part, , file]) => {
+function resources(seed, previous = false, model = full) {
+  const { labels, plan } = model;
+  const items = plan.filter(row => row[1] !== "protocol").map(([id, part, , file]) => {
     const tag = key(id, part);
     const title = labels[id] || compact.labels[id] || groups[id];
     ensure(title && dimension[part] && /^(split|network|sing-box)\/[A-Za-z0-9_.-]+\.srs$/.test(file), tag);
@@ -127,12 +128,17 @@ function foldStock(p) {
 const normalize = code => code.replaceAll("\r\n", "\n").trimEnd();
 const profileSource = seed => normalize(source).replace("const protectionSeed = null;",
   "const protectionSeed = " + JSON.stringify(seed ? shield.validate(seed) : null) + ";");
-function readSeed(code) {
+function snapshot(code) {
   const text = normalize(code);
   const match = text.match(/^  const protectionSeed = (null|\{[^\n]+\});$/m);
   ensure(match && match[1].length < 650, "未识别的桌面防护脚本。");
   const data = JSON.parse(match[1]);
-  ensure(text === profileSource(data), "副本脚本与检查工具不是同一份模板。");
+  ensure(match[1] === JSON.stringify(data === null ? null : shield.validate(data)), "防护批次格式错误。");
+  return { data, template: text.replace(match[0], "  const protectionSeed = null;") };
+}
+function readSeed(code) {
+  const { data, template } = snapshot(code);
+  ensure(template === normalize(source), "副本脚本与检查工具不是同一份模板。");
   return data;
 }
 function indexSeed(input) {
@@ -150,7 +156,8 @@ const protectionId = (kind, i) => stable(kind + "/rrfilter." + ["phishing", "gua
 function asNative(original, opts = {}) {
   return project(original, opts, false);
 }
-function project(original, opts, previous) {
+function project(original, opts, previous, model = full) {
+  const { labels, plan } = model;
   const p = structuredClone(original);
   ensure(p.experimental?.clash_api?.external_controller && p.experimental.cache_file
     && p.route?.rule_set && p.dns?.servers && Array.isArray(p.outbounds), "缺少 GUI 配置字段");
@@ -195,13 +202,13 @@ function project(original, opts, previous) {
   ensure(distinct(p.outbounds.map(o => o.id)) && distinct(p.outbounds.map(o => o.tag)), "出站重名");
   const layout = protection(opts.seed?.counts);
   const active = new Set(layout.ids(layout.initial).map(id => layout.url(id)));
-  const lib = resources(opts.seed, previous).filter(r => r.url.startsWith(feed) || active.has(r.url));
+  const lib = resources(opts.seed, previous, model).filter(r => r.url.startsWith(feed) || active.has(r.url));
   const sets = lib.map(r => ({ id: r.id, tag: r.path.slice("data/rulesets/".length, -4), type: "remote",
     format: r.format, url: r.url, http_client: "", update_interval: "1d", rules: "", path: "" }));
   p.route.rule_set = [...sets, ...p.route.rule_set];
   ensure(distinct(p.route.rule_set.map(s => s.id)) && distinct(p.route.rule_set.map(s => s.tag)), "规则集标签或 ID 重复");
   const routes = [], dns = [];
-  for (const [id, part, dir, file] of previous ? full.previous : plan) {
+  for (const [id, part, dir, file] of plan) {
     if (!previous && id === "PfAdsSafe" && part === "names") {
       for (const [i, match] of layout.conditions(layout.initial).entries()) {
         const common = { type: "inline", enable: true, payload: JSON.stringify(match), invert: false };
@@ -267,6 +274,7 @@ function baseProfile(input) {
     return p;
   const digest = createHash("sha256").update(code).digest("hex");
   ensure(code === compact.source.replaceAll("\r\n", "\n").trimEnd() ||
+    digest === "b0fc776e56ceea4f03810255d4cc91afefb3ef8d5eb11c455ca7a9eee514a277" ||
     digest === "b828c8d1af58be7ea8213d0237402ac524a22944df7eb5c572f1ff2f9dcc13d0" ||
     digest === "f8735e9426dcd16ef048ba9f33a31078b7fafe3212941c75907b77a482f8f7fc",
     "所选配置含其他脚本，请选原始基础配置。");
@@ -285,13 +293,48 @@ function baseProfile(input) {
   return p;
 }
 
+const sha256 = text => createHash("sha256").update(text).digest("hex");
 const legacyDigest = "b6ca749888b9376a675e03fe57c668e9ce3b04585c526d9b9120a371c718f2f8";
+const reviewed = new Set([
+  "2fd3acc2eb201ea389164e0f98e5cacb88a84d1089f21811d17e5e54813da237", // 44e79c5, before MrBeast
+  "50596a117f946f6880e4079ed78291bc301066f1c9b6798cc0e3f2f4d06f7aa4", // reviewed baseline for daily additions
+]);
+
+// A prior daily build may contain a subset of the approved additions. Rebuild
+// it from this package's data. Never execute JavaScript from a GUI profile.
+function earlierEdition(template) {
+  const { expand, families } = require("./full.cjs");
+  const daily = families["新增平台"];
+  const match = template.match(/^  const labels = (\{.*\});$/m);
+  if (!daily || !match) return false;
+  const ids = JSON.parse(match[1]);
+  const removed = new Set(Object.keys(daily).filter(id => !Object.hasOwn(ids, id)));
+  if (!removed.size) return false;
+  const groups = structuredClone(families);
+  for (const id of removed) delete groups["新增平台"][id];
+  if (removed.size === Object.keys(daily).length) delete groups["新增平台"];
+  const catalog = compact.catalog.filter(([id]) => !removed.has(id));
+  const old = expand({ ...compact, catalog }, groups);
+  return template === normalize(old.source);
+}
+
+// Authenticate the whole script with only its validated seed normalized.
+function migration(code) {
+  const previous = sha256(code) === legacyDigest;
+  const { data, template } = previous ? { data: null, template: code } : snapshot(code);
+  if (template === normalize(source)) return { model: full, previous, data };
+  ensure(previous || reviewed.has(sha256(template)) || earlierEdition(template),
+    "无法识别原有全量副本，请核对模板版本或自定义更改。");
+  const labels = JSON.parse(template.match(/^  const labels = (\{.*\});$/m)[1]);
+  const plan = JSON.parse(template.match(/^  const plan = (\[.*\]);$/m)[1]);
+  return { model: { labels, plan }, previous, data };
+}
 // Only strip bindings we can reproduce exactly. A local customization is a
 // reason to stop, never a reason to silently re-create its selector defaults.
-function unbind(p, previous = false, seed) {
-  const rows = previous ? full.previous : plan;
-  const tags = new Set(Object.keys(labels).map(stable));
-  const sets = new Set(resources(seed, previous).map(r => r.id));
+function unbind(p, previous = false, seed, model = full) {
+  const rows = model.plan;
+  const tags = new Set(Object.keys(model.labels).map(stable));
+  const sets = new Set(resources(seed, previous, model).map(r => r.id));
   const routes = new Set(rows.map(([id, part]) => stable("route/" + key(id, part))));
   const dns = new Set(rows.filter(r => r[1] === "names").map(([id, part]) => stable("dns/" + key(id, part))));
   if (!previous) for (const i of [0, 1]) {
@@ -305,7 +348,7 @@ function unbind(p, previous = false, seed) {
   base.route.rules = without(base.route.rules, routes);
   base.dns.rules = without(base.dns.rules, dns);
   const opts = { id: p.id, cacheId: p.experimental.cache_file.cache_id, name: p.name, seed };
-  const rebuilt = project(base, opts, previous);
+  const rebuilt = project(base, opts, previous, model);
   ensure(equal(p.outbounds, rebuilt.outbounds), "原生平台出站缺失或订阅引用不一致。");
   ensure(equal(p.route.rule_set, rebuilt.route.rule_set), "原生远程文件、地址或更新间隔不一致。");
   ensure(equal(p.route.rules, rebuilt.route.rules), "原生路由绑定或优先级不一致。");
@@ -316,11 +359,12 @@ function upgrade(p, seed) {
   ensure(!p.mixin?.config?.trim() && p.id && p.experimental?.cache_file?.enabled && p.experimental.cache_file.cache_id,
     "现有全量副本有混入或缺少独立缓存。");
   const code = normalize(p.script?.code || "");
-  const previous = createHash("sha256").update(code).digest("hex") === legacyDigest;
-  const oldSeed = previous ? null : readSeed(code);
-  const { base, opts } = unbind(p, previous, oldSeed);
+  const { previous, data: oldSeed, model } = migration(code);
+  const { base, opts } = unbind(p, previous, oldSeed, model);
   const next = asNative(base, { ...opts, seed: seed || oldSeed });
-  ensure(equal(p.outbounds, next.outbounds) && equal(p.experimental, next.experimental),
+  const added = new Set(Object.keys(labels).filter(id => !Object.hasOwn(model.labels, id)).map(stable));
+  ensure(equal(p.outbounds, next.outbounds.filter(o => !added.has(o.id))) &&
+    next.outbounds.length === p.outbounds.length + added.size && equal(p.experimental, next.experimental),
     "升级将影响原有出站或缓存，已中止。");
   return next;
 }
