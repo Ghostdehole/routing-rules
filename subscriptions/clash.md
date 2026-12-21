@@ -5,6 +5,7 @@
 各链接指向规则文件。分组顺序仅用于查找，执行优先级以 [policy.json](../policy.json) 为准。同组有多片须一起使用。跨端一致列仅对齐域名和地址条件，协议、DNS、进程与动作仍由客户端执行。
 
 [精度差异](../parity.json) 逐项记录未表达的条件。原生列保留设备支持的附加匹配。
+公共 DNS 建议沿用通用默认配置。开启公共加密 DNS 拦截时，国内与海外组均拒绝。关闭该选项时，国内组直连，海外组走默认代理。设备自选配置独立生效。
 
 | 服务 / ID | 建议 | 原生 | 跨端一致 | 差异条数 |
 |---|---|---|---|---:|
@@ -1403,7 +1404,7 @@
 | rtc-cn | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/rtc-cn.yaml) | 同左 | 0 |
 | rtc-world | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/rtc-world.yaml) | 同左 | 0 |
 | dns-public-cn | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/dns-public-cn.yaml) | 同左 | 0 |
-| dns-public-world | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/dns-public-world.yaml) | 同左 | 0 |
+| dns-public-world | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/dns-public-world.yaml) | 同左 | 0 |
 | firefox-canary | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/firefox-canary.yaml) | 同左 | 0 |
 | rtc-world-reject | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/rtc-world-reject.yaml) | 同左 | 0 |
 | ads-cn-extra | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/ads-cn-extra.yaml) | 同左 | 0 |
