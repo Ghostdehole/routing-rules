@@ -73,6 +73,9 @@ def surge_alternatives(skipped):
     left=[]
     for row in skipped:
         p=row['value']
+        if row.get('kind','domain_regex')!='domain_regex':
+            left.append(row)
+            continue
         m=re.fullmatch(r'\^\.\+(-[a-z0-9-]+(?:\\\.[a-z0-9-]+)+)\$',p)
         if m:
             patterns.add('?*'+m[1].replace(r'\.','.'))
@@ -188,8 +191,13 @@ def catalog(root,tag,groups,*,portable=None,sing_box=None):
                '各链接指向规则文件。分组顺序仅用于查找，执行优先级以 [policy.json](../policy.json) 为准。'
                '同组有多片须一起使用。跨端一致列仅对齐域名和地址条件，协议、DNS、进程与动作仍由客户端执行。','']
         lines += (['扩展默认关闭。正向拦截表已剔除与[广告例外](../ad-exceptions.json)冲突的项。'
-                   '精确豁免请用原生逻辑模板。时效包需按[索引](../index.json)到期停用。',''] if extensions else
-                  ['[精度差异](../parity.json) 逐项记录未表达的条件。原生列保留设备支持的附加匹配。',''])
+                    '精确豁免请用原生逻辑模板。时效包需按[索引](../index.json)到期停用。',
+                    '单独订阅 PRO、PRO++、秋风或三合一时，在独立威胁判断之后、广告规则之前保留 PfLocalDirect 对同程 '
+                    'file.40017.cn、js.40017.cn、pic3.40017.cn、pic4.40017.cn、pic5.40017.cn '
+                    '五个精确主机的动作。不得豁免整个 40017.cn 或跳过威胁判断。',''] if extensions else
+                  ['[精度差异](../parity.json) 逐项记录未表达的条件。原生列保留设备支持的附加匹配。',
+                   '公共 DNS 建议沿用通用默认配置。开启公共加密 DNS 拦截时，国内与海外组均拒绝。'
+                   '关闭该选项时，国内组直连，海外组走默认代理。设备自选配置独立生效。',''])
         lines+=['| 服务 / ID | 建议 | 原生 | 跨端一致 | 差异条数 |','|---|---|---|---|---:|']
         def md(paths):
             return ' '.join('['+str(i+1)+']('+raw+v+')' for i,v in enumerate(paths))

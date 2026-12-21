@@ -36,6 +36,21 @@ SHARED = ('private','telegram','cloudflare','cloudfront','fastly','google','goog
           'github-family','facebook','netflix','twitter')
 ADDRESS = ('ipv4','ipv6')
 
+# Reviewed against the 2026-12-21 service inputs. A new provider, an unrelated
+# service using the same suffix, or a new threat source needs its own review.
+# See docs/extension-protection.md. A tenant is never inferred from a URL.
+TENANT_ZONES = {
+    'mesh-ddns': frozenset(('camdvr.org','ddns.net','dpdns.org','duckdns.org','giize.com',
+                            'hopto.org','mysynology.net','ooguy.com','serveirc.com','sytes.net')),
+    'dev-github': frozenset(('github.io',)),
+    'dev-gitlab': frozenset(('gitlab.io',)),
+}
+TENANT_SOURCES = {
+    ('threat-mini','hagezi','adblock/tif.mini.txt','abp'),
+    ('threat-medium','hagezi','adblock/tif.medium.txt','abp'),
+    ('phishing-active','pd','dns/content_active.txt','exact'),
+}
+
 # Source-specific conflicts are reviewed in docs/security.md. Hold just
 # the named source matcher *before* minimisation, never emit an ALLOW and
 # never exempt a child, another pack or a new, more specific indicator.
@@ -55,6 +70,9 @@ class Protect:
     def __init__(self,core,services,inputs):
         self.exact = set()
         self.suffix = set()
+        self.tenant_zones = {}
+        self.locked_suffix = set()
+        self.tenant_anchors = set()
         self.ancestors = set()
         self.nets = []
         self.add(wechat())
@@ -66,8 +84,11 @@ class Protect:
             self.add(core.rows(k))
         for k in game_keys(core,inputs):
             self.add(core.rows(k),protect_children=True)
-        for data,info in services.values():
-            self.add(data,protect_children=info['family'] in ('games','messaging'))
+        for name,(data,info) in services.items():
+            self.add(data,protect_children=info['family'] in ('games','messaging'),service=name)
+            # A probe in another pack may be covered by a minimized suffix.
+            if info.get('probe'):
+                self.tenant_anchors.update(parents(info['probe']))
         geo = tags((core.dist/'geoip.dat').read_bytes())
         for key in SHARED:
             self.nets.extend(cidrs(geo[key]))
@@ -76,19 +97,50 @@ class Protect:
         for host in self.exact|self.suffix:
             self.ancestors.update(parents(host))
 
-    def add(self,rows,protect_children=False):
+    def add(self,rows,protect_children=False,service=None):
         for k,v in rows:
             if k in ADDRESS:
                 self.nets.append(ipaddress.ip_network(v))
             elif (k=='domain_suffix' or (protect_children and k=='domain')) and '.' in v:
                 self.suffix.add(v)
+                if k=='domain_suffix' and v in TENANT_ZONES.get(service,()):
+                    self.tenant_zones[v] = 'ddns' if service=='mesh-ddns' else 'pages'
+                else:
+                    # A second use by a protected service always takes precedence.
+                    self.locked_suffix.add(v)
             elif k=='domain':
                 self.exact.add(v)
 
     def overlaps(self,host):
-        # All blocker entries are suffixes (including apex). Protect an exact
-        # endpoint from a broader blocker, but do not exempt all its siblings.
+        # Preserve the existing scope for ordinary advertisements and controls.
         return host in self.ancestors or any(p in self.suffix for p in parents(host))
+
+    def threat_conflict(self,host):
+        """Classify an existing overlap. Only a strict tenant subdomain can be kept."""
+        if host in self.suffix:
+            return 'held_root'
+        if host in self.ancestors or host in self.tenant_anchors:
+            return 'held_anchor'
+        labels = tuple(parents(host))
+        if not self.locked_suffix.isdisjoint(labels):
+            return 'held_service'
+        for parent in labels[1:]:
+            if parent in self.tenant_zones:
+                return 'kept_'+self.tenant_zones[parent]
+        return 'held_service'
+
+
+def protected_indicator(spec,host,guard,stats):
+    if not guard.overlaps(host):
+        return False
+    source = (spec['id'],spec.get('origin'),spec.get('file'),spec.get('format'))
+    if source in TENANT_SOURCES:
+        reason = guard.threat_conflict(host)
+        stats[reason] += 1
+        if reason in ('kept_ddns','kept_pages'):
+            return False
+    stats['protected_domain'] += 1
+    return True
 
 
 def parse_list(spec, lines, guard):
@@ -139,8 +191,7 @@ def parse_list(spec, lines, guard):
             if text in pending:
                 stats['review_held']+=1
                 continue
-            if guard.overlaps(text):
-                stats['protected_domain']+=1
+            if protected_indicator(spec,text,guard,stats):
                 continue
             value = text
         if value in values:
@@ -193,8 +244,8 @@ def active_phishing(spec, lines, exceptions, guard):
             stats['source_exceptions'] += 1
         elif h in pending:
             stats['review_held'] += 1
-        elif guard.overlaps(h):
-            stats['protected_domain'] += 1
+        elif protected_indicator(spec,h,guard,stats):
+            continue
         elif ('domain',h) in rows:
             stats['duplicates'] += 1
         else:

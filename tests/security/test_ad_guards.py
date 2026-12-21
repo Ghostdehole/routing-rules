@@ -1,5 +1,6 @@
 """Positive and negative witnesses for exact ad guards and local media controls."""
 from copy import deepcopy
+from hashlib import sha256
 import unittest
 
 from routing_rules.security.ad_guards import AD_PROFILES, BILI_ROLES, REGIONS, TAG_PREFIX, eligible, regions, validate, bili_rows
@@ -106,8 +107,14 @@ class AdGuards(unittest.TestCase):
         for k in ORDER:
             groups[k]={'part':'names','policy':'reject','family':'filter','choices':['reject'],
                        'shards':[{'id':k+'-001','part':'names','files':{'srs':{'path':k+'.srs'}}}]}
-        groups['balanced-combined']['ad_guards']=[
-            {'id':TAG_PREFIX+k,'files':{'srs':{'path':TAG_PREFIX+k+'.srs'}}} for k in REGIONS]
+        guards=[]
+        for region in REGIONS:
+            key=TAG_PREFIX+region
+            files={fmt:{'path':path,'bytes':1,'sha256':sha256(path.encode()).hexdigest()}
+                   for fmt,path in [('srs','sing-box/'+key+'.srs'),('sing-box','sing-box/'+key+'.json'),
+                                    ('mrs','mrs/'+key+'.domain.mrs')]}
+            guards.append({'id':key,'part':'names','count':1,'files':files})
+        groups['balanced-combined'].update(ad_guards=guards,ad_guard_for=sorted(AD_PROFILES))
         picks=dict.fromkeys(('global-pro','phishing-active','threat-mini'),'reject')
         choices={'ads-cn-extra':'reject','PfOptQihooHome':'reject'}
         slots=[{'id':key,'before':'PfAdsSafe','file':key+'.srs','part':'names','choices':['reject']}
@@ -127,6 +134,20 @@ class AdGuards(unittest.TestCase):
                 active=activate(slot_overrides(m,groups,selected,choices),choices)
                 self.assertEqual([r['id'] for r in active['order']],expected)
                 directions(render(active),active)
+        for invalid in (None,[],guards[:1],guards[::-1],guards*2):
+            broken=deepcopy(groups)
+            if invalid is None:
+                del broken['balanced-combined']['ad_guards']
+            else:
+                broken['balanced-combined']['ad_guards']=invalid
+            for key in AD_PROFILES:
+                with self.subTest(consumer=key,case=invalid),self.assertRaises(ValueError):
+                    overlay(p,broken,{key:'reject'})
+        for field,value in [('path','sing-box/wrong.srs'),('bytes',0),('sha256','broken')]:
+            broken=deepcopy(groups)
+            broken['balanced-combined']['ad_guards'][0]['files']['srs'][field]=value
+            with self.assertRaises(ValueError):
+                overlay(p,broken,picks)
 
     def test_browser_filters_are_host_and_path_limited(self):
         rules=(ROOT/'templates/bilibili.ubo.txt').read_text(encoding='utf8').splitlines()

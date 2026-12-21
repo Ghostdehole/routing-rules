@@ -5,15 +5,16 @@ from pathlib import Path
 
 from routing_rules.clients.feeds import read, digest, domain_tag, curated_rows, verified_release, write, compact
 from routing_rules.core.geo import tags, cidrs
-from routing_rules.mainland.policy import Replay
+from routing_rules.mainland.policy import Replay, government_samples, public_summary, summarize
+from routing_rules.core.sources import ROOT
 from routing_rules.delivery.replay_diff import decisions, delta, platform_samples
 from routing_rules.policy.protected_services import PRECEDENCE
-from routing_rules.core.supplement import intervals, intersection
+from routing_rules.core.supplement import intervals, intersection, check_regional_metrics
 
 LIMIT = PRECEDENCE['limits']
 MIN_SIZE = {
     'accelerated-domains.china.conf':1500000, 'ads-cn.txt':850000,'ads-light.txt':850000,
-    'apnic.txt':2000000, 'china.txt':30000, 'geosite.dat':5000000,
+    'apnic.txt':2000000, 'china.txt':30000, 'china6.txt':10000, 'geosite.dat':5000000,
     'geoip-only-cn-private.dat':100000, 'country.csv.gz':2000000,
     'domain-source.tar.gz':130000,'github-meta.json':75000,'google-cloud.json':40000,
 }
@@ -21,6 +22,12 @@ SCOPES = ('authentication','teaching','library','vpn','official','ipv4','ipv6','
 
 
 def upstream_guard(manifest, previous):
+    current=manifest.get('cn_supplement')
+    prior=previous.get('cn_supplement',{})
+    if not isinstance(current,dict) or not isinstance(prior,dict) or ('ip_inputs' in prior and prior['ip_inputs'] is None):
+        raise ValueError('Malformed regional input manifest')
+    # Only an older comparison release can omit these metrics.
+    check_regional_metrics(current.get('ip_inputs'),prior.get('ip_inputs'))
     for key, limit in MIN_SIZE.items():
         value=manifest['sources'][key]['size']
         before=previous.get('sources',{}).get(key,{}).get('size',value)
@@ -184,14 +191,40 @@ def compare(src, previous, tag, coverage, replay, prior_coverage, prior_replay):
     return report
 
 
+def public_coverage(matcher, programs, subjects):
+    """Replay every cited hostname against both delivered client policies."""
+    if set(programs) != {'default','strict'}:
+        raise ValueError('Incomplete public-service replay profiles')
+    failures = []
+    hosts = sorted({r['host'] for r in subjects if r['host']})
+    queries = (('tcp443', {}, 'direct'), ('udp443', {'udp':True}, 'direct'), ('dns', {'dns':True}, 'adg'))
+    for host in hosts:
+        for name, program in programs.items():
+            for kind, params, expected in queries:
+                rule, result = matcher.evaluate(program, host=host, **params)
+                if result != expected:
+                    failures.append(dict(profile=name, host=host, query=kind, rule=rule,
+                                         expected=expected, actual=result))
+    missed = {item['host'] for item in failures}
+    rows = [{**row, 'status':'unknown' if not row['host'] else 'review' if row['host'] in missed else 'covered'}
+            for row in subjects]
+    counts = summarize(rows)
+    return {**{k:counts[k] for k in ('public','cities','all')},
+            'probes':len(hosts)*len(programs)*len(queries), 'failures':failures}
+
+
 def coverage(src, clients, bulk, tag, groups, definitions, replay, conflicts):
     from routing_rules.delivery.toolchain import VERSIONS
+    from routing_rules.policy.replay import Matcher
     manifest=read(src/'manifest.json')
+    _, _, subjects=government_samples(ROOT/'government')
+    programs={'default':read(clients/'policy.json'), 'strict':read(clients/'strict-policy.json')}
     report={'schema':2,'canonical_tag':tag,'compilers':VERSIONS, 'counts':manifest['counts'],
             'groups':len(groups),'format_counts':dict(Counter(k for g in groups for k in g['files'])),
             'group_sizes':{g['id']:g['matchers'] for g in groups},
             'scenarios':len(definitions),'universities':manifest['universities'],
             'government_windows':len(read(bulk/'gov-direct-provenance.json')['records']),
+            'government_samples':public_coverage(Matcher(clients,groups),programs,subjects),
             'ad_extension':next(g['matchers'] for g in groups if g['id']=='ads-cn-extra'),
             'regional_coverage':{}, 'regression':{k:v for k,v in replay.items() if k!='cases'},
             'pac':conflicts,'limits':LIMIT,'unverified_scope':[
@@ -229,7 +262,9 @@ def text_reports(clients,bulk,report,diff):
               f"高校名单共 {univ['schools']} 所，有可路由官网证据的 {univ['routed_homepages']} 所，"
               f"全部必需项覆盖 {univ['all_required']} 所。各项按有相应来源的学校计数。", '',
               '| 字段 | 学校数 |','|---|---:|',*[f'| {k} | {univ[k]} |' for k in SCOPES],
-              '',f"原政务窗口明细 {report['government_windows']} 条。新增场景独立核算，不将所有 .gov.cn 视作逐站核实。",
+              '',f"原政务窗口明细 {report['government_windows']} 条。默认和严格配置分别回放 TCP 443、UDP 443 直连及 DNS 交给 ADG，"
+              f"共 {report['government_samples']['probes']} 次检查。",
+              '',public_summary(report['government_samples']),
               '', '## 需要保留原始格式的分组','',
               '以下分组的部分表达式不能等价迁移。完整匹配优先使用 SRS 或 Mihomo 配套规则。','',
               *[f"- {g['id']} · {', '.join(g['absent'])}" for g in gaps],'',

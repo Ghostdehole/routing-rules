@@ -19,7 +19,7 @@ const pins = {
   "enums/kernel.ts": "5e34e8c8e3db4692942a88a2d6ca7f008f327cd7b469076988e398341d5635a0",
   "utils/generator.ts": "6a9bf138c74bceec350a4070608dae48a543828838c63e9a5262e4b6cf76a55a"
 };
-const [src, work, baseline] = process.argv.slice(2);
+const [src, work, baseline, current, compactBaseline] = process.argv.slice(2);
 function upstream(key, from) {
   const bytes = fs.readFileSync(path.join(from, path.basename(key)));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), pins[key], key);
@@ -53,7 +53,7 @@ function adapter(from = src) {
       inbounds: DefaultInbounds(), outbounds: DefaultOutbounds(), dns: DefaultDns(), route: DefaultRoute(),
       mixin: DefaultMixin(), script: DefaultScript()
     }) };`)(...Object.values(ctx));
-  return { ...api, data };
+  return { ...api, data, createTextMatcher: ctx.createTextMatcher };
 }
 
 async function main() {
@@ -119,9 +119,17 @@ async function main() {
     remoteTotal: initial.route.rule_set.filter(s => s.type === "remote").length - 2 + core + selected,
     downloaded: 0, missing: registry.length, bytes: 0, sha256Verified: 0 });
   assert.deepEqual(upgrade(copy, seed), copy);
+  await require("./regression-test.cjs").nativeRegressions({
+    adapter: adapter(), initial, copy, seed, current, compactBaseline
+  });
+  const templateDigest = text => createHash("sha256").update(text.replaceAll("\r\n", "\n").trimEnd()).digest("hex");
+  const fingerprints = { current: templateDigest(full.source) };
+  if (current) fingerprints.pre_fix = templateDigest(require(path.resolve(current, "check-profile.cjs")).full.source);
+  if (compactBaseline) fingerprints.compact = templateDigest(require(path.resolve(compactBaseline, "check-profile.cjs")).source);
   if (baseline) {
     // Use the real previous generator from the pinned source checkout, never a user's profile.
     const old = require(path.join(baseline, "native.cjs"));
+    fingerprints.pre_mrbeast = templateDigest(require(path.resolve(baseline, "check-profile.cjs")).full.source);
     const opts = { id: copy.id, cacheId: copy.experimental.cache_file.cache_id, seed };
     const earlier = old.asNative(initial, opts);
     const retained = new Set(earlier.outbounds.map(o => o.id));
@@ -218,7 +226,9 @@ async function main() {
     assert.equal(generated.outbounds.filter(o => names.has(o.tag)).length, platforms);
     assert(!full.protectedIds.some(id => labels[id]));
     if (n === 37) {
-      await require("./protection-test.cjs").testProtection(JSON.parse(fs.readFileSync(index)), copy, generate, full, work);
+      const { testProtection, verifyCLI } = require("./protection-test.cjs");
+      verifyCLI(generated, seed, full, work);
+      await testProtection(JSON.parse(fs.readFileSync(index)), copy, generate, full, work);
       const broken = structuredClone(generated);
       broken.dns.rules.find(r => r.type === "logical").rules[1].invert = false;
       assert.throws(() => inspect(broken, n, full, seed), /例外/);
@@ -281,13 +291,24 @@ async function main() {
   assert.equal(rule("PfOptQihooBrowser").action, "reject");
   pref.choices.PfIeee = { revision: 1, kind: "off" };
   pref.choices.PfAdsSafe = { revision: 1, kind: "off" };
+  pref.choices.PfTaboola = { revision: 1, kind: "direct" };
   const skip = await generate(copy);
   const present = id => r => r.rule_set?.includes("rr." + id + ".names");
   for (const rules of [skip.route.rules, skip.dns.rules]) {
     assert(!rules.some(present("PfIeee")) && rules.some(present("academic-ieee")));
     assert(!rules.some(present("PfAdsSafe")) && rules.some(r => r.type === "logical" && r.rules[1]?.invert));
     assert(rules.findIndex(present("PfOptQihooBrowser")) < rules.findIndex(r => r.type === "logical"));
+    const phishing = rules.findIndex(r => r.rule_set?.[0]?.startsWith("rrfilter.phishing-active-"));
+    if (phishing >= 0) assert(phishing < rules.findIndex(present("PfTaboola")));
   }
+  pref.choices.PfTaboola.kind = "off";
+  const disabledAds = await generate(copy);
+  for (const key of ["route", "dns"]) {
+    assert(!disabledAds[key].rules.some(present("PfTaboola")));
+    assert.equal(disabledAds[key].rules.some(r => r.rule_set?.[0]?.startsWith("rrfilter.phishing-active-")),
+      !!layer.selection(seed).phishing.length);
+  }
+  delete pref.choices.PfTaboola;
   delete pref.choices.PfIeee;
   delete pref.choices.PfAdsSafe;
   pref.choices.PfGoogleDrive.node = labels.PfGoogle;
@@ -296,6 +317,7 @@ async function main() {
   pref.choices.PfOptQihooBrowser = { revision: 1, kind: "group", node: group.tag };
   await assert.rejects(generate(copy), /无效的本机选择/);
   fs.writeFileSync(path.join(work, "native-custom.json"), JSON.stringify(custom));
+  fs.writeFileSync(path.join(work, "template-digests.json"), JSON.stringify(fingerprints));
   console.log("GUI 1.29.0 native generator: subscriptions 1/4/37/71,", registry.length,
     "remote library entries,", platforms, "selectors, encrypted DNS, protection, upgrade and rollback boundaries verified");
 }

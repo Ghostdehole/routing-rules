@@ -35,8 +35,17 @@ def dns_answer(sock, address):
     while True:
         query = take(sock, U16.unpack(take(sock, 2))[0])
         end = query.index(b"\0", 12) + 5
-        answer = (query[:2] + bytes.fromhex("81800001000100000000") + query[12:end]
-                  + bytes.fromhex("c00c00010001000000010004") + socket.inet_aton(address))
+        qtype = U16.unpack(query[end - 4:end - 2])[0]
+        if address == REMOTE and query[12:end - 4] == b"\x11rr-remote-failure\x07invalid\x00":
+            # Only the remote fixture fails. A fallback to the local fixture
+            # would return a positive response and fail the regression.
+            answer = query[:2] + bytes.fromhex("81820001000000000000") + query[12:end]
+        else:
+            result = (socket.inet_pton(socket.AF_INET6, "2001:db8::" + address.split(".")[-1])
+                      if qtype == 28 else socket.inet_aton(address))
+            answer = (query[:2] + bytes.fromhex("81800001000100000000") + query[12:end]
+                      + bytes.fromhex("c00c") + U16.pack(qtype) + bytes.fromhex("000100000001")
+                      + U16.pack(len(result)) + result)
         sock.sendall(U16.pack(len(answer)) + answer)
 
 
@@ -121,15 +130,18 @@ def lab():
         yield env
 
 
-def lookup(ports, domain, expected):
+def lookup(ports, domain, expected, qtype=1):
     name = b"".join(bytes([len(x)]) + x.encode() for x in domain.split(".")) + b"\x00"
-    query = bytes.fromhex("d00d01000001000000000000") + name + bytes.fromhex("00010001")
+    query = bytes.fromhex("d00d01000001000000000000") + name + U16.pack(qtype) + U16.pack(1)
     with socket.create_connection((HOST, ports["dns"]), timeout=5) as sock:
         sock.sendall(U16.pack(len(query)) + query)
         answer = take(sock, U16.unpack(take(sock, 2))[0])
     assert answer[:2] == query[:2]
-    if expected == "reject":
-        assert answer[3] & 15 == 3, (domain, answer.hex())
+    if expected in ("reject", "failure"):
+        assert answer[3] & 15 == (3 if expected == "reject" else 2), (domain, answer.hex())
+    elif qtype == 28:
+        expected_v6 = "2001:db8::" + expected.split(".")[-1]
+        assert answer[3] & 15 == 0 and socket.inet_ntop(socket.AF_INET6, answer[-16:]) == expected_v6, domain
     else:
         assert answer[3] & 15 == 0 and socket.inet_ntoa(answer[-4:]) == expected, (domain, answer.hex())
 
@@ -309,6 +321,9 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
             ("googleads.g.doubleclick.net", "reject"), ("www.bilibili.com", LOCAL),
         ]:
             lookup(ports, domain, expected_dns)
+        lookup(ports, "rr-no-such-name.invalid", REMOTE, 28)
+        for qtype in (1, 28):
+            lookup(ports, "rr-remote-failure.invalid", "failure", qtype)
         api("configs", "PATCH", {"mode": "global"})
         probe(ports, "www.youtube.com", "a")
         api("configs", "PATCH", {"mode": "direct"})

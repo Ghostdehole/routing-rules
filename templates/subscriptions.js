@@ -26,8 +26,11 @@
     const {urls, loss} = details(row);
     $('title').textContent = row.name;
     const parts = [catalog.clients[$('client').value], '建议动作 · ' + catalog.actions[row.action]];
+    if (row.branch === 'feeds' && ['dns-public-cn', 'dns-public-world'].includes(row.id))
+      parts.push('建议动作按通用默认配置给出。若已关闭公共加密 DNS 拦截，国内组直连，海外组走默认代理。设备自选配置独立生效。');
     if (urls.length > 1) parts.push('请一起导入全部 ' + urls.length + ' 个文件。');
-    if (row.guarded) parts.push('已应用精确广告例外。纯拦截表会移除冲突的上级后缀，可能少拦部分子域。');
+    if (row.guarded) parts.push('已应用精确广告例外。纯拦截表会移除冲突的上级后缀，可能少拦部分子域。'
+      + '在独立威胁判断之后、广告规则之前保留 PfLocalDirect 对 file.40017.cn、js.40017.cn、pic3.40017.cn、pic4.40017.cn、pic5.40017.cn 的精确动作，勿豁免整域。');
     if (loss) parts.push('本组有 ' + loss + ' 个未保留的条件。');
     if (row.expires) parts.push('本期有效至 ' + new Date(row.expires).toLocaleString() + '。静态文件不会自动停用，需由客户端管理有效期。');
     if ($('link').value === 'latest') parts.push('这是跟随发布的链接。分片或有效期变化后，请核对最新目录。');

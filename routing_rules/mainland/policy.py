@@ -11,6 +11,13 @@ from urllib.parse import urlsplit
 from routing_rules.clients.feeds import KINDS, curated_rows, domain_tag, read
 from routing_rules.core.geo import tags
 
+GOVERNMENT_FILES = ("windows.json", "services.json", "hypotheses.json", "industry.json", "cities.json")
+
+
+def government_samples(folder):
+    windows, services, hypotheses, industry, cities = (read(folder / f) for f in GOVERNMENT_FILES)
+    return windows, hypotheses, list(samples(windows, services, industry, cities))
+
 
 def hostname(value):
     if not isinstance(value, str) or not value:
@@ -23,7 +30,7 @@ def hostname(value):
     return ascii_name
 
 
-def samples(windows, services, industry=None):
+def samples(windows, services, industry=None, cities=None):
     ids = set()
     datasets = [(windows, "windows"), (services, "services")]
     if industry is not None:
@@ -55,6 +62,21 @@ def samples(windows, services, industry=None):
             elif hostname(host) != host:
                 raise ValueError("Host must be canonical ASCII")
             yield {**row, "directory": name, "as_of": data["as_of"], "citations": urls}
+    if cities is not None:
+        date.fromisoformat(cities["as_of"])
+        if not cities["records"]:
+            raise ValueError("Empty municipal directory")
+        for row in cities["records"]:
+            url = urlsplit(row["url"])
+            host = hostname(url.hostname)
+            key = "city-" + host.replace(".", "-")
+            if (url.scheme != "https" or url.netloc != host or not host.endswith(".gov.cn")
+                    or not row["city"].strip() or not row["sector"].strip() or key in ids):
+                raise ValueError("Invalid municipal portal")
+            ids.add(key)
+            yield {"id": key, "name": row["city"] + row["sector"], "sector": row["sector"],
+                   "city": row["city"], "host": host, "scope": "portal", "directory": "cities",
+                   "as_of": cities["as_of"], "sources": [key], "citations": [row["url"]]}
 
 
 class DomainSet:
@@ -211,17 +233,36 @@ def replay(engine, subjects, official_srs, binary, extra):
 def summarize(rows):
     def count(part):
         items = list(part)
-        return {"records": len(items), "distinct_hosts": len({r["host"] for r in items if r["host"]}),
+        hosts = {r["host"] for r in items if r["host"]}
+        uncovered = {r["host"] for r in items if r["host"] and r["status"] != "covered"}
+        return {"records": len(items), "distinct_hosts": len(hosts),
+                "covered_hosts": len(hosts - uncovered), "uncovered_hosts": sorted(uncovered),
+                "unknown_ids": sorted(r["id"] for r in items if not r["host"]),
                 "direct": sum(r["status"] == "covered" for r in items),
                 "review": sum(r["status"] == "review" for r in items),
                 "unknown": sum(r["status"] == "unknown" for r in items),
                 "scope": dict(Counter(r["scope"] for r in items))}
-    result = {"all": count(rows)}
-    for group in ("department", "region", "services", "industry"):
+    result = {"all": count(rows), "public": count(r for r in rows if r["directory"] != "cities")}
+    for group in ("department", "region", "services", "industry", "cities"):
         result[group] = count(r for r in rows if r.get("kind", r["directory"]) == group)
-    result["sectors"] = {s: count(r for r in rows if r.get("sector") == s)
-                         for s in sorted({r["sector"] for r in rows if "sector" in r})}
+    services = [r for r in rows if r["directory"] in ("services","industry")]
+    result["sectors"] = {s: count(r for r in services if r["sector"] == s)
+                         for s in sorted({r["sector"] for r in services})}
     return result
+
+
+def public_summary(sections):
+    """Keep record counts separate from the union of cited hostnames."""
+    all_hosts = sections["all"]
+    missing = "、".join(all_hosts["uncovered_hosts"])
+    unknown = "、".join(all_hosts["unknown_ids"])
+    gaps = (f"未覆盖的主机有 {missing}。" if missing else "未覆盖主机 0 个。")
+    gaps += (f"主机未知的记录有 {unknown}。" if unknown else "主机未知的记录 0 条。")
+    return (f"政务、公共服务及行业样本 {sections['public']['distinct_hosts']} 个主机，"
+            f"单列城市样本 {sections['cities']['distinct_hosts']} 个主机。"
+            f"合并去重后 {all_hosts['distinct_hosts']} 个，回放通过 {all_hosts['covered_hosts']} 个。"
+            f"{gaps}"
+            "只统计目录列明的主机。通用后缀命中不代表已逐站核实或完成在线业务。")
 
 
 def test_proposals(rows, proposals):

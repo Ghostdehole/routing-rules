@@ -58,7 +58,7 @@ function resources(seed, previous = false, model = full) {
   const rank = new Map(Object.keys(labels).map((id, index) => [id, index]));
   const weight = item => {
     const id = item.path.split(".")[1];
-    return rank.get(id) ?? Number.MAX_SAFE_INTEGER;
+    return rank.get(model.alias?.[id] || id) ?? Number.MAX_SAFE_INTEGER;
   };
   return items.sort((a, b) => weight(a) - weight(b));
 }
@@ -116,11 +116,23 @@ function foldStock(p) {
     if (!row) continue;
     const refs = [...p.route.rules, ...p.dns.rules].filter(r => r.payload?.includes(row.id));
     const rule = refs[0];
-    const built = p.outbounds.find(o => o.id === rule?.outbound)?.outbounds?.[0];
-    ensure(row.id === tag && row.url === url && !row.http_client && !row.update_interval &&
-      refs.length === 1 && p.route.rules.includes(rule) && rule.type === "rule_set" &&
-      rule.payload === tag && rule.action === "route" && rule.enable && !rule.invert &&
-      built?.type === "Built-in" && built.id === first, "遇到自定义的旧规则，不能自动合并 " + tag);
+    const outbound = "outbound-" + first;
+    const index = p.route.rules.indexOf(rule);
+    const [before, after] = tag === "Category-Ads" ? ["quic", "GeoSite-Private"] : ["GeoIP-Private", "GeoLocation-!CN"];
+    const group = p.outbounds.find(o => o.id === outbound);
+    const members = [first, first === "block" ? "direct" : "block"]
+      .map(id => ({ id, type: "Built-in", tag: id }));
+    // The title is localized and the GUI assigns an individual rule ID.
+    // Everything else must match the stock 1.29.0 objects, including the target.
+    ensure(refs.length === 1 && index > 0 && rule.id && group?.tag &&
+      p.route.rules[index - 1].payload === before && p.route.rules[index + 1]?.payload === after &&
+      equal(row, { id: tag, type: "remote", tag, format: "binary", url, http_client: "",
+        update_interval: "", rules: "", path: "" }) &&
+      equal(rule, { id: rule.id, type: "rule_set", enable: true, payload: tag, invert: false,
+        action: "route", outbound, sniffer: [], strategy: "default", server: "" }) &&
+      equal(group, { id: outbound, tag: group.tag, type: "selector", outbounds: members,
+        interrupt_exist_connections: true, url: "", interval: "3m", tolerance: 150, include: "", exclude: "",
+        icon: "", hidden: false }), "遇到自定义的旧规则，不能自动合并 " + tag);
     p.route.rule_set = p.route.rule_set.filter(s => s !== row);
     p.route.rules = p.route.rules.filter(r => r !== rule);
   }
@@ -174,6 +186,16 @@ function project(original, opts, previous, model = full) {
   ensure(local && remote && preferred && direct && direct.outbounds[0]?.id === "direct",
     "请检查本地和远程 DNS、远程 DNS 代理组、直连组。");
   const options = baseChoices(p.outbounds);
+  const proxyGroups = new Set();
+  function hasSubscription(group) {
+    if (!group || proxyGroups.has(group.id) || !["selector", "urltest"].includes(group.type)) return false;
+    proxyGroups.add(group.id);
+    return group.outbounds.some(ref => ref.type === "Built-in"
+      ? hasSubscription(p.outbounds.find(o => o.id === ref.id)) : !!(ref.type && ref.id));
+  }
+  ensure(remote.id && remote.id !== local.id && p.dns.final === remote.id && remote.server &&
+    ["tcp", "udp", "tls", "quic", "https", "h3"].includes(remote.type) && hasSubscription(preferred),
+    "未知域名必须由 Remote-DNS 经现有代理组解析。请核对最终 DNS、服务器与代理组，原配置未改动。");
   const inputs = new Map();
   const filters = new Set();
   for (const group of p.outbounds) {
@@ -194,7 +216,7 @@ function project(original, opts, previous, model = full) {
       : defaults[id] === "reject" ? { id: "block", tag: "block" }
       : { id: preferred.id, tag: preferred.tag };
     return { id: stable(id), tag, type: "selector",
-      outbounds: [...[first, ...options.filter(o => o.id !== first.id)].map(o => ({ type: "Built-in", ...o })),
+        outbounds: [...[first, ...(model.compact95 ? [] : options.filter(o => o.id !== first.id))].map(o => ({ type: "Built-in", ...o })),
         ...structuredClone(subscriptions)],
       interrupt_exist_connections: false, url: "", interval: "3m", tolerance: 150, include, exclude, icon: "", hidden: false };
   });
@@ -209,8 +231,9 @@ function project(original, opts, previous, model = full) {
   ensure(distinct(p.route.rule_set.map(s => s.id)) && distinct(p.route.rule_set.map(s => s.tag)), "规则集标签或 ID 重复");
   const routes = [], dns = [];
   for (const [id, part, dir, file] of plan) {
-    if (!previous && id === "PfAdsSafe" && part === "names") {
+    if (!previous && part === "names" && (id === "PfTaboola" || id === "PfAdsSafe")) {
       for (const [i, match] of layout.conditions(layout.initial).entries()) {
+        if (id !== (model.legacyProtection ? "PfAdsSafe" : layout.anchor(match))) continue;
         const common = { type: "inline", enable: true, payload: JSON.stringify(match), invert: false };
         routes.push({ ...common, id: protectionId("route", i), action: "reject", outbound: "default",
           sniffer: [], strategy: "default", server: "" });
@@ -219,7 +242,7 @@ function project(original, opts, previous, model = full) {
       }
     }
     const tag = key(id, part);
-    const owner = id;
+    const owner = model.alias?.[id] || id;
     const reject = dir === "reject" && !labels[owner];
     const dest = labels[owner] ? stable(owner) : dir === "direct" ? direct.id : preferred.id;
     const rule = { type: part === "protocol" ? "protocol" : "rule_set", enable: true,
@@ -274,23 +297,18 @@ function baseProfile(input) {
     return p;
   const digest = createHash("sha256").update(code).digest("hex");
   ensure(code === compact.source.replaceAll("\r\n", "\n").trimEnd() ||
+    digest === "b3bd5578c20cd2104eb31ab3dcf28170bc7c7f349fb7f5f3ea51e94de665d119" ||
     digest === "b0fc776e56ceea4f03810255d4cc91afefb3ef8d5eb11c455ca7a9eee514a277" ||
     digest === "b828c8d1af58be7ea8213d0237402ac524a22944df7eb5c572f1ff2f9dcc13d0" ||
     digest === "f8735e9426dcd16ef048ba9f33a31078b7fafe3212941c75907b77a482f8f7fc",
     "所选配置含其他脚本，请选原始基础配置。");
-  const without = (rows, expected) => {
-    const ids = new Set(expected);
-    const rest = rows.filter(row => !ids.delete(row.id));
-    ensure(!ids.size, "原生基础副本不完整，请选择原始基础配置。");
-    return rest;
-  };
-  const rows = compact.plan;
-  p.outbounds = without(p.outbounds, Object.keys(compact.labels).map(stable));
-  p.route.rule_set = without(p.route.rule_set, rows.filter(r => r[1] !== "protocol").map(([id, part]) => stable(key(id, part))));
-  p.route.rules = without(p.route.rules, rows.map(([id, part]) => stable("route/" + key(id, part))));
-  p.dns.rules = without(p.dns.rules, rows.filter(r => r[1] === "names").map(([id, part]) => stable("dns/" + key(id, part))));
-  p.script.code = "";
-  return p;
+  // Rebuild the 95-group bindings from the authenticated historical order.
+  // An ID match alone cannot prove that a subscription or custom route is untouched.
+  const plan = JSON.parse(code.match(/const plan = (\[[\s\S]*?\n  \]);/)[1]);
+  const model = { ...compact, plan, compact95: true };
+  const { base } = unbind(p, true, null, model);
+  base.script.code = "";
+  return base;
 }
 
 const sha256 = text => createHash("sha256").update(text).digest("hex");
@@ -300,22 +318,43 @@ const reviewed = new Set([
   "50596a117f946f6880e4079ed78291bc301066f1c9b6798cc0e3f2f4d06f7aa4", // reviewed baseline for daily additions
 ]);
 
-// A prior daily build may contain a subset of the approved additions. Rebuild
-// it from this package's data. Never execute JavaScript from a GUI profile.
+// Authenticate old daily builds without ever evaluating a profile. Restore
+// only the same default-domain runs that edition.reconcile is allowed to sort.
+// The complete script, including the reconstructed reserve offsets, must match.
 function earlierEdition(template) {
   const { expand, families } = require("./full.cjs");
-  const daily = families["新增平台"];
-  const match = template.match(/^  const labels = (\{.*\});$/m);
-  if (!daily || !match) return false;
-  const ids = JSON.parse(match[1]);
+  const daily = families["新增平台"] || {};
+  const labelsLine = template.match(/^  const labels = (\{.*\});$/m);
+  const planLine = template.match(/^  const plan = (\[.*\]);$/m);
+  if (!labelsLine || !planLine) return null;
+  const ids = JSON.parse(labelsLine[1]);
+  const order = JSON.parse(planLine[1]);
+  if (!Array.isArray(order) || order.length > full.plan.length || !ids) return null;
+  const rank = new Map(order.map(([id, part], i) => [key(id, part), i]));
+  const movable = ([id, part, dir]) => part === "names" && dir === "default" &&
+    Object.hasOwn(compact.labels, id) && id !== "PfOverseasRegion";
+  const plan = compact.plan.slice();
+  for (let start = 0; start < plan.length;) {
+    if (!movable(plan[start])) { start++; continue; }
+    let end = start + 1;
+    while (end < plan.length && movable(plan[end])) end++;
+    const sorted = plan.slice(start, end).sort((a, b) => rank.get(key(a[0], a[1])) - rank.get(key(b[0], b[1])));
+    plan.splice(start, sorted.length, ...sorted);
+    start = end;
+  }
   const removed = new Set(Object.keys(daily).filter(id => !Object.hasOwn(ids, id)));
-  if (!removed.size) return false;
   const groups = structuredClone(families);
   for (const id of removed) delete groups["新增平台"][id];
   if (removed.size === Object.keys(daily).length) delete groups["新增平台"];
   const catalog = compact.catalog.filter(([id]) => !removed.has(id));
-  const old = expand({ ...compact, catalog }, groups);
-  return template === normalize(old.source);
+  const old = expand({ ...compact, plan, catalog }, groups);
+  if (template === normalize(old.source)) return old;
+  // de7420f used a single ads boundary. Pin its non-data bytes and compare
+  // all variable lines to the trusted projection before accepting that layout.
+  const fields = /^  const (labels|plan|reserves) = .+;$/gm;
+  if (sha256(template.replace(fields, "")) === "cfa6d5f0495e144f536c3e8f8ad2f88b3cf676daa916b66f6e9a0fe09b2aa151"
+      && equal(template.match(fields), normalize(old.source).match(fields))) return { ...old, legacyProtection: true };
+  return null;
 }
 
 // Authenticate the whole script with only its validated seed normalized.
@@ -323,11 +362,14 @@ function migration(code) {
   const previous = sha256(code) === legacyDigest;
   const { data, template } = previous ? { data: null, template: code } : snapshot(code);
   if (template === normalize(source)) return { model: full, previous, data };
-  ensure(previous || reviewed.has(sha256(template)) || earlierEdition(template),
-    "无法识别原有全量副本，请核对模板版本或自定义更改。");
+  if (!previous && !reviewed.has(sha256(template))) {
+    const model = earlierEdition(template);
+    ensure(model, "无法识别原有全量副本，请核对模板版本或自定义更改。");
+    return { model, previous, data };
+  }
   const labels = JSON.parse(template.match(/^  const labels = (\{.*\});$/m)[1]);
   const plan = JSON.parse(template.match(/^  const plan = (\[.*\]);$/m)[1]);
-  return { model: { labels, plan }, previous, data };
+  return { model: { labels, plan, legacyProtection: !previous }, previous, data };
 }
 // Only strip bindings we can reproduce exactly. A local customization is a
 // reason to stop, never a reason to silently re-create its selector defaults.

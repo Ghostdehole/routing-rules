@@ -36,8 +36,8 @@
 
 ### 准备配置与备份
 
-1. 先导入自己的订阅，确认基础组引用了想用的全部订阅。检查引用订阅的组是否使用相同的包含、排除条件。需要屏蔽套餐到期、余额提示时，仅在基础副本中排除已核实的提示条目。
-2. 使用普通 GUI 配置，保留内置直连、阻断、代理组、本机 Clash API、缓存文件、全局与直连模式、插入点、`Local-DNS` 和经现有代理组转发的 `Remote-DNS`。原有规则集应全部是 HTTPS 远程二进制。已有自定义脚本、混入或正在使用 FakeIP 时，另建合适的基础配置。
+1. 先导入自己的订阅，确认基础组引用了想用的全部订阅。检查引用订阅的组是否使用相同的包含、排除条件。需要屏蔽套餐到期、余额提示时，仅在基础副本中排除已核实的提示条目。遇到重名节点，脚本会用 GUI 内存中的订阅 ID、节点 ID、类型和名称，还原每个组的成员与顺序。即使两组引用顺序相反，或测速组只引用一个订阅，也应保留各自的目标。无法核实身份时会停止生成。
+2. 使用普通 GUI 配置，保留内置直连、阻断、代理组、本机 Clash API、缓存文件、全局与直连模式、插入点、`Local-DNS` 和经现有代理组转发的 `Remote-DNS`。最终 DNS 必须选 `Remote-DNS`，确保未命中的 A、AAAA 请求也走原代理。最终 DNS 冲突时，工具会停止并保留原配置。原有规则集应全部是 HTTPS 远程二进制。已有自定义脚本、混入或正在使用 FakeIP 时，另建合适的基础配置。
 3. 找到包含 `profiles.yaml` 和 `user.yaml` 的数据目录。**正在靠电脑代理上网时先只做草稿**。退出 GUI 可能同时关闭核心。正式写入前，确认可退出，保存编辑，从托盘退出 GUI，核对文件未变并在本机加密备份 `profiles.yaml`、`rulesets.yaml`。原来没有规则库时记录该情况。不要分享个人草稿、备份或生成后的 JSON。
 
 ### 生成两份草稿
@@ -58,7 +58,7 @@ node .\native.cjs --check "$draft"
 Write-Output $draft
 ```
 
-首次使用时，默认复制当前选中的配置。也可在命令末尾加原配置序号，从 1 开始。支持已识别的旧 95 组原生副本。新副本有独立的配置 ID 和缓存 ID。原配置和其他副本保留。
+首次使用时，默认复制当前选中的配置。也可在命令末尾加原配置序号，从 1 开始。支持已识别的旧 95 组原生副本。先按旧模板逐项核对平台组、订阅、远程文件、路由和 DNS 顺序。手工添加的专属订阅或修改过的绑定需要复核。新副本有独立的配置 ID 和缓存 ID。原配置和其他副本保留。
 
 **已有全量副本时**，选用下面的升级命令替换上面的生成命令。工具仅向新的外部草稿目录写入。默认选中项必须是唯一的全量副本。升级会核对旧版脚本和现有绑定，保留配置 ID、缓存 ID、订阅引用、原有选择器及相对顺序，只为目录新增项补组。遇到本机定制或不认识的版本会停止。
 
@@ -83,8 +83,8 @@ node .\native.cjs --check "$draft"
 | 微信、国内音视频、校园和教育服务 | 微信优先于北信科与学习通。保留仓库规定的保护位置，优先于通用广告。 |
 | 国内公共 DNS 的域名和 IP | 例如 `dns.alidns.com`、`doh.pub`、`223.5.5.5` 和 `119.29.29.29` 直连。对应域名用已有 `Local-DNS`。 |
 | 海外公共 DNS 的域名和 IP | 例如 `dns.google`、`cloudflare-dns.com`、`1.1.1.1` 和 `8.8.8.8` 走原代理组。对应域名用已有 `Remote-DNS`。 |
-| 其余 TCP 或 UDP 853 | 在已知解析器与固定保护之后、通用地区规则之前走代理。未识别的 HTTPS 443 仍按常规分流。Firefox 金丝雀继续返回 NXDOMAIN。 |
-| 活跃仿冒 | 只按完整主机名识别，独立拦截。广告例外无法豁免它。 |
+| 其余 TCP 或 UDP 853 | 微信、前段私网与教育 IP、已知解析器先匹配。其他 853 走代理，早于自定义直连、北信科和学习通的域名规则。例如仅凭 `www.bistu.edu.cn` 连接 853 时走代理，如果已先匹配教育 IP 则直连。普通 HTTPS 443 仍按常规分流。Firefox 金丝雀继续返回 NXDOMAIN。 |
+| 活跃仿冒 | 只匹配完整主机名，在可手选的 Taboola 出站前独立拦截。即使手选 Taboola 直连或命中广告例外，仿冒保护仍然有效。 |
 | PRO + TIF Mini + 秋风 | 只加载仓库已合并去重的分片。国内、海外两份广告例外仅抵消对应过滤命中，继续匹配后续平台，不强制直连。拒绝时路由和 DNS 同步处理。 |
 
 全局和直连模式先于以上规则。分流公共 DNS 连接只能决定解析器的访问路径，无法检查客户端加密查询内的域名。不要为此改动系统 DNS、路由器或原厂 ADG。
@@ -113,19 +113,19 @@ node .\native.cjs --check "$draft"
 ```powershell
 node .\native.cjs --check "$gui"
 node .\native.cjs --check "$gui" ".\SHA256SUMS" "$index"
-node .\check-profile.cjs ".\generated.json"
+node .\check-profile.cjs --index "$index" ".\generated.json"
 & (Join-Path $gui 'sing-box\sing-box.exe') check -c ".\generated.json"
 ```
 
 - 第一行核对两份清单、出站成员、路由与 DNS 顺序、已下载的 SRS 标头。草稿中的 `missing` 表示该目录下还没下载的文件数。
 - 第二行可选。全部下载后使用同批次的 [feeds 校验清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/SHA256SUMS) 和扩展索引。比较 `registered`、`downloaded`、`sha256Verified` 并确认 `missing` 为零。只统计当前模板负责的文件。
-- 后两行针对「生成配置并查看」导出的完整 JSON。按实际路径替换文件名。按本批分类表逐项核对独立选择器、动态节点、优先级与远程规则，再让本机核心检查语法。生成文件含私人信息，检查后妥善清理。已在目录做过自定义时，数量和标签可能改变，请用核心检查并按实际选择复核。
+- 后两行针对「生成配置并查看」导出的完整 JSON。按实际路径替换文件名。`--index` 必须对应生成时的防护标签，用于核对有效期、分片总数、远程二进制及路由和 DNS 引用。若 GUI 刚刷新到另一批次，请核实该标签的公开索引后重查。省略索引仅检查结构，无法证明分片齐全。再让本机核心检查语法。生成文件含私人信息，检查后妥善清理。已在目录做过自定义时，数量和标签可能改变，请用核心检查并按实际选择复核。
 
 | 现象 | 处理 |
 | --- | --- |
 | 顶部「规则集」为空，或仍只有少数组 | 核对数据目录、导入的两份清单和副本名称。请在全量副本的编辑器里检查，旧配置不会自动升级。 |
 | 看不到辅助目录 | 确认当前使用全量副本、缓存 ID 独立、脚本接口可用。在当前副本生成配置后，核心运行期间从概览进入。 |
-| 节点数偏少或存在公告 | 核对基础组引用的订阅和筛选条件。同名节点只在生成结果里编号。 |
+| 节点数偏少或存在公告 | 核对基础组引用的订阅和筛选条件。同名节点只在生成结果里编号。若订阅元数据缺失或与实际节点对不上，请更新订阅或为不同订阅设置各自的名称前缀。 |
 | 下载远程文件失败 | 先核实代理节点域名能否解析、远程 DNS 是否可用、原有下载路径能否访问 `raw.githubusercontent.com` 及其他继承的规则源。避免下载依赖尚未初始化的规则。 |
 | 只想使用精简脚本 | [on-generate.js](on-generate.js) 单独粘贴仅提供 95 组运行时基础版，不会填充原生编辑器或规则库。用 `node check-profile.cjs --compact "generated.json"` 检查。全量副本已内嵌生成脚本，无需重复粘贴。 |
 
@@ -133,7 +133,9 @@ node .\check-profile.cjs ".\generated.json"
 
 [桌面工作流](../../.github/workflows/gui-for-singbox.yml)只读校验正式版、feeds 校验清单、扩展索引与固定版本的 GUI 生成器。三版核心在 CI 中使用隔离的模拟出口。先验防护优先级和 DNS，再独立验证所有选择器。某个选择器有可用节点，不代表被安全规则拦下的主机也能访问。测试只用本地响应，不访问危险站点。
 
-本机不允许启动代理时只做静态核对。维护者可给 `verify.py` 加 `--check-only`，不启用监听器或代理服务。加 `--from-dir` 可用离线发布快照，包含发布元数据、5 项正式资产、feeds 索引和校验清单，以及 `extensions/` 下的索引、校验清单和所需 SRS。不要把私人数据目录传给测试。
+发布前在仓库根目录运行 `python3 -B clients/gui-for-singbox/edition.py --check .`，核对构建区的策略、目录、设备规则包、客户端与扩展索引。日更只允许普通新增项和同一连续代理域名段内的调序。升级会用当前模板重建并认证前版，拒绝跨段移动、替换地址和陌生脚本。测试覆盖连续新增、调序及两者组合。`desktop.json` 的 `template_sha256` 记录当前模板和三个已验证历史版本的脚本摘要，统一使用 LF、去掉末尾空白并保留空的初始防护快照。
+
+本机不允许启动代理时只做静态核对。维护者可给 `verify.py` 加 `--check-only`，不启用监听器或代理服务。加 `--from-dir` 可用离线发布快照，包含发布元数据、5 项正式资产、feeds 索引和校验清单，以及 `extensions/` 下的索引、校验清单和所需 SRS。发布模板时还须提供工作流中的三个历史检出目录，分别回放旧 95 组、1,160 组和 1,161 组。不要把私人数据目录传给测试。
 
 - GUI.for.SingBox 1.29.0 的[规则库下载逻辑](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/stores/rulesets.ts#L118-L177)、[远程与本地规则集处理](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/utils/generator.ts#L252-L279)、[配置生成顺序](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/utils/generator.ts#L477-L509)、[原生代理组](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/components/GroupsController.vue)、[首页的控制器按钮](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/index.vue#L149-L165)、[中文按钮名称](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/lang/locale/zh.ts#L391-L397)和[概览扩展位置](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/components/OverView.vue)。
 - sing-box 的[选择器](https://sing-box.sagernet.org/en/docs/configuration/outbound/selector/)和[远程规则集](https://sing-box.sagernet.org/configuration/rule-set/)。

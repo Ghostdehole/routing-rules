@@ -3,13 +3,19 @@ from routing_rules.extensions.catalog import DECLARATIONS, EXCLUSIVE, PRESETS, C
 from routing_rules.extensions.inputs import LOCK
 from routing_rules.clients.feeds import compact, digest, read, write
 from routing_rules.policy.slots import indexed, activate, insert, rule
-from routing_rules.security.ad_guards import AD_PROFILES, guards, parts
+from routing_rules.security.ad_guards import AD_PROFILES, parts, require_guards
 from routing_rules.security.web_controls import is_control
 
 EARLY = {'brand-ms-copilot','apple-intelligence','games-steam-download-cn',
-         'games-steam-download','games-steam-store','games-steam-community',
+         'games-steam-store','games-steam-community',
          'games-steam-login','cn-apple-cdn'}
 LATE = {'apple-update'}
+# A raw positive list cannot exclude the narrower rule. The renderer and the
+# manual import examples share the same boundaries for routing and DNS.
+SERVICE_ORDER = {
+    'games-steam-download': ('PfSteamDownloadCn', 'PfSteamDownloadWorld'),
+    'cn-video': ('PfIqiyiIntl', 'video-cn'),
+}
 # For broad platform names, also preserve the separate existing download
 # rule when the user did not select an explicit download override.
 GUARD = {'mesh-ddns','bulk-tracker-public','bulk-tracker-private'}
@@ -38,6 +44,8 @@ def anchor(key,group):
         return 'PfDomesticRegion'
     if group['policy']=='reject':
         return 'PfAdsSafe'
+    if key in SERVICE_ORDER:
+        return SERVICE_ORDER[key][1]
     if key in EARLY:
         return 'PfGoogleConnectivity'
     if key in LATE:
@@ -76,6 +84,7 @@ def choices_for(groups,selected=None,presets=()):
 
 def overlay(program,groups,selected,prefix='extensions/'):
     pending = []
+    predicates = require_guards(groups) if AD_PROFILES.intersection(selected) else []
     # A caller can enable the domestic ad filter in the base or insert it as
     # an optional slot later. Both paths must land in the same order.
     ad_anchor = ('ads-cn-extra' if any(r['id']=='ads-cn-extra' for r in program['order'])
@@ -86,8 +95,8 @@ def overlay(program,groups,selected,prefix='extensions/'):
             continue
         for p in groups[key]['shards']:
             item=rule(p['id'],p['part'],prefix+p['files']['srs']['path'],selected[key],program)
-            if key in AD_PROFILES and guards(groups):
-                item['exclude_ad_hosts']={a['id']:prefix+a['files']['srs']['path'] for a in guards(groups)}
+            if key in AD_PROFILES:
+                item['exclude_ad_hosts']={a['id']:prefix+a['files']['srs']['path'] for a in predicates}
             if groups[key].get('segment')=='download-cn':
                 item.pop('reject_udp443',None)
             before = ad_anchor if s['before']=='PfAdsSafe' else s['before']
@@ -132,7 +141,8 @@ def refs(groups):
 def client_templates(dest,groups):
     # Consumers must choose their own proxy group. These snippets do not enable anything.
     snippets,providers = {},{}
-    for a in guards(groups):
+    predicates = require_guards(groups)
+    for a in predicates:
         providers[a['id']]={'type':'file','behavior':'domain','format':'mrs',
                             'path':'./'+a['files']['mrs']['path']}
     for key,g in groups.items():
@@ -145,16 +155,20 @@ def client_templates(dest,groups):
             pack.append('RULE-SET,'+p['archive']['classical']['path']+','+action)
         snippets[key]=pack
         caution=('# Raw positive matches only. Use the guarded Mihomo/renderer example for exact ad exceptions.\n'
-                 if key in AD_PROFILES and guards(groups) else '')
+                 '# Keep PfLocalDirect before ads for file, js, pic3, pic4 and pic5 under 40017.cn.\n'
+                 '# Use exact names. Preserve independent threat checks and expiry times.\n'
+                 if key in AD_PROFILES else '')
+        if key in SERVICE_ORDER:
+            after,before=SERVICE_ORDER[key]
+            caution=f'# For both routing and DNS, insert after {after} and immediately before {before}.\n'
         write(dest/'examples'/(key+'.conf'),'# Opt-in only. Bind PROXY before use.\n'+caution+'\n'.join(pack)+'\n')
     write(dest/'mrs-providers.yaml',compact({'rule-providers':providers})+'\n')
     # The outer rule is an AND. A guard hit falls through to the user's next
     # rule. No guard may take precedence over explicit security policies.
-    if guards(groups):
-        exclusions=','.join('(NOT,((RULE-SET,'+g['id']+')))' for g in guards(groups))
-        for k in sorted(AD_PROFILES):
-            rules=['AND,((RULE-SET,'+p['id']+'),'+exclusions+'),REJECT' for p in groups[k]['shards']]
-            write(dest/'examples'/(k+'.mihomo.yaml'),compact({'rules':rules})+'\n')
+    exclusions=','.join('(NOT,((RULE-SET,'+g['id']+')))' for g in predicates)
+    for k in sorted(AD_PROFILES):
+        rules=['AND,((RULE-SET,'+p['id']+'),'+exclusions+'),REJECT' for p in groups[k]['shards']]
+        write(dest/'examples'/(k+'.mihomo.yaml'),compact({'rules':rules})+'\n')
     write(dest/'selections.json',compact({'schema':1,'enabled':False,'presets':PRESETS,
            'exclusive':EXCLUSIVE,'snippets':snippets,'order':slot_map(groups),
            'aliases':ALIASES,'platform_before_region':REGIONS})+'\n')

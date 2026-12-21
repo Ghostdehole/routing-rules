@@ -2,7 +2,7 @@
 
 **面向中国大陆网络的多客户端分流规则**　[下载订阅目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/subscriptions.html) · [查看最新发布](https://github.com/Ghostdehole/routing-rules/releases/latest) · [查看构建状态](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)
 
-**在 GUI.for.SingBox 里给每个平台选出口。** [导入全量原生副本](clients/gui-for-singbox/README.md) · [查看 71 类出站](clients/gui-for-singbox/families.json) · [远程二进制清单](clients/gui-for-singbox/rulesets.yaml) · [给 AI 的操作说明](clients/gui-for-singbox/AI.md)。已归类的 1,161 个服务各有独立选择器，支持直连、拦截、原有出站组和自己的订阅节点。Steam 下载、商店和社区可以分开选。新增的 MrBeast 位于「在线视频」。[桌面验证](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml?query=branch%3Amain)通过后可下载当批的 `desktop-template` 模板。
+**在 GUI.for.SingBox 里给每个平台选出口。** [导入全量原生副本](clients/gui-for-singbox/README.md) · [查看 71 类出站](clients/gui-for-singbox/families.json) · [远程二进制清单](clients/gui-for-singbox/rulesets.yaml) · [给 AI 的操作说明](clients/gui-for-singbox/AI.md)。全量目录每个服务都有独立选择器，数量随当批目录变化，支持直连、拦截、原有出站组和自己的订阅节点。Steam 下载、商店和社区可以分开选。[桌面验证](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml?query=branch%3Amain)通过后可下载当批的 `desktop-template` 模板。
 
 ## 规则从哪里来
 
@@ -124,6 +124,8 @@ IP 补集先求 APNIC 中国分配记录与运营商 BGP 前缀的交集，再�
 GitHub Actions 每天北京时间 **06:53**（前一天 UTC 22:53）计划启动，给 GitHub 调度、构建和验证预留 7 小时 7 分钟。实际启动时间可能延迟。也可在 **Actions → Refresh routing rules → Run workflow** 手动运行。GeoSite 跟踪发布版本，DB-IP Lite 每月更新，运营商和服务商数据按各自的更新周期读取。新域名标签按类型与子集自动映射，发布清单显示与上一版的变化。
 
 配套的[路由器更新器](docs/router.md)从北京时间 **14:00** 检查当日正式发布。未就绪时在 14:15、14:30 重试，之后每个整点补查，断电错过则开机补查。直连失败后再通过本机代理下载，验证失败保留当前规则，成功后当天不重复下载。
+
+发布前用同批规则、扩展和平台目录试生成 GUI.for.SingBox 配置，核对独立出站、分片完整性与 DNS 方向。正式发布后，桌面工作流再通过公开下载地址验证升级和客户端界面。只需要固定版本时，请下载[同批固定模板](docs/router.md)，保留对应批次的文件与校验清单。
 
 工作流固定 sing-box 编译器版本与校验值，校验上游发布摘要、类别数量、样例、所有可选平台的匹配优先级及上一版规模。全部检查通过后上传草稿，逐个比对 GitHub 端 SHA-256，再发布整版。失败时原有最新版仍可使用。
 

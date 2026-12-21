@@ -7,7 +7,10 @@ import re
 import stat
 
 from routing_rules.core.advertising import parents
+from routing_rules.security.ad_guards import AD_PROFILES, REGIONS, TAG_PREFIX, guards, valid
 from routing_rules.security.web_access import records
+
+GUARD_PATHS = frozenset('sing-box/'+TAG_PREFIX+r+'.json' for r in REGIONS)
 
 
 def local_bytes(path, limit):
@@ -31,16 +34,27 @@ def local_bytes(path, limit):
 
 
 def verified_data(location, ref):
-    if (not re.fullmatch(r'sing-box/[a-z][a-z0-9-]{1,68}-[0-9]{3}\.json',ref['path'])
-            or not 0 < ref['bytes'] <= 3*1024*1024):
+    path = ref['path']
+    if (not isinstance(path,str) or
+            (path not in GUARD_PATHS and
+             (path.startswith('sing-box/'+TAG_PREFIX) or
+              not re.fullmatch(r'sing-box/[a-z][a-z0-9-]{1,68}-[0-9]{3}\.json',path)))
+            or type(ref['bytes']) is not int or not 0 < ref['bytes'] <= 3*1024*1024):
         raise ValueError('Unexpected filter file')
-    raw = local_bytes(location/ref['path'],ref['bytes'])
+    raw = local_bytes(location/path,ref['bytes'])
     if len(raw)!=ref['bytes'] or sha256(raw).hexdigest()!=ref['sha256']:
         raise ValueError('Invalid filter digest')
     data = json.loads(raw)
-    if (set(data)!={'rules','version'} or data['version']!=3 or
+    if (not isinstance(data,dict) or set(data)!={'rules','version'} or data['version']!=3 or
             not isinstance(data['rules'],list) or not data['rules']):
         raise ValueError('Unexpected filter document')
+    if path in GUARD_PATHS:
+        rule=data['rules'][0]
+        if (len(data['rules'])!=1 or not isinstance(rule,dict) or set(rule)!={'domain'}
+                or not isinstance(rule['domain'],list) or not rule['domain']
+                or not all(map(valid,rule['domain']))
+                or rule['domain']!=sorted(set(rule['domain']))):
+            raise ValueError('Expected exact advertising exceptions')
     return data['rules']
 
 
@@ -90,7 +104,6 @@ def compare(report, folder, expected_digest, now=None):
         for p in parents(name):
             suffixes[p].add(name)
     overlaps = defaultdict(list)
-    from routing_rules.security.ad_guards import AD_PROFILES, guards
     exceptions=find_hits(folder,{'shards':guards(groups)},names,suffixes)
     for key in sorted(selected):
         for name in find_hits(folder,groups[key],names,suffixes):

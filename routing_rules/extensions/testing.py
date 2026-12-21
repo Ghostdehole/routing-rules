@@ -1,6 +1,7 @@
 """Program-level acceptance. A file or a selector alone never proves a hit."""
 import collections
 import ipaddress
+from itertools import product
 from pathlib import Path
 
 from routing_rules.extensions.catalog import COMBINED, COMBO, game_keys
@@ -8,7 +9,7 @@ from routing_rules.core.telegram_proof import REVIEWED, ENDPOINT, union_hash
 from routing_rules.extensions.policy import refs, render_program, REGIONS
 from routing_rules.clients.feeds import read, curated_rows, digest
 from routing_rules.policy.replay import Matcher, wechat_cases
-from routing_rules.checks.route_dns_consistency import check as dns_check
+from routing_rules.checks.route_dns_consistency import check as dns_check, directions
 from routing_rules.policy.routing import render
 from routing_rules.policy.slots import SLOTS, activate, indexed
 from routing_rules.security.web_controls import replay
@@ -176,6 +177,34 @@ def simultaneous(groups):
     return {k:group['choices'][0] for k,group in groups.items() if group['family']!='filter'}
 
 
+def check_service_boundaries(core,m,groups):
+    """A broad selector must preserve a narrower match even if its pack is off."""
+    cn,world='games-steam-download-cn','games-steam-download'
+    for strict in (False,True):
+        for cn_action,world_action in product([None,*groups[cn]['choices']], [None,*groups[world]['choices']]):
+            choices={k:v for k,v in ((cn,cn_action),(world,world_action)) if v is not None}
+            program=render_program(core,groups,choices,strict=strict)
+            directions(render(program),program)
+            for key,base,host,default in (
+                    (cn,'PfSteamDownloadCn','alibaba.cdn.steampipe.steamcontent.com','direct'),
+                    (world,'PfSteamDownloadWorld','cache1-lax1.steamcontent.com','default')):
+                winner=groups[key]['shards'][0]['id'] if key in choices else base
+                choice=choices.get(key,default)
+                assert_pair(m,program,{'host':host},choice,winner)
+                udp='direct' if choice=='direct' else 'reject' if strict and key==world else 'proxy'
+                assert_match(m,program,winner,udp,host=host,udp=True,port=443)
+        for preset in (None,'cn-lite','starter-cn'):
+            program=render_program(core,groups,None if preset else {'cn-video':'direct'},
+                                   [preset] if preset else (),strict=strict)
+            directions(render(program),program)
+            for host in ('international.iqiyi.com','www.international.iqiyi.com','www.iq.com'):
+                assert_pair(m,program,{'host':host},'default','PfIqiyiIntl')
+                assert_match(m,program,'PfIqiyiIntl','reject' if strict else 'proxy',
+                             host=host,udp=True,port=443)
+            for host in ('www.iqiyi.com','notinternational.iqiyi.com'):
+                assert_pair(m,program,{'host':host},'direct',groups['cn-video']['shards'][0]['id'])
+
+
 def profiles(core,groups):
     picks=simultaneous(groups)
     yield 'baseline', core.base
@@ -239,6 +268,7 @@ def transport(m,p,groups,extended):
 
 def coverage(core,root,groups):
     matcher=matcher_for(core,root,groups)
+    check_service_boundaries(core,matcher,groups)
     from routing_rules.security.search_services import check as search_check
     if (render(render_program(core,groups))!=read(core.clients/'sing-box.json')
             or render(render_program(core,groups,strict=True))!=read(core.clients/'strict.json')):

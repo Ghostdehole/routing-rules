@@ -15,7 +15,7 @@ from routing_rules.education.directory import valid_host
 from routing_rules.education.federation import validate as validate_federation
 from routing_rules.education.roster import validate as validate_roster
 from routing_rules.education.rules import LABELS, name_key, validate_fact
-from routing_rules.education.supplements import verify_affiliations
+from routing_rules.education.supplements import campus_facts, reviewed_campus_zones, verify_affiliations
 
 ROSTER_RECORD = Path(__file__).resolve().parents[2] / "universities" / "roster-source.json"
 
@@ -105,6 +105,19 @@ def inspect_evidence(report):
     # Do not let a self-consistent change to a release and its digest replace the reviewed list.
     validate_roster(roster, read(ROSTER_RECORD))
     verify_affiliations(rows, {})
+    # Recompute the ceiling from reviewed files, independently of the report.
+    # Exact public hosts need no suffix grant. A blanked-out live contender
+    # must never be enough to turn a reviewed shared zone into a private one.
+    folder = ROSTER_RECORD.parent
+    manual = read(folder / "evidence.json")["schools"]
+    observed = {row["code"]: set(row.get("homepage_leads", [])) for row in rows}
+    for row in rows:
+        official = row["services"]["official"]
+        observed[row["code"]].update(f["domain"] for f in official.get("evidence", []) if "domain" in f)
+        if "corroboration" in official:
+            observed[row["code"]].add(official["corroboration"]["domain"])
+    campus, _ = campus_facts(read(folder / "campus-references.json"), roster, observed,
+                             reviewed=reviewed_campus_zones(folder, roster))
     combined = {}
     if "wikidata_check" in report:
         leads = {"source": report["homepage_directory"]["source"], "schools": {
@@ -180,6 +193,10 @@ def inspect_evidence(report):
                 raise ValueError(f"Missing or mislabeled university evidence: {row['code']} {kind}")
             for fact in facts:
                 route = validate_fact(kind, fact, owned)
+                if ("domain_suffix" in fact or "covered_by" in fact) and (
+                        fact not in manual.get(row["code"], {}).get(kind, []) and
+                        fact not in campus.get(row["code"], {}).get(kind, [])):
+                    raise ValueError("Unreviewed university suffix or scoped service: " + row["code"])
                 if route is None:
                     references.add((row["code"], kind, fact["covered_by"]))
                 elif route[0] == "ip_cidr":

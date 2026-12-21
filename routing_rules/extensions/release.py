@@ -19,7 +19,7 @@ from routing_rules.delivery.receipt import pinned_index, published
 from routing_rules.delivery.router_package import PASSWALL, verify_combined
 from routing_rules.policy.slots import SLOTS
 from routing_rules.security.web_controls import selector_ids
-from routing_rules.security.ad_guards import AD_PROFILES, TAG_PREFIX, REGIONS as AREAS, guards, regions, eligible
+from routing_rules.security.ad_guards import TAG_PREFIX, guards, regions, eligible, require_guards
 
 # Full provenance stays available in the pinned tree and source archive.
 DIRECT_REPORTS=('coverage.md','coverage.json','diff.json','NOTICES.txt')
@@ -67,21 +67,7 @@ def validate_index(data):
         raise ValueError('Unreviewed preset')
     slot_map(data['groups'])
     validity.validate(data['groups'])
-    exceptions=guards(data['groups'])
-    if (exceptions and data['groups']['balanced-combined'].get('ad_guard_for')!=sorted(AD_PROFILES)
-            or any(k!='balanced-combined' and ('ad_guards' in g or 'ad_guard_for' in g)
-                   for k,g in data['groups'].items())):
-        raise ValueError('Unexpected ad guard scope')
-    if not isinstance(exceptions,list) or (exceptions and [a['id'] for a in exceptions]!=[TAG_PREFIX+r for r in AREAS]):
-        raise ValueError('Missing exact advertising exceptions')
-    for a in exceptions:
-        k=a['id']
-        expected={'sing-box':'sing-box/'+k+'.json','srs':'sing-box/'+k+'.srs','mrs':'mrs/'+k+'.domain.mrs'}
-        if (a['part']!='names' or not 1<=a['count']<=2048 or any(
-                not 0<f['bytes']<=LIMIT or not re.fullmatch('[a-f0-9]{64}',f['sha256'])
-                for f in a['files'].values())
-                or {v:p['path'] for v,p in a['files'].items()}!=expected):
-            raise ValueError('Invalid ad guard metadata')
+    require_guards(data['groups'])
     identifiers=set()
     for k,g in data['groups'].items():
         spec=SERVICES.get(k,{'family':'filter','policy':'reject'})
@@ -115,8 +101,6 @@ def verify_package(out):
     root,bulk=out/'direct',out/'data'
     index=read(root/'index.json')
     validate_index(index)
-    if not guards(index['groups']):
-        raise ValueError('Cannot publish a new edition without guards')
     if digest(root/'ad-review.json')!=index['ad_review']['sha256']:
         raise ValueError('PRO review integrity error')
     if digest(root/'allowlists.json')!=index['public_allowlists']['sha256']:

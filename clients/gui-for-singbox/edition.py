@@ -1,16 +1,18 @@
 """Prepare a desktop-only candidate. The router archive is the independent oracle in verify.py."""
 from itertools import groupby
+import argparse
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 # Never copy a working directory, subscriptions, npm dependencies or test profiles into the artifact.
 PUBLIC = ("on-generate.js", "families.json", "rulesets.yaml", "precedence.json", "check-profile.cjs",
           "full.cjs", "native.cjs", "protection.cjs", "package.json", "package-lock.json", "README.md", "AI.md")
-TESTS = ("test.cjs", "ui-test.cjs", "native-test.cjs", "protection-test.cjs")
+TESTS = ("test.cjs", "ui-test.cjs", "native-test.cjs", "protection-test.cjs", "regression-test.cjs")
 
 
 def reconcile(plan, directory, platforms, catalog):
@@ -90,3 +92,46 @@ def export(template, dest, metadata):
         shutil.copyfile(template / name, dest / name)
     (dest / "desktop.json").write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n",
                                       encoding="utf-8", newline="\n")
+
+
+def check_candidate(root):
+    """Offline pre-publication check of the exact proposed core and extension batch."""
+    if not __debug__:
+        raise ValueError("Desktop checks require Python assertions")
+    import verify
+
+    data = root / "export/data"
+    platforms = json.loads((root / "dist/policy.json").read_bytes())
+    catalog = json.loads((root / "dist/catalog.json").read_bytes())
+    bundle = json.loads((data / "router-manifest.json").read_bytes())
+    clients = json.loads((root / "export/clients/index.json").read_bytes())
+    ext = (root / ".cache/edition/direct/index.json").resolve()
+    sidecar = json.loads(ext.read_bytes())
+    tag = bundle["canonical_tag"]
+    if (not re.fullmatch(r"rules-\d{12}-[a-f0-9]{12}", tag) or clients["canonical_tag"] != tag
+            or clients["stable"] != verify.URL
+            or any(clients[k] != sidecar["core"][k] for k in ("canonical_tag", "feed_tag", "client_checksums_sha256"))):
+        raise ValueError("Desktop candidate has mixed core and extension editions")
+    package = (data / "router.tar.gz").read_bytes()
+    if len(package) > verify.LIMITS["router.tar.gz"] or verify.digest(package) != bundle["router"]["sha256"]:
+        raise ValueError("Desktop candidate router package is inconsistent")
+    with tempfile.TemporaryDirectory(prefix="desktop-candidate-") as tmp:
+        base = Path(tmp)
+        template, additions = stage(base / "template", platforms, catalog)
+        ports = dict(zip(("a", "b", "local", "remote", "control", "mixed", "dns", "origin", "witness"),
+                         range(40100, 40109)), secret="offline-candidate")
+        output = subprocess.check_output(["node", str(template / "test.cjs"), "--candidate", str(ext)],
+                                         input=json.dumps(ports).encode(), cwd=base, timeout=90)
+        result = json.loads(output)
+        verify.check_plan(result, platforms, catalog, bundle, package, additions)
+        candidate = result["candidate"]
+        for name in ("plan", "labels"):
+            (base / f"native-{name}.json").write_text(json.dumps(candidate[name]), encoding="utf-8")
+        verify.check_native(base, result, candidate["config"], sidecar)
+    print(f"Desktop candidate validated offline against {tag}", flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Validate the staged desktop batch without network or listeners")
+    parser.add_argument("--check", type=Path, required=True, metavar="REPOSITORY")
+    check_candidate(parser.parse_args().check.resolve())

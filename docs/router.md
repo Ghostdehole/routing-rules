@@ -26,6 +26,25 @@
 
 模板用 JSON 语法表达 YAML，便于无损机器读取。客户端无法完整表达的正则保留在原始 JSON、SRS 和兼容的 Mihomo 规则中。[完整覆盖清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/format-coverage.json) 记录分组级空缺。[片段限制](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/portable-coverage.json) 记录有序模板使用的部分匹配。模板中的部分列表放在 `portable/`，不会冒充完整目录中的对应组。没有本机应用验证的客户端只承诺对应语法和集合检查。
 
+### 锁定整套模板或跟随更新
+
+上表中七个有序模板和 Mihomo 全部提供器清单默认跟随 `feeds` 更新。直接从固定标签下载模板，里面的子文件仍指向滚动分支。
+
+要固定所有子链接，可以在主分支 [Refresh routing rules](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml?query=branch%3Amain) **发布成功**的运行页下载 `pinned-templates-运行号-尝试次数`，保留 7 天。请核对 `templates.json` 中的 `feed_tag` 与同批 `release.json` 的 `refs.feed`。模板不含规则文件，长期离线复现仍需自行保存该批快照。未完成发布的候选不可直接订阅。
+
+需要整批复现时，在电脑上取同一次发布的 `release.json`，先核对 GitHub 所列的附件摘要。把 `refs.feed` 对应的完整 Git 标签检出到本地 `snapshot`，保留 `index.json` 和 `SHA256SUMS`。从对应版本的源码根目录运行以下命令，环境变量 `FEED_INDEX_SHA256` 使用该清单的 `refs.feed_index_sha256`。
+
+```sh
+python3 -m routing_rules.clients.render_templates snapshot locked --mode pinned --index-sha256 "$FEED_INDEX_SHA256"
+python3 -m routing_rules.clients.render_templates snapshot rolling --mode rolling --index-sha256 "$FEED_INDEX_SHA256"
+```
+
+两种模式可任选一种，目标目录应为快照之外的新路径。工具离线核验索引、清单、八个模板和每个被引用文件的摘要。固定版把所有子链接绑定到同一 `feed_tag`，并按标签隔离 YAML 提供器缓存。滚动版保留订阅地址。`templates.json` 记录核对过的来源和输出摘要。渲染只生成模板，客户端首次使用仍需下载对应规则。模板在版本封存后生成，不会改写原始快照。
+
+Surge 的有序模板按域名和 IP 分片，域名部分会保留单组支持的 `DOMAIN-WILDCARD`。例如 `a-mihayo.akamaized.net` 可匹配米哈游国服，`-mihayo.akamaized.net` 和 `a-mihayo.akamaized.net.invalid` 不匹配这条通配规则。Shadowrocket 与 Loon 继续使用共享语法，缺失项按 `portable-coverage.json` 的 `classical` 字段查看。Surge 另列 `surge` 差异数。
+
+发布前，Mihomo 的 `-t` 检查配置结构。校验器另用官方 `convert-ruleset` 逐个解码最终 MRS，对照域名及其子域边界、IPv4 和 IPv6 地址并集。配套文本与 YAML 逐项对照源规则，检查有序模板的引用、动作和先后。这些检查不涵盖客户端界面和真实业务流量。
+
 ## 匹配策略
 
 - 家庭局域网、回环、CGNAT 和获核实的关键服务主机位于前部。微信保护覆盖消息、长连接、媒体、小程序、支付、通话及 HTTPDNS。三条腾讯 HTTPDNS 单地址有共享用途，未经核实的云主机仍保留为候选。禁止泛放行所有 QQ、整个云网段或所有 UDP。
@@ -37,6 +56,10 @@
 - PAC 不调用 dnsResolve，查询次数只跟域名标签数量相关。IP 字面值、关键字与正则不在该投影内，默认代理，不内置连接失败后的 DIRECT 退路。
 
 ## DNS 与 WebRTC
+
+单组订阅页、Quantumult X 规则和整套模板使用同一通用默认档。默认 `dns-public-cn` 和 `dns-public-world` 都拒绝。若明确选择允许加密 DNS，国内公共解析器直连，海外公共解析器和未识别的 853 端口走默认代理。设备的自选档位独立生效。
+
+回归中的 `default` 和 `strict` 直接读取对应交付配置。严格模式只额外拒绝海外 STUN 和已分类的海外 UDP 443。国内广告增强分别在 `extra-ads` 与 `strict-extra-ads` 测试，关闭增强层仍保留基础广告拦截。`allow-doh` 单独核对关闭公共加密 DNS 拦截和 Firefox 金丝雀的行为。
 
 适用范围为经透明代理接管的 LAN 客户端。保留路由器自身 ADG 和校园认证直连。节点域名需在设备上按完整主机名建立直连引导，禁止把节点的整个托管域列为直连。不要把管理员订阅或服务器地址传给构建器。
 

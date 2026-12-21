@@ -5,7 +5,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from routing_rules.education.directory import valid_host
+from routing_rules.education.directory import DATASET, FILENAME, SITE, valid_host
 from routing_rules.education.public_directories import campus, key
 
 DIRECTORY = re.compile(r"https://www\.gx211\.cn/gxmd/gx-[a-z]{2,5}\.html")
@@ -133,7 +133,50 @@ def load_supplement(folder, roster, leads):
     return supplement(json.loads((folder / "reviewed-directories.json").read_bytes()), roster, leads)
 
 
-def campus_facts(snapshot, roster, known):
+def reviewed_campus_zones(folder, roster, *, previous=None):
+    """Only reviewed files can establish an exclusive zone for a named school.
+
+    A second school's historical claim remains a veto even if a daily lookup
+    no longer corroborates it. Neither live data nor a campus link alone can
+    authorize a suffix. The manual evidence.json rules are separate.
+    """
+    leads = json.loads((folder / "homepage-leads.json").read_bytes())
+    crosschecks = json.loads((folder / "website-crosschecks.json").read_bytes())
+    source = re.escape(f"{SITE}/datasets/{DATASET}/resolve/") + "[a-f0-9]{40}/" + re.escape(FILENAME)
+    if (leads["license"] != "MIT" or not re.fullmatch("[a-f0-9]{64}", leads["sha256"])
+            or not re.fullmatch(source, leads["source"]) or not leads["schools"]
+            or crosschecks["schema"] != 1 or not crosschecks["schools"]):
+        raise ValueError("Missing reviewed campus ownership evidence")
+    names = {row["code"]: key(row["name"]) for row in roster}
+    claims, named = defaultdict(set), set()
+    for code, lead in leads["schools"].items():
+        if not lead["hosts"] or not all(valid_host(host) for host in lead["hosts"]):
+            raise ValueError("Invalid reviewed campus lead")
+        for host in lead["hosts"]:
+            if host.endswith(".edu.cn"):
+                zone = campus(host)
+                claims[zone].add(code)
+                if names.get(code) == key(lead["name"]):
+                    named.add((code, zone))
+    for code, ref in crosschecks["schools"].items():
+        if ref["domain"].endswith(".edu.cn"):
+            claims[campus(ref["domain"])].add(code)
+    reviewed = {(code, zone) for code, zone in named if claims[zone] == {code}}
+    if previous is not None:
+        # A conflict first observed after the frozen snapshot must stay
+        # narrowed across later releases, including after the claim vanishes.
+        # New grants require an explicit manual fact in evidence.json.
+        if previous["schema"] != 1 or not previous["schools"]:
+            raise ValueError("Missing prior university coverage")
+        granted = {(row["code"], fact["domain_suffix"]) for row in previous["schools"]
+                   if names.get(row["code"]) == key(row["name"])
+                   for fact in row["services"]["official"].get("evidence", [])
+                   if "domain_suffix" in fact}
+        reviewed.intersection_update(granted)
+    return reviewed
+
+
+def campus_facts(snapshot, roster, known, *, reviewed=()):
     """Only public service links from a named campus home. Login endpoints are never retained."""
     if snapshot["schema"] != 1 or not snapshot["schools"]:
         raise ValueError("Missing campus reference data")
@@ -175,10 +218,10 @@ def campus_facts(snapshot, roster, known):
             elif values is not True:
                 raise ValueError("A scoped service holds only a yes/no observation, never an address")
         linked = sorted(set(student_services) & {"authentication", "vpn"})
-        if linked and owners[zone] == {code}:
+        if linked and (code, zone) in reviewed and owners[zone] == {code}:
             accepted[code]["official"].append(dict(source, domain_suffix=zone))
             for category in linked:
                 accepted[code][category].append(dict(source, covered_by=zone))
         elif linked:
-            pending += 1  # Keep only public exact matches if a second school shares the parent.
+            pending += 1  # Keep only public exact matches until exclusive use is reviewed.
     return accepted, pending

@@ -14,7 +14,7 @@ from unittest.mock import Mock, patch
 from routing_rules.clients.feeds import read
 import routing_rules.clients.native as native
 from routing_rules.security.security_events import review
-from routing_rules.security.security_match import compare, local_bytes
+from routing_rules.security.security_match import compare, local_bytes, verified_data
 from routing_rules.security.web_access import parse, records, PRE_AD, services, filter_ads, check_blockers
 from routing_rules.security.web_controls import check_catalog, controls, is_control, selector_ids, protected, safe
 
@@ -188,10 +188,36 @@ class LocalEvents(unittest.TestCase):
 
 
 class OfflineMatcher(unittest.TestCase):
+    def test_guard_file_names_digest_and_exact_domains(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp).resolve()
+            (root/'sing-box').mkdir()
+            def save(rules):
+                data=json.dumps({'version':3,'rules':rules}).encode()
+                (root/path).write_bytes(data)
+                return {'path':path,'bytes':len(data),'sha256':sha256(data).hexdigest()}
+            valid=[{'domain':['login.example.org']}]
+            for zone in ('cn','world'):
+                path='sing-box/ad-guard-'+zone+'.json'
+                ref=save(valid)
+                self.assertEqual(verified_data(root,ref),valid)
+                with self.assertRaises(ValueError):
+                    verified_data(root,{**ref,'sha256':'0'*64})
+                for rules in ([{'domain_suffix':['example.org']}], [{'domain':['*.example.org']}],
+                              [{'domain':[]}], [{'domain':['login.example.org']*2}],
+                              [{'domain':['a.example.org'],'invert':True}], valid*2):
+                    with self.subTest(rules=rules),self.assertRaises(ValueError):
+                        verified_data(root,save(rules))
+            for name in ('ad-guard-xx.json','ad-guard-cn-001.json','ad-guard-world.json.bak',
+                         '../ad-guard-cn.json','unreviewed.json'):
+                with self.subTest(name=name),self.assertRaisesRegex(ValueError,'Unexpected filter file'):
+                    verified_data(root,{**ref,'path':'sing-box/'+name})
+
     def test_compare_without_network_or_live_activation(self):
         from routing_rules.extensions.validity import lifetime
         rows='vendor,host,category\n'
-        samples=['news.example.org','child.news.example.org','parent.example.org','unlisted.example.org']
+        samples=['news.example.org','child.news.example.org','parent.example.org','unlisted.example.org',
+                 'child.parent.example.org','other.example.org']
         report=review(io.StringIO(rows+''.join('huorong,'+h+',unknown\n' for h in samples)))
         groupdata={'phishing-active':('domain','news.example.org'),
                    'global-pro':('domain_suffix','example.org'),
@@ -209,6 +235,14 @@ class OfflineMatcher(unittest.TestCase):
                 (root/file).write_bytes(data)
                 info={'bytes':len(data),'path':file,'sha256':sha256(data).hexdigest()}
                 groups[k]={'family':'filter','part':'names','shards':[{'count':1,'files':{'sing-box':info}}]}
+            guards=[]
+            for region,host in [('cn',samples[2]),('world',samples[5])]:
+                path='sing-box/ad-guard-'+region+'.json'
+                raw=json.dumps({'version':3,'rules':[{'domain':[host]}]}).encode()
+                (root/path).write_bytes(raw)
+                ref={'path':path,'bytes':len(raw),'sha256':sha256(raw).hexdigest()}
+                guards.append({'count':1,'files':{'sing-box':ref}})
+            groups['balanced-combined']={'family':'filter','part':'names','shards':[],'ad_guards':guards}
             groups['phishing-active']['validity']=lifetime('phishing-active','2026-12-13T00:00:00Z')
             encoded=json.dumps({'tag':'preview','groups':groups}).encode()
             (root/'index.json').write_bytes(encoded)
@@ -222,8 +256,10 @@ class OfflineMatcher(unittest.TestCase):
             self.assertEqual(hits[samples[0]]['stale_filters'],['phishing-active'])
             self.assertEqual(hits[samples[0]]['candidate_filters'],['global-pro'])
             self.assertEqual(hits[samples[1]]['stale_filters'],[])
-            self.assertEqual(hits[samples[2]]['candidate_filters'],['fraud','global-pro'])
+            self.assertEqual(hits[samples[2]]['candidate_filters'],['fraud'])
             self.assertEqual(hits[samples[3]]['candidate_filters'],['global-pro'])
+            self.assertEqual(hits[samples[4]]['candidate_filters'],['fraud','global-pro'])
+            self.assertEqual(hits[samples[5]]['candidate_filters'],[])
             with self.assertRaises(ValueError):
                 compare(report,root,'0'*64,stamp)
             (root/file).write_bytes(data[:-1]+b'\n')

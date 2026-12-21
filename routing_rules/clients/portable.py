@@ -6,6 +6,7 @@ import re
 
 from routing_rules.clients.feeds import read, write, compact, curated_rows, SHARED_TYPES, REPO
 from routing_rules.clients.feeds_quantumult import qx_terms, qx_context
+from routing_rules.clients.subscriptions import surge_alternatives
 from routing_rules.policy.scenarios import ADDRESS, ROOT
 
 BASE = 'https://raw.githubusercontent.com/'+REPO+'/feeds/'
@@ -79,9 +80,9 @@ def filtered_lists(clients, group, part, action, entries, missing):
     key=group['id']
     files=group['files']
     if ('srs-names' not in files and 'classical' in files and 'quantumult-x' in files):
-        return files['classical'],files['quantumult-x'],files['classical-yaml']
+        return files['classical'],files['quantumult-x'],files['classical-yaml'],files['classical']
     ctx=qx_context(entries)
-    lines,classic=[],[]
+    lines,classic,skipped=[],[],[]
     gap=Counter()
     for kind, value in sorted(entries):
         if (kind in ADDRESS)!=(part=='ranges'):
@@ -93,8 +94,14 @@ def filtered_lists(clients, group, part, action, entries, missing):
             lines.extend(f'{k},{v},{action.lower()}' for k,v in terms)
         if terms is None or not all(k in SHARED_TYPES for k,_ in terms):
             gap['classical']+=1
+            skipped.append({'kind':kind,'value':value})
         else:
             classic.extend(SHARED_TYPES[k]+','+v for k,v in terms)
+    # Translate only this part, never the entire mixed domain/IP selector.
+    # Shadowrocket and Loon retain the shared list without Surge-only syntax.
+    patterns,unmatched=surge_alternatives(skipped)
+    if unmatched:
+        gap['surge']=len(unmatched)
     if gap:
         missing.append({'id':key,'part':part,'omitted':dict(gap)})
     stem=f'portable/{key}.{part}'
@@ -104,8 +111,12 @@ def filtered_lists(clients, group, part, action, entries, missing):
         write(clients/(stem+'.yaml'),'payload:\n'+''.join('  - '+json.dumps(x)+'\n' for x in classic))
     if lines:
         write(clients/(stem+'.qx.list'),'\n'.join(dict.fromkeys(lines))+'\n')
+    surge=stem+'.list' if classic else None
+    if patterns:
+        surge=stem+'.surge.list'
+        write(clients/surge,'\n'.join(classic+['DOMAIN-WILDCARD,'+p for p in patterns])+'\n')
     return (stem+'.list' if classic else None,stem+'.qx.list' if lines else None,
-            stem+'.yaml' if classic else None)
+            stem+'.yaml' if classic else None,surge)
 
 
 def generate(clients, groups, program, providers):
@@ -118,6 +129,7 @@ def generate(clients, groups, program, providers):
     partial=[]
     header='# Domain/IP policy. See portable-coverage.json before use. Transport controls require a separate adapter.'
     surge=[header,'[Rule]']
+    shadowrocket=[header,'[Rule]']
     loon=[header,'[Remote Rule]']
     qx=[header,'[filter_remote]']
     yaml_providers,classic_rules={},[]
@@ -139,9 +151,11 @@ def generate(clients, groups, program, providers):
             ident=key+'-'+tail
             if ident in remote:
                 mrs_rules.append('RULE-SET,'+ident+','+action+(',no-resolve' if part=='ranges' else ''))
-        classic,qxl,yaml=filtered_lists(clients,group,part,action,entries(key),partial)
+        classic,qxl,yaml,surge_list=filtered_lists(clients,group,part,action,entries(key),partial)
+        if surge_list:
+            surge.append(f'RULE-SET,{BASE}{surge_list},{action}'+(',no-resolve' if part=='ranges' else ''))
         if classic:
-            surge.append(f'RULE-SET,{BASE}{classic},{action}'+(',no-resolve' if part=='ranges' else ''))
+            shadowrocket.append(f'RULE-SET,{BASE}{classic},{action}'+(',no-resolve' if part=='ranges' else ''))
             loon.append(f'{BASE}{classic}, policy={action}, tag={ref}, enabled=true')
         if qxl:
             qx.append(f'{BASE}{qxl}, tag={ref}, force-policy={action.lower()}, update-interval=86400, opt-parser=false, enabled=true')
@@ -150,9 +164,8 @@ def generate(clients, groups, program, providers):
                                  'path':f'./providers/{ref}.yaml','interval':86400}
             classic_rules.append(f'RULE-SET,{ref},{action}'+(',no-resolve' if part=='ranges' else ''))
     # All snippets require a local PROXY selector. No server passwords or nodes.
-    surge.append('FINAL,PROXY')
-    for name in ('surge','shadowrocket'):
-        write(clients/f'{name}/rules.conf','\n'.join(surge)+'\n')
+    for name,rows in (('surge',surge),('shadowrocket',shadowrocket)):
+        write(clients/f'{name}/rules.conf','\n'.join(rows+['FINAL,PROXY'])+'\n')
     write(clients/'loon/rules.conf','\n'.join(loon+['','[Rule]','FINAL,PROXY'])+'\n')
     write(clients/'quantumult-x/rules.conf','\n'.join(qx+['','[filter_local]','final,proxy'])+'\n')
     write(clients/'mihomo/rule-providers.yaml',compact({'rule-providers':remote})+'\n')
@@ -169,5 +182,6 @@ def generate(clients, groups, program, providers):
         'policy_limitations':['No automatic DNS leak protection via portable lists',
                               'A proxy reject action in PAC is advisory; no IP or DNS lookups'],
         'profiles':{'mihomo':len(mrs_rules),'classical-yaml':len(classic_rules),
-                    'surge':len(surge)-3,'loon':len(loon)-2,'quantumult-x':len(qx)-2}})+'\n')
+                    'surge':len(surge)-2,'shadowrocket':len(shadowrocket)-2,
+                    'loon':len(loon)-2,'quantumult-x':len(qx)-2}})+'\n')
     return detail

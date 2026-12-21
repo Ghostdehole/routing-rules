@@ -50,6 +50,21 @@ def previous(groups,old):
             'window_changed':sum(x['window_changed'] for x in changes.values())}
 
 
+def service_conflicts(groups):
+    """Source-row counts, before deduplication. Never publish incident hostnames."""
+    result={}
+    for key in ('threat-mini','threat-medium','phishing-active'):
+        stats=groups[key]['stats']
+        counts={field:stats.get(field,0) for field in
+                ('kept_ddns','kept_pages','held_root','held_anchor','held_service')}
+        if (any(type(n) is not int or n<0 for n in counts.values())
+                or sum(counts[k] for k in ('held_root','held_anchor','held_service'))
+                !=stats.get('protected_domain',0)):
+            raise ValueError('Unclassified service conflicts in '+key)
+        result[key]=counts
+    return result
+
+
 def format_report(report,index,delta):
     tally=report['summary']
     lines=['# 扩展覆盖与变更报告','',
@@ -105,6 +120,14 @@ def format_report(report,index,delta):
     for k in ('phishing-active','badware-hoster','bypass-strict'):
         n=index['groups'][k]['stats'].get('review_held',0)
         lines.append(f"- `{k}` 本轮暂缓 {n} 条。")
+    if conflicts:=report.get('service_conflicts'):
+        lines+=['','具体租户指标只按对应威胁源及其有效期生效。下表按去重前的来源行统计，'
+                '业务冲突暂缓项需另行复核。上游排除与人工暂缓单独统计。','',
+                '| 威胁包 | 保留 DDNS 子域 | 保留 Pages 子域 | 暂缓服务根域 | 暂缓关键主机及上级 | 暂缓其他业务冲突 |',
+                '|---|---:|---:|---:|---:|---:|']
+        for key,c in sorted(conflicts.items()):
+            lines.append(f"| `{key}` | {c['kept_ddns']} | {c['kept_pages']} | "
+                         f"{c['held_root']} | {c['held_anchor']} | {c['held_service']} |")
     lines+=['', '广告后缀例外在威胁包合并前生效，按 DNS 标签覆盖主域和子域。']
     lines.append(' · '.join(f'`{s}`' for s in sorted(ad_suffixes())))
     for k,g in sorted(index['groups'].items()):
@@ -151,6 +174,7 @@ def export(core,root,index,report,old=None):
     if coverage['raw_domains']+coverage['raw_prefixes']!=report['safety']['checked_atoms']:
         raise ValueError('Filter coverage and independent safety counts differ')
     report['filter_coverage']=coverage
+    report['service_conflicts']=service_conflicts(index['groups'])
     report['summary']=stats(index)
     report['core']=index['core']
     report['unconfirmed']=read(ROOT/'policies/extension-games.json')['unconfirmed']

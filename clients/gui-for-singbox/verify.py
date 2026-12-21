@@ -311,10 +311,13 @@ def main():
     parser.add_argument("--check-only", action="store_true", help="No listeners or core service. Use CLI check and offline binary audits only.")
     parser.add_argument("--desktop-core", type=Path, help="Local path of sing-box 1.14.10 for --include-1-14-10")
     parser.add_argument("--upgrade-from", type=Path, help="Trusted checkout of the previous desktop generator")
+    parser.add_argument("--upgrade-current", type=Path, help="Trusted checkout of the pre-fix 1161-platform generator")
+    parser.add_argument("--upgrade-compact", type=Path, help="Trusted checkout of the original native 95-platform generator")
     parser.add_argument("--bundle", type=Path, help="New folder for the verified public desktop template only")
     args = parser.parse_args()
-    if args.bundle and not (args.gui_source and args.include_1_14_10 and args.upgrade_from):
-        parser.error("--bundle requires the native, upgrade and three-core checks")
+    if args.bundle and not (args.gui_source and args.include_1_14_10 and args.upgrade_from
+                            and args.upgrade_current and args.upgrade_compact):
+        parser.error("--bundle requires the native, 95/1160/1161 migration and three-core checks")
     platforms, catalog, bundle, package, sums, refs = release(args.from_dir, args.release_meta)
     ports = dict(zip(("a", "b", "local", "remote", "control", "mixed", "dns", "origin", "witness"),
                      range(40100, 40109)), secret="check-only")
@@ -342,12 +345,14 @@ def main():
             checksum_file.write_bytes("".join(f"{sha}  {key}\n" for key, sha in sums.items()).encode())
             sidecar_files, sidecar = extensions(args.from_dir, refs, base, checksum_file.read_bytes())
             env.files.update(sidecar_files)
-            baseline = [str(args.upgrade_from.resolve())] if args.upgrade_from else []
+            baseline = [str(value.resolve()) if value else "" for value in
+                        (args.upgrade_from, args.upgrade_current, args.upgrade_compact)]
             subprocess.run(["node", str(template / "native-test.cjs"), str(args.gui_source.resolve()), str(base), *baseline],
                            cwd=base, check=True, timeout=155)
             raw_native = json.loads((base / "native.json").read_bytes())
             native_labels = check_native(base, result, raw_native, sidecar)
-            subprocess.run(["node", str(template / "check-profile.cjs"), base / "native.json", "37"], check=True, timeout=20)
+            subprocess.run(["node", str(template / "check-profile.cjs"), "--index", base / "extensions.json",
+                            base / "native.json", "37"], check=True, timeout=20)
             native = isolate_native(raw_native, result["example"], env.ports)
             # Replay the native library download using the actual published bytes.
             # This tests the same installed-state check end users run, with no GUI or credentials.
@@ -394,6 +399,7 @@ def main():
             edition.export(template, args.bundle, {
                 "release": refs["canonical"], "feeds": refs["feed"], "extensions": refs["extensions"],
                 "platforms": len(native_labels), "daily_additions": additions,
+                "template_sha256": json.loads((base / "template-digests.json").read_bytes()),
                 "library_srs": core_sets + len(sidecar_files), "core_srs": core_sets, "active_protection_srs": active,
                 "protected_samples": protected,
                 "cores": list(cores.values()), "loopback": not args.check_only, "ui": bool(args.vue),

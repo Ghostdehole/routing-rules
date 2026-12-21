@@ -7,7 +7,8 @@ from routing_rules.core.address_space import AddressSpace
 from routing_rules.mainland.policy import DomainSet, suffixes
 from routing_rules.policy.protected_services import WECHAT, terms
 from routing_rules.policy.scenarios import ADDRESS, NETWORK
-from routing_rules.policy.routing import policy
+from routing_rules.policy.routing import policy, render, STRICT_OPTIONS
+from routing_rules.policy.slots import expected_for
 
 CASES = {
     'connectivitycheck.gstatic.com':'proxy','connectivitycheck.android.com':'proxy',
@@ -102,11 +103,28 @@ class Matcher:
         return 'Final','remote' if dns else 'proxy'
 
 
+def replay_programs(clients, groups, scenes, transports):
+    """Replay both delivered profiles verbatim. Keep optional combinations separate."""
+    programs = {}
+    for name, source, target, options in (
+            ('default', 'policy', 'sing-box', {}),
+            ('strict', 'strict-policy', 'strict', STRICT_OPTIONS)):
+        stored = read(clients / (source + '.json'))
+        expected = policy(groups, scenes, transports, options)
+        if (stored != expected_for(stored, expected, groups)
+                or render(stored) != read(clients / (target + '.json'))):
+            raise ValueError('Replay profile differs from delivered configuration: ' + name)
+        programs[name] = stored
+    for name, options in (('extra-ads', {'extra_ads': True}),
+                          ('strict-extra-ads', {**STRICT_OPTIONS, 'extra_ads': True}),
+                          ('allow-doh', {'block_encrypted_dns': False, 'firefox_canary': False})):
+        programs[name] = policy(groups, scenes, transports, options)
+    return programs
+
+
 def check_samples(clients, groups, scenes, transports):
     matcher = Matcher(clients, groups)
-    modes = {'default':{}, 'strict':{'extra_ads':True,'reject_foreign_stun':True,'block_foreign_quic':True},
-             'allow-doh':{'block_encrypted_dns':False,'firefox_canary':False}}
-    programs = {name:policy(groups,scenes,transports,opts) for name,opts in modes.items()}
+    programs = replay_programs(clients, groups, scenes, transports)
     report, failures = [], []
     def probe(mode, expected, category='platform', **query):
         winner, result = matcher.evaluate(programs[mode],**query)
@@ -117,12 +135,14 @@ def check_samples(clients, groups, scenes, transports):
     for host, out in CASES.items():
         probe('default',out,host=host)
         probe('default',{'proxy':'remote','direct':'adg','reject':'reject'}[out],'dns',host=host,dns=True)
-    for name in modes:
+    for name, program in programs.items():
         from routing_rules.security.ad_guards import BILI_ROLES
-        if programs[name]['options']['extra_ads']:
-            for h in BILI_ROLES:
-                probe(name,'reject','bili-ad',host=h)
-                probe(name,'reject','bili-ad',host=h,dns=True)
+        options = program['options']
+        for h in BILI_ROLES:
+            # Disabling the extra layer must preserve any independent base rejection.
+            blocked = options['extra_ads'] or matcher.dataset('PfAdsSafe','names').matches(h,suffixes(h))
+            probe(name,'reject' if blocked else 'direct','bili-ad',host=h)
+            probe(name,'reject' if blocked else 'adg','bili-ad',host=h,dns=True)
         for h in ('www.bilibili.com','passport.bilibili.com','live.bilibili.com',
                   'api.bilibili.com','pay.bilibili.com','s1.hdslb.com','video.cm.bilibili.com'):
             probe(name,'direct','bili-service',host=h)
@@ -136,10 +156,10 @@ def check_samples(clients, groups, scenes, transports):
             probe(name,'direct','rtc-cn',host=h,port=3478,udp=True,protocol='stun')
         for h,port in [('stun.cloudflare.com',3478),('turn.cloudflare.com',443),
                        ('stun1.l.google.com',19302),('stun.services.mozilla.com',3478)]:
-            probe(name,'reject' if name=='strict' else 'proxy','rtc-world',host=h,port=port,udp=True)
+            probe(name,'reject' if options['reject_foreign_stun'] else 'proxy','rtc-world',host=h,port=port,udp=True)
         for ip,port,protocol in [('8.8.4.123',3478,''),('8.8.4.123',19302,''),('8.8.4.123',443,'stun'),
                                 ('114.114.114.114',5349,'')]:
-            probe(name,'reject' if name=='strict' else 'proxy','rtc-ip',ip=ip,port=port,udp=True,protocol=protocol)
+            probe(name,'reject' if options['reject_foreign_stun'] else 'proxy','rtc-ip',ip=ip,port=port,udp=True,protocol=protocol)
         for ip in ('100.64.0.1','100.127.255.254','192.168.8.1','10.144.0.3','fc00::1'):
             probe(name, 'direct', 'local',ip=ip,udp=True)
         for addr in ('8.8.8.8','1.1.1.1','2606:4700:4700::1111'):
@@ -149,7 +169,7 @@ def check_samples(clients, groups, scenes, transports):
                   host='unknown.example.invalid',udp=udp,port=853)
         for h in ('www.taobao.com','www.bilibili.com','www.12306.cn','pay.weixin.qq.com'):
             probe(name,'direct','domestic-quic',host=h,udp=True)
-        probe(name,'reject' if name=='strict' else 'proxy','foreign-quic',host='www.youtube.com',udp=True)
+        probe(name,'reject' if options['block_foreign_quic'] else 'proxy','foreign-quic',host='www.youtube.com',udp=True)
         probe(name,'proxy','unknown-udp',host='unclassified.invalid',udp=True)
         probe(name,'proxy','foreign-tcp',host='www.youtube.com')
         probe(name,'proxy','domain-over-ip',host='www.youtube.com',ip='114.114.114.114')

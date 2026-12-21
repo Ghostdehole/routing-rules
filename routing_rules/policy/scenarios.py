@@ -20,6 +20,15 @@ ADDRESS = ('ipv4', 'ipv6')
 DNS_NAMES = ('domain', 'domain_suffix')
 
 
+def public_dns_action(key, blocked):
+    """The catalogue describes the stock profile. An adapter can opt out explicitly."""
+    if key not in ('dns-public-cn', 'dns-public-world') or type(blocked) is not bool:
+        raise ValueError('Unknown public DNS policy')
+    if blocked:
+        return 'reject'
+    return 'direct' if key == 'dns-public-cn' else 'default'
+
+
 def addresses(net):
     return ('ipv4' if net.version == 4 else 'ipv6', str(net))
 
@@ -196,9 +205,11 @@ def resolve(manifest, site, ips, curated):
     mapping['ads-cn-extra'] = ad_extension(manifest, site, curated, allow)
     for key in ('rtc-cn', 'rtc-world', 'rtc-world-reject', 'dns-public-cn', 'dns-public-world',
                 'firefox-canary', 'ads-cn-extra'):
-        default = {'rtc-cn': 'direct', 'rtc-world': 'proxy', 'rtc-world-reject':'reject',
-                   'firefox-canary':'reject','ads-cn-extra':'reject','dns-public-cn':'reject',
-                   'dns-public-world':'proxy'}[key]
+        if key in ('dns-public-cn', 'dns-public-world'):
+            default = public_dns_action(key, NETWORK['defaults']['block_encrypted_dns'])
+        else:
+            default = {'rtc-cn': 'direct', 'rtc-world': 'proxy', 'rtc-world-reject':'reject',
+                       'firefox-canary':'reject','ads-cn-extra':'reject'}[key]
         evidence[key] = {'id': key, 'label': key, 'action': default,
                          'from': ['category-ads-all','ads-cn.txt','accelerated-domains.china.conf',
                                   'policies/bilibili-ads.json','policies/ad-guards.json']

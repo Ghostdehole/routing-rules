@@ -100,6 +100,13 @@ class CampusVerification(TestCase):
             with self.assertRaises(ValueError):
                 inspect_evidence(forged)
         forged = json.loads(data)
+        school = next(s for s in forged["schools"] if s["code"] == "4112010065")
+        official = school["services"]["official"]["evidence"]
+        exact = next(f for f in official if f.get("domain") == "www.tjnu.edu.cn")
+        official.append({**{k:v for k,v in exact.items() if k != "domain"}, "domain_suffix":"tjnu.edu.cn"})
+        with self.assertRaisesRegex(ValueError, "Unreviewed university suffix"):
+            inspect_evidence(forged)
+        forged = json.loads(data)
         svc = next(s["services"]["vpn"] for s in forged["schools"] if "evidence" in s["services"]["vpn"])
         svc["evidence"][0]["covered_by"] = "foreign.edu.cn"
         with self.assertRaises(ValueError):

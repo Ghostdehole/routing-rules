@@ -7,7 +7,7 @@ from routing_rules.policy.protected_services import PRECEDENCE
 from routing_rules.policy.replay import check_samples
 from routing_rules.delivery.reports import coverage, compare, text_reports
 from routing_rules.delivery.router_package import base_entries, build_archive, verify_combined, file_entry
-from routing_rules.policy.routing import policy, render, transport_files, NETWORK, PROMOTED
+from routing_rules.policy.routing import policy, render, transport_files, NETWORK, PROMOTED, STRICT_OPTIONS
 from routing_rules.delivery.toolchain import VERSIONS
 from routing_rules.policy.slots import indexed
 
@@ -25,7 +25,7 @@ def finish(src,clients,bulk,tag,catalog,scenes,providers,previous):
     groups=catalog['groups']
     transports=transport_files(clients)
     base=indexed(policy(groups,scenes,transports),groups)
-    strict=indexed(policy(groups,scenes,transports,{'block_foreign_quic':True,'reject_foreign_stun':True}),groups)
+    strict=indexed(policy(groups,scenes,transports,STRICT_OPTIONS),groups)
     for obj,key in ((base,'policy'),(strict,'strict-policy'),(render(base),'sing-box'),
                     (render(base)['dns'],'dns'),(render(strict),'strict'),(NETWORK,'options')):
         write(clients/(key+'.json'),compact(obj)+'\n')

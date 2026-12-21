@@ -55,6 +55,57 @@ class DesktopEditions(unittest.TestCase):
               assert.equal(registry[0].format, "binary");
             """], cwd=dst, check=True, timeout=15)
 
+    def test_daily_upgrades_across_rank_and_catalog_changes(self):
+        source = (HERE / "on-generate.js").read_text(encoding="utf-8")
+        rows = json.loads(re.search(r"const catalog = (\[.*?\n  \]);", source, re.DOTALL)[1])
+        catalog = [dict(id=r[0], label=r[1], rank=i) for i, r in enumerate(rows, 100)]
+        platforms = [dict(id="PfMicrosoftCopilot", outbound="default", rank=1),
+                     dict(id="PfGoogleConnectivity", outbound="default", rank=2)]
+        extra = [service("synthetic", 10000), service("another", 10001), service("third", 10002)]
+        with tempfile.TemporaryDirectory() as temp:
+            builds = [stage(Path(temp) / f"day-{i}", policy, catalog + extra[:count])[0]
+                      for i, (policy, count) in enumerate([
+                          ([], 1), (platforms, 1), (platforms, 2), ([], 3), (platforms, 3)
+                      ])]
+            subprocess.run(["node", "-e", """
+              const assert = require("node:assert/strict");
+              const path = require("node:path");
+              const sub = { type: "Subscription", id: "demo", tag: "demo" };
+              const base = {
+                id: "fixture", name: "fixture", script: {code: ""},
+                experimental: {clash_api: {external_controller: "127.0.0.1:1"},
+                  cache_file: {enabled: true, cache_id: "fixture"}},
+                outbounds: [
+                  {id: "select", tag: "select", type: "selector", outbounds: [sub]},
+                  {id: "local", tag: "local", type: "selector",
+                    outbounds: [{type: "Built-in", id:"direct", tag:"direct"}]}
+                ],
+                route: {rules: [], rule_set: []},
+                dns: {rules: [], final: "Remote-DNS", servers: [
+                  {id:"Local-DNS", tag:"Local-DNS", type:"local"},
+                  {id:"Remote-DNS", tag:"Remote-DNS", type:"tls", server:"192.0.2.1", detour:"select"}
+                ]}
+              };
+              for(const block of [base.route,base.dns]) {
+                for(const payload of ["direct","global"])
+                  block.rules.push({type:"clash_mode",enable:true,payload,action:"route",outbound:"local"});
+                block.rules.push({type:"InsertionPoint"});
+              }
+              const opts = {id: "test", cacheId: "test-cache"};
+              let prior = require("./native.cjs").asNative(base,opts);
+              for(const dir of process.argv.slice(1)) {
+                const next = require(path.join(dir,"native.cjs"));
+                const changed = structuredClone(prior);
+                changed.script.code += "\\n// not a verified daily template";
+                assert.throws(() => next.upgrade(changed), /无法识别/);
+                const unexpected = structuredClone(prior);
+                unexpected.script.code = unexpected.script.code.replace("split/PfWechat.names.srs", "changed.srs");
+                assert.throws(() => next.upgrade(unexpected), /无法识别/);
+                prior = next.upgrade(prior);
+                assert.deepEqual(prior, next.asNative(base, opts));
+              }
+            """, *map(str, builds)], cwd=HERE, timeout=40, check=True)
+
 
 if __name__ == "__main__":
     unittest.main()

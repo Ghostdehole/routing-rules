@@ -2,19 +2,21 @@
 import argparse
 import json
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 
 from routing_rules.delivery.bundle import budget
 from routing_rules.checks.dns_lab import probe
+from routing_rules.checks.provider_files import check_native_files, check_active_files
 from routing_rules.clients.feeds import compact, read, write, digest
 from routing_rules.delivery.feeds_publish import verify
 from routing_rules.clients.native import ENV, run
 from routing_rules.policy.protected_services import PRECEDENCE
 from routing_rules.delivery.router_package import verify_combined
 from routing_rules.clients.render_profile import profile as verified_profile
-from routing_rules.policy.routing import policy, render, fixture
+from routing_rules.clients.render_templates import render_templates
+from routing_rules.policy.routing import policy, render, fixture, STRICT_OPTIONS
+from routing_rules.policy.replay import check_samples, replay_programs
 from routing_rules.policy.scenarios import ROOT
 from routing_rules.delivery.toolchain import tool, VERSIONS
 from routing_rules.policy.slots import expected_for
@@ -35,13 +37,15 @@ def check_policy(clients, groups, scenes):
     base = read(clients/'policy.json')
     replay(clients, groups, base, Matcher(clients, groups))
     for name,doc,opts in (('policy','sing-box',{}),
-            ('strict-policy','strict',{'block_foreign_quic':True,'reject_foreign_stun':True})):
+            ('strict-policy','strict',STRICT_OPTIONS)):
         stored=read(clients/(name+'.json'))
         expected=expected_for(stored,policy(groups,scenes,base['transports'],opts),groups)
         if (stored!=expected or read(clients/f'{doc}.json')!=render(expected)
                 or verified_profile(clients,opts)!=render(expected)):
             raise ValueError('Activation policy differs from the published selections')
     contents=render(base)
+    if check_samples(clients,groups,scenes,base['transports'])!=read(clients/'regression.json'):
+        raise ValueError('Regression results do not describe the candidate profiles')
     if (contents['dns']!=read(clients/'dns.json') or contents['dns']['final']!='remote'
             or contents['route']['final']!='proxy' or contents['route']['default_domain_resolver']!='remote'
             or any(x.get('part')!='names' and x.get('dns') for x in base['order'])):
@@ -60,9 +64,9 @@ def check_policy(clients, groups, scenes):
 
 def check_boxes(clients, base, groups, scenes):
     audited=[]
-    profiles=[base,read(clients/'strict-policy.json'),
-              policy(groups,scenes,base['transports'],{'block_encrypted_dns':False,
-                    'firefox_canary':False,'extra_ads':True})]
+    profiles=list(replay_programs(clients,groups,scenes,base['transports']).values())
+    profiles.append(policy(groups,scenes,base['transports'],{'block_encrypted_dns':False,
+                    'firefox_canary':False,'extra_ads':True}))
     for name in ('sing-box','sing-box-compat'):
         for index,profile in enumerate(profiles):
             config=fixture(render(profile))
@@ -86,18 +90,9 @@ def check_boxes(clients, base, groups, scenes):
 
 def check_providers(clients, groups, scratch):
     providers=read(clients/'mrs/rule-providers.yaml')['rule-providers']
-    linked=set()
-    for meta in providers.values():
-        path=meta['path'].removeprefix('./')
-        if (not re.fullmatch(r'mrs/[A-Za-z0-9.-]+\.(?:mrs|list)',path) or not (clients/path).is_file()
-                or meta['type']!='file' or (meta['format']=='mrs')!=(meta['behavior'] in ('domain','ipcidr'))):
-            raise ValueError('Unsafe MRS provider path or format')
-        linked.add(path)
-    for group in groups:
-        files=group['files']
-        expected={v for k,v in files.items() if k.startswith('mrs-')}
-        if not expected or not expected<=linked:
-            raise ValueError('Missing MRS companion for '+group['id'])
+    catalog={g['id']:g for g in groups}
+    check_native_files(clients,[g['id'] for g in groups],providers,scratch,catalog)
+    check_active_files(clients,groups,providers)
     config={'mode':'rule','rule-providers':providers,
             'rules':['RULE-SET,'+k+',DIRECT' for k in providers]+['MATCH,DIRECT']}
     path=scratch/'mihomo.yaml'
@@ -118,7 +113,9 @@ def check_providers(clients, groups, scratch):
             item.pop('interval')
             item.update(path='./'+target[len(prefix):],type='file')
         write(path,compact(profile))
-        run(tool('mihomo'),'-t','-d',clients,'-f',path,cwd=clients,timeout=120)
+        log=run(tool('mihomo'),'-t','-d',clients,'-f',path,cwd=clients,timeout=120)
+        if 'successful' not in log.lower() or 'level=error' in log.lower():
+            raise ValueError('Mihomo rejected portable profile: '+client)
     return len(providers)
 
 
@@ -159,6 +156,11 @@ def validate(src,out):
         tmp=Path(tmp)
         native=check_boxes(clients,base,groups,scenes)
         provider_count=check_providers(clients,groups,tmp)
+        pinned=render_templates(clients,tmp/'pinned')
+        rolling=render_templates(clients,tmp/'rolling','rolling')
+        if (pinned['verified_sources']!=rolling['verified_sources'] or any(
+                value!=rolling['verified_sources'][key] for key,value in rolling['outputs'].items())):
+            raise ValueError('Portable template edition mismatch')
         core=check_xray(src,tmp)
         # .pac is not a Node module suffix. Parse identical bytes on stdin.
         process(['node','--check'],(clients/'pac/proxy.pac').read_bytes(),tmp)
@@ -167,6 +169,7 @@ def validate(src,out):
         if verify(path,extra)['SHA256SUMS']!=index[field]:
             raise ValueError('Feed hashes changed after native checks')
     print(compact({'sing_box':native,'controls':controls,'mihomo_providers':provider_count,'xray':core,'pac':pac,
+                   'pinned_template_files':len(pinned['verified_sources']),
                    'release_files':manifest['budget'],'router_bytes':manifest['router']['bytes']}),flush=True)
 
 

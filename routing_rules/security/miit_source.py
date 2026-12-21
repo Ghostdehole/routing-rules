@@ -18,7 +18,12 @@ COLUMN = '/api-gateway/jpaas-publish-server/front/page/build/unit'
 ARTICLE = re.compile(r'/(?:gyhxxhb/)?(?:jgsj/(?:xgj|waj|wlaqglj)|xwfb/gxdt)/[a-zA-Z0-9_/]+/art/20\d\d/art_[a-f0-9]{32}\.html')
 ATTACHMENT = re.compile(r'/cms_files/filemanager/[0-9]+/attach/20\d{3,4}/[a-f0-9]{32}\.pdf')
 TITLE = {'rights': '侵害用户权益行为的APP', 'fraud':'涉诈情况突出APP'}
-DIGITS = dict(zip('一二三四五六七八九十',range(1,11)))
+NUMERALS = '零一二三四五六七八九'
+BATCHES = {str(n):n for n in range(1,100)}
+for n in range(1,100):
+    tens, units = divmod(n,10)
+    prefix = (NUMERALS[tens] if tens > 1 else '') + '十' if tens else ''
+    BATCHES[prefix + (NUMERALS[units] if units else '')] = n
 
 
 def trusted(url, pattern):
@@ -55,7 +60,9 @@ class Reader:
             raise TimeoutError
         with self.opener.open(request.Request(url, headers=headers), timeout=min(10,remaining)) as f:
             content = f.read(limit+1)
-            if len(content) > limit or f.status != 200:
+            length = f.headers.get('Content-Length')
+            if (len(content) > limit or f.status != 200 or
+                    (length is not None and (not length.isdecimal() or len(content) != int(length)))):
                 raise ValueError('Oversized or incomplete source')
             return content
 
@@ -94,8 +101,13 @@ def matches(family, title):
     title = ''.join(title.upper().split())
     if TITLE[family] not in title or '通报' not in title:
         return []
-    batches = re.findall(r'(?<!总)第([1-9]\d?|[一二三四五六七八九十])批',title)
-    return [int(s) if s.isdigit() else DIGITS[s] for s in batches]
+    # Both 第十一、十二批 and 第十一、第十二批 denote one combined notice.
+    title = re.sub(r'(?<=[0-9一二三四五六七八九十])、第', '、', title)
+    parts = re.findall(r'(?<!总)第([0-9零一二三四五六七八九十百、]+)批',title)
+    batches = [BATCHES.get(token) for part in parts for token in part.split('、')]
+    if None in batches or batches != sorted(set(batches)):
+        return []
+    return batches
 
 
 def latest(src, family, get):

@@ -152,5 +152,37 @@ def guards(groups):
     return groups.get('balanced-combined',{}).get('ad_guards',[])
 
 
+def require_guards(groups):
+    """Validate the two ordered, action-free side predicates before consumption."""
+    exceptions=guards(groups)
+    if (groups.get('balanced-combined',{}).get('ad_guard_for')!=sorted(AD_PROFILES)
+            or any(k!='balanced-combined' and ('ad_guards' in g or 'ad_guard_for' in g)
+                   for k,g in groups.items())):
+        raise ValueError('Unexpected ad guard scope')
+    if (not isinstance(exceptions,list) or len(exceptions)!=len(REGIONS)
+            or any(not isinstance(a,dict) for a in exceptions)
+            or [a.get('id') for a in exceptions]!=[TAG_PREFIX+r for r in REGIONS]):
+        raise ValueError('Missing or unordered exact advertising exceptions')
+    seen=set()
+    for a in exceptions:
+        key=a['id']
+        paths={'sing-box':'sing-box/'+key+'.json','srs':'sing-box/'+key+'.srs',
+               'mrs':'mrs/'+key+'.domain.mrs'}
+        if (set(a)!={'id','part','count','files'} or a['part']!='names'
+                or type(a['count']) is not int or not 1<=a['count']<=2048
+                or not isinstance(a['files'],dict) or a['files'].keys()!=paths.keys()):
+            raise ValueError('Invalid ad guard metadata')
+        for fmt,path in paths.items():
+            ref=a['files'][fmt]
+            if (not isinstance(ref,dict) or ref.get('path')!=path
+                    or type(ref.get('bytes')) is not int or not 0<ref['bytes']<=3*1024*1024
+                    or not isinstance(ref.get('sha256'),str)
+                    or not re.fullmatch('[a-f0-9]{64}',ref['sha256'])
+                    or (fmt,ref['sha256']) in seen):
+                raise ValueError('Invalid ad guard file '+key)
+            seen.add((fmt,ref['sha256']))
+    return exceptions
+
+
 def parts(groups):
     return [p for g in groups.values() for p in g['shards']]+guards(groups)

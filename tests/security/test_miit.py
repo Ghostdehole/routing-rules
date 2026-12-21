@@ -1,10 +1,13 @@
 import unittest
 from datetime import date
+from http.client import IncompleteRead
 from pathlib import Path
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
 import copy
 import json
 from routing_rules.security import miit
-from routing_rules.security.miit_source import latest, trusted, CHANNELS, ARTICLE, ATTACHMENT, Reader
+from routing_rules.security.miit_source import latest, matches, trusted, CHANNELS, ARTICLE, ATTACHMENT, Reader
 from routing_rules.security.miit_tables import facts
 from routing_rules.clients.terminal import payload, audit_index
 
@@ -79,6 +82,114 @@ class Ministry(unittest.TestCase):
             self.assertFalse(trusted(s,ARTICLE))
             self.assertRaises(ValueError,Reader(),s)
         self.assertRaises(ValueError,latest,CHANNELS['rights'][0],'rights',lambda *a,**kw:b'<html/>')
+
+    def test_chinese_batches_and_combined_titles(self):
+        for number, expected in (('十',[10]), ('十一',[11]), ('十二',[12]), ('二十',[20]),
+                                 ('三十一',[31]), ('九十九',[99]), ('11',[11]),
+                                 ('十一、十二',[11,12]), ('十一、第十二',[11,12]), ('十一批、第十二',[11,12]),
+                                 ('十十',[]), ('一百',[]), ('0',[]), ('十一、十一',[])):
+            title = f'关于涉诈情况突出APP的通报（2026年第{number}批，总第99批）'
+            with self.subTest(number=number):
+                self.assertEqual(matches('fraud',title),expected)
+        page = ('<li><a title="关于侵害用户权益行为的APP通报（第十一批）" '
+                f'href="{self.data["notices"][0]["article"]}">公告</a><span>2026-12-18</span></li>')
+        result = latest(CHANNELS['rights'][0],'rights',lambda *a:page.encode())
+        self.assertIn(('rights','2026',(11,)),result)
+
+    @staticmethod
+    def fraud_index(*entries):
+        def read(url,family,get):
+            if family!='fraud':
+                raise TimeoutError
+            return {miit.key(x):x for x in entries}
+        return read
+
+    def test_interrupted_index_and_attachment_retain_the_verified_baseline(self):
+        def interrupted(*a, **kw):
+            raise IncompleteRead(b'partial',100)
+        today = date(2026,12,17)
+        old = self.data['notices'][-1]
+        item = {k:old[k] for k in ('article','date','family','batches')}
+        result = miit.refresh(self.data,today=today,get=interrupted)
+        self.assertEqual(result['notices'],self.data['notices'])
+        self.assertEqual(result['status']['fraud']['mode'],'retained')
+        with patch.object(miit,'latest',self.fraud_index(item)):
+            with patch.object(miit,'download',interrupted):
+                result = miit.refresh(self.data,today=today,get=unavailable)
+            self.assertEqual(result['pending'][0]['reason'],'source-or-table-unavailable')
+            self.assertEqual(result['status']['fraud']['last_verified'],'2026-12-16')
+            count = sum(r['kind']=='fraud' for r in old['rows'])
+            with patch.object(miit,'download',return_value=(old['attachment'],old['sha256'],b'',count)):
+                recovered = miit.refresh(result,today=today,get=unavailable)
+            self.assertEqual(recovered['pending'],[])
+            self.assertEqual(recovered['status']['fraud']['mode'],'verified')
+        reader = Reader()
+        with patch.object(reader.opener,'open') as call:
+            response = call.return_value.__enter__.return_value
+            response.status, response.headers = 200, {'Content-Length':'100'}
+            response.read.return_value = b'short'
+            self.assertRaisesRegex(ValueError,'incomplete',reader,CHANNELS['fraud'][0])
+
+    def test_unresolved_replacement_survives_outage_and_new_batch_until_reviewed(self):
+        today = date(2026,12,17)
+        old = self.data['notices'][-1]
+        item = {k:old[k] for k in ('article','date','family','batches')}
+        count = sum(r['kind']=='fraud' for r in old['rows'])
+        def run(data):
+            return miit.refresh(data,get=unavailable,today=today,
+                                parse=lambda *a:facts([[['序号','APP名称','所属企业','包名'],fake_row()]],
+                                                       'fraud',a[2]))
+        with patch.object(miit,'latest',self.fraud_index(item)):
+            for digest,declared in [(old['sha256'],999),('f'*64,count)]:
+                with patch.object(miit,'download',return_value=(old['attachment'],digest,b'',declared)):
+                    changed = run(self.data)
+                self.assertEqual(changed['pending'][0]['reason'],'replacement-needs-review')
+        with TemporaryDirectory() as folder:
+            saved = Path(folder)/'records.json'
+            saved.write_text(miit.encode(changed),encoding='utf8')
+            restored = miit.records_at(saved)
+            self.assertEqual(restored['pending'],changed['pending'])
+            saved.write_text(miit.encode({**changed,'pending':changed['pending']*2}),encoding='utf8')
+            with self.assertRaisesRegex(ValueError,'Duplicate pending'):
+                miit.records_at(saved)
+        outage = run(restored)
+        self.assertEqual(outage['pending'],changed['pending'])
+        with (patch.object(miit,'latest',self.fraud_index(item)),
+              patch.object(miit,'download',return_value=(old['attachment'],old['sha256'],b'',count))):
+            self.assertEqual(run(outage)['pending'],changed['pending'])
+        newest = dict(item,date=today.isoformat(),batches=[5])
+        with (patch.object(miit,'latest',self.fraud_index(newest)),
+              patch.object(miit,'download',return_value=(old['attachment'],'e'*64,b'',1))):
+            advanced = run(outage)
+            self.assertEqual(advanced['status']['fraud']['mode'],'partial')
+            self.assertEqual(advanced['pending'],changed['pending'])
+            self.assertEqual(advanced['status']['fraud']['last_verified'],'2026-12-16')
+        with TemporaryDirectory() as folder:
+            updated = copy.deepcopy(self.data['notices'])
+            updated[-1]['sha256'] = 'f'*64
+            reviewed = Path(folder)/'reviewed.json'
+            reviewed.write_text(json.dumps(updated),encoding='utf8')
+            with patch.object(miit,'BASE',reviewed):
+                self.assertEqual(run(advanced)['pending'],[])
+
+    def test_missing_preceding_batch_is_not_reported_as_verified(self):
+        today = date(2026,12,18)
+        item = dict(family='fraud',date='2026-12-18',batches=[6],article=self.data['notices'][-1]['article'])
+        with (patch.object(miit,'latest',self.fraud_index(item)), patch.object(miit,'download') as download):
+            blocked = miit.refresh(self.data,get=unavailable,today=today)
+            download.assert_not_called()
+        self.assertEqual(blocked['pending'][0]['reason'],'missing-earlier-batch')
+        self.assertEqual(blocked['status']['fraud']['mode'],'retained')
+        self.assertEqual(miit.terminal(blocked),miit.terminal(self.data))
+        fifth = dict(item,batches=[5],date='2026-12-17')
+        def parse(blob, family, batches):
+            return facts([[['序号','APP名称','所属企业','包名'],fake_row()]],family,batches)
+        with (patch.object(miit,'latest',self.fraud_index(item,fifth)),
+              patch.object(miit,'download',return_value=(self.data['notices'][-1]['attachment'],'d'*64,b'',1))):
+            recovered = miit.refresh(blocked,get=unavailable,today=today,parse=parse)
+        self.assertEqual(recovered['pending'],[])
+        self.assertEqual(recovered['status']['fraud']['added'],2)
+        self.assertEqual(recovered['status']['fraud']['mode'],'verified')
 
     def test_incremental_refresh_outage_and_tamper(self):
         fake = 'https://www.miit.gov.cn/jgsj/waj/gzdt/art/2026/art_'+'f'*32+'.html'

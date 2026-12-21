@@ -13,13 +13,13 @@ from routing_rules.mainland.education import overview
 from routing_rules.education.report import render as render_universities
 from routing_rules.education.verify import audit_routes
 from routing_rules.mainland.evidence import corroborate
-from routing_rules.mainland.policy import Replay, business_checks, samples, replay, summarize, test_proposals
+from routing_rules.mainland.policy import (GOVERNMENT_FILES as FILES, Replay, business_checks,
+                                           government_samples, public_summary, replay, summarize, test_proposals)
 from routing_rules.mainland.sources import decompile_all, inventory, load_release, official
 from routing_rules.mainland.unmapped import breakdown, replay_literals
 from routing_rules.core.sources import ROOT
 
 DATA = ROOT / "government"
-FILES = ("windows.json", "services.json", "hypotheses.json", "industry.json")
 LINEAGE = {
     "domain": {
         "v2fly/dlc": ["SagerNet/sing-geosite", "Loyalsoldier/v2ray-rules-dat (shared portion)"],
@@ -45,8 +45,8 @@ def group_stats(groups):
 def validate_candidate(canonical, compiler=None):
     """Block a bad candidate without downloading data or querying any sample hosts."""
     engine = Replay(canonical)
-    windows, services, _, industry = (read(DATA / filename) for filename in FILES)
-    hosts = {s["host"] for s in samples(windows, services, industry) if s["host"]}
+    _, _, subjects = government_samples(DATA)
+    hosts = {s["host"] for s in subjects if s["host"]}
     failures = []
     for host in sorted(hosts):
         for ads in (True, False):
@@ -97,14 +97,15 @@ def summary(lock, report, coverage):
              f"正式版 `{lock['canonical_tag']}` · 订阅 `{lock['feed_tag']}`", "",
              "通过域名回放核对默认策略，直连计数要求广告过滤开启和关闭时均直连。后续 IP 匹配和设备自选节点仍可能改变出口。", "",
              "## 政务、公共服务与行业样本", "",
-             "| 样本 | 记录 | 域名直连 | 待复核 | 主机未知 |", "|---|---:|---:|---:|---:|"]
+             "| 样本 | 记录 | 去重主机 | 直连记录 | 待复核 | 主机未知 |", "|---|---:|---:|---:|---:|---:|"]
     for label, key in (("地方窗口", "region"), ("部门窗口及候选", "department"),
-                       ("公共服务", "services"), ("国内行业", "industry"), ("合计", "all")):
+                       ("公共服务", "services"), ("国内行业", "industry"), ("以上小计", "public"),
+                       ("单列城市", "cities"), ("合计", "all")):
         item = sections[key]
-        lines.append(f"| {label} | {item['records']} | {item['direct']} | {item['review']} | {item['unknown']} |")
+        lines.append(f"| {label} | {item['records']} | {item['distinct_hosts']} | {item['direct']} | {item['review']} | {item['unknown']} |")
     lines.extend(["", f"部门台账含 {window.get('service', 0)} 个服务入口及 {window.get('portal', 0)} 个门户候选。"
-                  f"公共服务及行业样本合计涉及 {len(sections['sectors'])} 类。"
-                  f"独立去重后共有 {sections['all']['distinct_hosts']} 个主机。", "",
+                  f"公共服务及行业样本合计涉及 {len(sections['sectors'])} 类。", "",
+                  public_summary(sections), "",
                   f"地方及部门导航复核状态为 `{coverage['navigation']['status']}`。"
                   "目录不可用时保留原始样本，不推断撤站。机关名单和业务办理覆盖分开统计。", "",
                   "本次不验证登录、支付、应用内请求或专属 IPv4、IPv6 归属。"])
@@ -115,7 +116,9 @@ def summary(lock, report, coverage):
         label = {"region-nav": "地方导航", "department-nav": "部门导航"}[source]
         lines.append(f"- {label}　{state['status']}，{note}")
     for row in coverage["records"]:
-        if row["status"] != "covered":
+        if row["status"] == "unknown":
+            lines.append("- 主机未知　记录 " + row["id"])
+        elif row["status"] != "covered":
             lines.append(f"- 待复核　`{row['host']}`　首个匹配 `{row['rule']}`，引用 {len(row['citations'])} 条")
     for case in coverage["hypotheses"]:
         lines.append(f"- 精确主机回归　`{case['host']}`　首个匹配 `{case['rule']}`，动作 `{case['baseline']}`，"
@@ -201,8 +204,7 @@ def run(base, binary, offline=False, refresh=False, staged=False):
     groups["geoip-cn.srs"] = {"status": "compared", "ipv4": cn["ipv4"], "ipv6": cn["ipv6"]}
     if set(groups) != names or len(groups) != sum(r["verified_files"] for r in locks.values()):
         raise ValueError("Incomplete official group comparison")
-    windows, services, hypotheses, industry = (read(DATA / filename) for filename in FILES)
-    subjects = list(samples(windows, services, industry))
+    windows, hypotheses, subjects = government_samples(DATA)
     hosts = sorted({s["host"] for s in subjects if s["host"]})
     evidence, hits = corroborate(inputs, docs, hosts, offline)
     engine = Replay(canonical)

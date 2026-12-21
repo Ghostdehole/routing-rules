@@ -2,8 +2,51 @@
 // No network. Use the exact released index, a fake clock and the GUI's
 // HttpGet response shape to exercise expiry and malformed refreshes.
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 const { protection } = require("./protection.cjs");
 const { inspect } = require("./check-profile.cjs");
+
+function verifyCLI(profile, seed, spec, work) {
+  const file = path.join(work, "test-generated.json");
+  const index = path.join(work, "extensions.json");
+  const run = (...args) => spawnSync(process.execPath, [path.join(__dirname, "check-profile.cjs"),
+    ...args, file, "37"], { encoding: "utf8", timeout: 20000 });
+  const report = inspect(profile, 37, spec, seed);
+  fs.writeFileSync(file, JSON.stringify(profile));
+  assert.equal(run("--index", index).status, 0);
+  assert.match(run().stderr, /仅检查静态结构/);
+  // An exported JSON has no shared objects between route and DNS rules.
+  const altered = JSON.parse(JSON.stringify(profile));
+  const prefix = report.balanced ? "rrfilter.balanced-combined-" : "rrfilter.global-pro-";
+  const last = altered.route.rule_set.filter(s => s.tag.startsWith(prefix)).at(-1);
+  altered.route.rule_set = altered.route.rule_set.filter(s => s !== last);
+  for (const section of [altered.route, altered.dns]) {
+    const guarded = section.rules.find(r => r.rules?.[0]?.rule_set?.includes(last.tag)).rules[0];
+    guarded.rule_set = guarded.rule_set.filter(t => t !== last.tag);
+  }
+  fs.writeFileSync(file, JSON.stringify(altered));
+  const missing = run("--index", index);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /分片|防护/);
+  const bad = structuredClone(profile);
+  bad.dns.rules.push({ action: "route", rule_set: [last.tag], server: "Local-DNS" });
+  assert.throws(() => inspect(bad, 37, spec, seed), /额外的防护/);
+  const changed = structuredClone(profile);
+  changed.route.rule_set.find(s => s.tag === last.tag).url = "https://example.invalid/wrong.srs";
+  assert.throws(() => inspect(changed, 37, spec, seed), /防护/);
+  if (report.phishing) {
+    for (const section of ["route", "dns"]) {
+      const collision = structuredClone(profile);
+      const list = collision[section].rules;
+      const i = list.findIndex(r => r.rule_set?.[0]?.startsWith("rrfilter.phishing-active-"));
+      assert.equal(list[i + 1].rule_set[0], "rr.PfTaboola.names");
+      [list[i], list[i + 1]] = [list[i + 1], list[i]];
+      assert.throws(() => inspect(collision, 37, spec, seed), /优先级/);
+    }
+  }
+}
 
 async function testProtection(x, profile, generate, spec, work) {
   const shield = protection();
@@ -46,6 +89,39 @@ async function testProtection(x, profile, generate, spec, work) {
       assert.equal(await shield.refresh(result(edited), null), null);
       assert.deepEqual(await shield.refresh(result(edited), seed), seed);
     }
+    // Recalculate the public, unkeyed edition identifier so rejection of a
+    // malformed policy cannot be attributed to a stale checksum.
+    for (const damage of [
+      (combo, [cn, world]) => {
+        world.count = cn.count;
+        for (const [format, file] of Object.entries(cn.files)) {
+          world.files[format].sha256 = file.sha256;
+          world.files[format].bytes = file.bytes;
+        }
+      },
+      combo => { combo.ad_guard_for = combo.ad_guard_for.filter(k => k !== "global-pro-plus"); },
+      (combo, guards, groups) => { delete groups["global-pro-plus"]; },
+      combo => { combo.ad_guard_for.push("threat-mini"); },
+      (combo, guards, groups) => { groups["global-pro"].ad_guard_for = combo.ad_guard_for; },
+      (combo, guards, groups) => { groups["phishing-active"].ad_guards = guards; },
+      (combo, guards) => { guards.reverse(); },
+      (combo, guards) => { guards[0].action = "route"; },
+      (combo, guards) => { delete guards[0].files.mrs; },
+      (combo, guards) => { guards[1].files["sing-box"].path = "sing-box/ad-guard-cn.json"; },
+      (combo, guards) => { guards[1].files.mrs.sha256 = guards[0].files.mrs.sha256; }
+    ]) {
+      const edited = structuredClone(x);
+      const group = edited.groups["balanced-combined"];
+      damage(group, group.ad_guards, edited.groups);
+      const body = shield.bodyOf(JSON.stringify(edited), edited);
+      const suffix = require("node:crypto").createHash("sha256").update(body).digest("hex").slice(0, 16);
+      edited.tag = edited.tag.slice(0, -16) + suffix;
+      edited.pinned = edited.pinned.replace(x.tag, edited.tag);
+      assert.equal(shield.bodyOf(JSON.stringify(edited), edited), body);
+      assert.throws(() => shield.fromIndex(edited));
+      assert.deepEqual(await shield.refresh(result(edited), seed), seed);
+      assert.equal(await shield.refresh(result(edited), null), null);
+    }
     assert.equal(cache.size, 0);
     globalThis.Plugins = offline;
     for (const t of new Set([active, combo[1] - 1, combo[1], phishing[1] - 1, phishing[1], Math.min(combo[0], phishing[0]) - 1])) {
@@ -78,4 +154,4 @@ async function testProtection(x, profile, generate, spec, work) {
   }
   console.log("Protection: fixed-origin refresh, malformed input, cache reuse, independent expiry and fallback verified");
 }
-module.exports = { testProtection };
+module.exports = { testProtection, verifyCLI };

@@ -50,13 +50,20 @@ function inspectProtection(config, snapshot, now = Date.now()) {
   const rows = shield.conditions(selected, id => map.get(id));
   const equal = require("node:util").isDeepStrictEqual;
   function strip(src, dns) {
-    const anchor = src.findIndex(r => r.rule_set?.[0] === "rr.PfAdsSafe.names");
-    check(anchor >= rows.length, "缺少广告策略锚点");
-    rows.forEach((condition, i) => {
+    const remove = new Set();
+    for (const condition of rows) {
+      const tag = "rr." + shield.anchor(condition) + ".names";
+      const anchor = src.findIndex(r => r.rule_set?.[0] === tag);
+      check(anchor > 0, "缺少防护策略锚点");
       const wanted = dns ? { ...condition, action: "predefined", rcode: "NXDOMAIN" } : { ...condition, action: "reject" };
-      check(equal(src[anchor - rows.length + i], wanted), "仿冒保护与广告例外条件或优先级不一致");
-    });
-    return [...src.slice(0, anchor - rows.length), ...src.slice(anchor)];
+      check(equal(src[anchor - 1], wanted), "仿冒保护与广告例外条件或优先级不一致");
+      remove.add(anchor - 1);
+    }
+    const rest = src.filter((_, i) => !remove.has(i));
+    const referencesFilter = r => (Array.isArray(r.rule_set) ? r.rule_set : [r.rule_set])
+      .some(tag => tag?.startsWith("rrfilter.")) || r.rules?.some(referencesFilter);
+    check(!rest.some(referencesFilter), "存在额外的防护规则引用");
+    return rest;
   }
   return { rules: strip(config.route.rules, false), dns: strip(config.dns.rules, true),
     count: map.size, extra: rows.length, balanced: !!combo.length, phishing: !!phishing.length };
@@ -148,27 +155,46 @@ function inspect(config, expectedNodes = 0, spec = compact, snapshot, now) {
   }
   check(sets.size === config.route.rule_set.length && [...sets.keys()].filter(t => t.startsWith("rr.")).length === srs,
     "重复或多余的规则集");
-  const detour = servers.get(usedDNS.get("remote"))?.detour;
-  check(usedDNS.get("remote") !== usedDNS.get("local") && out.has(detour)
-    && !["block", "direct"].includes(out.get(detour).type), "请核对远程 DNS 的代理出口");
+  const remote = servers.get(usedDNS.get("remote"));
+  const seen = new Set();
+  function throughProxy(tag) {
+    if (nodes.includes(tag)) return true;
+    const o = out.get(tag);
+    if (!o || seen.has(tag) || !["selector", "urltest"].includes(o.type)) return false;
+    seen.add(tag);
+    return o.outbounds.some(throughProxy);
+  }
+  check(servers.size === config.dns.servers.length && remote && config.dns.final === remote.tag &&
+    remote.tag !== usedDNS.get("local") && remote.server && ["tcp", "udp", "tls", "quic", "https", "h3"].includes(remote.type)
+    && (spec !== full || (remote.tag === "Remote-DNS" && usedDNS.get("local") === "Local-DNS" && remote.detour === preferred))
+    && throughProxy(remote.detour), "请核对未知域名的最终 DNS 及远程 DNS 的代理出口");
   return { platforms: names.length, nodesPerPlatform: nodes.length, binarySets: srs + (layer?.count || 0),
     routeRules: plan.length + (layer?.extra || 0), dnsRules: hostCount + (layer?.extra || 0),
     ...(layer && { protectionSets: layer.count, balanced: layer.balanced, phishing: layer.phishing }) };
 }
 
+module.exports = { inspect, inspectProtection, ...compact, full, compact };
 if (require.main === module) {
   try {
     const args = process.argv.slice(2);
     const spec = args[0] === "--compact" ? (args.shift(), compact) : full;
+    const index = args[0] === "--index" ? args.splice(0, 2)[1] : undefined;
     const [file, count] = args;
-    check(file && args.length <= 2 && (!count || /^[1-9]\d*$/.test(count)), "用法 node check-profile.cjs <生成的完整 JSON 路径> [预期节点数]");
+    check(file && !file.startsWith("--") && args.length <= 2 && (!count || /^[1-9]\d*$/.test(count))
+      && (!index || spec === full), "用法 node check-profile.cjs [--compact 或 --index 同批扩展索引] <生成的完整 JSON 路径> [预期节点数]");
+    let seed;
+    if (index) {
+      try { seed = require("./native.cjs").indexSeed(index); }
+      catch { fail("扩展索引无法读取、摘要不符或格式错误，请核对生成时使用的同批索引。"); }
+    }
     let config;
     try { config = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")); }
     catch { fail("未能读取完整的 JSON。请检查本机文件和格式，不要上传配置。"); }
-    console.log("静态结构通过", inspect(config, Number(count || 0), spec));
+    const report = inspect(config, Number(count || 0), spec, seed);
+    if (spec === full && !seed) console.warn("仅检查静态结构。未提供 --index，未核对防护批次、有效期和预期分片总数。");
+    console.log(seed ? "静态结构、同批防护分片和有效期核对通过" : "静态结构通过", report);
   } catch (e) {
     console.error(e instanceof TypeError ? "缺少生成配置的必要字段" : e.message);
     process.exitCode = 1;
   }
 }
-module.exports = { inspect, inspectProtection, ...compact, full, compact };

@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from http.client import HTTPException
 import json
 from pathlib import Path
 import re
@@ -16,6 +17,8 @@ BASE = Path(__file__).resolve().parents[2] / 'sources/miit/reviewed.json'
 NOW = lambda: datetime.now(timezone(timedelta(hours=8))).date()
 DAY_LIMIT = 180
 ENTITY = 'security/miit/records.json'
+SOURCE_ERRORS = (OSError, HTTPException, ValueError, TypeError, KeyError, IndexError,
+                 AttributeError, RuntimeError, subprocess.SubprocessError)
 RESERVED = {'com.tencent.mm','com.tencent.mobileqq','com.eg.android.AlipayGphone','com.android.vending',
             'com.google.android.gms','com.huawei.appmarket','com.android.settings','com.android.systemui',
             'com.android.chrome','org.telegram.messenger','com.xiaomi.market','com.tencent.android.qqdownloader'}
@@ -93,11 +96,42 @@ def baseline(previous,today):
     return seed
 
 
+def unresolved(previous, records):
+    """An outage or a disappearing index entry is not a review decision."""
+    old = {key(x): x for x in (previous or {}).get('notices', [])}
+    pending = {}
+    for entry in (previous or {}).get('pending', []):
+        if (set(entry) != {'family','date','article','batches','reason'}
+                or entry['family'] not in CHANNELS or not trusted(entry['article'],ARTICLE)
+                or entry['reason'] not in {'backlog','replacement-needs-review','missing-declared-count',
+                                            'source-or-table-unavailable','missing-earlier-batch'}
+                or not entry['batches'] or any(type(n) != int or not 1 <= n < 100 for n in entry['batches'])
+                or entry['batches'] != sorted(set(entry['batches']))
+                or date.fromisoformat(entry['date']).year < 2025):
+            raise ValueError('Invalid pending MIIT review')
+        identity = key(entry)
+        if identity in pending:
+            raise ValueError('Duplicate pending MIIT review')
+        # Only a maintainer's change to the reviewed baseline can supersede
+        # an existing attachment dispute. Daily data never edits that file.
+        if identity in records and records[identity] != old.get(identity):
+            continue
+        pending[identity] = entry
+    return pending
+
+
+def missing_batch(entry, records):
+    """Do not publish newer terminal entries across a gap in the year's notices."""
+    family, year, batches = key(entry)
+    known = {n for f, y, sequence in records if f == family and y == year for n in sequence}
+    return not set(range(1,max(batches)+1)) <= known.union(batches)
+
+
 def refresh(previous=None, *, today=None, get=None, parse=extract):
     today = today or NOW()
     records = baseline(previous,today)
     read = get or Reader()
-    status, pending = {}, []
+    status, pending = {}, unresolved(previous,records)
     for family, urls in CHANNELS.items():
         old = (previous or {}).get('status',{}).get(family,{})
         current = status[family] = dict(last_verified=old.get('last_verified') or '2026-12-16',
@@ -112,26 +146,35 @@ def refresh(previous=None, *, today=None, get=None, parse=extract):
                 candidates = items
                 current['index'] = url
                 break
-            except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,RuntimeError):
+            except SOURCE_ERRORS:
                 continue
         if not candidates:
             current['reason'] = 'index-unavailable-or-stale'
             continue
         current['discovered'] = len(candidates)
-        queue = sorted(candidates.values(),key=lambda x:x['date'],reverse=True)
-        # Re-read the newest notice and any unseen ones. Keep a bounded workload.
-        todo = [x for i,x in enumerate(queue) if i==0 or key(x) not in records]
+        queue = sorted(candidates.values(),key=lambda x:(x['date'],x['batches']))
+        # Retry recoverable pending entries and process preceding batches first.
+        # A replacement needs manual review even if the original reappears.
+        todo = [x for x in queue if (x == queue[-1] or key(x) not in records or key(x) in pending)
+                and pending.get(key(x),{}).get('reason') != 'replacement-needs-review']
         for i,entry in enumerate(todo):
             reason = None
+            identity = key(entry)
+            prior = records.get(identity)
             try:
                 if i>=5:
                     reason = 'backlog'
+                elif not prior and missing_batch(entry,records):
+                    reason = 'missing-earlier-batch'
                 else:
                     link,digest,pdf,count = download(entry,read)
-                    prior = records.get(key(entry))
                     if prior:
-                        if prior['sha256'] != digest or prior['date'] != entry['date']:
+                        if (prior['sha256'] != digest or prior['date'] != entry['date']
+                                or prior['article'] != entry['article'] or prior['attachment'] != link
+                                or (count is not None and count != sum(r['kind']==family for r in prior['rows']))):
                             reason = 'replacement-needs-review'
+                        elif count is None:
+                            reason = 'missing-declared-count'
                     elif count is None:
                         reason = 'missing-declared-count'
                     else:
@@ -140,25 +183,28 @@ def refresh(previous=None, *, today=None, get=None, parse=extract):
                             raise ValueError('Announced number of applications differs')
                         candidate = dict(entry,attachment=link,sha256=digest,rows=rows)
                         validate([*records.values(),candidate],today)
-                        records[key(entry)] = candidate
+                        records[identity] = candidate
                         current['added'] += 1
-            except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,RuntimeError,subprocess.SubprocessError):
+            except SOURCE_ERRORS:
                 reason = 'source-or-table-unavailable'
             if reason:
-                pending.append(dict(entry,reason=reason))
-        if any(x['family']==family for x in pending):
+                pending[identity] = dict(entry,reason=reason)
+            else:
+                pending.pop(identity,None)
+        if any(x['family']==family for x in pending.values()):
             current['mode'] = 'partial' if current['added'] else 'retained'
         else:
             current.update(mode='verified',last_verified=today.isoformat())
     documents = sorted(records.values(),key=lambda x:(x['date'],x['family']))
     return {'schema':1,'notices':validate(documents,today),'as_of':today.isoformat(),
-            'status':status,'pending':pending}
+            'status':status,'pending':sorted(pending.values(),key=key)}
 
 
 def records_at(path=None):
     if path:
         data = json.loads(Path(path).read_bytes())
-        validate(data['notices'],date.fromisoformat(data['as_of']))
+        notices = validate(data['notices'],date.fromisoformat(data['as_of']))
+        unresolved(data, {key(x):x for x in notices})
         return data
     return refresh(get=lambda *a,**kw: b'')
 

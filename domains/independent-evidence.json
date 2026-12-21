@@ -1,3 +1,10 @@
 {
-  "ustclug.org": "https://lug.ustc.edu.cn/wiki/lug/services/"
+  "ustclug.org": {
+    "subject": "ustclug.org",
+    "scope": "domain_suffix",
+    "institution": "ustc.edu.cn",
+    "source": "https://lug.ustc.edu.cn/wiki/lug/services/",
+    "recorded_on": "2026-12-02",
+    "basis": "USTC Linux User Group service directory, separate from the accelerated-domains candidate list."
+  }
 }

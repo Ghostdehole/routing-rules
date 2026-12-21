@@ -12,7 +12,7 @@ from routing_rules.extensions.catalog import Core
 from routing_rules.extensions.inputs import ROOT, sha, fetch
 from routing_rules.extensions.policy import choices_for, render_program, validate_bound
 from routing_rules.clients.feeds import compact, digest, read, write
-from routing_rules.checks.route_dns_consistency import check as dns_check
+from routing_rules.checks.route_dns_consistency import check as dns_check, directions
 from routing_rules.policy.routing import render
 
 
@@ -52,8 +52,24 @@ def verify_command(args):
         verify(core,root,index)
         from routing_rules.security.allowlists import review
         review.verify(args.out,index)
-        if summarize(read_sets(root,index['groups']))!=read(root/'coverage.json')['filter_coverage']:
+        # Exercise the offline incident matcher on the full, verified edition,
+        # including the two unnumbered predicates and every numbered shard.
+        from routing_rules.security.security_match import compare
+        from routing_rules.security.ad_guards import AD_PROFILES
+        corrected=set().union(*index['ad_review']['corrected'].values())
+        report=compare({'hosts':[{'host':h} for h in sorted(corrected or {'example.org'})]},
+                       root.resolve(),digest(root/'index.json'))
+        for row in report['hosts']:
+            if row['host'] in corrected and AD_PROFILES.intersection(
+                    row['candidate_filters']+row['stale_filters']):
+                raise ValueError('Offline matcher lost an advertising exception')
+        coverage=read(root/'coverage.json')
+        if summarize(read_sets(root,index['groups']))!=coverage['filter_coverage']:
             raise ValueError('Non-reproducible filter coverage')
+        # Historical editions predate the split between retained and held indicators.
+        if ('service_conflicts' in coverage and
+                reports.service_conflicts(index['groups'])!=coverage['service_conflicts']):
+            raise ValueError('Non-reproducible service conflict report')
         print(compact(safety.audit(core,args.out)))
     elif args.check=='dns':
         groups=index['groups']
@@ -113,7 +129,7 @@ def export_selection(core,edition,target,selected,presets,slots,strict,download=
         names={name:sig for sig,name in [x.split('  ') for x in sums.decode().splitlines()]}
         def copy(relative,ref=None):
             raw=get(relative)
-            if (sha(raw)!=names[relative] or (ref is not None and
+            if (sha(raw)!=names.get(relative) or (ref is not None and
                     (len(raw)!=ref['bytes'] or ref['sha256']!=names[relative]))):
                 raise ValueError('Invalid digest for '+relative)
             output=result/'extensions'/relative
@@ -126,12 +142,13 @@ def export_selection(core,edition,target,selected,presets,slots,strict,download=
             for item in groups[k]['shards']:
                 ref=item['files']['srs']
                 copy(ref['path'],ref)
-        from routing_rules.security.ad_guards import AD_PROFILES, guards
+        from routing_rules.security.ad_guards import AD_PROFILES, require_guards
         if AD_PROFILES.intersection(picked):
-            for item in guards(groups):
+            for item in require_guards(groups):
                 ref=item['files']['srs']
                 copy(ref['path'],ref)
         config=render(p)
+        directions(config,p)
         for ref in config['route']['rule_set']:
             name=ref['path']
             if name.startswith('extensions/'):

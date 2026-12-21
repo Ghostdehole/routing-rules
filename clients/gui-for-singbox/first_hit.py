@@ -55,7 +55,7 @@ def verify_coverage(exe, cwd, rows, files):
     print(f"Proved complete earlier coverage of {len(COVERED)} folded sets and TCP/UDP 853", flush=True)
 
 
-def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=()):
+def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=(), phishing=lambda d: False):
     seen_names, seen_suffixes = set(), set()
     under = {}
     for domain in exceptions:
@@ -63,8 +63,10 @@ def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=()):
         for i in range(1, len(parts)):
             under.setdefault(".".join(parts[i:]), set()).add(domain)
     selected = {}
-    protected = False
+    protected = threat_protected = False
     for key in order:
+        if key == "PfTaboola":
+            threat_protected = True
         if key == "PfAdsSafe":
             protected = True
         raw = rules[key]
@@ -80,6 +82,8 @@ def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=()):
                 if domain in seen_names or "." not in domain or not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", domain):
                     continue
                 parts = domain.split(".")
+                if threat_protected and phishing(domain):
+                    continue
                 if not any(".".join(parts[i:]) in seen_suffixes for i in range(len(parts))) and not (protected and blocked(domain)):
                     yield domain
         if key in labels:
@@ -155,7 +159,8 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
     def blocked(domain):
         return matches(domain, phishing) or (matches(domain, ads) and not matches(domain, guards))
 
-    samples = proxy_samples(order, labels, decoded, blocked, guards["d"] | guards["s"])
+    samples = proxy_samples(order, labels, decoded, blocked, guards["d"] | guards["s"],
+                            lambda name: matches(name, phishing))
     suppressed = {key for key, sample in samples.items() if not sample}
     assert all(blocked(baseline[k]) for k in suppressed)
     for key in ("PfGoogle", "PfYoutube", "PfSteamStore", "PfGithub", "PfNetflix", "PfMrbeast"):
@@ -240,8 +245,8 @@ def exercise_protection(exe, cwd, config, env, phishing):
             o.update(type="socks", tag=tag, server=HOST, server_port=ports["b"])
     for name, domains in {
         "test-ads": ["ad.invalid", "except.invalid", "servicewechat.com", "www.chaoxing.com", "dns.google"],
-        "test-except": ["except.invalid", "phishing.invalid"],
-        "test-phishing": ["phishing.invalid"]
+        "test-except": ["except.invalid", "phishing.invalid", "collision.taboola.com"],
+        "test-phishing": ["phishing.invalid", "collision.taboola.com"]
     }.items():
         check["route"]["rule_set"].append({"tag": name, "type": "inline", "rules": [{"domain": domains}]})
     for section in ("route", "dns"):
@@ -252,6 +257,12 @@ def exercise_protection(exe, cwd, config, env, phishing):
         if phishing:
             row = next(r for r in rules if r.get("rule_set", [""])[0].startswith("rrfilter.phishing-active-"))
             row["rule_set"].append("test-phishing")
+            # Make the platform permissive in this fixture. Its usual block
+            # default would otherwise conceal an incorrectly ordered threat rule.
+            slot = next(r for r in rules if r.get("rule_set") == ["rr.PfTaboola.names"])
+            assert rules.index(row) < rules.index(slot) < rules.index(guard)
+            slot.pop("rcode", None)
+            slot.update(action="route", **({"server": "Local-DNS"} if section == "dns" else {"outbound": "direct"}))
     with running(exe, folder, check, ports) as api:
         for host, route, resolver in [
             ("dns.alidns.com", "b", LOCAL), ("doh.pub", "b", LOCAL),
@@ -263,9 +274,14 @@ def exercise_protection(exe, cwd, config, env, phishing):
             probe(ports, host, route)
         for host, route in (("223.5.5.5", "b"), ("119.29.29.29", "b"), ("1.1.1.1", "a"),
                             ("8.8.8.8", "a"), ("dns.alidns.com", "b"), ("dns.google", "a"),
+                              ("servicewechat.com", "b"), ("www.chaoxing.com", "a"),
+                              ("www.bistu.edu.cn", "a"), ("doevt.top", "a"),
                             ("unknown-resolver.invalid", "a")):
             probe(ports, host, route, 853)
-        for host in ["ad.invalid"] + (["phishing.invalid"] if phishing else []):
+        if phishing:
+            lookup(ports, "ordinary.taboola.com", LOCAL)
+            probe(ports, "ordinary.taboola.com", "b")
+        for host in ["ad.invalid"] + (["phishing.invalid", "collision.taboola.com"] if phishing else []):
             lookup(ports, host, "reject")
             reject(ports, host)
         for mode, route, answer in (("global", "a", REMOTE), ("direct", "b", LOCAL)):

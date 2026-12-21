@@ -169,7 +169,20 @@ async function test() {
   repeated.outbounds[0].outbounds[1] = repeated.outbounds[5].tag;
   repeated.outbounds.push({ type: "urltest", tag: "测速", outbounds: [...repeated.outbounds[0].outbounds] });
   const before = structuredClone(repeated);
-  const normalized = await generate(repeated);
+  // A flattened group alone cannot tell a reversed order from a subset.
+  await assert.rejects(generate(repeated), /同名节点/);
+  const raw = { id: "dup", script: { code: source }, experimental: repeated.experimental,
+    outbounds: repeated.outbounds.filter(o => ["selector", "urltest"].includes(o.type)).map(o => ({
+      type: o.type, tag: o.tag, outbounds: [select, "测速"].includes(o.tag)
+        ? [{ type: "Subscription", id: "A" }] : o.outbounds.map(tag => ({ type: "Built-in", tag }))
+    })) };
+  const proxies = repeated.outbounds.filter(o => o.type === "socks")
+    .map(({ tag, type }, i) => ({ tag, type, id: "leaf" + i }));
+  const normalized = await withHost(repeated, { Plugins: {
+    useProfilesStore: () => ({ profiles: [raw], currentProfile: raw }),
+    useSubscribesStore: () => ({ getSubscribeById: id => ({ id, proxies }) }),
+    createTextMatcher: () => () => true
+  }, localStorage: { getItem: () => null } });
   assert.deepEqual(repeated, before);
   inspect(normalized, 3);
   assert.equal(normalized.outbounds[5].tag, "测试节点 1");
@@ -191,6 +204,8 @@ async function test() {
   await bad(p => p.outbounds.pop(), /block/);
   await bad(p => p.dns.servers.splice(1), /DNS/);
   await bad(p => p.dns.servers[1].detour = "direct", /proxyTag/);
+  await bad(p => p.dns.final = "Local-DNS", /最终 DNS/);
+  await bad(p => p.dns.servers[1].type = "local", /最终 DNS/);
   await bad(p => p.dns.rules.push({ server: "Fake-IP" }), /FakeIP/);
   await bad(p => p.outbounds.push({ type: "selector", tag: labels.PfSteam }), /平台名/);
   await bad(p => p.route.rule_set.push({ tag: "rr.PfWechat.names" }), /重名/);
@@ -205,9 +220,23 @@ async function test() {
   tamper(c => c.route.rules.filter(r => r.outbound === labels.PfGithub).forEach(r => r.outbound = select), /绑定/);
   tamper(c => c.outbounds.find(o => o.tag === labels.PfYoutube).outbounds.pop(), /候选/);
   tamper(c => c.dns.rules.find(d => d.rule_set?.includes("rr.PfYoutube.names")).server = "Local-DNS", /DNS/);
+  tamper(c => c.dns.final = "Local-DNS", /最终 DNS/);
+  tamper(c => c.dns.servers[1].detour = "🎯 全球直连", /代理出口/);
   tamper(c => c.route.rules.reverse(), /平台规则/);
   tamper(c => c.route.rule_set[1].url = "file:///tmp/test", /文件地址/);
   const { custom, full } = await directoryTest();
-  process.stdout.write(JSON.stringify({ config, custom, full, catalog, example: example(66), labels, plan, info: inspect(config, 66) }));
+  let candidate;
+  if (process.argv[2] === "--candidate") {
+    const model = require("./check-profile.cjs").full;
+    const seed = require("./native.cjs").indexSeed(process.argv[3]);
+    const fixture = example(4);
+    fixture.route.rule_set = [];
+    for (const section of [fixture.route, fixture.dns]) section.rules = section.rules.filter(r => !r.rule_set);
+    const code = model.source.replace("const protectionSeed = null;", "const protectionSeed = " + JSON.stringify(seed) + ";");
+    const output = await compile(code)(fixture);
+    inspect(output, 4, model, seed);
+    candidate = { config: output, labels: model.labels, plan: model.plan };
+  }
+  process.stdout.write(JSON.stringify({ config, custom, full, catalog, example: example(66), labels, plan, info: inspect(config, 66), candidate }));
 }
 test().catch(e => { console.error(e); process.exitCode = 1; });

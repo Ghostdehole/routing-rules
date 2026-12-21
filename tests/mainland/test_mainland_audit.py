@@ -9,8 +9,10 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from routing_rules.clients.feeds import read
-from routing_rules.mainland.audit import DATA, group_stats, references, validate_candidate
-from routing_rules.mainland.policy import DomainSet, Replay, hostname, samples, suffixes, test_proposals as simulate
+from routing_rules.delivery.reports import public_coverage
+from routing_rules.mainland.audit import DATA, FILES, group_stats, references, validate_candidate
+from routing_rules.mainland.policy import (DomainSet, Replay, government_samples, hostname, public_summary,
+                                           samples, suffixes, summarize, test_proposals as simulate)
 from routing_rules.mainland.sources import (SecureRedirect, checksums, load_release, validate_index, verify_archive)
 from routing_rules.core.sources import sha
 
@@ -90,6 +92,51 @@ class AuditGuardrails(TestCase):
         with self.assertRaises(ValueError):
             list(samples(windows, services))
 
+    def test_cities_share_the_audit_lock_and_keep_exact_citations(self):
+        self.assertIn("cities.json", FILES)
+        windows, _, subjects = government_samples(DATA)
+        city_data = read(DATA/"cities.json")
+        city_rows = [r for r in subjects if r["directory"] == "cities"]
+        self.assertEqual({s["citations"][0] for s in city_rows}, {r["url"] for r in city_data["records"]})
+        stats = summarize([{**s, "status":"covered"} for s in subjects])
+        self.assertGreaterEqual(stats["public"]["distinct_hosts"], 164)
+        self.assertGreaterEqual(stats["cities"]["distinct_hosts"], 11)
+        self.assertEqual(stats["all"]["covered_hosts"], len({s["host"] for s in subjects}))
+        self.assertEqual(stats["all"]["uncovered_hosts"], [])
+        services = read(DATA/"services.json")
+        for bad in ("http://www.sh.gov.cn/", "https://www.gov.cn.example/", "https://a@www.sh.gov.cn/"):
+            city_data["records"][0]["url"] = bad
+            with self.subTest(url=bad), self.assertRaises(ValueError):
+                list(samples(windows, services, cities=city_data))
+
+    def test_combined_client_replay_deduplicates_and_lists_uncovered_hosts(self):
+        class Matcher:
+            def evaluate(self, program, host, dns=False, udp=False):
+                if program == "strict" and udp and host == "miss.gov.cn":
+                    return "Other","reject"
+                return "Domestic","adg" if dns else "direct"
+
+        subjects = [
+            {"id":"region", "host":"same.gov.cn", "directory":"windows", "kind":"region", "scope":"portal"},
+            {"id":"unsure", "host":None, "directory":"windows", "kind":"department", "scope":"unknown"},
+            {"id":"city", "host":"same.gov.cn", "directory":"cities", "scope":"portal"},
+            {"id":"gap", "host":"miss.gov.cn", "directory":"cities", "scope":"portal"},
+        ]
+        with self.assertRaises(ValueError):
+            public_coverage(Matcher(), {"default":"default"}, subjects)
+        stats = public_coverage(Matcher(), {"default":"default","strict":"strict"}, subjects)
+        self.assertEqual(stats["probes"], 12)
+        self.assertEqual(stats["public"]["distinct_hosts"], 1)
+        self.assertEqual(stats["cities"]["distinct_hosts"], 2)
+        self.assertEqual(stats["all"]["distinct_hosts"], 2)
+        self.assertEqual(stats["all"]["covered_hosts"], 1)
+        self.assertEqual(stats["all"]["uncovered_hosts"], ["miss.gov.cn"])
+        self.assertEqual(stats["all"]["unknown_ids"], ["unsure"])
+        self.assertEqual(stats["failures"], [dict(profile="strict", host="miss.gov.cn",
+                                              query="udp443", rule="Other", expected="direct", actual="reject")])
+        for term in ("miss.gov.cn","unsure","通用后缀"):
+            self.assertIn(term, public_summary(stats))
+
     def test_dns_and_policy_boundaries(self):
         self.assertEqual(hostname("Foo.政务."), "foo.xn--zfr164b")
         for bad in ("x..gov.cn", "https://www.gov.cn", "a.example:80", "10.0.0.1", "x.gov.cn.."):
@@ -110,14 +157,15 @@ class AuditGuardrails(TestCase):
         with (patch("routing_rules.mainland.audit.Replay") as replay,
               patch("routing_rules.mainland.audit.business_checks", return_value=[{"ok": True}]),
               patch("routing_rules.mainland.audit.overview", return_value=uni)):
-            for affected in (True, False):
-                def choose(host, ads):
-                    if host == "www.ciiczhaopin.com" and ads == affected:
-                        return "Default", "default"
-                    return "PfDomesticRegion", "direct"
-                replay.return_value.choose.side_effect = choose
-                with self.assertRaisesRegex(ValueError, "ciiczhaopin"):
-                    validate_candidate(Path("."))
+            for failure in ("www.ciiczhaopin.com", "zwdt.sh.gov.cn"):
+                for affected in (True, False):
+                    def choose(host, ads):
+                        if host == failure and ads == affected:
+                            return "Default", "default"
+                        return "PfDomesticRegion", "direct"
+                    replay.return_value.choose.side_effect = choose
+                    with self.assertRaisesRegex(ValueError, failure):
+                        validate_candidate(Path("."))
             replay.return_value.choose.side_effect = None
             replay.return_value.choose.return_value = ("PfDomesticRegion", "direct")
             uni["homepages"]["review"] = 1

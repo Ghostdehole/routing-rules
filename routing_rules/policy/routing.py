@@ -3,7 +3,7 @@ from pathlib import Path
 from copy import deepcopy
 from routing_rules.clients.feeds import compact, write
 from routing_rules.clients.native import compile_file
-from routing_rules.policy.scenarios import NETWORK
+from routing_rules.policy.scenarios import NETWORK, public_dns_action
 from routing_rules.policy.protected_services import PRECEDENCE
 from routing_rules.delivery.toolchain import tool
 from routing_rules.security.web_controls import is_control
@@ -24,6 +24,7 @@ FINAL = ('PfDomainsCn', 'PfDomainsWorld', 'cn-supplement','cn-ip','non-mainland'
 EARLY_IP = ('local-net','PfWechat','PfEducationBistu','education-direct')
 REGIONS = ('hong-kong','macao','taiwan')
 DEFAULTS = NETWORK['defaults']
+STRICT_OPTIONS = {'block_foreign_quic': True, 'reject_foreign_stun': True}
 LATE = tuple(PRECEDENCE['late_services'])
 
 
@@ -164,7 +165,7 @@ def policy(groups, scenes, transports, options=None, overrides=None):
     # belong to the router itself and never use this inbound policy.
     for key in ('dns-public-world','dns-public-cn'):
         for part in ('names','ranges'):
-            emit(key,part,encrypted if key.endswith('world') or encrypted=='reject' else 'direct')
+            emit(key,part,public_dns_action(key, toggles['block_encrypted_dns']))
     items.append({'id':'dot-doq','part':'transport','file':transports['dot-doq'],
                   'outbound':encrypted})
     rtc_action = 'reject' if toggles['reject_foreign_stun'] else 'default'

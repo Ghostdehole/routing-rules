@@ -7,7 +7,8 @@ from unittest.mock import patch
 
 from routing_rules.education.federation import parse, refresh, validate
 from routing_rules.education.rules import read, validate_fact
-from routing_rules.education.supplements import campus_facts, check_secondary, supplement, verify_affiliations
+from routing_rules.education.supplements import (campus_facts, check_secondary, reviewed_campus_zones,
+                                                 supplement, verify_affiliations)
 
 ROOT = Path(__file__).resolve().parents[2]
 DAY = "2026-12-12"
@@ -82,18 +83,58 @@ class CampusSources(TestCase):
         self.source = {"schema": 1, "schools": {CODE: self.item}}
 
     def test_public_roles_and_unique_campus_scope(self):
-        facts, pending = campus_facts(self.source, ROSTER, {CODE: {"www.alpha.edu.cn"}})
+        approvals = {(CODE, "alpha.edu.cn")}
+        observed = {CODE: {"www.alpha.edu.cn"}}
+        self.assertEqual(campus_facts(self.source, ROSTER, observed)[1], 1)
+        facts, pending = campus_facts(self.source, ROSTER, observed, reviewed=approvals)
         self.assertEqual(pending, 0)
         self.assertEqual(facts[CODE]["official"][1]["domain_suffix"], "alpha.edu.cn")
         for key in ("authentication", "vpn"):
             scoped = facts[CODE][key][0]
             self.assertEqual(scoped["covered_by"], "alpha.edu.cn")
             self.assertNotIn("domain", scoped)
-        narrow, pending = campus_facts(self.source, ROSTER, {OTHER: {"college.alpha.edu.cn"}})
+        narrow, pending = campus_facts(self.source, ROSTER, {OTHER: {"college.alpha.edu.cn"}},
+                                       reviewed=approvals)
         self.assertEqual(pending, 1)
         self.assertEqual(set(narrow[CODE]), {"official", "library"})
         self.assertEqual(len(narrow[CODE]["official"]), 1)
         self.assertEqual(narrow[CODE]["library"][0]["domain"], "lib.alpha.edu.cn")
+
+    def test_dropping_a_shared_candidate_never_grants_the_suffix(self):
+        folder = ROOT / "universities"
+        roster = read(folder / "roster.json")
+        snapshot = read(folder / "campus-references.json")
+        approved = reviewed_campus_zones(folder, roster)
+        self.assertNotIn(("4112010065", "tjnu.edu.cn"), approved)
+        observed = {"4112010065": {"www.tjnu.edu.cn"}, "4112013896": {"jgxy.tjnu.edu.cn"}}
+        before = campus_facts(snapshot, roster, observed, reviewed=approved)
+        del observed["4112013896"]
+        after = campus_facts(snapshot, roster, observed, reviewed=approved)
+        self.assertEqual(before, after)
+        school = after[0]["4112010065"]
+        self.assertNotIn("vpn", school)
+        self.assertFalse(any("domain_suffix" in f for f in school["official"]))
+        self.assertEqual(school["official"][0]["domain"], "www.tjnu.edu.cn")
+
+    def test_new_conflict_stays_narrow_after_the_daily_claim_disappears(self):
+        folder = ROOT / "universities"
+        roster = read(folder / "roster.json")
+        snapshot = read(folder / "campus-references.json")
+        approved = reviewed_campus_zones(folder, roster)
+        accepted, _ = campus_facts(snapshot, roster, {}, reviewed=approved)
+        code, zone = next((code, f["domain_suffix"]) for code, facts in accepted.items()
+                          for f in facts["official"] if "domain_suffix" in f)
+        school = next(row for row in roster if row["code"] == code)
+        def report(facts):
+            official = {"evidence":facts[code]["official"]}
+            return {"schema":1, "schools":[{**school, "services":{"official":official}}]}
+        original = reviewed_campus_zones(folder, roster, previous=report(accepted))
+        self.assertEqual(original, {(code, zone)})
+        narrowed, _ = campus_facts(snapshot, roster, {OTHER: {"new." + zone}}, reviewed=original)
+        later = reviewed_campus_zones(folder, roster, previous=report(narrowed))
+        self.assertNotIn((code, zone), later)
+        after, _ = campus_facts(snapshot, roster, {}, reviewed=later)
+        self.assertEqual(after[code], narrowed[code])
 
     def test_does_not_import_external_hosts_private_paths_or_unlisted_services(self):
         for field, replacement in [

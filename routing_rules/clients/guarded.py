@@ -1,7 +1,8 @@
 """Pre-subtract exact ad exceptions for clients consuming positive lists only."""
 from routing_rules.clients.feeds import read, curated_rows, compact, write
-from routing_rules.security.ad_guards import AD_PROFILES, guards
+from routing_rules.security.ad_guards import AD_PROFILES, require_guards
 from routing_rules.security.ad_review import entries
+from routing_rules.security.security_match import verified_data
 from routing_rules.core.sources import ROOT
 
 
@@ -40,15 +41,13 @@ def subtract(rows,hosts,threats=()):
 def protected_deny_lists(root,groups):
     """Return positive, safe file references. Never rewrite the signed raw data."""
     from routing_rules.extensions.build import compile_part
-    predicates=guards(groups)
+    predicates=require_guards(groups)
     hosts=set()
     for g in predicates:
-        values=curated_rows(read(root/g['files']['sing-box']['path']))
-        if len(values)!=g['count'] or any(k!='domain' for k,_ in values):
+        values=verified_data(root.resolve(),g['files']['sing-box'])[0]['domain']
+        if len(values)!=g['count'] or not hosts.isdisjoint(values):
             raise ValueError('Invalid host guard predicate')
-        hosts.update(h for _,h in values)
-    if not hosts or set(groups['balanced-combined']['ad_guard_for'])!=AD_PROFILES:
-        raise ValueError('No ad guard plan')
+        hosts.update(values)
     threats=set(entries(root,groups['threat-mini']))
     replacements={}
     report={}

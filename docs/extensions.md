@@ -68,6 +68,11 @@ python3 -m routing_rules.extensions.cli render --core .cache/core --download \
 
 ## 自行订阅与失败回退
 
+单组只包含正向匹配条件。手工插入时，路由和 DNS 都要沿用同一版核心的先后顺序。`clients.tar.gz` 中的 `selections.json` 用 `order[].before` 标注插入位置，下面两份 `.conf` 示例也注明了须保留的前置规则。
+
+- 将 `games-steam-download` 放在 `PfSteamDownloadCn` 之后、紧靠 `PfSteamDownloadWorld` 之前。这样单选全球下载时，`alibaba.cdn.steampipe.steamcontent.com` 仍先命中大陆下载。
+- 将 `cn-video` 放在 `PfIqiyiIntl` 之后、紧靠 `video-cn` 之前。这样 `international.iqiyi.com` 及其子域仍先命中国际版，`www.iqiyi.com` 继续走国内视频。
+
 1. 每次只从 `extensions/index.json` 取得一次清单，核对 `core` 中两个版本和文件清单指纹。通过 `pinned` 指向的不可变地址获取 `SHA256SUMS` 和单片。不要混用浮动分支上的文件。下载当前配置所选包的**所有分片**，每份核对路径、长度及 SHA-256。
 2. 每份 SRS、sing-box JSON、Mihomo MRS 走 `groups[组名].shards[].files`，每片不超过 3 MiB。将 `download` 与 `clients.tar.gz` 或 `source.tar.gz` 拼接可取客户端合集或可读源文件。用 `archives_sha256` 验证归档。发布页的 SHA256SUMS 覆盖附件，分支的同名文件覆盖直链，清单本身单独核对。
 3. `clients.tar.gz` 内有 classical 列表、YAML、Quantumult X、V2Ray 路由、Egern、Mihomo 提供者映射和策略片段。MRS 文件按索引下载并放在映射指定的相对路径。示例 PAC 以域名工作，不能替代 CIDR、端口、STUN 或内核级拒绝。无法无损转换的正则数量见 `coverage.json`。不要把预设同时套用到所有设备。

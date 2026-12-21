@@ -29,6 +29,20 @@ jobs:
           path: .cache/desktop-baseline
           sparse-checkout: clients/gui-for-singbox
           persist-credentials: false
+      - name: Load the published 1161-selector generator for migration checks
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: de7420fa81f8324b52e82996f4ed94c1a859c27a
+          path: .cache/desktop-current
+          sparse-checkout: clients/gui-for-singbox
+          persist-credentials: false
+      - name: Load the 95-selector generator to verify custom binding detection
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ae474eefdf7d30c00395e1fad5a0dd3303f28a64
+          path: .cache/desktop-compact
+          sparse-checkout: clients/gui-for-singbox
+          persist-credentials: false
       - name: Exercise additive catalogs and reject unsafe changes
         run: python3 -B clients/gui-for-singbox/test_edition.py
       - name: Read the public release metadata using the job's read-only quota
@@ -82,6 +96,8 @@ jobs:
             --release-meta "$RUNNER_TEMP/desktop-release.json" --vue "$RUNNER_TEMP/vue.js" \
             --include-1-14-10 --gui-source "$RUNNER_TEMP/gui-source" \
             --upgrade-from .cache/desktop-baseline/clients/gui-for-singbox \
+            --upgrade-current .cache/desktop-current/clients/gui-for-singbox \
+            --upgrade-compact .cache/desktop-compact/clients/gui-for-singbox \
             --bundle "$RUNNER_TEMP/desktop-template"
           jq -r '
             "### GUI.for.SingBox 桌面模板",

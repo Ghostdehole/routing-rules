@@ -1601,36 +1601,90 @@ const onGenerate = async (config) => {
     oldRoutes = unpack(oldRoutes, nativeRoutes, false);
     oldDNS = unpack(oldDNS, nativeDNS, true);
   }
-  // GUI 会把同名订阅节点原样交给脚本。仅在生成副本中给重名节点编号，
-  // 并同步修正选择组和测速组的对应引用。原订阅、第一项和既有默认标签不变。
+  const gui = globalThis.Plugins;
+  const cacheId = config.experimental.cache_file?.cache_id;
+  const profiles = gui?.useProfilesStore?.();
+  const matches = profiles?.profiles?.filter(p => p.experimental?.cache_file?.cache_id === cacheId
+    && p.script?.code?.includes("routing-rules/gui-platforms")) || [];
+  ensure(matches.length < 2, "多个目录副本共用一个缓存 ID，请先为副本设置独立的缓存 ID。");
+  const profile = matches[0];
+  // 1.29.0 的顶层节点按首次引用去重。组内只剩标签，不能从各组的
+  // 同名出现次序猜订阅。仅在重名时按 GUI 内存里的订阅和节点 ID 回放。
   const isNode = o => typeof o.server === "string" && o.server.trim()
     && !["selector", "urltest", "direct", "block", "dns"].includes(o.type);
-  const occupied = new Set(originalOutbounds.map(o => o.tag));
-  const aliasLists = new Map();
-  const renamed = originalOutbounds.map(o => {
-    if (!isNode(o) || !o.tag) return o;
-    const list = aliasLists.get(o.tag) || [];
-    aliasLists.set(o.tag, list);
-    if (!list.length) { list.push(o.tag); return o; }
-    let n = list.length + 1;
-    while (occupied.has(o.tag + " · 同名 " + n)) n++;
-    const tag = o.tag + " · 同名 " + n;
-    occupied.add(tag);
-    list.push(tag);
-    return { ...o, tag };
-  });
-  let outbounds = renamed.map(o => {
-    if (!["selector", "urltest"].includes(o.type) || !Array.isArray(o.outbounds)) return o;
-    const offsets = new Map();
-    const members = o.outbounds.map(t => {
-      const list = aliasLists.get(t);
-      if (!list || list.length < 2) return t;
-      const at = offsets.get(t) || 0;
-      offsets.set(t, at + 1);
-      return list[at] || t;
-    });
-    return offsets.size ? { ...o, outbounds: members } : o;
-  });
+  function resolveDuplicates() {
+    const leaves = originalOutbounds.filter(isNode);
+    const tags = new Set(leaves.map(n => n.tag));
+    if (tags.size === leaves.length) return originalOutbounds;
+    const check = ok => ensure(ok, "无法确定同名节点的订阅归属。请更新订阅并核对原有组，或设置不同订阅前缀。");
+    const store = gui?.useSubscribesStore?.();
+    check(cacheId && Array.isArray(profile?.outbounds) && store?.getSubscribeById && gui.createTextMatcher);
+    const occupied = new Set(originalOutbounds.map(o => o.tag));
+    const sources = new Map(), aliases = new Map(), mapped = new Map(), counts = new Map();
+    const records = id => {
+      if (!sources.has(id)) {
+        const source = store.getSubscribeById(id);
+        check(id && source?.id === id && Array.isArray(source.proxies));
+        const ids = new Set();
+        sources.set(id, source.proxies.map(({ id: node, tag, type }) => {
+          check(node && tag && type && !ids.has(node));
+          ids.add(node);
+          return { key: JSON.stringify([id, node]), tag, type };
+        }));
+      }
+      return sources.get(id);
+    };
+    function register(record) {
+      if (!aliases.has(record.key)) {
+        const leaf = leaves[aliases.size];
+        check(leaf?.tag === record.tag && leaf.type === record.type);
+        let n = (counts.get(leaf.tag) || 0) + 1;
+        while (n > 1 && occupied.has(leaf.tag + " · 同名 " + n)) n++;
+        counts.set(leaf.tag, n);
+        const tag = n === 1 ? leaf.tag : leaf.tag + " · 同名 " + n;
+        occupied.add(tag);
+        aliases.set(record.key, tag);
+        mapped.set(leaf, tag === leaf.tag ? leaf : { ...leaf, tag });
+      }
+      return aliases.get(record.key);
+    }
+    const groups = originalOutbounds.filter(o => ["selector", "urltest"].includes(o.type));
+    const raw = profile.outbounds.filter(o => ["selector", "urltest"].includes(o.type));
+    check(raw.length === groups.length);
+    for (const [i, group] of raw.entries()) {
+      const current = groups[i], members = [];
+      check(group.tag === current.tag && group.type === current.type && Array.isArray(current.outbounds));
+      const accepts = gui.createTextMatcher(group.include, group.exclude);
+      const append = (name, alias) => {
+        check(current.outbounds[members.length] === name);
+        members.push(alias);
+      };
+      for (const ref of group.outbounds) {
+        if (ref.type === "Built-in") {
+          check(!tags.has(ref.tag));
+          append(ref.tag, ref.tag);
+        } else if (ref.type === "Subscription") {
+          // GUI includes filtered leaves at the top level even when the group omits them.
+          for (const record of records(ref.id)) {
+            const name = register(record);
+            if (accepts(record.tag)) append(record.tag, name);
+          }
+        } else {
+          const choices = records(ref.type).filter(x => x.tag === ref.tag);
+          check(choices.length <= 1);
+          if (choices.length && accepts(ref.tag)) {
+            check(!ref.id || choices[0].key === JSON.stringify([ref.type, ref.id]));
+            append(ref.tag, register(choices[0]));
+          }
+        }
+      }
+      check(members.length === current.outbounds.length);
+      mapped.set(current, { ...current, outbounds: members });
+    }
+    check(aliases.size === leaves.length);
+    return originalOutbounds.map(o => mapped.get(o) || o);
+  }
+  let outbounds = resolveDuplicates();
   if (native) {
     outbounds = outbounds.filter(o => {
       if (!reserved.has(o.tag)) return true;
@@ -1645,6 +1699,8 @@ const onGenerate = async (config) => {
   const remote = servers.get(remoteDNS);
   ensure(localDNS !== remoteDNS && servers.has(localDNS) && remote,
     "请将脚本顶部的 localDNS、remoteDNS 对应到配置内两个已有的 DNS 标签。");
+  ensure(dns.final === remoteDNS && ["tcp", "udp", "tls", "quic", "https", "h3"].includes(remote.type)
+    && remote.server, "未知域名必须交给已有的远程 DNS。请核对最终 DNS 和服务器类型。");
   const fake = new Set(dns.servers.filter(s => s.type === "fakeip").map(s => s.tag));
   const usesFake = r => fake.has(r.server) || (r.rules ?? []).some(usesFake);
   ensure(!fake.has(dns.final) && !oldDNS.some(usesFake),
@@ -1728,13 +1784,6 @@ const onGenerate = async (config) => {
     directory.set(id, { id, label, group, alias, control, initial: "off" });
   }
 
-  const gui = globalThis.Plugins;
-  const cacheId = config.experimental.cache_file?.cache_id;
-  const profiles = gui?.useProfilesStore?.();
-  const matches = profiles?.profiles?.filter(p => p.experimental?.cache_file?.cache_id === cacheId
-    && p.script?.code?.includes("routing-rules/gui-platforms")) || [];
-  ensure(matches.length < 2, "多个目录副本共用一个缓存 ID，请先为副本设置独立的缓存 ID。");
-  const profile = matches[0];
   const storageKey = profile && "routing-rules/gui-platforms/" + profile.id;
   const read = () => storageKey ? globalThis.localStorage.getItem(storageKey) : null;
   const snapshot = read();
@@ -1789,10 +1838,11 @@ const onGenerate = async (config) => {
   const used = new Set(oldSets.map(s => s.tag));
   const mode = { clash_mode: "rule" };
   const edition = shield && await shield.refresh(gui, protectionSeed);
+  const generatedAt = Date.now();
   for (const [id, part, original, value] of expanded) {
-    // Insert even when the user explicitly disabled the base ads selector.
-    if (shield && id === "PfAdsSafe" && part === "names")
-      shield.apply(edition, captured, ruleSets, routes, dnsRules);
+    // Both layers remain independent even when the corresponding selector is off.
+    if (shield && part === "names" && (id === "PfTaboola" || id === "PfAdsSafe"))
+      shield.apply(edition, captured, ruleSets, routes, dnsRules, id, generatedAt);
     const key = owner(id);
     const entry = choices[key];
     if (entry?.kind === "off") continue;

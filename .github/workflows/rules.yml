@@ -172,7 +172,21 @@ jobs:
           tar xzf "$RUNNER_TEMP/feeds.tar.gz"
           mkdir -p .cache/edition
           tar xzf "$RUNNER_TEMP/edition.tar.gz" -C .cache/edition
+          # Check this exact candidate before the release job receives write access.
+          # The independent desktop workflow also replays the public download path.
+          node --check clients/gui-for-singbox/on-generate.js
+          python3 -B clients/gui-for-singbox/test_edition.py
+          python3 -B clients/gui-for-singbox/edition.py --check .
           python3 -m routing_rules.delivery.promote --preview
+      - name: Export verified client templates bound to the candidate feed tag
+        run: python3 -m routing_rules.clients.render_templates export/clients "$RUNNER_TEMP/pinned-templates" --mode pinned
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: pinned-templates-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pinned-templates/
+          if-no-files-found: error
+          retention-days: 7
   release:
     needs: preview
     if: github.ref == 'refs/heads/main' && github.repository == 'Ghostdehole/routing-rules'

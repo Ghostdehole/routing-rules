@@ -17,6 +17,8 @@
     {"group":"cn_community","direction":"direct","hosts":["web.vip.miui.com"],"source":"https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2297"}
   ],
   "route_only": [
+    {"group":"iqiyi_international","direction":"proxy","hosts":["international.iqiyi.com","www.international.iqiyi.com","www.iq.com"]},
+    {"group":"aliexpress_regional","direction":"direct","hosts":["aliexpress.com","www.aliexpress.com"]},
     {"group":"apple_certificates","direction":"direct","hosts":["certs.apple.com","crl.apple.com","ocsp.apple.com","ocsp2.apple.com","valid.apple.com"]},
     {"group":"world_subservices","direction":"proxy","hosts":["activate.adobe.com","3dns-1.adobe.com","osu.ppy.sh","ppy.sh"]},
     {"group":"cn_meeting","direction":"direct","hosts":["meeting.tencent.com","conn.wemeet.tencent.com","meeting.qq.com"]},

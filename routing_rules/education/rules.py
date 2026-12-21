@@ -13,7 +13,8 @@ from routing_rules.education.crosscheck import load_crosschecks
 from routing_rules.education.directory import valid_host
 from routing_rules.education.federation import load_membership
 from routing_rules.education.roster import validate as validate_roster
-from routing_rules.education.supplements import campus_facts, load_supplement, verify_affiliations
+from routing_rules.education.supplements import (campus_facts, load_supplement, reviewed_campus_zones,
+                                                 verify_affiliations)
 
 LABELS = {"official": "官网", "authentication": "统一认证", "teaching": "教务",
           "library": "图书馆", "vpn": "校园 VPN", "ipv4": "IPv4", "ipv6": "IPv6",
@@ -104,7 +105,9 @@ def build_universities(root, dist):
         if name in directories["official"]:
             primary.append(directories["official"][name])
         known[code].update(f.get("domain") or f["domain_suffix"] for f in primary)
-    campus, campus_pending = campus_facts(read(base / "campus-references.json"), roster, known)
+    prior = Path(root) / "previous-universities.json"
+    approved = reviewed_campus_zones(base, roster, previous=read(prior) if prior.is_file() else None)
+    campus, campus_pending = campus_facts(read(base / "campus-references.json"), roster, known, reviewed=approved)
     current_ror = Path(root) / ".cache/university-ror.json"
     ror = read(current_ror if current_ror.is_file() else base / "ror-websites.json")
     name_counts = Counter(name_key(r["name"]) for r in roster)
@@ -233,7 +236,7 @@ def build_universities(root, dist):
                     f"未通过本期复核的记录为 {pending:,} 所。第三方目录可能引用同一来源，仅采用精确主机。",
                     f"另有 {totals['combined_matches']:,} 所通过多目录比对，{len(withheld):,} 所暂缓采用。"
                     f"其中使用 Wikidata 的条目复核于 {wikidata['checked']}。跨目录补录的非 .cn 主机要求至少三份目录一致。",
-                    f"逐项复核 {len(campus):,} 个具名高校首页的公开导航。{campus_pending:,} 所存在校域共用情况，"
+                    f"逐项复核 {len(campus):,} 个具名高校首页的公开导航。{campus_pending:,} 所共享校域或缺少独占依据，"
                     "这些首页中的认证或 VPN 链接不用于扩大后缀范围。",
                     "逐校代码、服务、引用、核验日期及公开地址见同一发行版的 `universities-coverage.json`。",
                     "已收录表示有公开来源。教务和图书馆指公开门户，统一认证和校园 VPN 按所属学校已确认的域名范围统计。"

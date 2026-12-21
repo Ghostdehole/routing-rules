@@ -171,7 +171,10 @@ class RoutingPolicy(unittest.TestCase):
 
 class NoPublish(unittest.TestCase):
     def test_upstream_drop(self):
+        from routing_rules.core.supplement import REGIONAL_REFERENCE
+        metrics={k:{'rows':n,'addresses':str(a)} for k,(n,a) in REGIONAL_REFERENCE.items()}
         baseline={'sources':{k:{'size':2*v} for k,v in MIN_SIZE.items()},
+                  'cn_supplement':{'ip_inputs':metrics},
                   'geoip_tags':['cn','us'],'geosite_tags':['cn']}
         upstream_guard(baseline,baseline)
         candidate=deepcopy(baseline)

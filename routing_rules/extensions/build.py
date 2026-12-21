@@ -215,7 +215,7 @@ def source_disclosure(root,core,revision):
         write(root/'core'/path,(core.clients/path).read_text(encoding='utf-8'))
     shutil.copyfile(core.dist/'NOTICES.txt',root/'CORE-NOTICES.txt')
     shutil.copyfile(core.clients/'index.json',root/'CORE-INDEX.json')
-    for path in ['README.md','NOTICES.txt','docs/extensions.md']:
+    for path in ['README.md','NOTICES.txt','docs/extensions.md','docs/extension-protection.md']:
         if (ROOT/path).is_file():
             write(root/'build'/path,(ROOT/path).read_text(encoding='utf-8'))
     shutil.copytree(ROOT/'licenses',root/'build/licenses')
@@ -259,4 +259,5 @@ def stage(core,out,cache,revision,offline=False,refresh=False):
     index['public_allowlists']=review.export(out,cache,refresh,offline)
     write(root/'packs.json',compact(index)+'\n')
     client_templates(portable,groups)
+    shutil.copyfile(ROOT/'docs/extension-protection.md',portable/'examples/README.md')
     return index

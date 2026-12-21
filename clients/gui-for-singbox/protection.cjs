@@ -53,11 +53,30 @@ function protection(slotCounts) {
       bytes += a.bytes;
       return a.bytes;
     };
-    check(combo.ad_guards.length === guards.length && !combo.ad_guard_for.includes("phishing-active")
-      && [groups[0], groups[2], groups[3]].every(id => combo.ad_guard_for.includes(id)));
+    // Same two ordered predicates and four advertising-only consumers as
+    // routing_rules.security.ad_guards.require_guards. A valid edition hash
+    // cannot establish that the two regions contain independent files.
+    const consumers = ["balanced-combined", "cn-app-lite", "global-pro", "global-pro-plus"];
+    check(Array.isArray(combo.ad_guards) && combo.ad_guards.length === guards.length
+      && JSON.stringify(combo.ad_guard_for) === JSON.stringify(consumers) && consumers.every(id => x.groups[id])
+      && Object.entries(x.groups).every(([id, group]) => id === groups[0]
+        || (!Object.hasOwn(group, "ad_guards") && !Object.hasOwn(group, "ad_guard_for"))));
+    const seen = new Set();
     guards.forEach((id, i) => {
-      check(combo.ad_guards[i].count <= 2048);
-      part(combo.ad_guards[i], id);
+      const guard = combo.ad_guards[i];
+      check(Object.keys(guard).sort().join(",") === "count,files,id,part" && guard.count <= 2048
+        && Object.keys(guard.files).sort().join(",") === "mrs,sing-box,srs");
+      part(guard, id);
+      for (const [format, path] of Object.entries({
+        "sing-box": "sing-box/" + id + ".json", srs: "sing-box/" + id + ".srs", mrs: "mrs/" + id + ".domain.mrs"
+      })) {
+        const item = guard.files[format];
+        const identity = format + "/" + item.sha256;
+        check(item.path === path && Number.isSafeInteger(item.bytes) && item.bytes > 0 &&
+          item.bytes <= x.shard_limit_bytes && typeof item.sha256 === "string" &&
+          /^[a-f0-9]{64}$/.test(item.sha256) && !seen.has(identity));
+        seen.add(identity);
+      }
     });
     const counts = groups.map(id => {
       const g = x.groups[id];
@@ -127,6 +146,9 @@ function protection(slotCounts) {
     ] });
     return list;
   }
+  // The phishing check must precede even a user-routable advertising platform.
+  // Ad exceptions and the ordinary ad filter still belong at the ads boundary.
+  const anchor = condition => condition.type === "logical" ? "PfAdsSafe" : "PfTaboola";
   function unwrap(sets, routes, dns) {
     const required = new Set(ids(initial).map(tag)), captured = new Map();
     sets = sets.filter(s => {
@@ -139,35 +161,37 @@ function protection(slotCounts) {
     });
     check(!required.size);
     function take(rules, isDNS) {
-      const at = rules.findIndex(r => r.rule_set?.[0] === "rr.PfAdsSafe.names");
-      const want = conditions(initial);
-      check(at >= want.length);
-      for (const [i, item] of want.entries()) {
-        const row = rules[at - want.length + i];
+      const remove = new Set();
+      for (const item of conditions(initial)) {
+        const at = rules.findIndex(r => r.rule_set?.[0] === "rr." + anchor(item) + ".names");
+        check(at > 0);
+        const row = rules[at - 1];
         const { action, method, rcode, invert, ...condition } = row;
         check(!invert && (isDNS ? action === "predefined" && rcode === "NXDOMAIN" : action === "reject" && method === "default"));
         check(Object.keys(condition).length === Object.keys(item).length && Object.keys(item).every(k =>
           JSON.stringify(item[k]) === JSON.stringify(condition[k])));
+        remove.add(at - 1);
       }
-      return [...rules.slice(0, at - want.length), ...rules.slice(at)];
+      return rules.filter((_, i) => !remove.has(i));
     }
     return { sets, routes: take(routes, false), dns: take(dns, true), captured };
   }
 
-  function apply(s, captured, sets, routes, dns, now) {
+  function apply(s, captured, sets, routes, dns, boundary, now) {
     const selected = selection(s, now);
     // A fresh generation uses one immutable edition, including guards.
     // A new tag avoids reusing the previous edition's cached SRS.
     const key = id => tag(id) + (s ? "." + s.tag.slice(-16) : "");
-    for (const id of ids(selected)) {
+    if (boundary === "PfTaboola") for (const id of ids(selected)) {
       const raw = captured.get(id) || captured.get(slots[0][0]);
       sets.push({ ...raw, tag: key(id), type: "remote", format: "binary", url: url(id, s?.tag), update_interval: "1d" });
     }
     for (const match of conditions(selected, key)) {
+      if (anchor(match) !== boundary) continue;
       routes.push({ ...match, action: "reject" });
       dns.push({ ...match, action: "predefined", rcode: "NXDOMAIN" });
     }
   }
-  return { initial, ids, conditions, fromIndex, bodyOf, validate, refresh, selection, unwrap, apply, library, tag, url, groups, guards };
+  return { initial, ids, conditions, anchor, fromIndex, bodyOf, validate, refresh, selection, unwrap, apply, library, tag, url, groups, guards };
 }
 module.exports = { protection };
