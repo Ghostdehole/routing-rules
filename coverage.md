@@ -1,20 +1,20 @@
 # Coverage Report · 中国大陆场景覆盖
 
-核心版本 rules-202612192203-db67147bf385
+核心版本 rules-202612202206-f0ecee61d04d
 
 | 格式 | 完整分组数 |
 |---|---:|
-| sing-box | 1398 |
-| srs | 1398 |
-| mihomo | 1398 |
-| classical | 1381 |
-| classical-yaml | 1381 |
-| quantumult-x | 1381 |
-| v2ray-routing | 1398 |
-| egern | 1398 |
+| sing-box | 1399 |
+| srs | 1399 |
+| mihomo | 1399 |
+| classical | 1382 |
+| classical-yaml | 1382 |
+| quantumult-x | 1382 |
+| v2ray-routing | 1399 |
+| egern | 1399 |
 
-独立场景共 60 组。MRS 有 1396 份域名文件和 20 份 IP 文件，另有 25 组需同时订阅残余文本。
-路由回放 712 项，其中微信 393 项。 可选大陆广告补集 976 条，默认关闭。
+独立场景共 60 组。MRS 有 1397 份域名文件和 20 份 IP 文件，另有 25 组需同时订阅残余文本。
+路由回放 712 项，其中微信 393 项。 可选大陆广告补集 975 条，默认关闭。
 
 ## 教育与公共服务
 

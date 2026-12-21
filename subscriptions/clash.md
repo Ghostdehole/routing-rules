@@ -992,6 +992,7 @@
 | limelight · PfLimelight | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfLimelight.yaml) | 同左 | 0 |
 | meta-ai · PfMetaAi | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfMetaAi.yaml) | 同左 | 0 |
 | metabrainz · PfMetabrainz | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfMetabrainz.yaml) | 同左 | 0 |
+| mrbeast · PfMrbeast | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfMrbeast.yaml) | 同左 | 0 |
 | mucinex · PfMucinex | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfMucinex.yaml) | 同左 | 0 |
 | muji · PfMuji | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfMuji.yaml) | 同左 | 0 |
 | qnap · PfQnap | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfQnap.yaml) | 同左 | 0 |
@@ -1259,7 +1260,6 @@
 | vk · PfVk | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfVk.yaml) | 同左 | 0 |
 | iCloud · PfIcloud | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfIcloud.yaml) | 同左 | 0 |
 | ieee · PfIeee | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfIeee.yaml) | 同左 | 0 |
-| Riot Games · PfRiot | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfRiot.yaml) | 同左 | 0 |
 | kakao · PfKakao | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfKakao.yaml) | 同左 | 0 |
 | Google Gemini · PfGoogleGemini | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfGoogleGemini.yaml) | 同左 | 0 |
 | bloomberg · PfBloomberg | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfBloomberg.yaml) | 同左 | 0 |
@@ -1276,6 +1276,7 @@
 | Instagram · PfInstagram | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfInstagram.yaml) | 同左 | 0 |
 | blogspot · PfBlogspot | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfBlogspot.yaml) | 同左 | 0 |
 | Google Scholar · PfGoogleScholar | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfGoogleScholar.yaml) | 同左 | 0 |
+| Riot Games · PfRiot | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfRiot.yaml) | 同左 | 0 |
 | microsoft-dev · PfMicrosoftDev | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfMicrosoftDev.yaml) | 同左 | 0 |
 | bestbuy · PfBestbuy | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfBestbuy.yaml) | 同左 | 0 |
 | airbnb · PfAirbnb | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical-yaml/PfAirbnb.yaml) | 同左 | 0 |
