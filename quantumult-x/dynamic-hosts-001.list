@@ -219,12 +219,15 @@ HOST-SUFFIX,cloudns.biz,reject
 HOST-SUFFIX,cloudns.cc,reject
 HOST-SUFFIX,cloudns.ch,reject
 HOST-SUFFIX,cloudns.cl,reject
+HOST-SUFFIX,cloudns.club,reject
 HOST-SUFFIX,cloudns.cx,reject
 HOST-SUFFIX,cloudns.eu,reject
 HOST-SUFFIX,cloudns.in,reject
 HOST-SUFFIX,cloudns.info,reject
 HOST-SUFFIX,cloudns.org,reject
 HOST-SUFFIX,cloudns.pro,reject
+HOST-SUFFIX,cloudns.pw,reject
+HOST-SUFFIX,cloudns.us,reject
 HOST-SUFFIX,cloudwatch.net,reject
 HOST-SUFFIX,cloudxns.net,reject
 HOST-SUFFIX,cmirg.com,reject
@@ -240,6 +243,7 @@ HOST-SUFFIX,compress.to,reject
 HOST-SUFFIX,compuinter.com,reject
 HOST-SUFFIX,computersforpeace.net,reject
 HOST-SUFFIX,compy.ca,reject
+HOST-SUFFIX,comsui.com,reject
 HOST-SUFFIX,comxa.com,reject
 HOST-SUFFIX,con-ip.com,reject
 HOST-SUFFIX,conditsis.com,reject
@@ -495,7 +499,6 @@ HOST-SUFFIX,dynu.com,reject
 HOST-SUFFIX,dynu.net,reject
 HOST-SUFFIX,dynu.org,reject
 HOST-SUFFIX,dynu.systems,reject
-HOST-SUFFIX,dynup.net,reject
 HOST-SUFFIX,dynv4.net,reject
 HOST-SUFFIX,dynv6.com,reject
 HOST-SUFFIX,dynv6.net,reject
@@ -834,6 +837,7 @@ HOST-SUFFIX,in-the-band.net,reject
 HOST-SUFFIX,inc.gs,reject
 HOST-SUFFIX,independentonline.ro,reject
 HOST-SUFFIX,indevs.in,reject
+HOST-SUFFIX,inet2.org,reject
 HOST-SUFFIX,inflict.us,reject
 HOST-SUFFIX,info.tm,reject
 HOST-SUFFIX,inkcat.net,reject
@@ -1337,6 +1341,7 @@ HOST-SUFFIX,pihpc.com,reject
 HOST-SUFFIX,pihpc.net,reject
 HOST-SUFFIX,pihq.net,reject
 HOST-SUFFIX,pii.at,reject
+HOST-SUFFIX,piii.net,reject
 HOST-SUFFIX,piroge.com,reject
 HOST-SUFFIX,pishell.com,reject
 HOST-SUFFIX,pishell.net,reject

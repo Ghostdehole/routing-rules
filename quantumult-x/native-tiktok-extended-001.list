@@ -238,10 +238,6 @@ HOST-SUFFIX,mssdk16-normal.capcutapi.com,reject
 HOST-SUFFIX,mssdk16-normal.capcutapi.com.edgesuite.net,reject
 HOST-SUFFIX,mssdk32-normal-sg.capcutapi.com,reject
 HOST-SUFFIX,mssdk32-normal.capcutapi.com,reject
-HOST-SUFFIX,oec16-normal-no1a.tiktokv.eu.edgesuite.net,reject
-HOST-SUFFIX,oec16-normal-useast5.tiktokv.us.edgesuite.net,reject
-HOST-SUFFIX,oec16-normal-useast8.tiktokv.us.edgesuite.net,reject
-HOST-SUFFIX,oec16-normal-useastred.tiktokv.eu.edgesuite.net,reject
 HOST-SUFFIX,open.snssdk.com,reject
 HOST-SUFFIX,origin.fe-ad-lb-ttp.useast8.byteigtm-us.com,reject
 HOST-SUFFIX,os-mon.snssdk.com,reject

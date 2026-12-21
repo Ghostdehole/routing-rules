@@ -814,7 +814,6 @@ HOST-SUFFIX,dns.abppro.ru,reject
 HOST-SUFFIX,dns.acezy.top,reject
 HOST-SUFFIX,dns.adfreedns.org,reject
 HOST-SUFFIX,dns.adguard.com,reject
-HOST-SUFFIX,dns.adguarddns.com,reject
 HOST-SUFFIX,dns.adnull.com,reject
 HOST-SUFFIX,dns.adrianlam.com,reject
 HOST-SUFFIX,dns.adriason.co.uk,reject
@@ -3132,7 +3131,6 @@ HOST-SUFFIX,ueni.dyndns.org,reject
 HOST-SUFFIX,unasw.eu,reject
 HOST-SUFFIX,uncensored-dot.dnswarden.com,reject
 HOST-SUFFIX,uncensoreddns.org,reject
-HOST-SUFFIX,unfiltered.adguarddns.com,reject
 HOST-SUFFIX,unfiltered.joindns4.eu,reject
 HOST-SUFFIX,unicast.censurfridns.dk,reject
 HOST-SUFFIX,unicast.censurfridns.nu,reject
