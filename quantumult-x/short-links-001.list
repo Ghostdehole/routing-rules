@@ -2040,6 +2040,7 @@ HOST-SUFFIX,doiop.com,reject
 HOST-SUFFIX,dokdo.in,reject
 HOST-SUFFIX,dollarlink.net,reject
 HOST-SUFFIX,dollinx-hyperlink.vercel.app,reject
+HOST-SUFFIX,dolp.cc,reject
 HOST-SUFFIX,dolr.in,reject
 HOST-SUFFIX,domainsandlinks.com,reject
 HOST-SUFFIX,domainul.com,reject
@@ -2387,7 +2388,6 @@ HOST-SUFFIX,famu.cc,reject
 HOST-SUFFIX,fandan.co,reject
 HOST-SUFFIX,fandom.link,reject
 HOST-SUFFIX,fandw.me,reject
-HOST-SUFFIX,fanlink.to,reject
 HOST-SUFFIX,fansurl.com,reject
 HOST-SUFFIX,faras.link,reject
 HOST-SUFFIX,farmacrm.com.br,reject
@@ -8451,7 +8451,6 @@ HOST-SUFFIX,urlxh.com,reject
 HOST-SUFFIX,urlxray.com,reject
 HOST-SUFFIX,urly.co,reject
 HOST-SUFFIX,urly.fi,reject
-HOST-SUFFIX,urly.pro,reject
 HOST-SUFFIX,urlys.pro,reject
 HOST-SUFFIX,urlyshort.pro,reject
 HOST-SUFFIX,urlyte.com,reject
@@ -8944,6 +8943,7 @@ HOST-SUFFIX,x.se,reject
 HOST-SUFFIX,x10.mx,reject
 HOST-SUFFIX,x11.pw,reject
 HOST-SUFFIX,x1a.eu,reject
+HOST-SUFFIX,x2c.eu,reject
 HOST-SUFFIX,x2l.ir,reject
 HOST-SUFFIX,x2t.com,reject
 HOST-SUFFIX,x2y.me,reject
