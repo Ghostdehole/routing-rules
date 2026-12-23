@@ -333,7 +333,6 @@ HOST-SUFFIX,7z.si,reject
 HOST-SUFFIX,8.ly,reject
 HOST-SUFFIX,8591.tw,reject
 HOST-SUFFIX,888df.com,reject
-HOST-SUFFIX,88nb.cc,reject
 HOST-SUFFIX,89bet69.cc,reject
 HOST-SUFFIX,89bet69.net,reject
 HOST-SUFFIX,89q.sk,reject
@@ -455,7 +454,6 @@ HOST-SUFFIX,ad-med.cz,reject
 HOST-SUFFIX,ad.cr,reject
 HOST-SUFFIX,ad0.me,reject
 HOST-SUFFIX,ad5.eu,reject
-HOST-SUFFIX,ad7.biz,reject
 HOST-SUFFIX,ada2.in,reject
 HOST-SUFFIX,adaymag.co,reject
 HOST-SUFFIX,adbaw.com,reject
@@ -529,6 +527,7 @@ HOST-SUFFIX,agroforestri.id,reject
 HOST-SUFFIX,agrolink.me,reject
 HOST-SUFFIX,agt.fyi,reject
 HOST-SUFFIX,ah.my,reject
+HOST-SUFFIX,ahmsg.us,reject
 HOST-SUFFIX,aholink.com,reject
 HOST-SUFFIX,ai.blendnow.com,reject
 HOST-SUFFIX,ai.mobirise.com,reject
@@ -2388,6 +2387,7 @@ HOST-SUFFIX,famu.cc,reject
 HOST-SUFFIX,fandan.co,reject
 HOST-SUFFIX,fandom.link,reject
 HOST-SUFFIX,fandw.me,reject
+HOST-SUFFIX,fanlink.to,reject
 HOST-SUFFIX,fansurl.com,reject
 HOST-SUFFIX,faras.link,reject
 HOST-SUFFIX,farmacrm.com.br,reject
@@ -2638,6 +2638,7 @@ HOST-SUFFIX,gbte.tech,reject
 HOST-SUFFIX,gclnk.com,reject
 HOST-SUFFIX,gcrs.live,reject
 HOST-SUFFIX,gdanstum.net,reject
+HOST-SUFFIX,gdq.gg,reject
 HOST-SUFFIX,gdurl.com,reject
 HOST-SUFFIX,ge.tt,reject
 HOST-SUFFIX,gedft.com,reject
@@ -3886,6 +3887,7 @@ HOST-SUFFIX,ldjet.io,reject
 HOST-SUFFIX,leakslinks.com,reject
 HOST-SUFFIX,learn.to,reject
 HOST-SUFFIX,learnit.today,reject
+HOST-SUFFIX,leek.gg,reject
 HOST-SUFFIX,leenker.io,reject
 HOST-SUFFIX,lef.link,reject
 HOST-SUFFIX,lego.build,reject
@@ -4504,7 +4506,6 @@ HOST-SUFFIX,loip.cc,reject
 HOST-SUFFIX,loki.at,reject
 HOST-SUFFIX,lol.as,reject
 HOST-SUFFIX,lolipoly.com,reject
-HOST-SUFFIX,lompat.xyz,reject
 HOST-SUFFIX,lonerwolf.co,reject
 HOST-SUFFIX,longurl.in,reject
 HOST-SUFFIX,looktiny.com,reject
@@ -5145,7 +5146,6 @@ HOST-SUFFIX,nflx.it,reject
 HOST-SUFFIX,nfsurl.com,reject
 HOST-SUFFIX,nfw.cz,reject
 HOST-SUFFIX,ng.je,reject
-HOST-SUFFIX,ngers.org,reject
 HOST-SUFFIX,nghub.net,reject
 HOST-SUFFIX,nghymg.com,reject
 HOST-SUFFIX,ngrid.com,reject
@@ -6085,7 +6085,6 @@ HOST-SUFFIX,redsto.ne,reject
 HOST-SUFFIX,redtolnk.com,reject
 HOST-SUFFIX,redu.it,reject
 HOST-SUFFIX,reducelnk.com,reject
-HOST-SUFFIX,redvt.cc,reject
 HOST-SUFFIX,reel.io,reject
 HOST-SUFFIX,reelsdownload.net,reject
 HOST-SUFFIX,ref.gs,reject
@@ -8626,6 +8625,7 @@ HOST-SUFFIX,viprupiah138.net,reject
 HOST-SUFFIX,vipshort.in,reject
 HOST-SUFFIX,vipslot4d.site,reject
 HOST-SUFFIX,viraatlabs.com,reject
+HOST-SUFFIX,viralblade.com,reject
 HOST-SUFFIX,viraln.co,reject
 HOST-SUFFIX,viralpep.com,reject
 HOST-SUFFIX,virl.com,reject
@@ -9032,6 +9032,7 @@ HOST-SUFFIX,xth.me,reject
 HOST-SUFFIX,xtr.bz,reject
 HOST-SUFFIX,xtre.me,reject
 HOST-SUFFIX,xub.me,reject
+HOST-SUFFIX,xuc88.club,reject
 HOST-SUFFIX,xuo.us,reject
 HOST-SUFFIX,xurl.app,reject
 HOST-SUFFIX,xurl.at,reject

@@ -319,6 +319,7 @@ HOST-SUFFIX,adguard.vozersky.com,reject
 HOST-SUFFIX,adguard.wallura.eu,reject
 HOST-SUFFIX,adguard.where.tf,reject
 HOST-SUFFIX,adguard.wifri.space,reject
+HOST-SUFFIX,adguard.wildvideozoo.com,reject
 HOST-SUFFIX,adguard.willhotard.com,reject
 HOST-SUFFIX,adguard.workx.dev,reject
 HOST-SUFFIX,adguard.x88x.xyz,reject
@@ -367,6 +368,7 @@ HOST-SUFFIX,adguardhome.favrep.ovh,reject
 HOST-SUFFIX,adguardhome.fr.couli.fr,reject
 HOST-SUFFIX,adguardhome.ittoolman.top,reject
 HOST-SUFFIX,adguardhome.lucignano.cloudns.cl,reject
+HOST-SUFFIX,adguardhome.mangowreath.fun,reject
 HOST-SUFFIX,adguardhome.softcloud.pe,reject
 HOST-SUFFIX,adguardhome.yavuztutcu.net,reject
 HOST-SUFFIX,adgx.vexnet.ro,reject
@@ -578,6 +580,7 @@ HOST-SUFFIX,botclassic.com,reject
 HOST-SUFFIX,br.lfac.net.br,reject
 HOST-SUFFIX,br2.lezainski.com,reject
 HOST-SUFFIX,bravedns.com,reject
+HOST-SUFFIX,brazil.one-telecom.ru,reject
 HOST-SUFFIX,bre01.dnscry.pt,reject
 HOST-SUFFIX,bt.luoo.cc,reject
 HOST-SUFFIX,bts01.dnscry.pt,reject
@@ -1015,6 +1018,7 @@ HOST-SUFFIX,dns.dns-over-https.com,reject
 HOST-SUFFIX,dns.dns-vanhuynh.click,reject
 HOST-SUFFIX,dns.dns.asovarenko.ru,reject
 HOST-SUFFIX,dns.dns.tbnk.ca,reject
+HOST-SUFFIX,dns.dns214412.com,reject
 HOST-SUFFIX,dns.dnshome.de,reject
 HOST-SUFFIX,dns.dnswarden.com,reject
 HOST-SUFFIX,dns.dobre.pt,reject
@@ -1454,6 +1458,7 @@ HOST-SUFFIX,dns.pierzchlewicz.pl,reject
 HOST-SUFFIX,dns.pieterdherde.com,reject
 HOST-SUFFIX,dns.pine-home.de,reject
 HOST-SUFFIX,dns.pizzari.me,reject
+HOST-SUFFIX,dns.plasx.win,reject
 HOST-SUFFIX,dns.pleymor.com,reject
 HOST-SUFFIX,dns.ploshadi.ru,reject
 HOST-SUFFIX,dns.pnh.my.id,reject
@@ -1490,6 +1495,7 @@ HOST-SUFFIX,dns.rawalker.co.nz,reject
 HOST-SUFFIX,dns.rayanbab.com,reject
 HOST-SUFFIX,dns.rbn.gr,reject
 HOST-SUFFIX,dns.redhosting.com.ar,reject
+HOST-SUFFIX,dns.redlinelabs.io,reject
 HOST-SUFFIX,dns.redroot.cc,reject
 HOST-SUFFIX,dns.redvau.lt,reject
 HOST-SUFFIX,dns.reitmeier.me,reject
@@ -1657,7 +1663,6 @@ HOST-SUFFIX,dns.velyn.my.id,reject
 HOST-SUFFIX,dns.venclous.org,reject
 HOST-SUFFIX,dns.vietdns.vn,reject
 HOST-SUFFIX,dns.vinnyp.xyz,reject
-HOST-SUFFIX,dns.vip-kingstore.xyz,reject
 HOST-SUFFIX,dns.virelonix.com,reject
 HOST-SUFFIX,dns.virtual-qr.ir,reject
 HOST-SUFFIX,dns.vk09.ru,reject
@@ -1804,6 +1809,7 @@ HOST-SUFFIX,dns2.nextdns.io,reject
 HOST-SUFFIX,dns2.nhgnet.de,reject
 HOST-SUFFIX,dns2.nordvpn.com,reject
 HOST-SUFFIX,dns2.nubecita.biz,reject
+HOST-SUFFIX,dns2.pc-assist.ru,reject
 HOST-SUFFIX,dns2.porteii.com,reject
 HOST-SUFFIX,dns2.prima-solusindo.com,reject
 HOST-SUFFIX,dns2.qpt.one,reject
@@ -1819,6 +1825,7 @@ HOST-SUFFIX,dns2.thylacine.co.nz,reject
 HOST-SUFFIX,dns2.vinc.me,reject
 HOST-SUFFIX,dns2.workx.dev,reject
 HOST-SUFFIX,dns2.ytpom.ru,reject
+HOST-SUFFIX,dns2.zmobiletech.com,reject
 HOST-SUFFIX,dns3.von-ah.com,reject
 HOST-SUFFIX,dns3.wistarip.com,reject
 HOST-SUFFIX,dns4.bortus.io,reject
@@ -2048,7 +2055,6 @@ HOST-SUFFIX,doh.xcom.pro,reject
 HOST-SUFFIX,doh.xfinity.com,reject
 HOST-SUFFIX,doh.xorlet.ru,reject
 HOST-SUFFIX,doh.xyz,reject
-HOST-SUFFIX,doh.yspv.ru,reject
 HOST-SUFFIX,doh.ywhost.com,reject
 HOST-SUFFIX,doh.zhongbr.uk,reject
 HOST-SUFFIX,doh.zknt.org,reject
@@ -2165,6 +2171,7 @@ HOST-SUFFIX,fdns1.dismail.de,reject
 HOST-SUFFIX,fdns2.dismail.de,reject
 HOST-SUFFIX,fee4alpha.win,reject
 HOST-SUFFIX,feellike.mooo.com,reject
+HOST-SUFFIX,fei.youtop.top,reject
 HOST-SUFFIX,fennec.blackyfox.net,reject
 HOST-SUFFIX,fet02.dnscry.pt,reject
 HOST-SUFFIX,fezgate.ovh,reject
@@ -2436,6 +2443,7 @@ HOST-SUFFIX,jp.hannielzhang.com,reject
 HOST-SUFFIX,jp.rslvr.eu,reject
 HOST-SUFFIX,jp.tiar.app,reject
 HOST-SUFFIX,jp.tiarap.org,reject
+HOST-SUFFIX,jp1.dns.biuwk.com,reject
 HOST-SUFFIX,jp193.flyzhouyc.win,reject
 HOST-SUFFIX,jp2.ooroot.com,reject
 HOST-SUFFIX,jpdns.cola16.app,reject
@@ -2711,6 +2719,7 @@ HOST-SUFFIX,ntwrkh.pro,reject
 HOST-SUFFIX,nue01.dnscry.pt,reject
 HOST-SUFFIX,nvi-dns.bitdefender.net,reject
 HOST-SUFFIX,nwps.fi,reject
+HOST-SUFFIX,nxs.likeoo.xyz,reject
 HOST-SUFFIX,ny.pramanik.com,reject
 HOST-SUFFIX,nyc01.dnscry.pt,reject
 HOST-SUFFIX,o.rsaikat.com,reject
@@ -3128,6 +3137,7 @@ HOST-SUFFIX,trilium.rokian.net,reject
 HOST-SUFFIX,triton.musor-tko.ru,reject
 HOST-SUFFIX,trovs.ru,reject
 HOST-SUFFIX,truta.org,reject
+HOST-SUFFIX,ts-dns.homeip.net,reject
 HOST-SUFFIX,tsm01.dnscry.pt,reject
 HOST-SUFFIX,tsr01.dnscry.pt,reject
 HOST-SUFFIX,ttag.dns.nomu.pw,reject
@@ -3204,6 +3214,7 @@ HOST-SUFFIX,vendetta.pekoron.ru,reject
 HOST-SUFFIX,veraris.online,reject
 HOST-SUFFIX,vernikpro.ru,reject
 HOST-SUFFIX,vie01.dnscry.pt,reject
+HOST-SUFFIX,vihoma.name,reject
 HOST-SUFFIX,vik.ro,reject
 HOST-SUFFIX,villalazza.stream,reject
 HOST-SUFFIX,villi.shurakenas.ru,reject
