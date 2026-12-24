@@ -826,6 +826,7 @@ HOST-SUFFIX,dns.abppro.ru,reject
 HOST-SUFFIX,dns.acezy.top,reject
 HOST-SUFFIX,dns.adfreedns.org,reject
 HOST-SUFFIX,dns.adguard.com,reject
+HOST-SUFFIX,dns.adguarddns.com,reject
 HOST-SUFFIX,dns.adnull.com,reject
 HOST-SUFFIX,dns.adrianlam.com,reject
 HOST-SUFFIX,dns.adriason.co.uk,reject
@@ -2055,6 +2056,7 @@ HOST-SUFFIX,doh.xcom.pro,reject
 HOST-SUFFIX,doh.xfinity.com,reject
 HOST-SUFFIX,doh.xorlet.ru,reject
 HOST-SUFFIX,doh.xyz,reject
+HOST-SUFFIX,doh.yspv.ru,reject
 HOST-SUFFIX,doh.ywhost.com,reject
 HOST-SUFFIX,doh.zhongbr.uk,reject
 HOST-SUFFIX,doh.zknt.org,reject
@@ -2715,7 +2717,6 @@ HOST-SUFFIX,ns6.ygy.ru,reject
 HOST-SUFFIX,nsc.torgues.net,reject
 HOST-SUFFIX,nsec.arnor.org,reject
 HOST-SUFFIX,nsown.com,reject
-HOST-SUFFIX,ntwrkh.pro,reject
 HOST-SUFFIX,nue01.dnscry.pt,reject
 HOST-SUFFIX,nvi-dns.bitdefender.net,reject
 HOST-SUFFIX,nwps.fi,reject

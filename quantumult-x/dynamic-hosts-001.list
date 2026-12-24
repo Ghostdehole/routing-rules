@@ -839,10 +839,12 @@ HOST-SUFFIX,independentonline.ro,reject
 HOST-SUFFIX,indevs.in,reject
 HOST-SUFFIX,inet2.org,reject
 HOST-SUFFIX,inflict.us,reject
+HOST-SUFFIX,info.gf,reject
 HOST-SUFFIX,info.tm,reject
 HOST-SUFFIX,inkcat.net,reject
 HOST-SUFFIX,innograph.com,reject
 HOST-SUFFIX,inovasi.co.id,reject
+HOST-SUFFIX,insidedns.com,reject
 HOST-SUFFIX,instanthq.com,reject
 HOST-SUFFIX,invitee.net,reject
 HOST-SUFFIX,iok.la,reject
@@ -1248,11 +1250,11 @@ HOST-SUFFIX,now-dns.com,reject
 HOST-SUFFIX,now-dns.net,reject
 HOST-SUFFIX,now-dns.org,reject
 HOST-SUFFIX,nowddns.com,reject
-HOST-SUFFIX,ns01.biz,reject
 HOST-SUFFIX,ns01.info,reject
 HOST-SUFFIX,ns01.us,reject
 HOST-SUFFIX,ns02.biz,reject
 HOST-SUFFIX,ns02.info,reject
+HOST-SUFFIX,ns02.us,reject
 HOST-SUFFIX,ns1.name,reject
 HOST-SUFFIX,ns2.name,reject
 HOST-SUFFIX,ns3.name,reject
@@ -1397,7 +1399,6 @@ HOST-SUFFIX,readmyblog.org,reject
 HOST-SUFFIX,reason.org.nz,reject
 HOST-SUFFIX,rebatesrule.net,reject
 HOST-SUFFIX,recruitment7.com,reject
-HOST-SUFFIX,recyclesolutionsllc.com,reject
 HOST-SUFFIX,redundantdns.com,reject
 HOST-SUFFIX,remoteaccess.me,reject
 HOST-SUFFIX,remotecam.nu,reject
@@ -1763,7 +1764,6 @@ HOST-SUFFIX,yourspecialtee.com,reject
 HOST-SUFFIX,yoursupport.biz,reject
 HOST-SUFFIX,yourtrap.com,reject
 HOST-SUFFIX,z0d.eu,reject
-HOST-SUFFIX,z86.ru,reject
 HOST-SUFFIX,zaibar.ro,reject
 HOST-SUFFIX,zanity.net,reject
 HOST-SUFFIX,zapto.live,reject

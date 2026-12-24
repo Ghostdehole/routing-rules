@@ -20,6 +20,10 @@ HOST,bttracker.debian.org,direct
 HOST,chihaya.toss.li,direct
 HOST,data-bg.net,direct
 HOST,dht.bt251.com,direct
+HOST,dht.ftorrent.com,direct
+HOST,dht.libtorrent.org,direct
+HOST,dht.transmissionbt.com,direct
+HOST,dht.wifi.pps.univ-paris-diderot.fr,direct
 HOST,evan.im,direct
 HOST,exodus.desync.com,direct
 HOST,glotorrents.pw,direct
@@ -58,6 +62,9 @@ HOST,retracker.spark-rostov.ru,direct
 HOST,retracker.telecom.by,direct
 HOST,retracker.x2k.ru,direct
 HOST,retracker01-msk-virt.corbina.net,direct
+HOST,router.bittorrent.com,direct
+HOST,router.bt.ouinet.work,direct
+HOST,router.utorrent.com,direct
 HOST,seedpeer.net,direct
 HOST,share.hkg-fansub.info,direct
 HOST,su-data.com,direct
