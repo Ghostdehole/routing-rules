@@ -20,6 +20,10 @@ HOST,bttracker.debian.org,proxy
 HOST,chihaya.toss.li,proxy
 HOST,data-bg.net,proxy
 HOST,dht.bt251.com,proxy
+HOST,dht.ftorrent.com,proxy
+HOST,dht.libtorrent.org,proxy
+HOST,dht.transmissionbt.com,proxy
+HOST,dht.wifi.pps.univ-paris-diderot.fr,proxy
 HOST,evan.im,proxy
 HOST,exodus.desync.com,proxy
 HOST,glotorrents.pw,proxy
@@ -58,6 +62,9 @@ HOST,retracker.spark-rostov.ru,proxy
 HOST,retracker.telecom.by,proxy
 HOST,retracker.x2k.ru,proxy
 HOST,retracker01-msk-virt.corbina.net,proxy
+HOST,router.bittorrent.com,proxy
+HOST,router.bt.ouinet.work,proxy
+HOST,router.utorrent.com,proxy
 HOST,seedpeer.net,proxy
 HOST,share.hkg-fansub.info,proxy
 HOST,su-data.com,proxy
