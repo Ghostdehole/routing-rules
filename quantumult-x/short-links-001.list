@@ -1672,6 +1672,7 @@ HOST-SUFFIX,contra.dance,reject
 HOST-SUFFIX,convertcase.org,reject
 HOST-SUFFIX,converterpanda.com,reject
 HOST-SUFFIX,convertloom.com,reject
+HOST-SUFFIX,conviva.live,reject
 HOST-SUFFIX,cookcenter.info,reject
 HOST-SUFFIX,coop.uk,reject
 HOST-SUFFIX,coopurl.com,reject
@@ -5949,6 +5950,7 @@ HOST-SUFFIX,quip-art.com,reject
 HOST-SUFFIX,quiturl.com,reject
 HOST-SUFFIX,quiturl.net,reject
 HOST-SUFFIX,qulixe.com,reject
+HOST-SUFFIX,qurrl.ink,reject
 HOST-SUFFIX,qut.to,reject
 HOST-SUFFIX,qutt.me,reject
 HOST-SUFFIX,qutt.us,reject
@@ -6772,7 +6774,6 @@ HOST-SUFFIX,shortrr.xyz,reject
 HOST-SUFFIX,shorts.codes,reject
 HOST-SUFFIX,shortshare.app,reject
 HOST-SUFFIX,shortslinks.com,reject
-HOST-SUFFIX,shortslinks.site,reject
 HOST-SUFFIX,shortstat.com,reject
 HOST-SUFFIX,shortster.net,reject
 HOST-SUFFIX,shortswitch.com,reject
@@ -8993,7 +8994,6 @@ HOST-SUFFIX,xortly.com,reject
 HOST-SUFFIX,xoxourl.com,reject
 HOST-SUFFIX,xozap.com,reject
 HOST-SUFFIX,xplinks.com,reject
-HOST-SUFFIX,xpol.com.tr,reject
 HOST-SUFFIX,xpr.li,reject
 HOST-SUFFIX,xprt.re,reject
 HOST-SUFFIX,xqr.ai,reject

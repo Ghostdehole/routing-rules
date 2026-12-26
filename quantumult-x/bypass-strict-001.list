@@ -1610,15 +1610,11 @@ HOST-SUFFIX,aoxlink.info,reject
 HOST-SUFFIX,aoxlink.net,reject
 HOST-SUFFIX,aoxlite.s3.ap-east-1.amazonaws.com,reject
 HOST-SUFFIX,aoxnetwork.com,reject
-HOST-SUFFIX,aoxnetwork.net,reject
 HOST-SUFFIX,aoxnetwork.org,reject
 HOST-SUFFIX,aoxquest.com,reject
 HOST-SUFFIX,aoxsave.cc,reject
-HOST-SUFFIX,aoxshare.net,reject
 HOST-SUFFIX,aoxspeed.cc,reject
 HOST-SUFFIX,aoxspeed.net,reject
-HOST-SUFFIX,aoxtech.cc,reject
-HOST-SUFFIX,aoxvnet.com,reject
 HOST-SUFFIX,aoxvpn.co,reject
 HOST-SUFFIX,aoxvpn.com,reject
 HOST-SUFFIX,aoxvpn.io,reject
@@ -5332,7 +5328,6 @@ HOST-SUFFIX,doh.xcom.pro,reject
 HOST-SUFFIX,doh.xfinity.com,reject
 HOST-SUFFIX,doh.xorlet.ru,reject
 HOST-SUFFIX,doh.xyz,reject
-HOST-SUFFIX,doh.yspv.ru,reject
 HOST-SUFFIX,doh.ywhost.com,reject
 HOST-SUFFIX,doh.zhongbr.uk,reject
 HOST-SUFFIX,doh.zknt.org,reject
@@ -6669,14 +6664,11 @@ HOST-SUFFIX,friend.bedro.cloud,reject
 HOST-SUFFIX,friendlysum.com,reject
 HOST-SUFFIX,frigginpacketyo.global.ssl.fastly.net,reject
 HOST-SUFFIX,frigginpaketyo.global.ssl.fastly.net,reject
-HOST-SUFFIX,frittledb.bostoncareercounselor.com,reject
-HOST-SUFFIX,frittledsocool.bostoncareercounselor.com,reject
 HOST-SUFFIX,frkn.frkn.cloud,reject
 HOST-SUFFIX,frog.dns.qwer.pw,reject
 HOST-SUFFIX,frog.szvy.win,reject
 HOST-SUFFIX,frogiee1stoolbox.eu.org,reject
 HOST-SUFFIX,frogieeisback-edu.zone.id,reject
-HOST-SUFFIX,frogierecatontop.shop,reject
 HOST-SUFFIX,frogies.global.ssl.fastly.net,reject
 HOST-SUFFIX,frogiesarcade.com,reject
 HOST-SUFFIX,frogiesarcade.dev,reject
@@ -8414,7 +8406,6 @@ HOST-SUFFIX,kaidenhelpzu.info.north-kazakhstan.su.cdn.cloudflare.net,reject
 HOST-SUFFIX,kaiser.int.eu.org,reject
 HOST-SUFFIX,kaiwu.xyz,reject
 HOST-SUFFIX,kaixincloud.top,reject
-HOST-SUFFIX,kaka3yd.cactostel.site,reject
 HOST-SUFFIX,kakaduvpn.blog,reject
 HOST-SUFFIX,kakocloud.pro,reject
 HOST-SUFFIX,kaldc.xyz,reject
@@ -9011,7 +9002,6 @@ HOST-SUFFIX,libertasvpn.org,reject
 HOST-SUFFIX,libertyvpn.app,reject
 HOST-SUFFIX,libertyvpn.net,reject
 HOST-SUFFIX,libertyvpn.org,reject
-HOST-SUFFIX,library.bostoncareercounselor.com,reject
 HOST-SUFFIX,libredns.gr,reject
 HOST-SUFFIX,librevpn.org,reject
 HOST-SUFFIX,liebaojiasu.net,reject
@@ -9831,7 +9821,6 @@ HOST-SUFFIX,nebulo.surge.sh,reject
 HOST-SUFFIX,nectar39.quest,reject
 HOST-SUFFIX,neibu.911s5.net,reject
 HOST-SUFFIX,nekobox.tools,reject
-HOST-SUFFIX,nekoray.help,reject
 HOST-SUFFIX,nekoray.org,reject
 HOST-SUFFIX,nelsonleung.org,reject
 HOST-SUFFIX,nemuinemui-nemui.easterndns.com,reject
@@ -10735,7 +10724,6 @@ HOST-SUFFIX,popteeeeee-cfcfgcgfchfchfcnnnhgcy.swanndvr.net,reject
 HOST-SUFFIX,pork.beer,reject
 HOST-SUFFIX,pork.icu,reject
 HOST-SUFFIX,pork.immo,reject
-HOST-SUFFIX,porkssr.com,reject
 HOST-SUFFIX,portbj.xyz,reject
 HOST-SUFFIX,portbuddy.dev,reject
 HOST-SUFFIX,portionsigh.com,reject
@@ -12167,6 +12155,7 @@ HOST-SUFFIX,speedvpn.homes,reject
 HOST-SUFFIX,speedycdn.fun,reject
 HOST-SUFFIX,speedycdn.space,reject
 HOST-SUFFIX,speedycdn.xyz,reject
+HOST-SUFFIX,speedyth.com,reject
 HOST-SUFFIX,spells.myaddr.dev,reject
 HOST-SUFFIX,spicevpn.com,reject
 HOST-SUFFIX,spide.network,reject
@@ -12334,7 +12323,6 @@ HOST-SUFFIX,studi.info.north-kazakhstan.su.cdn.cloudflare.net,reject
 HOST-SUFFIX,studioexpresstt.com,reject
 HOST-SUFFIX,study.englishpapers.online,reject
 HOST-SUFFIX,study.wiki-edu.xyz.cdn.cloudflare.net,reject
-HOST-SUFFIX,studystuff.bostoncareercounselor.com,reject
 HOST-SUFFIX,studysurf.com,reject
 HOST-SUFFIX,stufy.englishpapers.online,reject
 HOST-SUFFIX,stun.su,reject
