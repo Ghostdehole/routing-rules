@@ -1077,7 +1077,6 @@
 | otpbank · PfOtpbank | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfOtpbank.list) | 同左 | 0 |
 | overclockers-ru · PfOverclockersRu | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfOverclockersRu.list) | 同左 | 0 |
 | pchome · PfPchome | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfPchome.list) | 同左 | 0 |
-| Reddit · PfReddit | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfReddit.list) | 同左 | 0 |
 | squareup · PfSquareup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfSquareup.list) | 同左 | 0 |
 | wargaming · PfWargaming | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfWargaming.list) | 同左 | 0 |
 | xtom · PfXtom | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfXtom.list) | 同左 | 0 |
@@ -1090,6 +1089,7 @@
 | nixos · PfNixos | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfNixos.list) | 同左 | 0 |
 | openjsfoundation · PfOpenjsfoundation | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfOpenjsfoundation.list) | 同左 | 0 |
 | picacg · PfPicacg | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfPicacg.list) | 同左 | 0 |
+| Reddit · PfReddit | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfReddit.list) | 同左 | 0 |
 | rostelecom · PfRostelecom | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfRostelecom.list) | 同左 | 0 |
 | sky · PfSky | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfSky.list) | 同左 | 0 |
 | ubiquiti · PfUbiquiti | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfUbiquiti.list) | 同左 | 0 |
@@ -1218,13 +1218,13 @@
 | misskey-universe · PfMisskeyUniverse | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfMisskeyUniverse.list) | 同左 | 0 |
 | reagroup · PfReagroup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfReagroup.list) | 同左 | 0 |
 | thomsonreuters · PfThomsonreuters | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfThomsonreuters.list) | 同左 | 0 |
-| vercel · PfVercel | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfVercel.list) | 同左 | 0 |
 | anexia · PfAnexia | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfAnexia.list) | 同左 | 0 |
 | Epic Games · PfEpicgames | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mihomo/PfEpicgames.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/classical/PfEpicgames.list) | 0 |
 | nbcuniversal · PfNbcuniversal | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfNbcuniversal.list) | 同左 | 0 |
 | strepsils · PfStrepsils | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfStrepsils.list) | 同左 | 0 |
 | verisign · PfVerisign | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfVerisign.list) | 同左 | 0 |
 | misskey · PfMisskey | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfMisskey.list) | 同左 | 0 |
+| vercel · PfVercel | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfVercel.list) | 同左 | 0 |
 | dettol · PfDettol | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfDettol.list) | 同左 | 0 |
 | intuit · PfIntuit | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfIntuit.list) | 同左 | 0 |
 | likee · PfLikee | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfLikee.list) | 同左 | 0 |
@@ -1242,8 +1242,8 @@
 | mcdonalds · PfMcdonalds | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfMcdonalds.list) | 同左 | 0 |
 | duckduckgo · PfDuckduckgo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfDuckduckgo.list) | 同左 | 0 |
 | facebook-dev · PfFacebookDev | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfFacebookDev.list) | 同左 | 0 |
-| binance · PfBinance | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfBinance.list) | 同左 | 0 |
 | veet · PfVeet | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfVeet.list) | 同左 | 0 |
+| binance · PfBinance | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfBinance.list) | 同左 | 0 |
 | mindgeek-porn · PfMindgeekPorn | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfMindgeekPorn.list) | 同左 | 0 |
 | Apple Developer · PfAppleDev | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfAppleDev.list) | 同左 | 0 |
 | mindgeek · PfMindgeek | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfMindgeek.list) | 同左 | 0 |
@@ -1262,8 +1262,8 @@
 | iCloud · PfIcloud | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfIcloud.list) | 同左 | 0 |
 | ieee · PfIeee | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfIeee.list) | 同左 | 0 |
 | kakao · PfKakao | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfKakao.list) | 同左 | 0 |
-| Google Gemini · PfGoogleGemini | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfGoogleGemini.list) | 同左 | 0 |
 | bloomberg · PfBloomberg | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfBloomberg.list) | 同左 | 0 |
+| Google Gemini · PfGoogleGemini | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfGoogleGemini.list) | 同左 | 0 |
 | Steam 全球 · PfSteam | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfSteam.list) | 同左 | 0 |
 | durex · PfDurex | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfDurex.list) | 同左 | 0 |
 | ozon · PfOzon | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfOzon.list) | 同左 | 0 |

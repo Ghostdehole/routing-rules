@@ -10,6 +10,7 @@ HOST-SUFFIX,turborepo.dev,proxy
 HOST-SUFFIX,turborepo.org,proxy
 HOST-SUFFIX,v0.app,proxy
 HOST-SUFFIX,v0.com,proxy
+HOST-SUFFIX,vercel-analytics.com,proxy
 HOST-SUFFIX,vercel-dns.com,proxy
 HOST-SUFFIX,vercel-insights.com,proxy
 HOST-SUFFIX,vercel-status.com,proxy
@@ -19,6 +20,7 @@ HOST-SUFFIX,vercel.blog,proxy
 HOST-SUFFIX,vercel.com,proxy
 HOST-SUFFIX,vercel.dev,proxy
 HOST-SUFFIX,vercel.events,proxy
+HOST-SUFFIX,vercel.link,proxy
 HOST-SUFFIX,vercel.live,proxy
 HOST-SUFFIX,vercel.pub,proxy
 HOST-SUFFIX,vercel.sh,proxy

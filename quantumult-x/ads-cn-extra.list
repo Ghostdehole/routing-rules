@@ -40,6 +40,7 @@ HOST-SUFFIX,11.yiqig.cn,reject
 HOST-SUFFIX,12.cookcai.com,reject
 HOST-SUFFIX,17.huanqiu.com,reject
 HOST-SUFFIX,1bots.top,reject
+HOST-SUFFIX,1o057bolbb.com,reject
 HOST-SUFFIX,2.haoxue360.com,reject
 HOST-SUFFIX,2021.dxsbb.com,reject
 HOST-SUFFIX,21.fh21static.com,reject
@@ -113,6 +114,7 @@ HOST-SUFFIX,abc.colayun.cn,reject
 HOST-SUFFIX,abc.douguo.com,reject
 HOST-SUFFIX,abc.ruodian360.com,reject
 HOST-SUFFIX,abc.yebaike.com,reject
+HOST-SUFFIX,abcd.zle.com,reject
 HOST-SUFFIX,abcdcfasda.gushiwen.cn,reject
 HOST-SUFFIX,ac.86huoche.com,reject
 HOST-SUFFIX,acc.3gbizhi.com,reject
@@ -225,6 +227,7 @@ HOST-SUFFIX,bar.baidu.com,reject
 HOST-SUFFIX,barrister85.top,reject
 HOST-SUFFIX,bas.boshi.tv,reject
 HOST-SUFFIX,bchina-1.xsfaya.com,reject
+HOST-SUFFIX,bd-js1.2345.com,reject
 HOST-SUFFIX,bd-s.baixing.net,reject
 HOST-SUFFIX,bd.ahsrst.cn,reject
 HOST-SUFFIX,bd.watu.cn,reject
@@ -243,6 +246,7 @@ HOST-SUFFIX,bd888.qizuang.com,reject
 HOST-SUFFIX,bdad.123pan.cn,reject
 HOST-SUFFIX,bdasd.chdbook.cn,reject
 HOST-SUFFIX,bdasd.wmxa.cn,reject
+HOST-SUFFIX,bdcode.2345.com,reject
 HOST-SUFFIX,bdcode.35d1.com,reject
 HOST-SUFFIX,bdcode.qinglue.com,reject
 HOST-SUFFIX,bdcode.youke.com,reject
@@ -339,6 +343,7 @@ HOST-SUFFIX,counter.sina.com.cn,reject
 HOST-SUFFIX,cp.7y7.com,reject
 HOST-SUFFIX,cp.qbaobei.com,reject
 HOST-SUFFIX,cp2.eastmoney.com,reject
+HOST-SUFFIX,cp7iys8fp.com,reject
 HOST-SUFFIX,cpm.cm.kankan.com,reject
 HOST-SUFFIX,cpro.bdrmb.cn,reject
 HOST-SUFFIX,cpvx.cn,reject
@@ -393,7 +398,6 @@ HOST-SUFFIX,dm1.ddwk8.cn,reject
 HOST-SUFFIX,dmm.aizhan.com,reject
 HOST-SUFFIX,dms.fx678.com,reject
 HOST-SUFFIX,dmym.fwol.cn,reject
-HOST-SUFFIX,dns.chuzushijian.cn,reject
 HOST-SUFFIX,doubleclick.ctfile.com,reject
 HOST-SUFFIX,download.350.com,reject
 HOST-SUFFIX,dressing27.top,reject
@@ -439,6 +443,7 @@ HOST-SUFFIX,f11.hackhome.com,reject
 HOST-SUFFIX,fanyi100.com.cn,reject
 HOST-SUFFIX,fashion.edm.globalsources.com,reject
 HOST-SUFFIX,fashion.tradeshow.globalsources.com,reject
+HOST-SUFFIX,fdfda.zhuzhai.com,reject
 HOST-SUFFIX,fdfghgfdd.yunqishi.net,reject
 HOST-SUFFIX,ff.meikanguo.com,reject
 HOST-SUFFIX,ff.psd8.com,reject
@@ -473,6 +478,7 @@ HOST-SUFFIX,gg.taoseyy.cn,reject
 HOST-SUFFIX,gg.uuu9.com,reject
 HOST-SUFFIX,gg86.pinggu.org,reject
 HOST-SUFFIX,gg88.bj.bcebos.com,reject
+HOST-SUFFIX,ggcode.2345.com,reject
 HOST-SUFFIX,ggdm1.nhaidu.net,reject
 HOST-SUFFIX,ggs.myzaker.com,reject
 HOST-SUFFIX,ggtp-1255424916.cos.ap-chengdu.myqcloud.com,reject
@@ -618,7 +624,6 @@ HOST-SUFFIX,manage.wdfans.cn,reject
 HOST-SUFFIX,mark.l.qq.com,reject
 HOST-SUFFIX,market.21cn.com,reject
 HOST-SUFFIX,market.duowan.com,reject
-HOST-SUFFIX,marketing.net.daraz.pk,reject
 HOST-SUFFIX,matwbp.iask.sina.com.cn,reject
 HOST-SUFFIX,mb.gulongbbs.com,reject
 HOST-SUFFIX,mcfg.sandai.net,reject
@@ -656,6 +661,7 @@ HOST-SUFFIX,mwzbp.iask.com.cn,reject
 HOST-SUFFIX,myunion1.qm120.com,reject
 HOST-SUFFIX,n.baminw.com.cn,reject
 HOST-SUFFIX,navaidaosmic.top,reject
+HOST-SUFFIX,nb4ds7c13d.com,reject
 HOST-SUFFIX,news.qcyz.cn,reject
 HOST-SUFFIX,news.reedexpo.com.cn,reject
 HOST-SUFFIX,nextpsh.top,reject
@@ -667,6 +673,7 @@ HOST-SUFFIX,ofkqiy.knowfashionstyle.com,reject
 HOST-SUFFIX,om.hotels.cn,reject
 HOST-SUFFIX,online.hnoexpo.com,reject
 HOST-SUFFIX,openinstall.io,reject
+HOST-SUFFIX,oyz61nhz8.com,reject
 HOST-SUFFIX,p-log.ykimg.com,reject
 HOST-SUFFIX,p.junshi881.com,reject
 HOST-SUFFIX,p.junshifuxin.com,reject
@@ -728,7 +735,6 @@ HOST-SUFFIX,refpa4293501.top,reject
 HOST-SUFFIX,rescission77.top,reject
 HOST-SUFFIX,resource.baomihua.com,reject
 HOST-SUFFIX,richh.cn,reject
-HOST-SUFFIX,rotovator44.top,reject
 HOST-SUFFIX,rucksack85.top,reject
 HOST-SUFFIX,rxys.cn,reject
 HOST-SUFFIX,s.baidu.com,reject
@@ -893,9 +899,11 @@ HOST-SUFFIX,verboten84.top,reject
 HOST-SUFFIX,vertigo52.top,reject
 HOST-SUFFIX,vesuvinaqueity.top,reject
 HOST-SUFFIX,vi.l.qq.com,reject
+HOST-SUFFIX,vid12060hl.com,reject
 HOST-SUFFIX,video231.oss-cn-beijing.aliyuncs.com,reject
 HOST-SUFFIX,vstat.borderlessbd.com,reject
 HOST-SUFFIX,vupload.duowan.com,reject
+HOST-SUFFIX,vwe5pjt0jq.com,reject
 HOST-SUFFIX,w.l.qq.com,reject
 HOST-SUFFIX,w11.zhongkaohelp.com,reject
 HOST-SUFFIX,w18.9939.com,reject
@@ -943,6 +951,7 @@ HOST-SUFFIX,y1.junshitt.com,reject
 HOST-SUFFIX,y66xvgo5i.chuimg.com,reject
 HOST-SUFFIX,yatemy.cn,reject
 HOST-SUFFIX,yellowjm.com,reject
+HOST-SUFFIX,yeql3hzbd.com,reject
 HOST-SUFFIX,yhcu.cn,reject
 HOST-SUFFIX,yigao.com,reject
 HOST-SUFFIX,yin1.zgpingshu.com,reject
