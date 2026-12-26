@@ -2,6 +2,18 @@
 from collections import defaultdict
 
 
+# Keep aggregate evidence in GeoSite without creating an early, selectable
+# platform that shadows the actual services. GreatFire itself is a service.
+# https://github.com/Loyalsoldier/v2ray-rules-dat#geositedat
+EXCLUDE = {'gfw', 'greatfire-analyzer', 'cn', 'china-list', 'private', 'test',
+           'connectivity-check', 'win-extra', 'win-spy', 'win-update', 'easylist',
+           'rsshub-3rd', 'anime', 'sci', 'x'}
+
+
+def collection(tag):
+    return tag.startswith(('category-', 'tld-', 'geolocation-')) or tag in EXCLUDE
+
+
 def mainland_only(entries, cn_marked, regional, cn, abroad):
     # The regional rule includes every non-collection @cn matcher. A compiler
     # can remove exact names from the broad cn set if a suffix covers them.

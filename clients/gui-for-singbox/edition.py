@@ -7,12 +7,32 @@ import re
 import shutil
 import subprocess
 import tempfile
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 # Never copy a working directory, subscriptions, npm dependencies or test profiles into the artifact.
 PUBLIC = ("on-generate.js", "families.json", "rulesets.yaml", "precedence.json", "check-profile.cjs",
           "full.cjs", "native.cjs", "protection.cjs", "package.json", "package-lock.json", "README.md", "AI.md")
 TESTS = ("test.cjs", "ui-test.cjs", "native-test.cjs", "protection-test.cjs", "regression-test.cjs")
+
+
+def ordinary(row):
+    key, label = row["id"], row["label"]
+    return (re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,63}", label) and not key.startswith("PfOpt")
+            and row == dict(id=key, label=label, rank=row["rank"], domains=["geosite:" + label],
+                            ips=[], outbound="inherit", position="before_proxyfront", aliases=[]))
+
+
+def priority_swaps(released, reviewed):
+    """Yield every inverted pair, including entries that end up at their old index."""
+    rank = {key: i for i, key in enumerate(reviewed)}
+    seen = []
+    for key in released:
+        pos = len(seen)
+        while pos and rank[seen[pos - 1]] > rank[key]:
+            pos -= 1
+            yield seen[pos], key
+        seen.insert(pos, key)
 
 
 def reconcile(plan, directory, platforms, catalog):
@@ -28,20 +48,27 @@ def reconcile(plan, directory, platforms, catalog):
     missing = set(known) - {row["id"] for row in catalog}
     if missing or len(known) != len(directory):
         raise ValueError(f"Missing or duplicate desktop services, review required {sorted(missing)}")
+    # Upstream sizes influence the release ranks. Keep the reviewed order of existing
+    # services (also needed for native upgrades) and the exact slots of new services.
+    existing = iter(directory)
     result, additions = [], {}
     for row in catalog:
         key, label = row["id"], row["label"]
         if key in known:
-            result.append(known[key])
+            result.append(next(existing))
             continue
-        if (not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,63}", label) or key.startswith("PfOpt")
-                or row != dict(id=key, label=label, rank=row["rank"], domains=["geosite:" + label],
-                               ips=[], outbound="inherit", position="before_proxyfront", aliases=[])):
+        if not ordinary(row):
             raise ValueError(f"New service {key} needs explicit review of its routing and protection")
         additions[key] = label
         result.append([key, label, "hong-kong"])
-    if [r for r in result if r[0] in known] != directory:
-        raise ValueError("Existing directory priority changed, review required")
+    # verify.check_plan additionally proves disjointness against the sealed SRS.
+    rows = {row["id"]: row for row in catalog}
+    projected = {r[0]: r for r in result}
+    for pair in priority_swaps(rows, projected):
+        for key in pair:
+            if (not ordinary(rows[key]) or projected[key][1] != rows[key]["label"]
+                    or projected[key][2] not in {"hong-kong", "PfOverseasRegion"}):
+                raise ValueError(f"Sensitive directory priority changed at {key}, review required")
 
     # Allow rank changes only inside a run of independent default domain rules.
     # Do not cross different actions, protocols, protected rules or the region fallback.
@@ -56,12 +83,15 @@ def reconcile(plan, directory, platforms, catalog):
     return ordered, result, additions
 
 
+def table(source, name):
+    pattern = rf"^  const {name} = (\[.*?\n  \]);$"
+    [raw] = re.findall(pattern, source, re.MULTILINE | re.DOTALL)
+    return raw
+
+
 def stage(dest, platforms, catalog):
     source = (HERE / "on-generate.js").read_text(encoding="utf-8")
-    tables = {}
-    for name in ("plan", "catalog"):
-        pattern = rf"^  const {name} = (\[.*?\n  \]);$"
-        [tables[name]] = re.findall(pattern, source, re.MULTILINE | re.DOTALL)
+    tables = {name: table(source, name) for name in ("plan", "catalog")}
     old = json.loads(tables["plan"])
     order, directory, additions = reconcile(old, json.loads(tables["catalog"]), platforms, catalog)
     moves = [new[0] for orig, new in zip(old, order, strict=True) if orig != new]
@@ -99,6 +129,7 @@ def check_candidate(root):
     if not __debug__:
         raise ValueError("Desktop checks require Python assertions")
     import verify
+    from first_hit import verify_services
 
     data = root / "export/data"
     platforms = json.loads((root / "dist/policy.json").read_bytes())
@@ -123,11 +154,20 @@ def check_candidate(root):
         output = subprocess.check_output(["node", str(template / "test.cjs"), "--candidate", str(ext)],
                                          input=json.dumps(ports).encode(), cwd=base, timeout=90)
         result = json.loads(output)
-        verify.check_plan(result, platforms, catalog, bundle, package, additions)
+        files = verify.check_plan(result, platforms, catalog, bundle, package, additions)
         candidate = result["candidate"]
         for name in ("plan", "labels"):
             (base / f"native-{name}.json").write_text(json.dumps(candidate[name]), encoding="utf-8")
-        verify.check_native(base, result, candidate["config"], sidecar)
+        labels = verify.check_native(base, result, candidate["config"], sidecar)
+        # A selector can exist yet have every domain claimed by an earlier list.
+        # Run the same offline first-hit checks before granting publication rights.
+        refs = {"canonical": tag, "feed": clients["feed_tag"], "extensions": sidecar["tag"],
+                "extensions_index_sha256": verify.digest(ext.read_bytes())}
+        sums = (root / "export/clients/SHA256SUMS").read_bytes()
+        filters, _ = verify.extensions(ext.parent, refs, base, sums)
+        files.update({sidecar["pinned"] + key.removeprefix("extensions/"): blob for key, blob in filters.items()})
+        verify_services(verify.READER, base, candidate["config"], labels, SimpleNamespace(files=files),
+                        verify.URL, result["plan"], check_only=True)
     print(f"Desktop candidate validated offline against {tag}", flush=True)
 
 

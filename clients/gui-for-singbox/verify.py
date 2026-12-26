@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
+from functools import cache
 import hashlib
 import io
 import json
@@ -27,6 +28,7 @@ LIMITS = {"release.json": 512_000, "policy.json": 4 << 20, "catalog.json": 4 << 
           "router.tar.gz": 12 << 20}
 URL = f"https://raw.githubusercontent.com/{REPO}/feeds/"
 CORES = {"sing-box": "1.14.9", "sing-box-compat": "1.14.7"}
+READER = TOOLS / ("sing-box.exe" if os.name == "nt" else "sing-box")
 
 
 def digest(data):
@@ -100,7 +102,7 @@ def extensions(directory, refs, base, sums):
 
     def read(name, sha):
         assert re.fullmatch(r"[0-9a-f]{64}", sha)
-        payload = (directory / "extensions" / name).read_bytes() if directory else fetch(root + name, 3 << 20)
+        payload = (directory / name).read_bytes() if directory else fetch(root + name, 3 << 20)
         assert len(payload) <= 3 << 20 and digest(payload) == sha, f"Invalid extension asset {name}"
         return payload
 
@@ -131,6 +133,67 @@ def extensions(directory, refs, base, sums):
     assert len(files) == len(parts) and sum(map(len, files.values())) <= 12 << 20
     print("Desktop sidecars and expiry reserves:", len(files), "SRS verified against", tag, flush=True)
     return files, x
+
+
+def domain_terms(key, rules):
+    """Only positive exact and suffix matches have a simple disjointness proof."""
+    exact, suffix = set(), set()
+    for row in rules:
+        if not row or set(row) - {"domain", "domain_suffix"}:
+            raise ValueError(f"Unsupported rule in reordered service {key}, review required")
+        for field, terms in (("domain", exact), ("domain_suffix", suffix)):
+            values = row.get(field, [])
+            for value in [values] if isinstance(values, str) else values:
+                if not re.fullmatch(r"[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*", value):
+                    raise ValueError(f"Unsupported domain in reordered service {key}")
+                terms.add(value.lower())
+    if not exact and not suffix:
+        raise ValueError(f"Empty reordered service {key}")
+    return exact, suffix
+
+
+def check_swaps(pairs, decode, precedence):
+    # Children promoted immediately before their parent travel with it in the
+    # full preset. Check the whole block as well as the compact catalog.
+    @cache
+    def block(key):
+        exact, suffix = set(), set()
+        for service in [key, *precedence["before"].get(key, [])]:
+            if service in precedence["rejectByDefault"]:
+                raise ValueError(f"Reject priority changed at {service}, review required")
+            names, roots = domain_terms(service, decode(service))
+            exact.update(names)
+            suffix.update(roots)
+        return exact, suffix
+
+    for a, b in pairs:
+        left, right = block(a), block(b)
+        for (names, roots), (other, suffixes) in ((left, right), (right, left)):
+            for name in names | roots:
+                parts = name.split(".")
+                if name in other or any(".".join(parts[i:]) in suffixes for i in range(len(parts))):
+                    raise ValueError(f"Directory priority conflict: {a} / {b} at {name}, review required")
+        print(f"Retaining reviewed order for disjoint services {a} / {b}", flush=True)
+
+
+def check_directory_priority(released, rendered, additions, files):
+    source = (HERE / "on-generate.js").read_text(encoding="utf-8")
+    reviewed = [r[0] for r in json.loads(edition.table(source, "catalog"))]
+    assert [k for k in rendered if k not in additions] == reviewed, "Reviewed catalog order changed"
+    assert all(a == b for a, b in zip(released, rendered, strict=True) if a in additions or b in additions), (
+        "New service moved out of its release slot")
+    if released == rendered:
+        return
+    with tempfile.TemporaryDirectory(prefix="desktop-order-") as tmp:
+        def decode(key):
+            binary, output = Path(tmp) / "rule.srs", Path(tmp) / "rule.json"
+            binary.write_bytes(files[f"sing-box/{key}.srs"])
+            output.unlink(missing_ok=True)
+            subprocess.run([READER, "rule-set", "decompile", "-o", output, binary],
+                           check=True, timeout=15, stdout=subprocess.DEVNULL)
+            return json.loads(output.read_bytes())["rules"]
+
+        check_swaps(edition.priority_swaps(released, rendered), decode, json.loads((HERE / "precedence.json").read_bytes()))
 
 
 def check_plan(result, platforms, catalog, bundle, data, additions):
@@ -181,8 +244,10 @@ def check_plan(result, platforms, catalog, bundle, data, additions):
         assert [r["rank"] for r in catalog] == sorted(r["rank"] for r in catalog)
         optional = {}
         controls = 0
-        for row, actual in zip(catalog, result["catalog"], strict=True):
+        by_id = {row[0]: row for row in result["catalog"]}
+        for row in catalog:
             key = row["id"]
+            actual = by_id[key]
             assert re.fullmatch(r"Pf[A-Za-z0-9]+", key), key
             assert row["outbound"] == "inherit" and not row["ips"] and not row.get("locked") and not row.get("private")
             before = {"before_world": "PfOverseasRegion", "before_proxyfront": "hong-kong"}[row["position"]]
@@ -201,6 +266,7 @@ def check_plan(result, platforms, catalog, bundle, data, additions):
             optional[name] = read(name)
             assert optional[name].startswith(b"SRS")
         assert controls == 168
+        check_directory_priority(released, rendered, additions, optional)
         print(f"Directory: {len(catalog) + len(platforms) - 4 - controls} outbound choices + {controls} controls")
         ordered = policy["order"]
         assert len(ordered) == len(result["plan"])
@@ -343,7 +409,8 @@ def main():
         if args.gui_source:
             checksum_file = base / "SHA256SUMS"
             checksum_file.write_bytes("".join(f"{sha}  {key}\n" for key, sha in sums.items()).encode())
-            sidecar_files, sidecar = extensions(args.from_dir, refs, base, checksum_file.read_bytes())
+            directory = args.from_dir / "extensions" if args.from_dir else None
+            sidecar_files, sidecar = extensions(directory, refs, base, checksum_file.read_bytes())
             env.files.update(sidecar_files)
             baseline = [str(value.resolve()) if value else "" for value in
                         (args.upgrade_from, args.upgrade_current, args.upgrade_compact)]

@@ -1,9 +1,15 @@
 import unittest
 
-from routing_rules.core.category_order import mainland_only, order_children
+from routing_rules.core.category_order import collection, mainland_only, order_children
 
 
 class PlatformOrder(unittest.TestCase):
+    def test_blocked_domain_aggregates_are_not_individual_platforms(self):
+        for tag in ('gfw', 'greatfire-analyzer', 'category-ai-cn', 'geolocation-!cn', 'tld-cn'):
+            self.assertTrue(collection(tag), tag)
+        for tag in ('greatfire', 'threads', 'huggingface', 'xai', 'googlefcm'):
+            self.assertFalse(collection(tag), tag)
+
     def test_cn_attributes_survive_redundant_name_compaction(self):
         pki = {(3, 'ocsp.apple.com'), (3, 'crl.apple.com')}
         general = {(2, 'apple.com')}

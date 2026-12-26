@@ -165,6 +165,8 @@ jobs:
         with:
           name: staged-extensions
           path: ${{ runner.temp }}
+      - name: Install the pinned sing-box reader for desktop priority checks
+        run: python3 -m routing_rules.delivery.toolchain --only sing-box
       - name: Reject mixed snapshots, missing client data and oversized releases
         id: seal
         run: |

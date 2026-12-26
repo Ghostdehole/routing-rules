@@ -6,7 +6,9 @@ import subprocess
 import tempfile
 import unittest
 
-from edition import HERE, reconcile, stage
+from edition import HERE, priority_swaps, reconcile, stage
+from first_hit import proxy_samples
+from verify import check_directory_priority, check_swaps
 
 
 def service(label, rank):
@@ -36,6 +38,61 @@ class DesktopEditions(unittest.TestCase):
         plan, _, _ = reconcile(rows, [], policy, [])
         self.assertEqual(plan, [rows[1], rows[0], rows[2], rows[3]])
 
+    def test_size_drift_keeps_new_slot_and_reviewed_order(self):
+        catalog = [service("last", 1), service("new", 2), service("first", 3)]
+        _, directory, additions = reconcile([], self.known, [], catalog)
+        expected = ["PfFirst", "PfNew", "PfLast"]
+        self.assertEqual([r[0] for r in directory], expected)
+        self.assertEqual(additions, {"PfNew": "new"})
+        self.assertEqual(set(priority_swaps([r["id"] for r in catalog], expected)),
+                         {("PfLast", "PfNew"), ("PfLast", "PfFirst"), ("PfNew", "PfFirst")})
+        for change in (dict(domains=["geosite:other"]), dict(outbound="direct"),
+                       dict(aliases=["parent"]), dict(ips=["192.0.2.1"]), dict(locked=True),
+                       dict(position="before_world"), dict(private=True), dict(label="changed")):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Sensitive"):
+                reconcile([], self.known, [], [catalog[0] | change, *catalog[1:]])
+        for target in ("PfAdsSafe", ""):
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "Sensitive"):
+                reconcile([], [self.known[0], ["PfLast", "last", target]], [], catalog)
+
+    def test_only_proven_disjoint_swaps_can_ship(self):
+        precedence = {"before": {"PfParent": ["PfChild"]}, "rejectByDefault": []}
+        entries = {"PfParent": [{"domain_suffix": ["one.example"]}],
+                   "PfChild": [{"domain": "child.example"}]}
+
+        def check(rule):
+            entries["PfOther"] = [rule]
+            check_swaps([("PfOther", "PfParent")], entries.__getitem__, precedence)
+
+        check({"domain_suffix": ["someone.example", "sub.child.example"]})
+        for rule in ({"domain": "one.example"}, {"domain": ["WWW.One.Example"]},
+                     {"domain_suffix": ["example"]}, {"domain_suffix": "a.one.example"},
+                     {"domain": "child.example"}, {"domain_suffix": ["child.example"]},
+                     {"domain_regex": ["^other$"]}, {"domain_keyword": ["example"]},
+                     {"domain_suffix": [".example"]}, {"domain": []}):
+            with self.subTest(rule=rule), self.assertRaises(ValueError):
+                check(rule)
+        precedence["rejectByDefault"].append("PfOther")
+        with self.assertRaisesRegex(ValueError, "Reject priority"):
+            check({"domain": "other.example"})
+
+    def test_cannot_substitute_unreviewed_order_or_move_new_service(self):
+        code = (HERE / "on-generate.js").read_text(encoding="utf-8")
+        ids = [r[0] for r in json.loads(re.search(r"const catalog = (\[.*?\n  \]);", code, re.DOTALL)[1])]
+        with self.assertRaisesRegex(AssertionError, "Reviewed catalog"):
+            check_directory_priority(ids, ids[::-1], {}, {})
+        with self.assertRaisesRegex(AssertionError, "release slot"):
+            check_directory_priority(["PfNew", *ids], [*ids, "PfNew"], {"PfNew": "new"}, {})
+
+    def test_aggregate_can_mask_independent_bindings(self):
+        hosts = {"PfThreads": "threads.net", "PfHuggingface": "huggingface.co",
+                 "PfXai": "grok.com", "PfGooglefcm": "mtalk.google.com"}
+        rules = {key: {"s": {name}, "d": set()} for key, name in hosts.items()}
+        rules["PfAggregate"] = {"s": set(hosts.values()), "d": set()}
+        shadowed = proxy_samples(["PfAggregate", *hosts], hosts, rules)
+        self.assertEqual(shadowed, dict.fromkeys(hosts))
+        self.assertEqual(proxy_samples(list(hosts), hosts, rules), hosts)
+
     def test_next_service_has_its_own_remote_selector(self):
         code = (HERE / "on-generate.js").read_text(encoding="utf-8")
         rows = json.loads(re.search(r"const catalog = (\[.*?\n  \]);", code, re.DOTALL)[1])
@@ -63,7 +120,15 @@ class DesktopEditions(unittest.TestCase):
                      dict(id="PfGoogleConnectivity", outbound="default", rank=2)]
         extra = [service("synthetic", 10000), service("another", 10001), service("third", 10002)]
         with tempfile.TemporaryDirectory() as temp:
-            builds = [stage(Path(temp) / f"day-{i}", policy, catalog + extra[:count])[0]
+            # Simulate count-driven swaps as well as additions across successive upgrades.
+            shifted = list(catalog)
+            ids = [r["id"] for r in shifted]
+            for key in ("PfAnexia", "PfVercel"):
+                i = ids.index(key)
+                shifted[i] = service(shifted[i]["label"], shifted[i]["rank"])
+            a, b = ids.index("PfAnexia"), ids.index("PfVercel")
+            shifted[a], shifted[b] = shifted[b] | {"rank": shifted[a]["rank"]}, shifted[a] | {"rank": shifted[b]["rank"]}
+            builds = [stage(Path(temp) / f"day-{i}", policy, (shifted if i % 2 else catalog) + extra[:count])[0]
                       for i, (policy, count) in enumerate([
                           ([], 1), (platforms, 1), (platforms, 2), ([], 3), (platforms, 3)
                       ])]

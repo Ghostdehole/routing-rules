@@ -163,7 +163,8 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
                             lambda name: matches(name, phishing))
     suppressed = {key for key, sample in samples.items() if not sample}
     assert all(blocked(baseline[k]) for k in suppressed)
-    for key in ("PfGoogle", "PfYoutube", "PfSteamStore", "PfGithub", "PfNetflix", "PfMrbeast"):
+    for key in ("PfGoogle", "PfYoutube", "PfSteamStore", "PfGithub", "PfNetflix", "PfMrbeast",
+                "PfThreads", "PfHuggingface", "PfXai", "PfGooglefcm"):
         assert key in baseline and key not in suppressed, f"No unblocked first-match witness for {key}"
     for name in ("www.bilibili.com", "iproyal.com", "cms.iproyal.com", "servicewechat.com", "long.weixin.qq.com",
                  "www.bistu.edu.cn", "www.chaoxing.com", "dns.alidns.com", "dns.google"):

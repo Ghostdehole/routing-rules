@@ -5,7 +5,7 @@ import json
 import re
 
 from routing_rules.policy.adapter import HERE, ReleaseCatalog
-from routing_rules.core.category_order import mainland_only, order_children
+from routing_rules.core.category_order import collection, mainland_only, order_children
 from routing_rules.core.sources import ROOT, DIST
 from routing_rules.mainland.registry import service_hosts
 from routing_rules.security.web_access import PRE_AD
@@ -110,11 +110,6 @@ for tag in catalog.site:
     if tag.startswith('category-') and tag.endswith('-cn'):
         mainland_branches(tag, mainland)
 mainland.update(('mihoyo-cn', 'apple-cn', 'google-cn', 'cloudflare-cn', 'aws-cn', 'hsbc-cn', 'feishu'))
-
-EXCLUDE = {'gfw','cn','china-list','private','test','connectivity-check','win-extra',
-           'win-spy','win-update','easylist','rsshub-3rd','anime','sci','x'}
-def collection(tag):
-    return tag.startswith(('category-','tld-','geolocation-')) or tag in EXCLUDE
 
 @cache
 def fingerprint(tag, attr=''):
