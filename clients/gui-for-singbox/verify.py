@@ -5,6 +5,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from functools import cache
+from http.client import IncompleteRead
 import hashlib
 import io
 import json
@@ -35,16 +36,39 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def contents_fallback(url):
+    """Allow only the files and immutable tags selected by the release receipt."""
+    root = f"https://raw.githubusercontent.com/{REPO}/"
+    if not url.startswith(root):
+        return None
+    tag, _, name = url[len(root):].partition("/")
+    if not re.fullmatch(r"(?:feeds|extensions)-\d{12}-[0-9a-f]{12}-[0-9a-f]{16}", tag):
+        return None
+    if name not in {"index.json", "SHA256SUMS"} and not (
+        tag.startswith("extensions-") and re.fullmatch(r"sing-box/[a-z0-9-]+\.srs", name)
+    ):
+        return None
+    return f"https://api.github.com/repos/{REPO}/contents/{name}?ref={tag}"
+
+
 def fetch(url, limit):
-    for n in range(3):
+    alternate = contents_fallback(url)
+    for n, source in enumerate((url, alternate or url, url)):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "routing-rules-desktop-check"})
+            headers = {"User-Agent": "routing-rules-desktop-check"}
+            if source != url:
+                headers["Accept"] = "application/vnd.github.raw+json"
+                print("Retrying pinned rule file via GitHub Contents:", source, flush=True)
+            req = urllib.request.Request(source, headers=headers)
             with urllib.request.urlopen(req, timeout=40) as response:
                 data = response.read(limit + 1)
-            if len(data) > limit:
-                raise ValueError("Release asset too large")
+                if len(data) > limit:
+                    raise ValueError("Release asset too large")
+                length = response.headers.get("Content-Length")
+                if length is not None and len(data) != int(length):
+                    raise IncompleteRead(data)
             return data
-        except OSError:
+        except (OSError, IncompleteRead):
             if n == 2:
                 raise
             time.sleep(2 ** n)

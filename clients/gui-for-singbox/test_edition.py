@@ -1,6 +1,6 @@
 """Exercise release drift without network access, subscriptions or a GUI."""
 from contextlib import redirect_stdout
-from io import StringIO
+from io import BytesIO, StringIO
 import json
 from pathlib import Path
 import re
@@ -9,10 +9,11 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from edition import HERE, priority_swaps, reconcile, stage
 from first_hit import proxy_samples, service_owners
-from verify import check_directory_priority, check_maintenance, check_swaps
+from verify import REPO, check_directory_priority, check_maintenance, check_swaps, contents_fallback, extensions, fetch
 from domain_replay import first_hits
 from loopback import check_directory_files, exercise_directory
 
@@ -20,6 +21,66 @@ from loopback import check_directory_files, exercise_directory
 def service(label, rank):
     return dict(id="Pf" + label.capitalize(), label=label, rank=rank, domains=["geosite:" + label],
                 ips=[], outbound="inherit", position="before_proxyfront", aliases=[])
+
+
+class PinnedDownloads(unittest.TestCase):
+    edition = "202612252203-0123456789ab-0123456789abcdef"
+    root = f"https://raw.githubusercontent.com/{REPO}/"
+
+    @staticmethod
+    def response(body, length=None):
+        response = BytesIO(body)
+        response.headers = {"Content-Length": str(len(body) if length is None else length)}
+        return response
+
+    def test_contents_only_accepts_pinned_release_paths(self):
+        for scope, path in (("feeds", "index.json"), ("feeds", "SHA256SUMS"),
+                            ("extensions", "sing-box/balanced-combined-001.srs")):
+            tag = scope + "-" + self.edition
+            self.assertEqual(contents_fallback(f"{self.root}{tag}/{path}"),
+                             f"https://api.github.com/repos/{REPO}/contents/{path}?ref={tag}")
+        for path in ("extensions/index.json", "feeds/SHA256SUMS", "extensions-broken/index.json",
+                     f"feeds-{self.edition}/sing-box/x.srs", f"extensions-{self.edition}/../index.json",
+                     f"extensions-{self.edition}/index.json?ref=main", f"extensions-{self.edition}/sing-box/x.js"):
+            self.assertIsNone(contents_fallback(self.root + path))
+        self.assertIsNone(contents_fallback(self.root.replace(REPO, "other/repo") + "feeds-" + self.edition + "/index.json"))
+
+    @patch("verify.time.sleep")
+    @patch("verify.urllib.request.urlopen")
+    def test_503_then_contents_keeps_tag_and_rechecks_digest(self, request, sleep):
+        tag = "extensions-" + self.edition
+        url = self.root + tag + "/index.json"
+        request.side_effect = [HTTPError(url, 503, "Backend.max_conn reached", {}, None), self.response(b"{}")]
+        with self.assertRaisesRegex(AssertionError, "Invalid extension asset index.json"):
+            extensions(None, {"extensions": tag, "extensions_index_sha256": "0" * 64}, None, b"")
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual(request.call_args_list[0].args[0].full_url, url)
+        other = request.call_args_list[1].args[0]
+        self.assertEqual(other.full_url, f"https://api.github.com/repos/{REPO}/contents/index.json?ref={tag}")
+        self.assertEqual(other.get_header("Accept"), "application/vnd.github.raw+json")
+        self.assertFalse(other.has_header("Authorization"))
+
+    @patch("verify.time.sleep")
+    @patch("verify.urllib.request.urlopen")
+    def test_short_reads_api_outage_and_size_cap(self, request, sleep):
+        url = self.root + "extensions-" + self.edition + "/sing-box/example.srs"
+        request.side_effect = [OSError("raw down"), self.response(b"SRS")]
+        self.assertEqual(fetch(url, 3), b"SRS")
+        self.assertEqual(request.call_count, 2)
+        request.reset_mock()
+        request.side_effect = [self.response(b"S", 3), OSError("API down"), self.response(b"SRS")]
+        self.assertEqual(fetch(url, 3), b"SRS")
+        self.assertEqual([call.args[0].full_url for call in request.call_args_list], [url, contents_fallback(url), url])
+        request.reset_mock()
+        request.side_effect = [OSError("raw down"), self.response(b"SRS!")]
+        with self.assertRaisesRegex(ValueError, "too large"):
+            fetch(url, 3)
+        self.assertEqual(request.call_count, 2)
+        request.reset_mock()
+        request.side_effect = OSError("all down")
+        with self.assertRaisesRegex(OSError, "all down"):
+            fetch(url, 3)
+        self.assertEqual(request.call_count, 3)
 
 
 class DesktopEditions(unittest.TestCase):
