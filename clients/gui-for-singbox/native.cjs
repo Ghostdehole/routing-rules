@@ -10,6 +10,11 @@ const { labels, source } = full;
 const feed = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/";
 const groups = {
   "ads-cn-extra": "国内应用广告增强",
+  "reviewed-cn": "已核实的中国站",
+  "reviewed-world-specific": "中国站下的海外服务",
+  "reviewed-cn-specific": "海外平台下的中国服务",
+  "reviewed-world": "已核实的海外服务",
+  "reviewed-world-late": "国内域名兜底前的海外服务",
   "local-net": "局域网与组网", "rtc-cn": "国内音视频连接", "education-direct": "教育直连",
   "firefox-canary": "Firefox 加密 DNS 检测", "dns-public-world": "海外公共 DNS",
   "dns-public-cn": "国内公共 DNS", "dot-doq": "加密 DNS · DoT 与 DoQ",
@@ -299,6 +304,7 @@ function baseProfile(input) {
     return p;
   const digest = createHash("sha256").update(code).digest("hex");
   ensure(code === compact.source.replaceAll("\r\n", "\n").trimEnd() ||
+    digest === "470527905ec74752a0b5e455e4ab846f0592a8b2bc899abc55ef1beb87f97fcf" ||
     digest === "669fa611b17633b24453f057d10ac5ce8f624bcf49b78822c21e7a3b07f5e867" ||
     digest === "b3bd5578c20cd2104eb31ab3dcf28170bc7c7f349fb7f5f3ea51e94de665d119" ||
     digest === "b0fc776e56ceea4f03810255d4cc91afefb3ef8d5eb11c455ca7a9eee514a277" ||
@@ -336,7 +342,10 @@ function earlierEdition(template) {
   const rank = new Map(order.map(([id, part], i) => [key(id, part), i]));
   const movable = ([id, part, dir]) => part === "names" && dir === "default" &&
     Object.hasOwn(compact.labels, id) && id !== "PfOverseasRegion";
-  const plan = compact.plan.slice();
+  const beforeReview = !order.some(([id]) => id.startsWith("reviewed-"));
+  // Restore the original compact order before reconstructing reserve offsets.
+  // A partially removed or reordered regional policy must not pass migration.
+  const plan = compact.plan.filter(([id]) => !beforeReview || !id.startsWith("reviewed-"));
   for (let start = 0; start < plan.length;) {
     if (!movable(plan[start])) { start++; continue; }
     let end = start + 1;
@@ -352,14 +361,16 @@ function earlierEdition(template) {
   const catalog = compact.catalog.filter(([id]) => !removed.has(id));
   const old = expand({ ...compact, plan, catalog }, groups);
   if (template === normalize(old.source)) return old;
-  // Authenticate both prior layouts against the original variable fields.
+  if (!beforeReview) return null;
+  // Authenticate prior layouts against the original variable fields.
   // A digest of the surrounding program alone cannot authorize edited data.
   const fields = /^  const (labels|plan|reserves) = .+;$/gm;
   const digest = sha256(template.replace(fields, ""));
+  const domesticAds = digest === "acec131f13133464f773334758720c14dc04c72784f10ccbb698a90986bf352a";
   const legacyProtection = digest === "cfa6d5f0495e144f536c3e8f8ad2f88b3cf676daa916b66f6e9a0fe09b2aa151";
-  if (!legacyProtection && digest !== "626cbe1f04349ae77f362f233212c27d15767b3395b2484b048ba859372ff2e2")
+  if (!domesticAds && !legacyProtection && digest !== "626cbe1f04349ae77f362f233212c27d15767b3395b2484b048ba859372ff2e2")
     return null;
-  const prior = expand({ ...compact, plan, catalog }, groups, { beforeDomesticAds: true });
+  const prior = domesticAds ? old : expand({ ...compact, plan, catalog }, groups, { beforeDomesticAds: true });
   if (!equal(template.match(fields), normalize(prior.source).match(fields))) return null;
   return { ...prior, legacyProtection };
 }

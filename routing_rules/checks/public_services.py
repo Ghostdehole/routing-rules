@@ -100,20 +100,25 @@ def accept(case, profile, owner, direction):
         raise ValueError(f"{profile} {host} matched {owner}={direction}, expected {expected}")
 
 
+def first_hit(matcher, program, profile, host):
+    key, route = matcher.evaluate(program, host=host)
+    owner, dns = matcher.evaluate(program, host=host, dns=True)
+    if owner != key or route not in DNS or dns != DNS[route]:
+        raise ValueError(f"{profile} {host} route {key}/{route} disagrees with DNS {owner}/{dns}")
+    return key, route
+
+
 def replay(matcher, program, profile, cases):
     counts = Counter()
     for case in cases:
-        host = case["host"]
-        key, route = matcher.evaluate(program, host=host)
-        owner, dns = matcher.evaluate(program, host=host, dns=True)
-        if owner != key or dns != DNS.get(route):
-            raise ValueError(f"{profile} {host} route {key}/{route} disagrees with DNS {owner}/{dns}")
+        key, route = first_hit(matcher, program, profile, case["host"])
         accept(case, profile, key, route)
         counts[route] += 1
     return counts
 
 
 def audit(core, root, groups):
+    from routing_rules.checks import regional_profiles
     from routing_rules.extensions.testing import matcher_for, profiles
     from routing_rules.extensions.policy import render_program
 
@@ -131,6 +136,7 @@ def audit(core, root, groups):
     for name, program in programs.items():
         counts = replay(matcher, program, name, cases)
         print(f"|{name}|{counts['direct']}|{counts['proxy']}|{counts['reject']}|")
+    regional_profiles.audit(core, groups, matcher, programs)
 
 
 if __name__ == "__main__":

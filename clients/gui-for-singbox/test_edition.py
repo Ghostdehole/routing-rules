@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from edition import HERE, priority_swaps, reconcile, stage
+from edition import HERE, REGIONAL, priority_swaps, reconcile, release_alignment, stage, table
 from first_hit import proxy_samples, service_owners
 from verify import REPO, check_directory_priority, check_maintenance, check_swaps, contents_fallback, extensions, fetch
 from domain_replay import first_hits
@@ -84,6 +84,54 @@ class PinnedDownloads(unittest.TestCase):
 
 
 class DesktopEditions(unittest.TestCase):
+    def test_regional_assets_are_atomic_and_native_direct_is_separate(self):
+        inventory = {f"sing-box/{key}.srs" for key in REGIONAL}
+        self.assertFalse(release_alignment({"sing-box/PfAcer.srs"}))
+        self.assertTrue(release_alignment(inventory))
+        for missing in inventory:
+            with self.assertRaisesRegex(ValueError, "regional"):
+                release_alignment(inventory - {missing})
+        with self.assertRaisesRegex(ValueError, "regional"):
+            release_alignment(inventory | {"sing-box/reviewed-extra.srs"})
+        compact = sorted(inventory - {"sing-box/reviewed-cn.srs"})
+        root = "https://example.invalid/"
+        items = [{"tag": "rr." + name, "url": root + name} for name in compact]
+        profile = {"route": {"rule_set": items}}
+        result = {"plan": [[Path(name).stem, "names", "default", name] for name in compact],
+                  "catalog": [], "full": profile, "custom": profile}
+        files = inventory | {"sing-box/ads-cn-extra.srs"}
+        self.assertEqual(check_directory_files(result, root, files), {"full": len(compact), "custom": len(compact)})
+        for missing in files:
+            with self.assertRaisesRegex(ValueError, "binaries"):
+                check_directory_files(result, root, files - {missing})
+
+    def test_pre_alignment_release_has_no_new_urls_and_can_upgrade(self):
+        source = (HERE / "on-generate.js").read_text(encoding="utf-8")
+        rows = json.loads(table(source, "catalog"))
+        catalog = [dict(id=r[0], label=r[1], rank=i) for i, r in enumerate(rows, 100)]
+        with tempfile.TemporaryDirectory() as temp:
+            old, added = stage(Path(temp) / "old", [], catalog, aligned=False)
+            self.assertFalse(added)
+            self.assertNotIn("sing-box/reviewed-", (old / "rulesets.yaml").read_text(encoding="utf-8"))
+            subprocess.run(["node", "-e", """
+              const assert = require("node:assert/strict");
+              const {full, compact} = require("./check-profile.cjs");
+              const {expand} = require("./full.cjs");
+              const legacy = require(process.argv[1] + "/check-profile.cjs");
+              const orig = rows => rows.filter(([key]) => !key.startsWith("reviewed-"));
+              assert.deepEqual(legacy.compact.plan, orig(compact.plan));
+              assert.deepEqual(legacy.full.plan, orig(full.plan));
+              assert.deepEqual(legacy.full.labels, full.labels);
+              assert.deepEqual(legacy.full.regionalPlatforms, []);
+              for (const [key] of compact.plan.filter(([id]) => id.startsWith("reviewed-"))) {
+                const plan = compact.plan.filter(([id]) => id !== key);
+                assert.throws(() => expand({...compact, plan}), /跨端服务/);
+              }
+              const plan = structuredClone(compact.plan);
+              plan.find(([key]) => key === "reviewed-world")[2] = "direct";
+              assert.throws(() => expand({...compact, plan}), /跨端服务/);
+            """, str(old)], cwd=HERE, check=True, timeout=15)
+
     def test_compact_catalog_and_native_protection_have_independent_inventories(self):
         root = "https://example.invalid/"
         def profile(*files):
@@ -312,6 +360,7 @@ class DesktopEditions(unittest.TestCase):
                       for i, (policy, count) in enumerate([
                           ([], 1), (platforms, 1), (platforms, 2), ([], 3), (platforms, 3)
                       ])]
+            legacy = stage(Path(temp) / "pre-review", [], catalog, aligned=False)[0]
             subprocess.run(["node", "-e", """
               const assert = require("node:assert/strict");
               const path = require("node:path");
@@ -337,8 +386,8 @@ class DesktopEditions(unittest.TestCase):
                 block.rules.push({type:"InsertionPoint"});
               }
               const opts = {id: "test", cacheId: "test-cache"};
-              let prior = require("./native.cjs").asNative(base,opts);
-              for(const dir of process.argv.slice(1)) {
+              let prior = require(path.join(process.argv[1],"native.cjs")).asNative(base,opts);
+              for(const dir of [process.cwd(), ...process.argv.slice(2)]) {
                 const next = require(path.join(dir,"native.cjs"));
                 const changed = structuredClone(prior);
                 changed.script.code += "\\n// not a verified daily template";
@@ -349,7 +398,7 @@ class DesktopEditions(unittest.TestCase):
                 prior = next.upgrade(prior);
                 assert.deepEqual(prior, next.asNative(base, opts));
               }
-            """, *map(str, builds)], cwd=HERE, timeout=40, check=True)
+            """, str(legacy), *map(str, builds)], cwd=HERE, timeout=40, check=True)
 
 
 if __name__ == "__main__":

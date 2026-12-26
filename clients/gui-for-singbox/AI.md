@@ -2,7 +2,7 @@
 
 ## 可以直接复制给助手
 
-> 请按 [routing-rules 全量原生指南](https://github.com/Ghostdehole/routing-rules/tree/main/clients/gui-for-singbox) 使用本机订阅创建或升级「分流规则 · 全量平台出站」。每个平台和子服务保留独立中文选择器，组内包含全部有效节点、原有组、自动选择、漏网之鱼、direct 和 block。使用可更新远程二进制，启用 PRO + TIF Mini + 秋风、独立活跃仿冒保护和两份广告例外。加密 DNS 按国内直连、海外代理、其余 853 代理。先本机备份，再离线验证。保留当前配置 ID、缓存、节点选择与订阅。未经我明确授权，不启动或停止核心，不切换配置，不重启软件，不改系统代理、TUN 或路由器。不要上传我的配置。
+> 请按 [routing-rules 全量原生指南](https://github.com/Ghostdehole/routing-rules/tree/main/clients/gui-for-singbox) 使用本机订阅创建或升级「分流规则 · 全量平台出站」。每个平台和子服务保留独立中文选择器，组内包含全部有效节点、原有组、自动选择、漏网之鱼、direct 和 block。已复核服务默认按地区自动分流，保留我已保存的平台选择和前置防护。使用可更新远程二进制，启用 PRO + TIF Mini + 秋风、独立活跃仿冒保护和两份广告例外。加密 DNS 按国内直连、海外代理、其余 853 代理。先本机备份，再离线验证。保留当前配置 ID、缓存、节点选择与订阅。未经我明确授权，不启动或停止核心，不切换配置，不重启软件，不改系统代理、TUN 或路由器。不要上传我的配置。
 
 ## 防护和顺序
 
@@ -15,6 +15,7 @@
 - 国内应用广告增强 `ads-cn-extra` 单独启用。检查 `rr.ads-cn-extra.names` 使用 `feeds/sing-box/ads-cn-extra.srs`，位于带例外过滤之后、`PfAdsSafe` 前。手动拒绝控制先于防护块。关闭 Taboola 或基础广告仍要保留独立防护。不要给整站或共享 CDN 加拦截。
 - 在规则模式核实 `cm.bilibili.com`、`dataflow.biliapi.com`、`apm-misaka.biliapi.net` 拒绝连接且 DNS 返回 NXDOMAIN。`video.cm.bilibili.com`、`api.bilibili.com`、`passport.bilibili.com` 和 `pay.bilibili.com` 应正常直连。命中点击域名不能保证移除同一网页中的卡片。
 - 目录展开后，确认 `www.asus.com.cn`、`www.intel.cn`、`download.visualstudio.microsoft.com` 仍按大陆规则优先处理。核对原有平台的节点选择和分流顺序时，区分服务名相同、实际命中相同与方向相同。
+- 在同批全量模板中核对五份 `reviewed-*.srs`。它们只调整已复核范围，不新增选择器。默认配置检查 `acer.com.cn` 直连和本地 DNS、`global-download.acer.com` 代理和远程 DNS、`sa.adidas.cn` 拒绝和 NXDOMAIN。用合成副本验证手选和恢复自动，勿清空用户选择来套用默认检查。
 - 只折叠经过二进制覆盖检查的 7 个后备组。只处理完全符合原模板的 Category-Ads 与 GeoIP-CN。不得删除其他副本引用的共享文件。保护优先时，出站可选与目标可访问是两项独立结论。
 - 只接受三合一组声明的国内、海外两份例外。核对三种文件的地址、大小和摘要，同一格式两区内容须不同。作用范围严格限于三合一、PRO、PRO Plus 和秋风。其他组不得附带例外。索引校验失败时保留已核实的快照和原到期时间。
 
@@ -31,14 +32,14 @@
 
 ## 操作顺序
 
-1. 读[完整指南](README.md)与[最近一次桌面验证](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml)。优先选 `main` 最近成功运行的 `desktop-template` 完整包，核对 `desktop.json` 的发布标签、平台数与新增项。也可使用同一提交的整个客户端目录。远程 SRS 更新不会自动创建新出站。不要只下载单个脚本。原生适配基于 1.29.0，其他版本先复核数据结构。
+1. 读[完整指南](README.md)与[最近一次桌面验证](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml)。优先选 `main` 最近成功运行的 `desktop-template` 完整包，核对 `desktop.json` 的发布标签、平台数与新增项。验收地区分流须确认 `regional_alignment` 为 `true`。旧版兼容通过只能证明旧版可用。使用源码时核实同批远程规则已齐备。刷新 SRS 无法补齐新绑定，禁止拼接不同版本的脚本和清单。原生适配基于 1.29.0，其他版本先复核数据结构。
 2. 本机只读确认进程、当前配置、代理状态、订阅引用和筛选条件。不要在输出中展示订阅 URL、密钥、节点地址或原始配置。如果用户正在靠该代理上网，只在外部目录生成草稿，不得擅自退出或覆盖文件。
 3. 在模板目录执行 `npm ci --ignore-scripts --no-audit --no-fund`。下载公开扩展索引到电脑临时路径，保持原始字节。按 [安装指南](README.md) 区分两种情况。
    - 首次生成用 `node native.cjs --index "扩展索引" "数据目录" "新草稿目录"`。旧版 95 组先核对脚本摘要，按当时的顺序重建选择器、订阅和路由、DNS 绑定，逐项相等才生成新副本。保留原配置，使用独立 ID 和缓存。旧平台若有额外订阅或手工改动，停止并复核。
    - 已有唯一全量副本时，用 `node native.cjs --upgrade --index "扩展索引" "数据目录" "新草稿目录"`。默认升级当前选中项，也可在末尾加经核对的序号。核对配置副本数、选中项、配置与缓存 ID 未变。按稳定 ID 逐项比较原出站对象与相对顺序，只允许目录新增项增加选择器。无法识别的脚本、混入、变更过的绑定或订阅引用需要停止复核。
 4. 对草稿执行 `node native.cjs --check "新草稿目录"`。确认 GUI 已退出、备份能还原、输入未改变后，同时安装草稿里的 `profiles.yaml` 和 `rulesets.yaml`。保留 `user.yaml`、订阅、代理设置与缓存数据库。任一失败只回退本次写入。
-5. 按本批 `desktop.json` 核对 `core_srs`（含国内增强）、`active_protection_srs` 和 `library_srs`。只在顶栏登记到期备用，按有效期切换。原配置和其他副本另计。对获准更新的安装目录再次执行 `--check`。下载完成后执行 `node native.cjs --check "数据目录" "feeds 的 SHA256SUMS" "同批次扩展索引"`，对照已登记、已下载、哈希通过和实际加载四种状态。
-6. 用 `node check-profile.cjs --index "生成时同批扩展索引" "generated.json"` 和 `sing-box check -c "generated.json"` 检查首次生成的完整 JSON。前者校验防护标签、到期状态、全部分片和路由及 DNS 引用。缺少索引只能核对结构。若 GUI 已刷新到新标签，请核实该标签对应的公开索引并重新检查。均无需启动代理。禁止将私人配置交给测试。模板测试 `verify.py` 默认在 CI 启动本地隔离服务，用户不允许启动时只使用 `--check-only` 并传入公共测试素材。
+5. 按本批 `desktop.json` 核对 `core_srs`（含国内增强与地区规则）、`active_protection_srs` 和 `library_srs`。只在顶栏登记到期备用，按有效期切换。原配置和其他副本另计。对获准更新的安装目录再次执行 `--check`。下载完成后执行 `node native.cjs --check "数据目录" "feeds 的 SHA256SUMS" "同批次扩展索引"`，对照已登记、已下载、哈希通过和实际加载四种状态。
+6. 对未自定义的完整 JSON 运行 `node check-profile.cjs --index "生成时同批扩展索引" "generated.json"`，核对防护标签、到期状态、全部分片和路由及 DNS 引用。缺少索引只能核对结构。若 GUI 已刷新到新标签，请核实该标签对应的公开索引并重新检查。所有版本都要执行 `sing-box check -c "generated.json"`。已有手选时按实际选择另查交集和 DNS。均无需启动代理。禁止将私人配置交给测试。模板测试 `verify.py` 默认在 CI 启动本地隔离服务，用户不允许启动时只使用 `--check-only` 并传入公共测试素材。
 7. 汇报副本名称、每组的真实节点数与原有组数、独立出站数、规则文件数、检查结果、原选择和核心状态。清楚标明哪些仅在隔离环境验证过。未经明确授权，停在静态检查完成的状态。
 
 ## 验收时实际检查这些位置
@@ -47,3 +48,4 @@
 - Google、Gmail、YouTube、YouTube Music 各自独立。单独切换「在线视频 · MrBeast」时确认 `mrbeast.store` 和 `feastables.com` 使用它的选择，YouTube 与 Twitch 保留各自出口。Steam 主组、商店、社区、大陆下载、全球下载分开。改变其中一个，其他服务仍保持原选择。用实际首条命中验证，不能按编辑器里的排列猜测优先级。
 - 在用户明确许可启动后，才到「概览 → 控制器」实际切换。测试直连、阻断、原自动选择、漏网之鱼和两个不同节点。多数原有组可再次改选，不能根据名称把它当固定直连或拦截。
 - 控制器只切换流量出口。要改变域名解析方向，在「概览 → 平台出站目录」保存「直连」或「拦截」，下次生成时核对本地 DNS 或 NXDOMAIN。选择动态组或具体节点时仍使用原有远程 DNS。核心首次下载与顶栏缓存互相独立，禁止把顶栏文件齐全当作联网启动成功。
+- 按[自动与手选说明](README.md#按地区自动与手动选择)复核同一域名的第一个启用平台。目录内明确选择「默认节点」会跟随原代理组。「按地区自动」才会清除该平台手选。「关闭此项」让后续规则接管。控制器不能改写先命中的地区规则。手选不越过更早的子服务和安全拦截。

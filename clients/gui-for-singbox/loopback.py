@@ -348,6 +348,8 @@ def check_directory_files(result, root, files):
     expected.update(f"sing-box/{item[0]}.srs" for item in result["catalog"])
     available = {name for name in files if not name.startswith("extensions/")}
     combined = expected | {"sing-box/ads-cn-extra.srs"}
+    if any(row[0].startswith("reviewed-") for row in result["plan"]):
+        combined.add("sing-box/reviewed-cn.srs")
     if available != combined:
         raise ValueError(f"Unaccounted desktop binaries: {sorted(available ^ combined)}")
     counts = {}

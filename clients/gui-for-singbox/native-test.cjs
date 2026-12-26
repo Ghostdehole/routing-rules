@@ -19,7 +19,7 @@ const pins = {
   "enums/kernel.ts": "5e34e8c8e3db4692942a88a2d6ca7f008f327cd7b469076988e398341d5635a0",
   "utils/generator.ts": "6a9bf138c74bceec350a4070608dae48a543828838c63e9a5262e4b6cf76a55a"
 };
-const [src, work, baseline, current, compactBaseline, beforeExtra] = process.argv.slice(2);
+const [src, work, baseline, current, compactBaseline, beforeExtra, beforeReview] = process.argv.slice(2);
 function upstream(key, from) {
   const bytes = fs.readFileSync(path.join(from, path.basename(key)));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), pins[key], key);
@@ -124,6 +124,26 @@ async function main() {
   });
   const templateDigest = text => createHash("sha256").update(text.replaceAll("\r\n", "\n").trimEnd()).digest("hex");
   const fingerprints = { current: templateDigest(full.source) };
+  if (beforeReview) {
+    const prior = require(path.resolve(beforeReview, "native.cjs"));
+    fingerprints.before_review = templateDigest(require(path.resolve(beforeReview, "check-profile.cjs")).full.source);
+    const opts = { id: copy.id, cacheId: copy.experimental.cache_file.cache_id, seed };
+    const old = prior.asNative(initial, opts);
+    assert(old.route.rule_set.some(s => s.tag === "rr.ads-cn-extra.names"));
+    assert(!old.route.rule_set.some(s => s.tag.startsWith("rr.reviewed-")));
+    assert.deepEqual(upgrade(old, seed), copy);
+    assert.deepEqual(upgrade(prior.asNative(initial, { ...opts, seed: null }), seed), copy);
+    assert.deepEqual(mergeLibrary(prior.resources(seed), seed).map(r => r.id).sort(), registry.map(r => r.id).sort());
+    for (const [original, replacement] of [
+      ["rrfilter.", "wrong."], ["sing-box/PfAcer.srs", "sing-box/PfCisco.srs"],
+      [labels.PfCisco, labels.PfAcer], ["const reserves = [[", "const reserves = [[0,"]
+    ]) {
+      const altered = structuredClone(old);
+      altered.script.code = altered.script.code.replace(original, replacement);
+      assert.notEqual(altered.script.code, old.script.code);
+      assert.throws(() => upgrade(altered, seed), /无法识别/);
+    }
+  }
   if (beforeExtra) {
     const prior = require(path.resolve(beforeExtra, "native.cjs"));
     fingerprints.before_extra = templateDigest(require(path.resolve(beforeExtra, "check-profile.cjs")).full.source);
@@ -242,6 +262,9 @@ async function main() {
       const { testProtection, verifyCLI } = require("./protection-test.cjs");
       verifyCLI(generated, seed, full, work);
       await testProtection(JSON.parse(fs.readFileSync(index)), copy, generate, full, work);
+      const manual = await require("./regional-test.cjs").exerciseRegional(
+        full, generated, copy, () => generate(copy), "候选 2", initial.outbounds[1].tag);
+      if (manual) fs.writeFileSync(path.join(work, "native-manual.json"), JSON.stringify(manual));
       const broken = structuredClone(generated);
       broken.dns.rules.find(r => r.type === "logical").rules[1].invert = false;
       assert.throws(() => inspect(broken, n, full, seed), /例外/);

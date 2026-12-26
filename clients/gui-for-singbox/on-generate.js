@@ -12,6 +12,7 @@ const onGenerate = async (config) => {
   // BEGIN PLATFORM DATA
   const fullNative = false;
   const protectionSeed = null, shield = null, reserves = [];
+  const regionalPlatforms = new Set();
   // 只调整显示顺序。每个正式平台对应一个选择器，标签也是本机选择缓存的键。
   const labels = {
     "PfWechat": "常用 · 微信 · 消息、支付与通话",
@@ -204,6 +205,9 @@ const onGenerate = async (config) => {
     ["ai-cn","names","direct","sing-box/ai-cn.srs"],
     ["video-cn","names","direct","sing-box/video-cn.srs"],
     ["sport-cn","names","direct","sing-box/sport-cn.srs"],
+    ["reviewed-world-specific","names","default","sing-box/reviewed-world-specific.srs"],
+    ["reviewed-cn-specific","names","direct","sing-box/reviewed-cn-specific.srs"],
+    ["reviewed-world","names","default","sing-box/reviewed-world.srs"],
     ["shopping-cn","names","direct","sing-box/shopping-cn.srs"],
     ["home-cn","names","direct","sing-box/home-cn.srs"],
     ["auto-cn","names","direct","sing-box/auto-cn.srs"],
@@ -277,6 +281,7 @@ const onGenerate = async (config) => {
     ["shopping-global","names","default","sing-box/shopping-global.srs"],
     ["payments-global","names","default","sing-box/payments-global.srs"],
     ["ai-global","names","default","sing-box/ai-global.srs"],
+    ["reviewed-world-late","names","default","sing-box/reviewed-world-late.srs"],
     ["PfDomainsCn","names","direct","sing-box/PfDomainsCn.srs"],
     ["PfDomainsWorld","names","default","sing-box/PfDomainsWorld.srs"],
     ["cn-supplement","names","direct","split/cn-supplement.names.srs"],
@@ -1899,6 +1904,49 @@ const onGenerate = async (config) => {
         : { ...dnsCondition, action: "route", server: direction === "direct" ? localDNS : remoteDNS });
     }
   }
+  // Preserve the first *active* platform even when a later parent is selected.
+  // Each saved choice is limited to the intersection of two remote SRS files.
+  // A run of earlier, automatic services shares one direct rule. The remaining
+  // automatic services use the original regional rule without extra rows.
+  function applyRegionalChoices(rows, isDNS, id) {
+    const tag = "rr." + id + ".names";
+    const direct = id === "reviewed-cn";
+    const at = rows.findIndex(r => r.rule_set?.[0] === tag);
+    ensure(at > 0 && rows[at].action === "route" &&
+      (isDNS ? rows[at].server === (direct ? localDNS : remoteDNS) :
+        rows[at].outbound === (direct ? initial.direct : preferred)),
+      "跨端区域规则与 DNS 的绑定无效。");
+    const overrides = [];
+    const overlap = (first, second, row) => {
+      const action = !isDNS ? { action: "route", outbound: row.outbound }
+        : row.action === "predefined" ? { action: "predefined", rcode: "NXDOMAIN" }
+        : { action: "route", server: row.server };
+      overrides.push({ type: "logical", mode: "and",
+        rules: [{ ...mode, rule_set: [first] }, { rule_set: second }], ...action });
+    };
+    let automatic = [];
+    for (let i = at + 1; i < rows.length; i++) {
+      const row = rows[i];
+      const name = row.rule_set?.[0];
+      if (!name?.endsWith(".names")) continue;
+      const id = name.split(".")[1];
+      if (!regionalPlatforms.has(id)) continue;
+      if (!choices[id]) {
+        automatic.push(name);
+        continue;
+      }
+      if (automatic.length) overlap(tag, automatic, rows[at]);
+      automatic = [];
+      overlap(name, [tag], row);
+    }
+    rows.splice(at, 0, ...overrides);
+  }
+  if (Object.keys(choices).some(id => regionalPlatforms.has(id) && active.has(id))) {
+    for (const id of ["reviewed-world-specific", "reviewed-cn"]) {
+      applyRegionalChoices(routes, false, id);
+      applyRegionalChoices(dnsRules, true, id);
+    }
+  }
   const selectors = [...active].map(([id, tag]) => {
     ensure(!outboundByTag.has(tag), "平台名与已有出站冲突，请移除重复的脚本或改用干净副本。");
     const first = defaults.get(id);
@@ -1934,7 +1982,7 @@ const onGenerate = async (config) => {
     const table = Array.from(directory.values()).sort((a, b) =>
       weight(a) - weight(b) || a.group.localeCompare(b.group, "zh-CN") || a.label.localeCompare(b.label, "zh-CN"));
     const nodeNames = nodes.slice();
-    const display = kind => ({ off: "沿用后续规则", default: "默认节点", direct: "直连", reject: "拦截" })[kind];
+    const display = kind => ({ auto: "按地区自动", off: "沿用后续规则", default: "默认节点", direct: "直连", reject: "拦截" })[kind];
     function open() {
       if (!current()) return gui.message.warn("请先切回使用此脚本的配置。");
       const before = read();
@@ -1954,7 +2002,7 @@ const onGenerate = async (config) => {
         // 全量版把运行时的临时出口单独展示。同步 DNS 的持久选择随下次生成生效。
         if (!fullNative && !row.control && actual && nodeNames.includes(actual))
           return { kind: "node", node: actual };
-        return entry || { kind: row.initial };
+        return entry || { kind: regionalPlatforms.has(row.id) ? "auto" : row.initial };
       };
       const val = choice => ["node", "group"].includes(choice.kind) ? choice.kind + ":" + choice.node : choice.kind;
       const choice = row => edits.value[row.id] || base(row);
@@ -1972,7 +2020,10 @@ const onGenerate = async (config) => {
         }
         const revision = saved.revision + 1;
         const updated = { ...saved.choices };
-        for (const [key, entry] of Object.entries(edits.value)) updated[key] = { ...entry, revision };
+        for (const [key, entry] of Object.entries(edits.value)) {
+          if (entry.kind === "auto" && regionalPlatforms.has(key)) delete updated[key];
+          else updated[key] = { ...entry, revision };
+        }
         try {
           globalThis.localStorage.setItem(storageKey, JSON.stringify({ revision, choices: updated }));
         } catch {
@@ -1998,6 +2049,7 @@ const onGenerate = async (config) => {
         const absent = value.startsWith("group:") ? !groupTags.includes(value.slice(6))
           : value.startsWith("node:") && !nodeNames.includes(value.slice(5));
         const options = row.control ? ["off", "reject"] : ["off", "default", "direct", "reject"];
+        if (regionalPlatforms.has(row.id)) options.unshift("auto");
         const changed = Object.hasOwn(edits.value, row.id);
         const desc = absent ? "所选出站已失效，暂用默认节点" :
           changed ? "待保存" : row.control ? "可选防护" : now(row) ? "运行中 · " + now(row) :
@@ -2073,7 +2125,8 @@ const onGenerate = async (config) => {
             ]),
           h("div", { style: { ...flex, justifyContent: "space-between" } }, [
             h("span", { style: { flex: "1 1 220px", fontSize: "12px" } },
-              fullNative ? "选择下次启动的默认出站。直连和拦截同步调整 DNS，原有组使用远程 DNS。"
+              regionalPlatforms.size ? "按地区自动只直连已核实的中国站。手选平台出口在下次生成时生效，直连和拦截同步调整 DNS。"
+                : fullNative ? "选择下次启动的默认出站。直连和拦截同步调整 DNS，原有组使用远程 DNS。"
                 : "保存后重启核心生效。代理节点之间可在首页「控制器」即时切换。"),
             btn(pending ? "放弃并关闭" : "关闭", () => modal.close()),
             btn("撤销更改", () => { edits.value = {}; }, false, !pending),

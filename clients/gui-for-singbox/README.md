@@ -10,7 +10,7 @@
 
 [打开桌面验证记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml?query=branch%3Amain)，选择 `main` 上最近成功的一次运行，登录 GitHub 后在 Artifacts 下载 `desktop-template`。解压后核对 `desktop.json` 中的发布标签、平台数和新增项，再从下文的 `npm ci` 开始。也可以直接使用本目录中的已归类模板。
 
-**更新远程 SRS 只会刷新已有规则的内容。** 新增出站需要用新模板升级全量副本。例如从 1,160 项升级到本版，会在「在线视频」增加独立的 **MrBeast**，可与 YouTube 分开选。新组初始跟随原代理选择组，保留原有节点、自动选择、漏网之鱼、直连与拦截选项。
+**更新远程 SRS 只会刷新已有规则的内容。** 添加地区规则或新增出站都需要[升级全量副本](#生成两份草稿)。选择 `desktop.json` 中 `regional_alignment` 为 `true` 的完整包。字段缺失或为 `false` 时，仍按旧版顺序处理。例如从 1,160 项升级到已归类版本还会增加「在线视频 · MrBeast」，可与 YouTube 分开选。
 
 桌面验证会把符合条件的普通新服务放进「新增平台」，逐项对照同批规则、优先级和 DNS。新增的安全控制、平台删除、跨策略移动等需要先复核。验证有误时不提供该次模板。工作流只读主规则发布，不会更新设备。
 
@@ -33,6 +33,14 @@
 - **固定直连和阻断**用 `direct`、`block`。它们不随「全球直连」「全球拦截」组里的选择改变。辅助目录的「直连」同时用本地 DNS，「拦截」同时让域名返回 NXDOMAIN。指定具体节点或原有组时用远程 DNS，因为原有组随时可以切换。
 - **关闭此项**只在辅助目录提供，含义是继续匹配后续规则。168 个可选安全控制只提供继续匹配和拦截。安全控制不会伪装成可切节点的平台。
 - 原生控制器改出口不会撤销已有 DNS 拦截。要放行默认拦截的项，需在辅助目录同步调整方向。改过的组名带有 `〔数字〕`，防止旧的选择缓存覆盖新决定。订阅更新后指定的节点或组消失，会提示失效，暂时使用默认代理组。设置按副本 ID 只保存在本机。
+
+### 按地区自动与手动选择
+
+规则模式下，支持「按地区自动」的平台默认按[已复核的服务范围](https://github.com/Ghostdehole/routing-rules/blob/main/policies/regional.json)分流。例如宏碁中国站 `acer.com.cn` 直连并使用本地 DNS，全球下载站 `global-download.acer.com` 走代理并使用远程 DNS。其余域名继续按原规则匹配。
+
+在 **概览 → 平台出站目录** 中选节点、原有组、直连或拦截，点「保存选择」，下次生成时该平台的手选也适用于这些已复核域名。「默认节点」明确跟随原代理组。要清除该平台的手选，选「按地区自动」后保存。「关闭此项」会跳过该平台，继续匹配。底部控制器只能切换已命中该选择器的流量，无法改写更早的地区规则或 DNS。
+
+同一域名命中多个平台时，按原顺序取第一个启用的平台。例如 Webex 保持自动时，单独改 Cisco 不会改变 Webex 中国站。手选不能越过更早的仿冒、广告和手动拒绝规则。即使 `adidas.cn` 直连，`sa.adidas.cn` 仍由国内应用广告增强拦截。
 
 ## 在本机安装
 
@@ -62,7 +70,7 @@ Write-Output $draft
 
 首次使用时，默认复制当前选中的配置。也可在命令末尾加原配置序号，从 1 开始。支持已识别的旧 95 组原生副本。先按旧模板逐项核对平台组、订阅、远程文件、路由和 DNS 顺序。手工添加的专属订阅或修改过的绑定需要复核。新副本有独立的配置 ID 和缓存 ID。原配置和其他副本保留。
 
-**已有全量副本时**，选用下面的升级命令替换上面的生成命令。工具仅向新的外部草稿目录写入。默认选中项必须是唯一的全量副本。升级会核对旧版脚本和现有绑定，保留配置 ID、缓存 ID、订阅引用、原有选择器及相对顺序，只为目录新增项补组。遇到本机定制或不认识的版本会停止。
+**已有全量副本时**，包括尚未接入地区规则的 1,160 或 1,161 项版本，选用下面的升级命令替换上面的生成命令。工具仅向新的外部草稿目录写入。默认选中项必须是唯一的全量副本。升级会核对旧版脚本和现有绑定，保留配置 ID、缓存 ID、订阅引用、已保存的平台选择、原有选择器及相对顺序。地区规则不会增加平台选择器。遇到本机定制或不认识的版本会停止。
 
 ```powershell
 node .\native.cjs --upgrade --index "$index" "$gui" "$draft"
@@ -108,8 +116,8 @@ node .\native.cjs --check "$draft"
 | --- | --- |
 | [基础策略](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) | 95 项中，微信、自定义直连、北信科、超星学习通固定直连并保留优先级。其余 91 项各有独立选择器。 |
 | [平台目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) | 1,238 项中有 1,070 个可调服务，另有 168 个单独的安全控制。91 + 1,070 = 1,161 个平台出站。 |
-| 规则与 DNS | 1,215 个域名集（含国内增强）、18 个 IP 集、2 个端口集，共 1,235 份基础 SRS。另有 STUN 协议匹配。防护有效时再加入仿冒与带例外过滤两条匹配，共 1,238 条路由与 1,217 条 DNS 策略。原有规则另计。 |
-| 防护文件 | 以 9 片三合一、1 片仿冒、2 份例外和 8 份备用为例，顶栏模板登记 1,255 项，实际生成时模板引用 1,247 项。备用包与三合一互斥。按索引动态计算，不据文件数推算出站数。 |
+| 规则与 DNS | 1,220 个域名集（含国内增强和 5 份地区规则）、18 个 IP 集、2 个端口集，共 1,240 份基础 SRS。算入 STUN、仿冒与带例外过滤，默认有 1,243 条路由和 1,222 条 DNS 策略。原有规则和手选产生的交集条件另计。 |
+| 防护文件 | 以 9 片三合一、1 片仿冒、2 份例外和 8 份备用为例，顶栏模板登记 1,260 项，实际生成时模板引用 1,252 项。备用包与三合一互斥。以本批 `desktop.json` 和扩展索引为准，不据文件数推算出站数。 |
 
 [分类表](families.json)决定显示顺序，[匹配顺序修正](precedence.json)解决主平台遮住子服务的问题。Steam 商店、社区、大陆下载、全球下载各自独立。Google、Gmail、YouTube 和 YouTube Music 可以使用不同出口。微信优先于教育与广告。Taboola 在通用广告规则之前独立匹配，仍默认拦截。微软证书组包含 `www.microsoft.com`，检验微软主站时请区分具体主机名。
 
@@ -144,7 +152,7 @@ node .\check-profile.cjs --index "$index" ".\generated.json"
 
 发布前在仓库根目录运行 `python3 -B clients/gui-for-singbox/edition.py --check .`，核对构建区的策略、目录、设备规则包、客户端与扩展索引。日更只允许普通新增项和同一连续代理域名段内的调序。升级会用当前模板重建并认证前版，拒绝跨段移动、替换地址和陌生脚本。测试覆盖连续新增、调序及两者组合。`desktop.json` 的 `template_sha256` 记录当前模板和各个已验证历史版本的脚本摘要，统一使用 LF、去掉末尾空白并保留空的初始防护快照。
 
-本机不允许启动代理时只做静态核对。维护者可给 `verify.py` 加 `--check-only`，不启用监听器或代理服务。加 `--from-dir` 可用离线发布快照，包含发布元数据、5 项正式资产、feeds 索引和校验清单，以及 `extensions/` 下的索引、校验清单和所需 SRS。发布模板时还须提供工作流中的四个历史检出目录，分别回放旧 95 组、1,160 组和两个 1,161 组版本（包括尚未接入国内增强的版本）。不要把私人数据目录传给测试。
+本机不允许启动代理时只做静态核对。维护者可给 `verify.py` 加 `--check-only`，不启用监听器或代理服务。加 `--from-dir` 可用离线发布快照，包含发布元数据、5 项正式资产、feeds 索引和校验清单，以及 `extensions/` 下的索引、校验清单和所需 SRS。验收地区规则时加 `--require-reviewed`，避免把旧批次兼容检查当作新版验收。发布模板还须提供五个历史检出目录，回放旧 95 组、1,160 组和三个 1,161 组版本，包括接入国内增强和地区规则前的版本。不要把私人数据目录传给测试。
 
 - GUI.for.SingBox 1.29.0 的[规则库下载逻辑](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/stores/rulesets.ts#L118-L177)、[远程与本地规则集处理](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/utils/generator.ts#L252-L279)、[配置生成顺序](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/utils/generator.ts#L477-L509)、[原生代理组](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/components/GroupsController.vue)、[首页的控制器按钮](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/index.vue#L149-L165)、[中文按钮名称](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/lang/locale/zh.ts#L391-L397)和[概览扩展位置](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/components/OverView.vue)。
 - sing-box 的[选择器](https://sing-box.sagernet.org/en/docs/configuration/outbound/selector/)和[远程规则集](https://sing-box.sagernet.org/configuration/rule-set/)。

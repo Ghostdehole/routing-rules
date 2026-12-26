@@ -14,6 +14,9 @@
 - 国内已知加密 DNS 直连，海外已知加密 DNS 走代理，未知 TCP/UDP 853 走代理。普通未知域名继续使用远程 DNS。检查路由与 DNS 各自的首条有效动作、例外范围及用户选择，不能靠文件数判断。
 - 改动模板、可选槽或优先级时，同步检查 [原生投影](clients/gui-for-singbox/full.cjs)、远程二进制清单、旧副本升级、[独立验收](clients/gui-for-singbox/verify.py) 和 [首次命中回放](clients/gui-for-singbox/first_hit.py)。按 [哔哩哔哩证据](policies/bilibili-ads.json) 验证 cm.bilibili.com 等精确拒绝，并验证子域、相似域、登录、播放、支付、共享资源仍可用。
 
+- 审核同一域名在可选品牌和地区集合里的冲突时，先查[地区判定表](policies/regional.json)。区分完整主机、后缀、子服务和相似域，逐条核对依据和置信度。手选出站、防护拒绝和默认分流分开验收。不能靠移动整个品牌、地区组或放宽广告白名单消除差异。新增未解释的方向差异需给出可复核的处置依据。
+- 保留同一批次的审计。路由器在可选服务之后处理地区冲突，桌面全量模式在 `PfSteamCommunity` 后先处理代理子域，再处理国内例外。原有显式平台选择须按品牌顺序对交集生效。新包缺少任一地区资产应拒绝，勿从别的批次凑齐。
+
 下表由桌面验收按生成顺序核对。`default` 沿用原代理选择组。域名规则的 DNS 分别对应本地解析、远程代理解析和 NXDOMAIN。表中只列关键位置，完整顺序以生成的路由与 DNS 为准。
 
 <!-- native-priorities -->
@@ -34,6 +37,11 @@
 | PfTaboola | names | reject |
 | ads-cn-extra | names | reject |
 | PfAdsSafe | names | reject |
+| reviewed-world-specific | names | default |
+| reviewed-cn | names | direct |
+| reviewed-cn-specific | names | direct |
+| reviewed-world | names | default |
+| reviewed-world-late | names | default |
 <!-- /native-priorities -->
 
 ## 来源、隐私与交付

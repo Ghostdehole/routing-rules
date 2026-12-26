@@ -5,10 +5,11 @@ import json
 from routing_rules.clients.feeds import read, curated_rows
 from routing_rules.core.address_space import AddressSpace
 from routing_rules.mainland.policy import DomainSet, suffixes
+from routing_rules.policy import regional
 from routing_rules.policy.protected_services import WECHAT, terms
 from routing_rules.policy.scenarios import ADDRESS, NETWORK
 from routing_rules.policy.routing import policy, render, STRICT_OPTIONS
-from routing_rules.policy.slots import expected_for
+from routing_rules.policy.slots import SERVICES, activate, expected_for
 
 CASES = {
     'connectivitycheck.gstatic.com':'proxy','connectivitycheck.android.com':'proxy',
@@ -122,6 +123,23 @@ def replay_programs(clients, groups, scenes, transports):
     return programs
 
 
+def check_regional_selections(matcher, groups, scenes, base, selections):
+    """A default proxy hit cannot prove that an explicit platform exit still works."""
+    for key, hosts in selections.items():
+        choice = {key:'hy2'}
+        programs = [policy(groups, scenes, base['transports'], overrides=choice)]
+        if key in SERVICES:
+            programs.append(activate(base, choice))
+        for program in programs:
+            actions = [r['outbound'] for r in program['order'] if (r['id'],r['part']) == (key,'names')]
+            if actions != ['hy2']:
+                raise ValueError('Regional override lost its outbound: ' + key)
+            for host in sorted(hosts):
+                if (matcher.evaluate(program, host=host) != (key,'proxy')
+                        or matcher.evaluate(program, host=host, dns=True) != (key,'remote')):
+                    raise ValueError(f'Regional policy obscures selected {key} at {host}')
+
+
 def check_samples(clients, groups, scenes, transports):
     matcher = Matcher(clients, groups)
     programs = replay_programs(clients, groups, scenes, transports)
@@ -131,6 +149,15 @@ def check_samples(clients, groups, scenes, transports):
         report.append(dict(profile=mode, test=category,query=query,expected=expected,winner=winner,actual=result))
         if result != expected:
             failures.append((mode,query,expected,winner,result))
+
+    if matcher.groups.keys() & regional.GROUPS.keys():
+        reviewed = regional.load_policy()
+        selections = regional.check_catalog(matcher, scenes, reviewed)
+        check_regional_selections(matcher, groups, scenes, programs['default'], selections)
+        for host, target in regional.witnesses(reviewed).items():
+            probe('default',target,'regional',host=host)
+            probe('default','adg' if target=='direct' else 'remote','regional-dns',host=host,dns=True)
+            probe('strict','direct' if target=='direct' else 'reject','regional-quic',host=host,udp=True)
 
     for host, out in CASES.items():
         probe('default',out,host=host)

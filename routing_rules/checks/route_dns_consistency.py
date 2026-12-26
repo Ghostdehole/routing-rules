@@ -5,6 +5,7 @@ from pathlib import Path
 from collections import Counter
 
 from routing_rules.clients.feeds import compact, read
+from routing_rules.policy import regional
 from routing_rules.policy.replay import Matcher
 from routing_rules.mainland.policy import suffixes
 from routing_rules.security.ad_guards import AD_PROFILES, TAG_PREFIX
@@ -82,6 +83,13 @@ def check_retries(rows):
 def check_ad_order(rows):
     """Enforce first-match policy even if both generated projections drift together."""
     positions={(r['id'],r['part']):i for i,r in enumerate(rows)}
+    names=[r['id'] for r in rows if r['part']=='names']
+    if regional.CN in names:
+        raise ValueError('Desktop regional exceptions entered the router program')
+    for anchor, keys in (('shopping-cn', regional.EARLY), ('PfDomainsCn', (regional.LATE,))):
+        present=[key for key in keys if key in names]
+        if present and (anchor not in names or names[names.index(anchor)-len(present):names.index(anchor)]!=present):
+            raise ValueError('Unexpected regional precedence before '+anchor)
     for before,after in [
         ('PfWechat','PfEducationBistu'),('PfWechat','PfEducationChaoxing'),
         ('PfWechat','education-direct'),('PfLocalDirect','education-direct'),
@@ -120,7 +128,7 @@ def check_ad_order(rows):
             stage=5
         elif key=='PfAdsSafe':
             stage=6
-        elif key.startswith('Pf'):
+        elif key.startswith('Pf') or key in regional.GROUPS:
             # A platform-specific proxy or direct rule must not swallow an
             # earlier reject. Enforce this even when both projections agree.
             stage=7

@@ -1,5 +1,6 @@
 """Replay rule-mode TCP/443 domain lookups against decoded, locally verified SRS."""
 import json
+import re
 from collections import Counter
 from pathlib import Path
 import sys
@@ -7,6 +8,141 @@ import sys
 POLICIES = Path(__file__).resolve().parents[2] / "policies"
 sys.path.insert(0, str(POLICIES.parent))
 from routing_rules.checks.public_services import accept, load_cases
+
+EARLY = {"reviewed-world-specific": "proxy", "reviewed-cn": "direct"}
+REGIONS = tuple(f"rr.{key}.names" for key in EARLY)
+
+
+def logical_parts(row):
+    """Accept only the two generated AND forms. A rule_set array by itself is OR."""
+    parts = row.get("rules")
+    extra = set(row) - {"type", "mode", "rules", "action"}
+    valid = ((row.get("action") == "route" and extra in ({"server"}, {"outbound"}))
+             or (row.get("action") == "reject" and not extra)
+             or (row.get("action") == "predefined" and extra == {"rcode"} and row["rcode"] == "NXDOMAIN"))
+    if (not valid or row.get("type") != "logical" or row.get("mode") != "and"
+            or not isinstance(parts, list) or len(parts) != 2 or not all(isinstance(p, dict) for p in parts)):
+        raise ValueError("Expected an ordered pair of conditions in a logical AND")
+    first, second = parts
+    left, right = first.get("rule_set"), second.get("rule_set")
+    if (set(first) != {"clash_mode", "rule_set"} or first["clash_mode"] != "rule"
+            or not all(isinstance(ids, list) and ids and all(isinstance(t, str) for t in ids)
+                       and len(set(ids)) == len(ids) for ids in (left, right))):
+        raise ValueError("Invalid or duplicated logical rule-set references")
+    if second.get("invert") is True:
+        ads = r"rrfilter\.(?:balanced-combined|global-pro|cn-app-lite)-\d{3}"
+        shard = re.fullmatch(ads + r"(\.[0-9a-f]{16})?", left[0])
+        version = shard[1] if shard and shard[1] else ""
+        if (not shard or set(second) != {"invert", "rule_set"}
+                or not all(re.fullmatch(ads + re.escape(version), t) for t in left)
+                or right != ["rrfilter.ad-guard-" + k + version for k in ("cn", "world")]
+                or row.get("action") not in {"reject", "predefined"}):
+            raise ValueError("Ad exclusions must stay scoped to the ad shards and both guards")
+        return left, [], right
+    if set(second) != {"rule_set"} or len(left) != 1 or row.get("action") not in {"route", "predefined"}:
+        raise ValueError("Unexpected positive AND shape")
+    brands = right if left[0] in REGIONS else left
+    if ((left[0] not in REGIONS and (len(right) != 1 or right[0] not in REGIONS))
+            or not all(re.fullmatch(r"rr\.Pf[A-Za-z0-9]+\.names", t) for t in brands)):
+        raise ValueError("A regional intersection must match an early region AND an active platform")
+    return left, right, []
+
+
+def check_guard_order(config):
+    """On the uncustomized preset neither regional slot may preempt protection."""
+    filters = [s["tag"] for s in config["route"]["rule_set"] if s["tag"].startswith("rrfilter.")]
+    phishing = [t for t in filters if t.startswith("rrfilter.phishing-active-")]
+    for section in ("route", "dns"):
+        rules = config[section]["rules"]
+        reject = {"action": "reject"} if section == "route" else {"action": "predefined", "rcode": "NXDOMAIN"}
+        taboola, = (i for i, r in enumerate(rules) if r.get("rule_set") == ["rr.PfTaboola.names"])
+        ads, = (i for i, r in enumerate(rules) if r.get("rule_set") == ["rr.ads-cn-extra.names"])
+        guards = [i for i, r in enumerate(rules) if r.get("type") == "logical"]
+        threats = [i for i, r in enumerate(rules) if any(t.startswith("rrfilter.") for t in r.get("rule_set", []))]
+        if (taboola >= ads - 1 or guards != [ads - 1]
+                or threats != ([taboola - 1] if phishing else [])):
+            raise ValueError(f"Unexpected protection order in {section}")
+        if phishing and rules[taboola - 1] != dict(reject, clash_mode="rule", rule_set=phishing):
+            raise ValueError(f"Phishing rule changed in {section}")
+        guard = rules[ads - 1]
+        included, required, excluded = logical_parts(guard)
+        domestic = dict(reject, clash_mode="rule", rule_set=["rr.ads-cn-extra.names"])
+        # The stock 1.29 generator writes the default reject method explicitly.
+        if section == "route" and "method" in rules[ads]:
+            domestic["method"] = "default"
+        if (required or not excluded or not reject.items() <= guard.items()
+                or sorted(filters) != sorted(phishing + included + excluded)
+                or rules[ads] != domestic):
+            raise ValueError(f"Ad or domestic protection changed in {section}")
+
+
+def check_manual(config, manual, labels, plan):
+    """Validate a second, generated fixture with every optional brand explicitly selected."""
+    selectable = set(labels) - {row[0] for row in plan} - {"PfTaboola"}
+    names = {k: tag + " 〔1〕" if k in selectable else tag for k, tag in labels.items()}
+    original, chosen = ({o["tag"]: o for o in doc["outbounds"]} for doc in (config, manual))
+    if (len(chosen) != len(manual["outbounds"]) or len(original) != len(chosen)
+            or len(original) != len(config["outbounds"])
+            or any(original[k] != chosen.get(k) for k in original.keys() - set(labels.values()))
+            or manual["route"]["rule_set"] != config["route"]["rule_set"]):
+        raise ValueError("Manual selection changed the outbound or binary inventory")
+    for key, label in names.items():
+        before, after = original[labels[key]], chosen[label]
+        if (after["type"] != "selector" or after["default"] != before["default"]
+                or set(after["outbounds"]) != set(before["outbounds"])
+                or len(after["outbounds"]) != len(before["outbounds"])):
+            raise ValueError(f"Manual selection changed the available exits at {key}")
+    for section in ("route", "dns"):
+        rows = manual[section]["rules"]
+        old = config[section]["rules"]
+        at, = (i for i, r in enumerate(old) if r.get("rule_set") == [REGIONS[0]])
+        # No manual rule may be promoted past a guard, or supplant the automatic slot.
+        if rows[:at] != old[:at] or len(rows) != len(old) + len(selectable) * len(REGIONS):
+            raise ValueError(f"Manual {section} changed protection or regional precedence")
+        expected = []
+        for row in old[at:]:
+            tag = row.get("rule_set", [""])[0]
+            key = tag.split(".")[1] if tag.startswith("rr.") and tag.endswith(".names") else None
+            if key in selectable:
+                expected.append((key, tag))
+        if len(expected) != len(selectable) or {k for k, _ in expected} != selectable:
+            raise ValueError("Missing or duplicated selectable regional brands")
+        cursor = at
+        for i, region in enumerate(REGIONS):
+            for key, tag in expected:
+                target = {"outbound": names[key]} if section == "route" else {"server": "Remote-DNS"}
+                match = {"type": "logical", "mode": "and", "rules": [
+                    {"clash_mode": "rule", "rule_set": [tag]}, {"rule_set": [region]}]}
+                if rows[cursor] != dict(match, action="route", **target):
+                    raise ValueError(f"Invalid manual {section} intersection at {key} and {region}")
+                cursor += 1
+            if old[at + i].get("rule_set") != [region] or rows[cursor] != old[at + i]:
+                raise ValueError(f"Manual {section} changed the regional slot at {region}")
+            cursor += 1
+        for before, after in zip(old[at + len(REGIONS):], rows[cursor:], strict=True):
+            tags = before.get("rule_set", [])
+            if tags and tags[0].startswith("rr.") and tags[0].split(".")[1] in selectable:
+                key = tags[0].split(".")[1]
+                target = {"outbound": names[key]} if section == "route" else {"server": "Remote-DNS"}
+                if after != dict(before, action="route", **target):
+                    raise ValueError(f"Manual {section} no longer points to {key}")
+            elif before != after:
+                raise ValueError(f"Manual {section} changed an unrelated binding")
+    return names
+
+
+def verify_regional_sets(decoded):
+    """Compare field and scope, not just group counts or example websites."""
+    from routing_rules.policy.regional import load_policy, project
+    expected = project(load_policy())
+    if {k for k in decoded if k.startswith("reviewed-")} != expected.keys():
+        raise ValueError("Decoded regional inventory differs from the reviewed policy")
+    for key, terms in expected.items():
+        data = decoded[key]
+        actual = {("domain", v) for v in data["d"]} | {("domain_suffix", v) for v in data["s"]}
+        if data["r"] or actual != terms:
+            raise ValueError(f"Regional SRS scope changed in {key}: {sorted(actual ^ terms)[:5]}")
+    return {k: len(v) for k, v in expected.items()}
 
 
 def verify_services_matrix(verdict):
@@ -48,20 +184,20 @@ def first_hits(config, decoded):
 
     def compile_row(row):
         if row.get("type") == "logical":
-            assert row["mode"] == "and" and not row.get("invert")
-            include, exclude = row["rules"]
-            assert exclude["invert"] and not include.get("invert")
-            return ([selected(t) for t in include["rule_set"]], [selected(t) for t in exclude["rule_set"]])
+            return tuple([selected(t) for t in tags] for tags in logical_parts(row))
         entries = [item for t in row.get("rule_set", []) if (item := selected(t))]
         if entries:
-            assert not row.get("invert") and row.get("clash_mode") == "rule"
-        return entries, []
+            keys = {"clash_mode", "rule_set", "action", "outbound", "server", "method", "rcode"}
+            if (set(row) - keys or row.get("clash_mode") != "rule" or len(entries) != len(row["rule_set"])
+                    or row.get("method", "default") != "default"):
+                raise ValueError("Unsupported conditions in a replayed domain binding")
+        return entries, [], []
 
     programs = {}
     for section in ("route", "dns"):
         rows = []
         for row in config[section]["rules"]:
-            included, excluded = compile_row(row)
+            included, required, excluded = compile_row(row)
             if not included:
                 continue
             if section == "dns":
@@ -76,7 +212,7 @@ def first_hits(config, decoded):
             else:
                 assert row["action"] == "route"
                 direction = route_type(row["outbound"])
-            rows.append((included, excluded, direction))
+            rows.append((included, required, excluded, direction))
         programs[section] = rows
 
     def verdict(host):
@@ -86,7 +222,9 @@ def first_hits(config, decoded):
             return (host in data["d"] or not data["s"].isdisjoint(suffixes)
                     or any(rx.search(host) for rx in data["r"]))
         def resolve(section):
-            for included, excluded, direction in programs[section]:
+            for included, required, excluded, direction in programs[section]:
+                if required and not any(match(data) for _, data in required):
+                    continue
                 owner = next((key for key, data in included if match(data)), None)
                 if owner and not any(match(data) for _, data in excluded):
                     return owner, direction

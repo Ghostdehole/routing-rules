@@ -84,7 +84,7 @@ jobs:
           set -euo pipefail
           python3 -m routing_rules.extensions.cli verify --core .cache/core --out .cache/edition --check dns
           python3 -m routing_rules.checks.subscriptions .cache/edition/direct
-      - name: Public service first hits across the seven policy profiles
+      - name: Public services and regional first hits across the seven policy profiles
         run: |
           set -euo pipefail
           python3 -B -m routing_rules.checks.public_services .cache/core .cache/edition/direct | tee -a "$GITHUB_STEP_SUMMARY"

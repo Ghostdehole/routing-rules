@@ -30,6 +30,31 @@ LIMITS = {"release.json": 512_000, "policy.json": 4 << 20, "catalog.json": 4 << 
 URL = f"https://raw.githubusercontent.com/{REPO}/feeds/"
 CORES = {"sing-box": "1.14.9", "sing-box-compat": "1.14.7"}
 READER = TOOLS / ("sing-box.exe" if os.name == "nt" else "sing-box")
+REVIEWED = {"reviewed-world-specific": "default", "reviewed-cn": "direct", "reviewed-cn-specific": "direct",
+            "reviewed-world": "default", "reviewed-world-late": "default"}
+
+
+def check_reviewed_order(plan, *, native=False):
+    """Check the projection independently of the JS template and of router priorities."""
+    rows = [r for r in plan if r[0].startswith("reviewed-")]
+    if not rows:
+        return False
+    expected = [[key, "names", direction, f"sing-box/{key}.srs"] for key, direction in REVIEWED.items()
+                if native or key != "reviewed-cn"]
+    if rows != expected:
+        raise ValueError(f"Incomplete or unexpected regional projection: {rows}")
+    names = [r[0] for r in plan]
+    anchors = [("reviewed-cn-specific", "reviewed-world", "shopping-cn"),
+               ("reviewed-world-late", "PfDomainsCn")]
+    if native:
+        anchors.insert(0, ("PfSteamCommunity", "reviewed-world-specific", "reviewed-cn"))
+    else:
+        anchors[0] = ("reviewed-world-specific", *anchors[0])
+    for block in anchors:
+        start = names.index(block[0]) if block[0] in names else -1
+        if any(names.count(k) != 1 for k in block) or names[start:start + len(block)] != list(block):
+            raise ValueError(f"Regional rule out of place: {block}")
+    return True
 
 
 def digest(data):
@@ -222,6 +247,7 @@ def check_directory_priority(released, rendered, additions, files):
 
 def check_plan(result, platforms, catalog, bundle, data, additions):
     labels, config = result["labels"], result["config"]
+    aligned = check_reviewed_order(result["plan"])
     directions = {row["id"]: row["outbound"] for row in platforms}
     assert len(directions) == len(platforms) == len(set(labels.values()))
     assert set(labels) == set(directions), "Review added or removed platform IDs"
@@ -252,6 +278,10 @@ def check_plan(result, platforms, catalog, bundle, data, additions):
 
         policy = json.loads(read("policy.json"))
         slots = {slot["id"]: slot for slot in policy["optional_slots"]}
+        paths = {p for p in manifest["links"] if p.startswith("sing-box/reviewed-")}
+        required = {f"sing-box/{k}.srs" for k in REVIEWED} if aligned else set()
+        if paths != required or slots.keys() & REVIEWED.keys():
+            raise ValueError(f"Unexpected regional router assets or slots: {sorted(paths ^ required)}")
         assert len(slots) == len(policy["optional_slots"]), "Duplicate optional slots"
         assigned = additions.keys() & (slots.keys() | aliases.keys())
         assert not assigned, f"New privileged slots need review {sorted(assigned)}"
@@ -300,6 +330,11 @@ def check_plan(result, platforms, catalog, bundle, data, additions):
         assert next(r["id"] for r in policy["order"] if r["priority"] == domestic["base_priority"]) == "PfAdsSafe"
         optional[domestic["file"]] = read(domestic["file"])
         assert optional[domestic["file"]].startswith(b"SRS")
+        if aligned:
+            # Desktop-only. Do not insert it into the compact router policy.
+            name = "sing-box/reviewed-cn.srs"
+            optional[name] = read(name)
+            assert optional[name].startswith(b"SRS")
         print(f"Directory: {len(catalog) + len(platforms) - 4 - controls} outbound choices + {controls} controls")
         ordered = policy["order"]
         assert len(ordered) == len(result["plan"])
@@ -349,9 +384,15 @@ def check_maintenance(plan, guide=None):
     watched = {(k, part) for k, part, _ in entries}
     required = {"PfWechat", "PfEducationBistu", "PfEducationChaoxing", "PfAdsSafe", "PfTaboola",
                 "dns-public-cn", "dns-public-world", "firefox-canary", "dot-doq", "rtc-world", "ads-cn-extra"}
+    if any(r[0] in REVIEWED for r in plan):
+        required.update(REVIEWED)
+    else:
+        # A complete pre-review release has no regional rows in either plane.
+        entries = [r for r in entries if r[0] not in REVIEWED]
     actual = [row[:3] for row in plan if row[0] in required or tuple(row[:2]) in watched]
     if entries != actual or not required <= {r[0] for r in entries}:
         raise ValueError("AGENTS.md does not match the native preset priority, type or direction")
+    check_reviewed_order(plan, native=True)
     for path in re.findall(r"\]\(([^)]+)\)", guide):
         if "://" in path:
             continue
@@ -365,6 +406,7 @@ def check_native(base, result, native, sidecar):
     labels = json.loads((base / "native-labels.json").read_bytes())
     plan = json.loads((base / "native-plan.json").read_bytes())
     check_maintenance(plan)
+    aligned = check_reviewed_order(result["plan"])
     locked = {"PfLocalDirect", "PfWechat", "PfEducationBistu", "PfEducationChaoxing"}
     expected = set(result["labels"]) - locked
     extra = {}
@@ -399,12 +441,25 @@ def check_native(base, result, native, sidecar):
     assert len(order) == unfolded
     protected = next(i for i, row in enumerate(order) if row[:2] == ["PfAdsSafe", "names"])
     order.insert(protected, ["ads-cn-extra", "names", "reject", "sing-box/ads-cn-extra.srs"])
+    if aligned:
+        early = next(i for i, row in enumerate(order) if row[0] == "reviewed-world-specific")
+        specific = order.pop(early)
+        after = next(i for i, row in enumerate(order) if row[:2] == ["PfSteamCommunity", "names"])
+        order[after + 1:after + 1] = [specific, ["reviewed-cn", "names", "direct", "sing-box/reviewed-cn.srs"]]
     from first_hit import COVERED
     assert set(COVERED) <= {key + "." + part for key, part, *_ in order}
     encrypted = {"dns-public-cn": "direct", "dns-public-world": "default", "dot-doq": "default"}
     order = [[key, part, encrypted.get(key, outbound), path] for key, part, outbound, path in order
              if key + "." + part not in COVERED]
-    assert order == plan and len(order) == unfolded + 1 - len(COVERED)
+    assert order == plan and len(order) == unfolded + 1 + int(aligned) - len(COVERED)
+    # The generated binding order, rather than the rule-set inventory order,
+    # determines the first hit. Read both planes even on the pre-release path.
+    names = [f"rr.{k}.names" for k, part, *_ in order if part == "names"]
+    for section in ("route", "dns"):
+        bound = [r["rule_set"] for r in native[section]["rules"]
+                 if any(t.startswith("rr.") and t.endswith(".names") for t in r.get("rule_set", []))]
+        if bound != [[tag] for tag in names]:
+            raise ValueError(f"Generated {section} does not follow the full native domain plan")
     # Moving blanket brand rules ahead of mainland exceptions changes both
     # the selected outbound and DNS even though every platform still exists.
     positions = {key: i for i, (key, part, *_) in enumerate(order) if part == "names"}
@@ -412,14 +467,16 @@ def check_native(base, result, native, sidecar):
         assert max(positions[k] for k in ("bank-cn", "ntp-cn", "PfDomesticRegion")) < positions[service]
         assert positions[service] < positions["PfMicrosoft"]
     rr = [s for s in native["route"]["rule_set"] if s["tag"].startswith("rr.")]
-    files = {URL + row[3] for row in order if row[1] != "protocol"}
-    assert len(rr) == len(files) == len(order) - 1 and {s["url"] for s in rr} == files
+    files = {f"rr.{k}.{part}": URL + path for k, part, _, path in order if part != "protocol"}
+    assert len(rr) == len(files) == len(order) - 1 and {s["tag"]: s["url"] for s in rr} == files
     assert all(s["type"] == "remote" and s["format"] == "binary" and s["update_interval"] == "1d" for s in rr)
     assert sum(r[1] == "names" for r in order) == len(files) - 18 - 2
     assert sum(r[1] == "ranges" for r in order) == 18
     assert sum(r[1] == "transport" for r in order) == 2
     filters = [s for s in native["route"]["rule_set"] if s["tag"].startswith("rrfilter.")]
     assert filters and all(s["url"].startswith(sidecar["pinned"]) for s in filters)
+    from domain_replay import check_guard_order
+    check_guard_order(native)
     assert len({s["url"] for s in native["route"]["rule_set"]}) == len(native["route"]["rule_set"])
     assert not {"GeoIP-CN", "Category-Ads"}.intersection(s["tag"] for s in native["route"]["rule_set"])
     # Exercise both the raw and final native bindings before replacing any I/O.
@@ -447,23 +504,34 @@ def main():
     parser.add_argument("--upgrade-current", type=Path, help="Trusted checkout of the pre-fix 1161-platform generator")
     parser.add_argument("--upgrade-compact", type=Path, help="Trusted checkout of the original native 95-platform generator")
     parser.add_argument("--upgrade-before-extra", type=Path, help="Trusted checkout of the last dual-boundary generator")
+    parser.add_argument("--upgrade-before-review", type=Path, help="Trusted checkout of the last pre-regional generator")
+    parser.add_argument("--require-reviewed", action="store_true",
+                        help="Require the complete regional edition instead of testing legacy compatibility")
     parser.add_argument("--bundle", type=Path, help="New folder for the verified public desktop template only")
     args = parser.parse_args()
     if args.bundle and not (args.gui_source and args.include_1_14_10 and args.upgrade_from
-                            and args.upgrade_current and args.upgrade_compact and args.upgrade_before_extra):
+                            and args.upgrade_current and args.upgrade_compact and args.upgrade_before_extra
+                            and args.upgrade_before_review):
         parser.error("--bundle requires the native, 95/1160/1161 migration and three-core checks")
     platforms, catalog, bundle, package, sums, refs = release(args.from_dir, args.release_meta)
+    aligned = edition.release_alignment(sums)
+    if args.require_reviewed and not aligned:
+        raise ValueError("Awaiting the first complete regional rules release")
+    if not aligned:
+        print("Legacy release: testing compatibility only, regional policies not deployed", flush=True)
     ports = dict(zip(("a", "b", "local", "remote", "control", "mixed", "dns", "origin", "witness"),
                      range(40100, 40109)), secret="check-only")
     env_context = nullcontext(SimpleNamespace(ports=ports)) if args.check_only else lab()
     with tempfile.TemporaryDirectory(prefix="gui-singbox-") as temp, env_context as env:
         base = Path(temp)
-        template, additions = edition.stage(base / "template", platforms, catalog)
+        template, additions = edition.stage(base / "template", platforms, catalog, aligned=aligned)
         # Daily candidates and the trusted prior fixture use the pinned local dependencies.
         os.environ["NODE_PATH"] = os.pathsep.join(filter(None, (str(HERE / "node_modules"), os.getenv("NODE_PATH"))))
         result = json.loads(subprocess.check_output(
             ["node", str(template / "test.cjs")], input=json.dumps(env.ports).encode(), cwd=base, timeout=30))
         env.files = check_plan(result, platforms, catalog, bundle, package, additions)
+        if check_reviewed_order(result["plan"]) != aligned:
+            raise ValueError("Regional projection differs from the published feed")
         for key, blob in env.files.items():
             assert digest(blob) == sums[key], f"Published client checksum mismatch for {key}"
         if args.vue:
@@ -481,7 +549,8 @@ def main():
             sidecar_files, sidecar = extensions(directory, refs, base, checksum_file.read_bytes())
             env.files.update(sidecar_files)
             baseline = [str(value.resolve()) if value else "" for value in
-                        (args.upgrade_from, args.upgrade_current, args.upgrade_compact, args.upgrade_before_extra)]
+                        (args.upgrade_from, args.upgrade_current, args.upgrade_compact, args.upgrade_before_extra,
+                         args.upgrade_before_review)]
             subprocess.run(["node", str(template / "native-test.cjs"), str(args.gui_source.resolve()), str(base), *baseline],
                            cwd=base, check=True, timeout=155)
             raw_native = json.loads((base / "native.json").read_bytes())
@@ -489,6 +558,12 @@ def main():
             subprocess.run(["node", str(template / "check-profile.cjs"), "--index", base / "extensions.json",
                             base / "native.json", "37"], check=True, timeout=20)
             native = isolate_native(raw_native, result["example"], env.ports)
+            manual = None
+            native_checks = ["native.json", "native-custom.json", "native-expired.json"]
+            if aligned:
+                manual = isolate_native(json.loads((base / "native-manual.json").read_bytes()),
+                                        result["example"], env.ports)
+                native_checks.append("native-manual.json")
             # Replay the native library download using the actual published bytes.
             # This tests the same installed-state check end users run, with no GUI or credentials.
             draft = base / "draft"
@@ -517,7 +592,7 @@ def main():
             if not args.check_only:
                 exercise(exe, folder, result, env, URL)
             if args.gui_source:
-                for filename in ("native.json", "native-custom.json", "native-expired.json"):
+                for filename in native_checks:
                     subprocess.run([exe, "check", "-c", base / filename], cwd=folder, timeout=30, check=True)
                 (folder / "native").mkdir()
                 if not args.check_only:
@@ -525,7 +600,7 @@ def main():
                 if expected == "1.14.10":
                     from first_hit import verify_services
                     protected = verify_services(exe, folder, native, native_labels, env, URL, result["plan"],
-                                                args.check_only, report=replay)
+                                                args.check_only, report=replay, manual=manual)
                 print("Native GUI offline validation passed" if args.check_only else "Native GUI subscription routing passed", flush=True)
             if not args.check_only:
                 exercise_directory(exe, folder, result, env, URL, base / "assets")
@@ -535,7 +610,7 @@ def main():
             active = sum(s["tag"].startswith("rrfilter.") for s in raw_native["route"]["rule_set"])
             edition.export(template, args.bundle, {
                 "release": refs["canonical"], "feeds": refs["feed"], "extensions": refs["extensions"],
-                "platforms": len(native_labels), "daily_additions": additions,
+                "platforms": len(native_labels), "daily_additions": additions, "regional_alignment": aligned,
                 "template_sha256": json.loads((base / "template-digests.json").read_bytes()),
                 "library_srs": core_sets + len(sidecar_files), "core_srs": core_sets, "active_protection_srs": active,
                 "protected_samples": protected, "replay": replay,

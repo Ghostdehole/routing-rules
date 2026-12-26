@@ -9,7 +9,8 @@ from pathlib import Path
 import socket
 
 from loopback import HOST, LOCAL, REMOTE, lookup, probe, running
-from domain_replay import bilibili, first_hits, verify_domestic, verify_services_matrix
+from domain_replay import (EARLY, bilibili, check_manual, first_hits, verify_domestic,
+                           verify_regional_sets, verify_services_matrix)
 
 
 # Explicit predecessors only. Do not infer that coverage of today's sample
@@ -58,6 +59,7 @@ def verify_coverage(exe, cwd, rows, files):
 
 def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=(), phishing=lambda d: False):
     seen_names, seen_suffixes = set(), set()
+    patterns = set()
     under = {}
     for domain in exceptions:
         parts = domain.split(".")
@@ -73,11 +75,12 @@ def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=(), 
         raw = rules[key]
         direct = set(raw["d"])
         suffix = set(raw["s"])
-        def candidates():
+        def candidates(children=False):
             # A protected subdomain can still reach its selector even if the
             # root is blocked (e.g. an account portal on a telemetry domain).
             extra = {name for root in suffix if root in under for name in under[root]}
-            for domain in direct | suffix | extra:
+            choices = ("rr-witness." + s for s in suffix) if children else direct | suffix | extra
+            for domain in choices:
                 if "." not in domain and domain in suffix:
                     domain = "routing-rules-fixture." + domain
                 if domain in seen_names or "." not in domain or not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", domain):
@@ -85,12 +88,18 @@ def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=(), 
                 parts = domain.split(".")
                 if threat_protected and phishing(domain):
                     continue
+                if any(rx.search(domain) for rx in patterns):
+                    continue
                 if not any(".".join(parts[i:]) in seen_suffixes for i in range(len(parts))) and not (protected and blocked(domain)):
                     yield domain
         if key in labels:
             selected[key] = min(candidates(), key=lambda d:(len(d),d), default=None)
+            if not selected[key]:
+                # An earlier exact rule does not hide descendants of a suffix.
+                selected[key] = min(candidates(True), key=lambda d:(len(d),d), default=None)
         seen_names.update(direct)
         seen_suffixes.update(suffix)
+        patterns.update(raw.get("r", ()))
     return selected
 
 
@@ -135,12 +144,26 @@ def service_owners(config, labels, decoded, blocked, cases):
     return checked
 
 
-def verify_services(exe, folder, config, labels, env, url, plan, check_only=False, *, report=None):
+def binding_only(config):
+    """A second in-memory control; the protected profile is never modified."""
+    check = config.copy()
+    for section in ("route", "dns"):
+        rules = [r for r in config[section]["rules"] if "rrfilter." not in json.dumps(r)]
+        check[section] = dict(config[section], rules=rules)
+    return check
+
+
+def verify_services(exe, folder, config, labels, env, url, plan, check_only=False, *, report=None, manual=None):
     # Decode the pinned binaries with the tested CLI. No DNS or HTTP traffic to
     # domain owners. All candidate requests below terminate inside this job.
     cwd = folder / "witnesses"
     cwd.mkdir()
     verify_coverage(exe, cwd, plan, env.files)
+    aligned = any(row[0].startswith("reviewed-") for row in plan)
+    if aligned != (manual is not None):
+        raise ValueError("Regional editions need an independently generated manual profile")
+    if aligned:
+        manual_labels = check_manual(config, manual, labels, plan)
     config = copy.deepcopy(config)
     assets = []
     for item in config["route"]["rule_set"]:
@@ -176,14 +199,33 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         decoded = dict(pool.map(unpack, assets))
+    if len(assets) != len(decoded):
+        raise ValueError("A decoded name set would silently replace another set")
     verdict = first_hits(config, decoded)
+    manual_verdict = None
+    regional_samples = {}
+    if aligned:
+        from regional_audit import audit
+
+        counts = verify_regional_sets(decoded)
+        manual = copy.deepcopy(manual)
+        # check_manual has already proved equality of every registered binary.
+        manual["route"]["rule_set"] = config["route"]["rule_set"]
+        manual_verdict = first_hits(manual, decoded)
+        regional, regional_samples = audit(config, decoded, labels, plan, COVERED, verdict, manual_verdict)
+        if report is not None:
+            report["reviewed_sets"] = counts
+            report["regional"] = regional
     domestic = verify_domestic(verdict, decoded)
     services = verify_services_matrix(verdict)
     if report is not None:
         report.update(domestic=domestic, services=services)
     order = [row["rule_set"][0].split(".")[1] for row in config["route"]["rules"]
              if (row.get("rule_set") or [""])[0].startswith("rr.") and row["rule_set"][0].endswith(".names")]
-    baseline = proxy_samples(order, labels, decoded)
+    # This supplies *candidates* only. A reviewed rule may claim every ordinary
+    # sample of a brand, so prove the actual winner on both generated profiles.
+    original_order = [k for k in order if k not in EARLY]
+    baseline = proxy_samples(original_order, labels, decoded)
     assert baseline.keys() == labels.keys()
     hidden = [k for k, domain in baseline.items() if not domain]
     assert not hidden, f"No unique first-match example for {hidden}"
@@ -215,8 +257,42 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
 
     samples = proxy_samples(order, labels, decoded, blocked, guards["d"] | guards["s"],
                             lambda name: matches(name, phishing))
-    suppressed = {key for key, sample in samples.items() if not sample}
-    assert all(blocked(baseline[k]) for k in suppressed)
+    missing = {key for key, sample in samples.items() if not sample}
+    manual_samples = {}
+    if aligned and missing:
+        choices = proxy_samples(original_order, missing, decoded, blocked, guards["d"] | guards["s"],
+                                lambda name: matches(name, phishing))
+        manual_samples = {key: host for key, host in choices.items() if host}
+    suppressed = missing - manual_samples.keys()
+    if suppressed:
+        unguarded = first_hits(binding_only(config), decoded)
+    for key in suppressed:
+        hit = verdict(baseline[key])
+        if (not blocked(baseline[key]) or hit[1] != "reject"
+                or not hit[0].startswith(("phishing-active-", "balanced-combined-", "global-pro-", "cn-app-lite-"))):
+            raise ValueError(f"Unexplained selector shadowing at {key}: {hit}")
+        if unguarded(baseline[key]) != (key, "proxy"):
+            raise ValueError(f"Protection is masking an unreachable selector: {key}")
+    initial_dns = {r["rule_set"][0]: r for r in config["dns"]["rules"]
+                   if r.get("rule_set") and r["rule_set"][0].startswith("rr.")}
+    for key, host in samples.items():
+        if key in suppressed:
+            continue
+        rule = initial_dns[f"rr.{key}.names"]
+        direction = "reject" if rule["action"] == "predefined" else "direct" if rule["server"] == "Local-DNS" else "proxy"
+        if key in manual_samples:
+            host = manual_samples[key]
+            owner, action = verdict(host)
+            if owner not in EARLY or EARLY[owner] != action:
+                raise ValueError(f"{key} has no justified automatic regional hit at {host}: {owner}/{action}")
+            hit = manual_verdict(host)
+        else:
+            hit = verdict(host)
+        if hit != (key, direction):
+            raise ValueError(f"{key} lost its first {direction} binding at {host}: {hit}")
+    if report is not None:
+        report["manual_witnesses"] = sorted(manual_samples)
+    print("Explicit selector first hits behind automatic regions:", sorted(manual_samples), flush=True)
     for key in ("PfGoogle", "PfYoutube", "PfSteamStore", "PfGithub", "PfNetflix", "PfMrbeast",
                 "PfThreads", "PfHuggingface", "PfXai", "PfGooglefcm"):
         assert key in baseline and key not in suppressed, f"No unblocked first-match witness for {key}"
@@ -235,27 +311,37 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
 
     # Keep every production route/selector. Give each selector a distinct
     # synthetic, authenticated loopback sink and compare its observed ID.
-    target_by_name = {v: k for k, v in labels.items()}
-    sinks = []
-    for item in config["outbounds"]:
-        if item["type"] == "direct":
-            item["type"] = "block"  # even an unexpected direct match must stay offline
-        key = target_by_name.get(item["tag"])
-        if key:
-            tag = "witness-" + key
-            sinks.append({"tag": tag, "type": "socks", "server": HOST, "server_port": env.ports["witness"],
-                          "username": key, "password": "fixture-only"})
-            item["outbounds"] = [tag]
-            item["default"] = tag
-    config["outbounds"].extend(sinks)
-    initial_dns = {r["rule_set"][0]: r for r in config["dns"]["rules"]
-                   if r.get("rule_set") and r["rule_set"][0].startswith("rr.")}
+    def wire_sinks(profile, selectors):
+        target_by_name = {v: k for k, v in selectors.items()}
+        sinks = []
+        for item in profile["outbounds"]:
+            if item["type"] == "direct":
+                item["type"] = "block"  # even an unexpected direct match must stay offline
+            key = target_by_name.get(item["tag"])
+            if key:
+                tag = "witness-" + key
+                sinks.append({"tag": tag, "type": "socks", "server": HOST, "server_port": env.ports["witness"],
+                              "username": key, "password": "fixture-only"})
+                item["outbounds"] = [tag]
+                item["default"] = tag
+        profile["outbounds"].extend(sinks)
+
+    wire_sinks(config, labels)
     with running(exe, cwd, config, env.ports):
+        for domain in regional_samples.values():
+            owner, action = verdict(domain)
+            lookup(env.ports, domain, LOCAL if action == "direct" else REMOTE)
+            if owner in labels:
+                probe(env.ports, domain, owner, port=443)
         for host, (key, resolver) in owners.items():
             lookup(env.ports, host, resolver)
             if key is not None:
                 probe(env.ports, host, key, port=443)
         for key, domain in samples.items():
+            if key in manual_samples:
+                region, _ = verdict(manual_samples[key])
+                lookup(env.ports, manual_samples[key], LOCAL if EARLY[region] == "direct" else REMOTE)
+                continue
             if not domain:
                 lookup(env.ports, baseline[key], "reject")
                 reject(env.ports, baseline[key])
@@ -264,15 +350,21 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
             rule = initial_dns[f"rr.{key}.names"]
             wanted = "reject" if rule["action"] == "predefined" else LOCAL if rule["server"] == "Local-DNS" else REMOTE
             lookup(env.ports, domain, wanted)
+    if manual_samples or regional_samples:
+        wire_sinks(manual, manual_labels)
+        selected = cwd / "manual"
+        selected.mkdir()
+        with running(exe, selected, manual, env.ports):
+            for key, domain in sorted(manual_samples.items() | regional_samples.items()):
+                probe(env.ports, domain, key, port=443)
+                lookup(env.ports, domain, REMOTE)
     print(f"Full replay: {len(samples)-len(suppressed)} service exits and {len(suppressed)} verified protection overrides", flush=True)
     if suppressed:
         # Verify the affected selectors independently in a second offline
         # fixture, without weakening or skipping the previous production test.
-        for section in ("route", "dns"):
-            config[section]["rules"] = [r for r in config[section]["rules"] if "rrfilter." not in json.dumps(r)]
         clean = cwd / "binding-only"
         clean.mkdir()
-        with running(exe, clean, config, env.ports):
+        with running(exe, clean, binding_only(config), env.ports):
             for key in sorted(suppressed):
                 probe(env.ports, baseline[key], key)
                 lookup(env.ports, baseline[key], REMOTE)

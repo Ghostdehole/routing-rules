@@ -3,6 +3,7 @@ from pathlib import Path
 from copy import deepcopy
 from routing_rules.clients.feeds import compact, write
 from routing_rules.clients.native import compile_file
+from routing_rules.policy import regional
 from routing_rules.policy.scenarios import NETWORK, public_dns_action
 from routing_rules.policy.protected_services import PRECEDENCE
 from routing_rules.delivery.toolchain import tool
@@ -11,6 +12,7 @@ from routing_rules.security.web_controls import is_control
 SPECIAL = {
     'dns-public-cn','dns-public-world','firefox-canary','rtc-cn','rtc-world','rtc-world-reject',
     'ads-cn-extra','local-net','hong-kong','macao','taiwan','non-mainland',
+    *regional.GROUPS,
 }
 PROMOTED = ('PfAppleIntelligence','PfSteamStore','PfSteamCommunity')
 FRONT = ('PfLocalDirect','PfWechat','rtc-cn','PfEducationBistu','PfEducationChaoxing',
@@ -40,6 +42,17 @@ def ordered(groups, scenes, overrides=None):
     scene_order = [g['id'] for g in groups if g['id'] in scenes]
     if len(scene_order) != len(scenes):
         raise ValueError('Scenario has no corresponding data')
+    reviewed = by_id.keys() & regional.GROUPS.keys()
+    if reviewed:
+        if (not reviewed <= scenes.keys() or reviewed & overrides.keys()
+                or 'shopping-cn' not in scenes or scenes['shopping-cn']['action'] != 'direct'):
+            raise ValueError('Missing or overridden regional policy')
+        for key in reviewed:
+            group = by_id[key]
+            action = regional.GROUPS[key][0]
+            if (scenes[key]['action'] != action or group['outbound'] != ('default' if action == 'proxy' else action)
+                    or not group.get('has_names') or group.get('has_ranges') or 'position' in group):
+                raise ValueError('Unexpected regional policy shape: ' + key)
     order, seen = [], set()
 
     def add(key, action=None):
@@ -87,6 +100,12 @@ def ordered(groups, scenes, overrides=None):
         add(key)
     for key in scene_order:
         row = scenes[key]
+        if key == 'shopping-cn':
+            # Explicitly selected services still win. Resolve the nested
+            # exceptions before their parent subtrees.
+            for boundary in regional.EARLY:
+                if boundary in reviewed:
+                    add(boundary)
         if key not in SPECIAL and row['action'] in ('direct','optional'):
             add(key)
     add('PfDomesticRegion')
@@ -100,6 +119,8 @@ def ordered(groups, scenes, overrides=None):
     for key in LATE:
         if key in by_id:
             add(key)
+    if regional.LATE in reviewed:
+        add(regional.LATE)
     for key in FINAL:
         add(key)
     # A change in upstream set size must not put a broad parent before

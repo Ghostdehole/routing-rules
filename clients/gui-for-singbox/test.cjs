@@ -233,9 +233,13 @@ async function test() {
     fixture.route.rule_set = [];
     for (const section of [fixture.route, fixture.dns]) section.rules = section.rules.filter(r => !r.rule_set);
     const code = model.source.replace("const protectionSeed = null;", "const protectionSeed = " + JSON.stringify(seed) + ";");
-    const output = await compile(code)(fixture);
+    const render = compile(code);
+    const output = await render(fixture);
     inspect(output, 4, model, seed);
-    candidate = { config: output, labels: model.labels, plan: model.plan };
+    const profile = { id: "offline-candidate", experimental: fixture.experimental, script: { code } };
+    const manual = await require("./regional-test.cjs").exerciseRegional(
+      model, output, profile, () => render(fixture), "测试节点 2", select);
+    candidate = { config: output, labels: model.labels, plan: model.plan, manual };
   }
   process.stdout.write(JSON.stringify({ config, custom, full, catalog, example: example(66), labels, plan, info: inspect(config, 66), candidate }));
 }

@@ -21,8 +21,29 @@ const marker = "// routing-rules/gui-platforms/native-full";
 const name = "分流规则 · 全量平台出站";
 const assert = (value, msg) => { if (!value) throw Error(msg); };
 
+// An older, verified release has none of these groups. A partially published
+// set must never produce a template that silently skips just one boundary.
+function hasRegionalPolicy(plan) {
+  const expected = [
+    ["reviewed-world-specific", "default", "reviewed-cn-specific"],
+    ["reviewed-cn-specific", "direct", "reviewed-world"],
+    ["reviewed-world", "default", "shopping-cn"],
+    ["reviewed-world-late", "default", "PfDomainsCn"]
+  ];
+  const count = plan.filter(([id]) => id.startsWith("reviewed-")).length;
+  if (!count) return false;
+  assert(count === expected.length && expected.every(([id, direction, next]) => {
+    const i = plan.findIndex(r => r[0] === id);
+    const row = plan[i];
+    return row?.[1] === "names" && row[2] === direction && row[3] === "sing-box/" + id + ".srs" &&
+      plan[i + 1]?.[0] === next && plan[i + 1][1] === "names";
+  }), "跨端服务规则不完整或优先级错误");
+  return true;
+}
+
 function expand(compact, groups = families, { beforeDomesticAds = false } = {}) {
   const { source, plan: base, labels: defaults, catalog } = compact;
+  const regional = hasRegionalPolicy(base);
   const expected = new Set(Object.keys(defaults).filter(id => !protectedIds.includes(id)));
   const anchors = new Map(), controls = [];
   const promoted = new Set(Object.keys(compact.alias));
@@ -101,6 +122,23 @@ function expand(compact, groups = families, { beforeDomesticAds = false } = {}) 
       !previous.some(([id]) => id === "ads-cn-extra"), "国内广告增强槽位缺失或重复");
     previous.splice(slot, 0, ["ads-cn-extra", "names", "reject", "sing-box/ads-cn-extra.srs"]);
   }
+  // Use only the reviewed subset here. Optional services remain independent
+  // and keep their original order for saved platform choices.
+  const regionalPlatforms = [];
+  if (regional) {
+    const at = previous.findIndex(([id, part]) => id === "PfSteamCommunity" && part === "names");
+    const ads = previous.findIndex(([id]) => id === "PfAdsSafe");
+    assert(ads >= 0 && at > ads && !beforeDomesticAds, "跨端直连不能早于防护与游戏平台");
+    for (const [id, part, dir] of previous.slice(at + 1)) {
+      if (part === "names" && dir === "default" && extras.has(id)) regionalPlatforms.push(id);
+    }
+    assert(regionalPlatforms.length === extras.size - priority.rejectByDefault.length,
+      "可选服务被移到跨端直连之前或方向已变更");
+    const specific = previous.findIndex(([id]) => id === "reviewed-world-specific");
+    assert(specific > at, "海外子服务优先级错误");
+    const [world] = previous.splice(specific, 1);
+    previous.splice(at + 1, 0, world, ["reviewed-cn", "names", "direct", "sing-box/reviewed-cn.srs"]);
+  }
   const reserves = [], plan = [];
   for (const row of previous) {
     const [id, part, dir, file] = row;
@@ -126,12 +164,13 @@ function expand(compact, groups = families, { beforeDomesticAds = false } = {}) 
     "  const protectionSeed = null;",
     "  const shield = (" + protection.toString() + ")(protectionSeed?.counts);",
     "  const reserves = " + JSON.stringify(reserves) + ";",
+    "  const regionalPlatforms = new Set(" + JSON.stringify(regionalPlatforms) + ");",
     "  const labels = " + JSON.stringify(labels) + ";",
     "  const parent = {};",
     "  const plan = " + JSON.stringify(plan) + ";",
     "  const catalog = " + JSON.stringify(controls) + ";",
   ].join("\n") + parts[2];
-  return { labels, plan, previous, reserves, source: script, alias: {}, controls, protectedIds, marker, name };
+  return { labels, plan, previous, reserves, regionalPlatforms, source: script, alias: {}, controls, protectedIds, marker, name };
 }
 
 module.exports = { expand, families, marker, name };

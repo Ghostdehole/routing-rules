@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from routing_rules.core.advertising import HOST, parents, parse_light
 from routing_rules.core.geo import cidrs, domains
+from routing_rules.policy import regional
 from routing_rules.policy.protected_services import PRECEDENCE, protected_hosts, terms, wechat
 from routing_rules.core.sources import CACHE, ROOT
 from routing_rules.core.supplement import intervals, intersection
@@ -216,6 +217,13 @@ def resolve(manifest, site, ips, curated):
                          if key == 'ads-cn-extra' else ['policies/network.json']}
     if not mapping['ads-cn-extra'] or mapping['rtc-world'] & mapping['rtc-cn']:
         raise ValueError('Invalid ad extension or RTC split')
+    # These are service directions. Never use the regional ledger to expand
+    # the ad eligibility, protected host or allowlist inputs above.
+    if mapping.keys() & regional.GROUPS.keys():
+        raise ValueError('Reserved regional scenario ID')
+    reviewed = regional.project(regional.load_policy())
+    mapping.update(reviewed)
+    evidence.update(regional.definitions(reviewed))
     if not all(mapping.values()):
         raise ValueError('Empty scenario')
     return mapping, evidence
@@ -239,6 +247,6 @@ def export_scenarios(bulk, clients, groups, manifest, site, ips, curated):
               'policies/network.json','policies/precedence.json','policies/wechat.json','government/cities.json',
               'government/windows.json','government/services.json','government/industry.json',
               'domains/independent-evidence.json','sources/registry.json',
-              'policies/bilibili-ads.json','policies/ad-guards.json')},
+              'policies/bilibili-ads.json','policies/ad-guards.json',regional.SOURCE)},
           'pinned_sources':manifest['sources']})+'\n')
     return definitions

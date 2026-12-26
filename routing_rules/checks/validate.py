@@ -11,6 +11,7 @@ from routing_rules.checks.provider_files import check_native_files, check_active
 from routing_rules.clients.feeds import compact, read, write, digest
 from routing_rules.delivery.feeds_publish import verify
 from routing_rules.clients.native import ENV, run
+from routing_rules.policy import regional
 from routing_rules.policy.protected_services import PRECEDENCE
 from routing_rules.delivery.router_package import verify_combined
 from routing_rules.clients.render_profile import profile as verified_profile
@@ -64,9 +65,15 @@ def check_policy(clients, groups, scenes):
 
 def check_boxes(clients, base, groups, scenes):
     audited=[]
-    profiles=list(replay_programs(clients,groups,scenes,base['transports']).values())
+    programs=replay_programs(clients,groups,scenes,base['transports'])
+    profiles=list(programs.values())
     profiles.append(policy(groups,scenes,base['transports'],{'block_encrypted_dns':False,
                     'firefox_canary':False,'extra_ads':True}))
+    sentinels=[]
+    if scenes.keys() & regional.GROUPS.keys():
+        targets=regional.witnesses(regional.load_policy())
+        sentinels=[{'direction':d,'hosts':[h for h,target in targets.items() if target==d]}
+                   for d in ('direct','proxy')]
     for name in ('sing-box','sing-box-compat'):
         for index,profile in enumerate(profiles):
             config=fixture(render(profile))
@@ -82,9 +89,13 @@ def check_boxes(clients, base, groups, scenes):
             result=process([tool(name),'--disable-color','check','-c','stdin'],compact(config).encode(),clients)
             if 'deprecated' in result.lower():
                 raise ValueError('Deprecated options in new profile: '+result[-450:])
-        lab=probe(clients,base,name)
+        # Exercise the actual binary matchers and DNS retry paths on loopback.
+        labs=[probe(clients,base,name,sentinels)]
+        if sentinels:
+            labs.append(probe(clients,programs['strict'],name,sentinels))
         audited.append({'name':name,'version':VERSIONS[name],'profiles':len(profiles),
-                        'local_cases':len(lab['checks']),'adg_unexpected':lab['adg_unexpected']})
+                        'local_cases':sum(len(lab['checks']) for lab in labs),
+                        'adg_unexpected':sum(lab['adg_unexpected'] for lab in labs)})
     return audited
 
 
@@ -146,7 +157,12 @@ def validate(src,out):
             or digest(clients/'catalog.json')!=manifest['published_catalog']['sha256']):
         raise ValueError('Feed pointer mismatch')
     groups=read(clients/'catalog.json')['groups']
-    scenes=read(bulk/'scenario-sources.json')['groups']
+    sources=read(bulk/'scenario-sources.json')
+    scenes=sources['groups']
+    if (regional.SOURCE in sources['evidence'] or any(g['id'] in regional.GROUPS for g in groups)):
+        if (sources['evidence'].get(regional.SOURCE) != regional.load_policy()
+                or not scenes.keys() & regional.GROUPS.keys()):
+            raise ValueError('Missing or stale regional evidence')
     base=check_policy(clients,groups,scenes)
     from routing_rules.security.web_controls import verify_delivery
     controls=verify_delivery(clients,bulk,groups)

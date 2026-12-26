@@ -161,6 +161,31 @@ async function test() {
     assert.equal(await select("PfAppleMusic").inputValue(), "group:漏网之鱼");
     await search.fill("PfOptQihooBrowser");
     assert.equal(await select("PfOptQihooBrowser").locator("option").count(), 2);
+    if (full.regionalPlatforms.length) {
+      await search.fill("PfAcer");
+      assert.equal(await select("PfAcer").inputValue(), "auto");
+      await select("PfAcer").selectOption("default");
+      await button("保存选择").click();
+      const state = async () => page.evaluate(async () => {
+        const config = await preview();
+        const saved = JSON.parse(localStorage.getItem("routing-rules/gui-platforms/copy-C")).choices;
+        const target = row => row.rules?.[0].rule_set?.[0] === "rr.PfAcer.names";
+        const gate = row => row.rule_set?.[0] === "rr.reviewed-cn.names";
+        return [saved.PfAcer?.kind || "auto", saved.PfAppleMusic.node,
+          config.route.rules.filter(target).length, config.dns.rules.filter(target).length,
+          config.route.rules.find(gate).outbound, config.dns.rules.find(gate).server];
+      });
+      assert.deepEqual(await state(), ["default", "漏网之鱼", 2, 2, "direct", "Local-DNS"]);
+      await button("平台出站目录").click();
+      await search.fill("PfAcer");
+      assert.equal(await select("PfAcer").inputValue(), "default");
+      await select("PfAcer").selectOption("auto");
+      await button("保存选择").click();
+      assert.deepEqual(await state(), ["auto", "漏网之鱼", 0, 0, "direct", "Local-DNS"]);
+      await button("平台出站目录").click();
+      await search.fill("PfAcer");
+      assert.equal(await select("PfAcer").inputValue(), "auto");
+    }
     await button("关闭").click();
     console.log("Full directory:", platforms, "services; MrBeast, original groups, direct and block with DNS verified");
     assert.deepEqual(errors, []);

@@ -13,7 +13,21 @@ HERE = Path(__file__).resolve().parent
 # Never copy a working directory, subscriptions, npm dependencies or test profiles into the artifact.
 PUBLIC = ("on-generate.js", "families.json", "rulesets.yaml", "precedence.json", "check-profile.cjs",
           "full.cjs", "native.cjs", "protection.cjs", "package.json", "package-lock.json", "README.md", "AI.md")
-TESTS = ("test.cjs", "ui-test.cjs", "native-test.cjs", "protection-test.cjs", "regression-test.cjs")
+TESTS = ("test.cjs", "ui-test.cjs", "native-test.cjs", "protection-test.cjs", "regression-test.cjs",
+         "regional-test.cjs")
+REGIONAL = frozenset({"reviewed-world-specific", "reviewed-cn", "reviewed-cn-specific",
+                      "reviewed-world", "reviewed-world-late"})
+
+
+def release_alignment(sums):
+    """Select the complete layout from a verified release checksum inventory."""
+    found = {p for p in sums if p.startswith("sing-box/reviewed-") and p.endswith(".srs")}
+    if not found:
+        return False
+    expected = {f"sing-box/{name}.srs" for name in REGIONAL}
+    if found != expected:
+        raise ValueError(f"Incomplete or unexpected regional SRS inventory: {sorted(found ^ expected)}")
+    return True
 
 
 def ordinary(row):
@@ -89,14 +103,20 @@ def table(source, name):
     return raw
 
 
-def stage(dest, platforms, catalog):
+def stage(dest, platforms, catalog, *, aligned=True):
     source = (HERE / "on-generate.js").read_text(encoding="utf-8")
     tables = {name: table(source, name) for name in ("plan", "catalog")}
     old = json.loads(tables["plan"])
+    if {r[0] for r in old if r[0].startswith("reviewed-")} != REGIONAL - {"reviewed-cn"}:
+        raise ValueError("Incomplete compact regional policy in the desktop generator")
+    if not aligned:
+        # Retain pre-alignment semantics only for an independently sealed old
+        # release. The full projection will omit its native-only subset too.
+        old = [r for r in old if r[0] not in REGIONAL]
     order, directory, additions = reconcile(old, json.loads(tables["catalog"]), platforms, catalog)
     moves = [new[0] for orig, new in zip(old, order, strict=True) if orig != new]
     print(f"Desktop projection, added {list(additions)}, rank changes {moves}", flush=True)
-    if not moves and not additions:
+    if aligned and not moves and not additions:
         return HERE, additions
     dest.mkdir()
     for name in PUBLIC + TESTS:
@@ -146,6 +166,12 @@ def check_candidate(root):
     package = (data / "router.tar.gz").read_bytes()
     if len(package) > verify.LIMITS["router.tar.gz"] or verify.digest(package) != bundle["router"]["sha256"]:
         raise ValueError("Desktop candidate router package is inconsistent")
+    sums = (root / "export/clients/SHA256SUMS").read_bytes()
+    if verify.digest(sums) != clients["client_checksums_sha256"]:
+        raise ValueError("Desktop candidate checksum inventory changed")
+    indexed = {name: sha for sha, name in (line.split("  ", 1) for line in sums.decode().splitlines())}
+    if not release_alignment(indexed):
+        raise ValueError("New desktop candidates must include all regional rules")
     with tempfile.TemporaryDirectory(prefix="desktop-candidate-") as tmp:
         base = Path(tmp)
         template, additions = stage(base / "template", platforms, catalog)
@@ -155,6 +181,8 @@ def check_candidate(root):
                                          input=json.dumps(ports).encode(), cwd=base, timeout=90)
         result = json.loads(output)
         files = verify.check_plan(result, platforms, catalog, bundle, package, additions)
+        if any(verify.digest(data) != indexed.get(key) for key, data in files.items()):
+            raise ValueError("Desktop candidate SRS differs between feeds and the router archive")
         candidate = result["candidate"]
         for name in ("plan", "labels"):
             (base / f"native-{name}.json").write_text(json.dumps(candidate[name]), encoding="utf-8")
@@ -163,11 +191,10 @@ def check_candidate(root):
         # Run the same offline first-hit checks before granting publication rights.
         refs = {"canonical": tag, "feed": clients["feed_tag"], "extensions": sidecar["tag"],
                 "extensions_index_sha256": verify.digest(ext.read_bytes())}
-        sums = (root / "export/clients/SHA256SUMS").read_bytes()
         filters, _ = verify.extensions(ext.parent, refs, base, sums)
         files.update({sidecar["pinned"] + key.removeprefix("extensions/"): blob for key, blob in filters.items()})
         verify_services(verify.READER, base, candidate["config"], labels, SimpleNamespace(files=files),
-                        verify.URL, result["plan"], check_only=True)
+                        verify.URL, result["plan"], check_only=True, manual=candidate.get("manual"))
     print(f"Desktop candidate validated offline against {tag}", flush=True)
 
 

@@ -27,6 +27,33 @@ jobs:
           tar xf "$RUNNER_TEMP/inputs.tar"
           python3 -m routing_rules.delivery.toolchain --only sing-box --only sing-box-compat --only mihomo --only xray
           python3 -m routing_rules.clients.feeds dist export --miit .cache/miit.json --previous previous-release --sing-box "$PWD/.cache/p2tools/sing-box"
+      - name: Match compiled regional assets and both router policies to the current desktop template
+        run: |
+          python3 -B - <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "clients/gui-for-singbox")
+          from edition import REGIONAL, release_alignment
+          from verify import check_reviewed_order, digest
+
+          clients = Path("export/clients")
+          checksums = (clients / "SHA256SUMS").read_bytes()
+          index = json.loads((clients / "index.json").read_bytes())
+          if digest(checksums) != index["client_checksums_sha256"]:
+              raise ValueError("Core checksum manifest differs from the feed index")
+          sums = {name: sha for sha, name in (line.split("  ", 1) for line in checksums.decode().splitlines())}
+          if not release_alignment(sums):
+              raise ValueError("A new core must include the regional edition")
+          for key in sorted(REGIONAL):
+              name = f"sing-box/{key}.srs"
+              if digest((clients / name).read_bytes()) != sums[name]:
+                  raise ValueError("Regional checksum mismatch at " + name)
+          for name in ("policy.json", "strict-policy.json"):
+              rows = json.loads((clients / name).read_bytes())["order"]
+              if not check_reviewed_order([[r["id"], r["part"], r["outbound"], r.get("file")] for r in rows]):
+                  raise ValueError("Regional rules missing from " + name)
+          PY
       - name: Verify MIIT evidence and terminal-only rules with both sing-box versions and Mihomo
         run: |
           set -euo pipefail
