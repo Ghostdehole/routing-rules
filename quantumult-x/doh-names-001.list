@@ -60,7 +60,6 @@ HOST-SUFFIX,a5135324.csie.io,reject
 HOST-SUFFIX,abe01.dnscry.pt,reject
 HOST-SUFFIX,abel.waringer-atg.de,reject
 HOST-SUFFIX,ablock.fuckit.ovh,reject
-HOST-SUFFIX,abluehope.com,reject
 HOST-SUFFIX,abn01.dnscry.pt,reject
 HOST-SUFFIX,abpvn.org,reject
 HOST-SUFFIX,abrakadabra.pro,reject
@@ -243,7 +242,6 @@ HOST-SUFFIX,adguard.konikoni428.com,reject
 HOST-SUFFIX,adguard.landropunk.xyz,reject
 HOST-SUFFIX,adguard.laurenlaufman.com,reject
 HOST-SUFFIX,adguard.lege.despagne.net,reject
-HOST-SUFFIX,adguard.londonwebnerd.cloud,reject
 HOST-SUFFIX,adguard.lubchenkoys.ru,reject
 HOST-SUFFIX,adguard.lucarius.nl,reject
 HOST-SUFFIX,adguard.maison.gifino.fr,reject
@@ -380,7 +378,6 @@ HOST-SUFFIX,adhome.2011101.xyz,reject
 HOST-SUFFIX,adhome.maige.fun,reject
 HOST-SUFFIX,adk.qcloud.work,reject
 HOST-SUFFIX,adl.adfilter.net,reject
-HOST-SUFFIX,adl01.dnscry.pt,reject
 HOST-SUFFIX,admin-dns.unpak.ac.id,reject
 HOST-SUFFIX,admir21.ru,reject
 HOST-SUFFIX,adns.3am.la,reject
@@ -522,7 +519,6 @@ HOST-SUFFIX,at.pzhg.me,reject
 HOST-SUFFIX,atelier.alica.idv.tw,reject
 HOST-SUFFIX,atl01.dnscry.pt,reject
 HOST-SUFFIX,atlantic.dyn1.de,reject
-HOST-SUFFIX,atris.cyou,reject
 HOST-SUFFIX,atsilva.link,reject
 HOST-SUFFIX,au-syd-w-f-1.nashkan.net,reject
 HOST-SUFFIX,au.rslvr.eu,reject
@@ -546,7 +542,6 @@ HOST-SUFFIX,beacon.fengli.love,reject
 HOST-SUFFIX,beatquantum.com,reject
 HOST-SUFFIX,beautifullife.eu.org,reject
 HOST-SUFFIX,beautifulthings.eu.org,reject
-HOST-SUFFIX,bei01.dnscry.pt,reject
 HOST-SUFFIX,bella.981377612.xyz,reject
 HOST-SUFFIX,berd.moe,reject
 HOST-SUFFIX,bg.rslvr.eu,reject
@@ -566,12 +561,12 @@ HOST-SUFFIX,block.abstergo.it,reject
 HOST-SUFFIX,block.coconut.id,reject
 HOST-SUFFIX,blockdns.com,reject
 HOST-SUFFIX,blocker.thethorsens.org,reject
+HOST-SUFFIX,blockerads.multimediaconcept.fr,reject
 HOST-SUFFIX,blog.kimiblock.top,reject
 HOST-SUFFIX,blog2.amlegion.org,reject
 HOST-SUFFIX,blokuj.ujwie.co,reject
 HOST-SUFFIX,blr01.dnscry.pt,reject
 HOST-SUFFIX,bluemood.me,reject
-HOST-SUFFIX,bne01.dnscry.pt,reject
 HOST-SUFFIX,bobr.netphoenix.ru,reject
 HOST-SUFFIX,bobstrecansky.com,reject
 HOST-SUFFIX,bom02.dnscry.pt,reject
@@ -679,7 +674,6 @@ HOST-SUFFIX,cynntex.fun,reject
 HOST-SUFFIX,d.apemlegit.my.id,reject
 HOST-SUFFIX,d.gametechnet.com,reject
 HOST-SUFFIX,d.hansj.cc,reject
-HOST-SUFFIX,d.hxhd.cc,reject
 HOST-SUFFIX,d.kekew.info,reject
 HOST-SUFFIX,d.kekew.racing,reject
 HOST-SUFFIX,d.kisnet.id,reject
@@ -1134,7 +1128,6 @@ HOST-SUFFIX,dns.groupesaintmichel.fr,reject
 HOST-SUFFIX,dns.grqu.de,reject
 HOST-SUFFIX,dns.gsmseti.net,reject
 HOST-SUFFIX,dns.guard.io,reject
-HOST-SUFFIX,dns.guardmydns.com,reject
 HOST-SUFFIX,dns.gupthabrothers.in,reject
 HOST-SUFFIX,dns.gussguss.ovh,reject
 HOST-SUFFIX,dns.gutwe.in,reject
@@ -2005,6 +1998,7 @@ HOST-SUFFIX,doh.nukys.ca,reject
 HOST-SUFFIX,doh.oco-lae.my.id,reject
 HOST-SUFFIX,doh.onedns.net,reject
 HOST-SUFFIX,doh.opendns.com,reject
+HOST-SUFFIX,doh.opzmdns.pp.ua,reject
 HOST-SUFFIX,doh.palapa.net.id,reject
 HOST-SUFFIX,doh.phdns1.lonet.org,reject
 HOST-SUFFIX,doh.phdns2.lonet.org,reject
@@ -2213,7 +2207,6 @@ HOST-SUFFIX,gaia.plonknet.com,reject
 HOST-SUFFIX,galileo.math.unipd.it,reject
 HOST-SUFFIX,gateway.fomichev.cloud,reject
 HOST-SUFFIX,gc.cyberbeta.cn,reject
-HOST-SUFFIX,gdn01.dnscry.pt,reject
 HOST-SUFFIX,gdns.end.pub,reject
 HOST-SUFFIX,geg01.dnscry.pt,reject
 HOST-SUFFIX,genscorp.es,reject
@@ -2252,7 +2245,6 @@ HOST-SUFFIX,guard.telesterion.de,reject
 HOST-SUFFIX,guard.thefather.cloud,reject
 HOST-SUFFIX,guidetoworld.link,reject
 HOST-SUFFIX,gustamadh.dynv6.net,reject
-HOST-SUFFIX,gva01.dnscry.pt,reject
 HOST-SUFFIX,gw-ex.vrtmrz.net,reject
 HOST-SUFFIX,gw1.dns.haynetwork.id,reject
 HOST-SUFFIX,gztech.me,reject
@@ -2430,7 +2422,6 @@ HOST-SUFFIX,jcdns.fun,reject
 HOST-SUFFIX,jhb01.dnscry.pt,reject
 HOST-SUFFIX,jimmyshjj.top,reject
 HOST-SUFFIX,jkdns.me,reject
-HOST-SUFFIX,jkt01.dnscry.pt,reject
 HOST-SUFFIX,jnb01.dnscry.pt,reject
 HOST-SUFFIX,jnb02.dnscry.pt,reject
 HOST-SUFFIX,jnprd.com,reject
@@ -2528,6 +2519,7 @@ HOST-SUFFIX,lis02.dnscry.pt,reject
 HOST-SUFFIX,lite.xdp.es,reject
 HOST-SUFFIX,llk01.dnscry.pt,reject
 HOST-SUFFIX,loadlow.me,reject
+HOST-SUFFIX,local.sufly.top,reject
 HOST-SUFFIX,logs.danamas.net,reject
 HOST-SUFFIX,lomoff.spb.ru,reject
 HOST-SUFFIX,lon01.dnscry.pt,reject
@@ -2788,7 +2780,6 @@ HOST-SUFFIX,ped01.dnscry.pt,reject
 HOST-SUFFIX,penetrator.shurakenas.ru,reject
 HOST-SUFFIX,pepetio.xyz,reject
 HOST-SUFFIX,per.adfilter.net,reject
-HOST-SUFFIX,per01.dnscry.pt,reject
 HOST-SUFFIX,performance.gosami.xyz,reject
 HOST-SUFFIX,pers-dns.com,reject
 HOST-SUFFIX,personal-proj-by-me.eu,reject
@@ -2928,7 +2919,6 @@ HOST-SUFFIX,richardo.net,reject
 HOST-SUFFIX,ricko.is,reject
 HOST-SUFFIX,riga91197.mooo.com,reject
 HOST-SUFFIX,rini.id.vn,reject
-HOST-SUFFIX,rix01.dnscry.pt,reject
 HOST-SUFFIX,rjaldorau.com,reject
 HOST-SUFFIX,rmdns26.co.uk,reject
 HOST-SUFFIX,ro-bu.foxyfy.net,reject
@@ -3023,9 +3013,6 @@ HOST-SUFFIX,singy.smartq.dev,reject
 HOST-SUFFIX,sink.nolo.ltd,reject
 HOST-SUFFIX,sinkdns.nihatkalfazade.com,reject
 HOST-SUFFIX,sitdns.com,reject
-HOST-SUFFIX,sjc01.dnscry.pt,reject
-HOST-SUFFIX,sjc02.dnscry.pt,reject
-HOST-SUFFIX,skg01.dnscry.pt,reject
 HOST-SUFFIX,skydragoness.com,reject
 HOST-SUFFIX,skynet.2bsafe.info,reject
 HOST-SUFFIX,skynetinternet.com.br,reject
@@ -3083,7 +3070,6 @@ HOST-SUFFIX,szyrzyk.pl,reject
 HOST-SUFFIX,t2c.240130034.xyz,reject
 HOST-SUFFIX,takhtakh.domyah.net,reject
 HOST-SUFFIX,tartanbahn.eu.org,reject
-HOST-SUFFIX,tbs01.dnscry.pt,reject
 HOST-SUFFIX,teamspeak.adriason.co.uk,reject
 HOST-SUFFIX,tecworx.at,reject
 HOST-SUFFIX,teknorota.com,reject
@@ -3157,6 +3143,7 @@ HOST-SUFFIX,ueni.dyndns.org,reject
 HOST-SUFFIX,unasw.eu,reject
 HOST-SUFFIX,uncensored-dot.dnswarden.com,reject
 HOST-SUFFIX,uncensoreddns.org,reject
+HOST-SUFFIX,unfiltered.adguarddns.com,reject
 HOST-SUFFIX,unfiltered.joindns4.eu,reject
 HOST-SUFFIX,unicast.censurfridns.dk,reject
 HOST-SUFFIX,unicast.censurfridns.nu,reject

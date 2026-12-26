@@ -55,13 +55,11 @@ HOST-SUFFIX,6655.la,reject
 HOST-SUFFIX,688.org,reject
 HOST-SUFFIX,6bc.us,reject
 HOST-SUFFIX,7766.org,reject
-HOST-SUFFIX,77uam.com,reject
 HOST-SUFFIX,7dns.org,reject
 HOST-SUFFIX,8005566.com,reject
 HOST-SUFFIX,8005566.net,reject
 HOST-SUFFIX,8800.org,reject
 HOST-SUFFIX,8866.org,reject
-HOST-SUFFIX,88zkt.com,reject
 HOST-SUFFIX,911domain.com,reject
 HOST-SUFFIX,9966.org,reject
 HOST-SUFFIX,aa.am,reject
@@ -93,6 +91,7 @@ HOST-SUFFIX,anastasion.com,reject
 HOST-SUFFIX,aneisa.com,reject
 HOST-SUFFIX,angelcamddns.com,reject
 HOST-SUFFIX,anondns.net,reject
+HOST-SUFFIX,antongorbunov.com,reject
 HOST-SUFFIX,any64.de,reject
 HOST-SUFFIX,anyitsolution.com,reject
 HOST-SUFFIX,api64.de,reject
@@ -192,6 +191,7 @@ HOST-SUFFIX,changeip.biz,reject
 HOST-SUFFIX,changeip.co,reject
 HOST-SUFFIX,changeip.co.uk,reject
 HOST-SUFFIX,changeip.com,reject
+HOST-SUFFIX,changeip.me,reject
 HOST-SUFFIX,changeip.name,reject
 HOST-SUFFIX,changeip.net,reject
 HOST-SUFFIX,changeip.org,reject
@@ -372,7 +372,6 @@ HOST-SUFFIX,dnsomatic.com,reject
 HOST-SUFFIX,dnsoray.cn,reject
 HOST-SUFFIX,dnsoray.com,reject
 HOST-SUFFIX,dnsoray.net,reject
-HOST-SUFFIX,dnspod.cn,reject
 HOST-SUFFIX,dnsrd.com,reject
 HOST-SUFFIX,dnsup.net,reject
 HOST-SUFFIX,dnsupdate.info,reject
@@ -1113,6 +1112,7 @@ HOST-SUFFIX,mithrandir.us,reject
 HOST-SUFFIX,mnode.net,reject
 HOST-SUFFIX,mobie.in,reject
 HOST-SUFFIX,moneyhome.biz,reject
+HOST-SUFFIX,monitorip.com,reject
 HOST-SUFFIX,monopolepower.com,reject
 HOST-SUFFIX,moonangel.com,reject
 HOST-SUFFIX,mooo.com,reject

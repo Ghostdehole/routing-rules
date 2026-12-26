@@ -31,6 +31,7 @@ HOST-SUFFIX,ad.iot.360.cn,reject
 HOST-SUFFIX,ad.jia.360.cn,reject
 HOST-SUFFIX,ad.life.360.cn,reject
 HOST-SUFFIX,ad.maoyan.com,reject
+HOST-SUFFIX,ad.nbxskeji.com,reject
 HOST-SUFFIX,ad.partner.gifshow.com,reject
 HOST-SUFFIX,ad.player.baidu.com,reject
 HOST-SUFFIX,ad.qingting.fm,reject
@@ -267,10 +268,12 @@ HOST-SUFFIX,bsrv.qq.com,reject
 HOST-SUFFIX,c.bidtoolads.com,reject
 HOST-SUFFIX,c.etoolads.cn,reject
 HOST-SUFFIX,c.evidon.com,reject
+HOST-SUFFIX,c.gdt.qq.com,reject
 HOST-SUFFIX,c.gj.qq.com,reject
 HOST-SUFFIX,c.kuaiduizuoye.com,reject
 HOST-SUFFIX,c.sayhi.360.cn,reject
 HOST-SUFFIX,c2.gdt.qq.com,reject
+HOST-SUFFIX,c3.gdt.qq.com,reject
 HOST-SUFFIX,canvas-cdn.gdt.qq.com,reject
 HOST-SUFFIX,catalog.fjwhcbsh.com,reject
 HOST-SUFFIX,cbjs.baidu.com,reject
@@ -614,6 +617,7 @@ HOST-SUFFIX,qzs.gdtimg.com,reject
 HOST-SUFFIX,recmd-cmp.hismarttv.com,reject
 HOST-SUFFIX,recommend-drcn.hms.dbankcloud.cn,reject
 HOST-SUFFIX,report.dxunion.cn,reject
+HOST-SUFFIX,report.shunchangzhixing.com,reject
 HOST-SUFFIX,report.tencentmusic.com,reject
 HOST-SUFFIX,report.tv.kohesport.qq.com,reject
 HOST-SUFFIX,res.hubcloud.com.cn,reject
@@ -643,6 +647,7 @@ HOST-SUFFIX,samsungads.com,reject
 HOST-SUFFIX,saxysec.com,reject
 HOST-SUFFIX,scs.openspeech.cn,reject
 HOST-SUFFIX,sdk-ab-config.qquanquan.com,reject
+HOST-SUFFIX,sdk-adx.shanghailingye.cn,reject
 HOST-SUFFIX,sdk-cache.video.ptqy.gitv.tv,reject
 HOST-SUFFIX,sdk-track.66mobi.com,reject
 HOST-SUFFIX,sdk.1rtb.net,reject
@@ -726,6 +731,7 @@ HOST-SUFFIX,tj.b.qq.com,reject
 HOST-SUFFIX,tj.video.qq.com,reject
 HOST-SUFFIX,tk.anythinktech.com,reject
 HOST-SUFFIX,tk.statisticslinks.com,reject
+HOST-SUFFIX,tm.sigmob.cn,reject
 HOST-SUFFIX,tmead.y.qq.com,reject
 HOST-SUFFIX,tmeadcomm.y.qq.com,reject
 HOST-SUFFIX,tmfmazu-wangka.m.qq.com,reject
@@ -759,6 +765,7 @@ HOST-SUFFIX,tracker.gitee.com,reject
 HOST-SUFFIX,tracking-adnet.vivo.com.cn,reject
 HOST-SUFFIX,tracking.miui.com,reject
 HOST-SUFFIX,tracking.rus.miui.com,reject
+HOST-SUFFIX,tstatic.66mobi.com,reject
 HOST-SUFFIX,tuiguang.meitu.com,reject
 HOST-SUFFIX,tvapp.hpplay.cn,reject
 HOST-SUFFIX,tvuser-ch.cedock.com,reject
@@ -775,12 +782,14 @@ HOST-SUFFIX,udcm.yahoo.com,reject
 HOST-SUFFIX,uedas.qidian.com,reject
 HOST-SUFFIX,uhabo.com,reject
 HOST-SUFFIX,ulog-sdk.gifshow.com,reject
+HOST-SUFFIX,ulog-sdk.ksapisrv.com,reject
 HOST-SUFFIX,ulogjs.gifshow.com,reject
 HOST-SUFFIX,ulogs.umeng.com,reject
 HOST-SUFFIX,ulogs.umengcloud.com,reject
 HOST-SUFFIX,umini.shujupie.com,reject
 HOST-SUFFIX,union-mlog.bigda.com,reject
 HOST-SUFFIX,union-record.oss-cn-zhangjiakou.aliyuncs.com,reject
+HOST-SUFFIX,union.eff.qq.com,reject
 HOST-SUFFIX,unityads.unity3d.com,reject
 HOST-SUFFIX,upc.zztfly.com,reject
 HOST-SUFFIX,update.avlyun.sec.miui.com,reject
@@ -792,6 +801,7 @@ HOST-SUFFIX,usr-api.aiclk.com,reject
 HOST-SUFFIX,utoken.umeng.com,reject
 HOST-SUFFIX,v.110route.cn,reject
 HOST-SUFFIX,v.adx.hubcloud.com.cn,reject
+HOST-SUFFIX,v.gdt.qq.com,reject
 HOST-SUFFIX,v1-ad.video.yximgs.com,reject
 HOST-SUFFIX,v2-ad.video.yximgs.com,reject
 HOST-SUFFIX,v2-api-channel-launcher.hismarttv.com,reject
@@ -800,6 +810,7 @@ HOST-SUFFIX,v2.reachmax.cn,reject
 HOST-SUFFIX,v2mi.gdt.qq.com,reject
 HOST-SUFFIX,v3-ad.video.yximgs.com,reject
 HOST-SUFFIX,v3.gdt.qq.com,reject
+HOST-SUFFIX,v3mi.gdt.qq.com,reject
 HOST-SUFFIX,vd6.l.qq.com,reject
 HOST-SUFFIX,vi.l.qq.com,reject
 HOST-SUFFIX,video-ad.sm.cn,reject

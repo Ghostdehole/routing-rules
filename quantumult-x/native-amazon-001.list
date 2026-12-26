@@ -136,7 +136,6 @@ HOST-SUFFIX,assoc-amazon.jp,reject
 HOST-SUFFIX,assoc-msdk-cn.amazon-adsystem.com,reject
 HOST-SUFFIX,assoc-msdk-eu.amazon-adsystem.com,reject
 HOST-SUFFIX,assoc-msdk-us.amazon-adsystem.com,reject
-HOST-SUFFIX,at-beta.amazon-adsystem.com,reject
 HOST-SUFFIX,at-gamma-us-east.amazon-adsystem.com,reject
 HOST-SUFFIX,at-us-east.amazon-adsystem.com,reject
 HOST-SUFFIX,atfe.amazon-adsystem.com,reject

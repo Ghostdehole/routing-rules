@@ -218,7 +218,6 @@ HOST-SUFFIX,measure.office.com.homeonair.net,reject
 HOST-SUFFIX,measure.office.net,reject
 HOST-SUFFIX,measure.office.net.edgesuite.net,reject
 HOST-SUFFIX,measure.office.net.homeonair.net,reject
-HOST-SUFFIX,measure.office.net.intern.schreinereistumpf.de,reject
 HOST-SUFFIX,measure.office.net.wifi.microdoc.com,reject
 HOST-SUFFIX,metric.appex-rf.msn.com,reject
 HOST-SUFFIX,mobileads.msn.com,reject
@@ -231,7 +230,6 @@ HOST-SUFFIX,nexusrules.live.com,reject
 HOST-SUFFIX,nexusrules.officeapps.live.com,reject
 HOST-SUFFIX,nexxtv-events.servicebus.windows.net,reject
 HOST-SUFFIX,noc-visio-telemetry.officeapps.live.com,reject
-HOST-SUFFIX,o365diagtelemetry.trafficmanager.net,reject
 HOST-SUFFIX,oca.microsoft.com,reject
 HOST-SUFFIX,office-events-data.trafficmanager.net,reject
 HOST-SUFFIX,oms-analytics.trafficmanager.net,reject
