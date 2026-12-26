@@ -10,6 +10,7 @@ from edition import HERE, priority_swaps, reconcile, stage
 from first_hit import proxy_samples, service_owners
 from verify import check_directory_priority, check_maintenance, check_swaps
 from domain_replay import first_hits
+from loopback import check_directory_files
 
 
 def service(label, rank):
@@ -18,6 +19,22 @@ def service(label, rank):
 
 
 class DesktopEditions(unittest.TestCase):
+    def test_compact_catalog_and_native_protection_have_independent_inventories(self):
+        root = "https://example.invalid/"
+        def profile(*files):
+            return {"route": {"rule_set": [{"tag": "rr." + name, "url": root + name} for name in files]}}
+        core, extra, native = "core.srs", "sing-box/PfExtra.srs", "sing-box/ads-cn-extra.srs"
+        result = {"plan": [["core", "names", "default", core], ["stun", "protocol", "direct", "stun"]],
+                  "catalog": [["PfExtra", "Example", "world"]], "custom": profile(core), "full": profile(core, extra)}
+        files = {core, extra, native, "extensions/one.srs"}
+        check_directory_files(result, root, files)
+        for bad in (files - {native}, files | {"stray.srs"}, files - {extra}):
+            with self.assertRaises(ValueError):
+                check_directory_files(result, root, bad)
+        for bad in (profile(core), profile(core, native), profile(core, extra, native), profile(core, extra, extra)):
+            with self.assertRaises(ValueError):
+                check_directory_files(dict(result, full=bad), root, files)
+
     def test_guide_tracks_the_real_full_preset(self):
         plan = json.loads(subprocess.check_output(
             ["node", "-e", "console.log(JSON.stringify(require('./check-profile.cjs').full.plan))"], cwd=HERE))

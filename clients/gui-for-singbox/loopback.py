@@ -342,9 +342,28 @@ def exercise(exe, cwd, result, env, root, second="测试节点 2"):
     print("Loaded all SRS, independent selectors, DNS, modes and restart persistence OK", flush=True)
 
 
+def check_directory_files(result, root, files):
+    """The catalog exercise enables every Pf choice, not native-only protection."""
+    expected = {file for _, part, _, file in result["plan"] if part != "protocol"}
+    expected.update(f"sing-box/{item[0]}.srs" for item in result["catalog"])
+    available = {name for name in files if not name.startswith("extensions/")}
+    combined = expected | {"sing-box/ads-cn-extra.srs"}
+    if available != combined:
+        raise ValueError(f"Unaccounted desktop binaries: {sorted(available ^ combined)}")
+    for kind in ("custom", "full"):
+        entries = [s for s in result[kind]["route"]["rule_set"] if s["tag"].startswith("rr.")]
+        urls = {entry["url"] for entry in entries}
+        if len(entries) != len(urls) or not all(url.startswith(root) for url in urls):
+            raise ValueError(f"Duplicate or foreign directory binary in {kind}")
+        actual = {url[len(root):] for url in urls}
+        if not actual <= expected or (kind == "full" and actual != expected):
+            raise ValueError(f"{kind} catalog binary mismatch: extra {sorted(actual - expected)}, "
+                             f"missing {sorted(expected - actual) if kind == 'full' else []}")
+
+
 def exercise_directory(exe, folder, result, env, root, assets):
-    # The default profile already tests the native remote loader. Use the exact same
-    # verified bytes on disk to test every optional set without 1,408 web downloads.
+    # Reuse the checked bytes on disk for the compact loader's two catalog tests.
+    check_directory_files(result, root, env.files)
     assets.mkdir(exist_ok=True)
     for key, data in env.files.items():
         path = assets / hashlib.sha256(data).hexdigest()
@@ -352,17 +371,13 @@ def exercise_directory(exe, folder, result, env, root, assets):
             path.write_bytes(data)
     for kind in ("custom", "full"):
         config = copy.deepcopy(result[kind])
-        expected = set()
         for entry in config["route"]["rule_set"]:
             if not entry["tag"].startswith("rr."):
                 continue
             assert entry["url"].startswith(root)
             file = entry.pop("url")[len(root):]
-            expected.add(file)
             entry.pop("update_interval")
             entry.update(type="local", path=str(assets / hashlib.sha256(env.files[file]).hexdigest()))
-        if kind == "full":
-            assert expected == {name for name in env.files if not name.startswith("extensions/")}
         cwd = folder / kind
         cwd.mkdir()
         with running(exe, cwd, config, env.ports) as api:

@@ -19,7 +19,7 @@ from types import SimpleNamespace
 import urllib.request
 
 import edition
-from loopback import exercise, exercise_directory, isolate_native, lab
+from loopback import check_directory_files, exercise, exercise_directory, isolate_native, lab
 
 HERE = Path(__file__).resolve().parent
 TOOLS = Path(os.getenv("ROUTING_TOOLS", HERE.parents[1] / ".cache" / "p2tools")).resolve()
@@ -308,7 +308,9 @@ def check_plan(result, platforms, catalog, bundle, data, additions):
         assert {s["url"] for s in config["route"]["rule_set"] if s["tag"].startswith("rr.")} == {
             URL + file for file in blobs}
     print("GUI", result["info"], "all bindings and policies verified", flush=True)
-    return {**blobs, **optional}
+    files = {**blobs, **optional}
+    check_directory_files(result, URL, files)
+    return files
 
 
 def check_maintenance(plan, guide=None):
