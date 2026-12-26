@@ -165,8 +165,15 @@ jobs:
         with:
           name: staged-extensions
           path: ${{ runner.temp }}
-      - name: Install the pinned sing-box reader for desktop priority checks
-        run: python3 -m routing_rules.delivery.toolchain --only sing-box
+      - name: Install the pinned adapter core for isolated pre-publication replay
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/sing-box-1.14.11.tar.gz"
+          curl -fsSL --retry 3 --max-time 120 https://github.com/SagerNet/sing-box/releases/download/v1.14.11/sing-box-1.14.11-linux-amd64.tar.gz -o "$archive"
+          echo "4ee312005becc6cdb9315508f42238d2908eac62cde895d2000aa278ec7feeec  $archive" | sha256sum --check
+          tar xOf "$archive" sing-box-1.14.11-linux-amd64/sing-box > "$RUNNER_TEMP/adapter-core"
+          chmod +x "$RUNNER_TEMP/adapter-core"
+          python3 -m routing_rules.delivery.toolchain --only sing-box
       - name: Reject mixed snapshots, missing client data and oversized releases
         id: seal
         run: |
@@ -178,7 +185,7 @@ jobs:
           # The independent desktop workflow also replays the public download path.
           node --check clients/gui-for-singbox/on-generate.js
           python3 -B -m unittest discover -s clients/gui-for-singbox -p 'test_*.py'
-          python3 -B clients/gui-for-singbox/edition.py --check .
+          python3 -B clients/gui-for-singbox/edition.py --check . --loopback-core "$RUNNER_TEMP/adapter-core"
           python3 -m routing_rules.delivery.promote --preview
       - name: Export verified client templates bound to the candidate feed tag
         run: python3 -m routing_rules.clients.render_templates export/clients "$RUNNER_TEMP/pinned-templates" --mode pinned

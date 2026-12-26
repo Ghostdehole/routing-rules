@@ -153,6 +153,29 @@ def binding_only(config):
     return check
 
 
+def mock_direct(config, ports):
+    """Send every direct match to the second loopback responder, never the destination."""
+    for item in config["outbounds"]:
+        if item["type"] == "direct":
+            tag = item["tag"]
+            item.clear()
+            item.update(type="socks", tag=tag, server=HOST, server_port=ports["b"])
+
+
+def exercise_regions(ports, samples, automatic=None):
+    """Verify both DNS and the TCP exit of each automatic or explicitly selected path."""
+    for key, host in sorted(samples):
+        target, resolver = key, REMOTE
+        if automatic is not None:
+            owner, action = automatic(host)
+            if owner in EARLY and EARLY[owner] == action:
+                target, resolver = ("b", LOCAL) if action == "direct" else ("a", REMOTE)
+            elif (owner, action) != (key, "proxy"):
+                raise ValueError(f"Unexpected regional first hit for {key} at {host}: {owner}/{action}")
+        lookup(ports, host, resolver)
+        probe(ports, host, target, port=443)
+
+
 def verify_services(exe, folder, config, labels, env, url, plan, check_only=False, *, report=None, manual=None):
     # Decode the pinned binaries with the tested CLI. No DNS or HTTP traffic to
     # domain owners. All candidate requests below terminate inside this job.
@@ -203,7 +226,7 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
         raise ValueError("A decoded name set would silently replace another set")
     verdict = first_hits(config, decoded)
     manual_verdict = None
-    regional_samples = {}
+    regional_samples = set()
     if aligned:
         from regional_audit import audit
 
@@ -326,21 +349,18 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
                 item["default"] = tag
         profile["outbounds"].extend(sinks)
 
+    regional_samples.update(manual_samples.items())
+    if regional_samples:
+        mock_direct(config, env.ports)
     wire_sinks(config, labels)
     with running(exe, cwd, config, env.ports):
-        for domain in regional_samples.values():
-            owner, action = verdict(domain)
-            lookup(env.ports, domain, LOCAL if action == "direct" else REMOTE)
-            if owner in labels:
-                probe(env.ports, domain, owner, port=443)
+        exercise_regions(env.ports, regional_samples, automatic=verdict)
         for host, (key, resolver) in owners.items():
             lookup(env.ports, host, resolver)
             if key is not None:
                 probe(env.ports, host, key, port=443)
         for key, domain in samples.items():
             if key in manual_samples:
-                region, _ = verdict(manual_samples[key])
-                lookup(env.ports, manual_samples[key], LOCAL if EARLY[region] == "direct" else REMOTE)
                 continue
             if not domain:
                 lookup(env.ports, baseline[key], "reject")
@@ -350,14 +370,12 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
             rule = initial_dns[f"rr.{key}.names"]
             wanted = "reject" if rule["action"] == "predefined" else LOCAL if rule["server"] == "Local-DNS" else REMOTE
             lookup(env.ports, domain, wanted)
-    if manual_samples or regional_samples:
+    if regional_samples:
         wire_sinks(manual, manual_labels)
         selected = cwd / "manual"
         selected.mkdir()
         with running(exe, selected, manual, env.ports):
-            for key, domain in sorted(manual_samples.items() | regional_samples.items()):
-                probe(env.ports, domain, key, port=443)
-                lookup(env.ports, domain, REMOTE)
+            exercise_regions(env.ports, regional_samples)
     print(f"Full replay: {len(samples)-len(suppressed)} service exits and {len(suppressed)} verified protection overrides", flush=True)
     if suppressed:
         # Verify the affected selectors independently in a second offline
@@ -389,11 +407,7 @@ def exercise_protection(exe, cwd, config, env, phishing):
     folder.mkdir()
     check = copy.deepcopy(config)
     ports = env.ports
-    for o in check["outbounds"]:
-        if o["type"] == "direct":
-            tag = o["tag"]
-            o.clear()
-            o.update(type="socks", tag=tag, server=HOST, server_port=ports["b"])
+    mock_direct(check, ports)
     for name, domains in {
         "test-ads": ["ad.invalid", "except.invalid", "servicewechat.com", "www.chaoxing.com", "dns.google"],
         "test-except": ["except.invalid", "phishing.invalid", "collision.taboola.com"],

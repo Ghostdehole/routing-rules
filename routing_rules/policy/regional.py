@@ -145,6 +145,15 @@ def check_catalog(matcher, scenes, spec):
                 or files.get("sing-box") != f"sing-box/{key}.json"
                 or curated_rows(read(matcher.root / files["sing-box"])) != terms):
             raise ValueError("Regional catalog does not match review at " + key)
+    # The ledger records the original first hit. Daily inputs can move a
+    # literal between domestic sets without changing its scope or direction.
+    # Never move the reviewed rule itself: replay checks its real priority.
+    domestic = []
+    for key in DOMESTIC:
+        group = matcher.groups.get(key, {})
+        if group.get("outbound") != "direct" or not group.get("has_names"):
+            raise ValueError("Invalid regional domestic source: " + key)
+        domestic.append(matcher.dataset(key, "names"))
     selections = {}
     for item in rows(spec):
         key, host = item["desktop"], item["value"]
@@ -153,14 +162,13 @@ def check_catalog(matcher, scenes, spec):
         if (group.get("outbound") != "inherit" or group.get("position") != "before_proxyfront"
                 or not group.get("has_names") or not matcher.dataset(key, "names").matches(host, labels)):
             raise ValueError("Regional decision lost its optional platform at " + host)
-        if not matcher.dataset(item["router"], "names").matches(host, labels):
+        covered = any(not data.suffix.isdisjoint(labels) for data in domestic)
+        if not covered and not any(host in data.exact for data in domestic):
             raise ValueError("Regional decision lost its domestic source at " + host)
         # The apex may be an exact mainland-region hit while the subtree
         # belongs to the later domestic fallback. Require real suffix coverage
         # on both sides, never extrapolate from an apex or a keyword match.
-        if item["kind"] == "suffix" and (
-                matcher.dataset(key, "names").suffix.isdisjoint(labels)
-                or not any(matcher.dataset(k, "names").suffix & labels for k in DOMESTIC)):
+        if item["kind"] == "suffix" and (not covered or matcher.dataset(key, "names").suffix.isdisjoint(labels)):
             raise ValueError("Unsubstantiated regional suffix at " + host)
         selections.setdefault(key, set()).add(host)
         if item["kind"] == "suffix":

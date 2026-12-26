@@ -19,12 +19,16 @@ permissions:
 
 jobs:
   desktop:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - name: Load the reviewed pre-MrBeast generator for in-memory migration checks
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -118,6 +122,8 @@ jobs:
       - name: Verify every platform, upgrades, remote SRS, DNS, UI and restart
         env:
           NODE_PATH: ${{ runner.temp }}/node_modules
+          PUBLISH_SHA: ${{ github.event.workflow_run.head_sha }}
+          PUBLISH_RUN: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
           BROWSER_PATH="$(command -v google-chrome)"
@@ -125,7 +131,8 @@ jobs:
           # A push may still see the previous release. A successful refresh must publish all five groups.
           required=()
           if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
-            required+=(--require-reviewed)
+            test "$(git rev-parse HEAD)" = "$PUBLISH_SHA"
+            required+=(--require-reviewed --published-by "$PUBLISH_SHA" "$PUBLISH_RUN")
           fi
           python3 -B clients/gui-for-singbox/verify.py "${required[@]}" \
             --release-meta "$RUNNER_TEMP/desktop-release.json" --vue "$RUNNER_TEMP/vue.js" \

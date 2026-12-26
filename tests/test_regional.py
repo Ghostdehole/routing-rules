@@ -191,6 +191,52 @@ class RegionalPolicy(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "domestic source"):
                 regional.check_catalog(matcher, args[1], spec)
 
+    def test_equivalent_domestic_source_moves_preserve_the_review_and_first_hits(self):
+        with TemporaryDirectory() as tmp:
+            spec = ledger()
+            spec["boundaries"].append(decision("one.vendor.example", "direct", "exact"))
+            original = deepcopy(spec)
+            args, matcher = catalog(Path(tmp), spec)
+            base, strict = policy(*args), policy(*args, options=STRICT_OPTIONS)
+            matcher.cache["PfDomesticRegion", "names"].exact.add("one.vendor.example")
+            selections = regional.check_catalog(matcher, args[1], spec)
+            self.assertEqual(matcher.evaluate(base, host="china.example"), ("shopping-cn", "direct"))
+            # The early proxy parent changes domestic source. The direct
+            # subtree and an exact-only host move to the later fallback.
+            matcher.cache["PfDomesticRegion", "names"] = DomainSet([("domain", "drivers.vendor.example")])
+            matcher.cache["shopping-cn", "names"] = DomainSet([("domain_suffix", "world.example")])
+            matcher.cache["PfDomainsCn", "names"] = DomainSet([
+                ("domain_suffix", "china.example"), ("domain_suffix", "drivers.vendor.example"),
+                ("domain", "one.vendor.example")])
+            self.assertEqual(regional.check_catalog(matcher, args[1], spec), selections)
+            self.assertEqual(spec, original)
+            self.assertEqual(policy(*args), base)
+            self.assertEqual(matcher.evaluate(base, host="china.example"), ("PfDomainsCn", "direct"))
+            self.assertEqual(matcher.evaluate(base, host="one.vendor.example"), ("PfDomainsCn", "direct"))
+            check_regional_selections(matcher, args[0], args[1], base, selections)
+            for host, target in regional.witnesses(spec).items():
+                owner, route = matcher.evaluate(base, host=host)
+                self.assertEqual(route, target, host)
+                self.assertEqual(matcher.evaluate(base, host=host, dns=True),
+                                 (owner, "adg" if target == "direct" else "remote"))
+                self.assertEqual(matcher.evaluate(strict, host=host, udp=True),
+                                 (owner, "direct" if target == "direct" else "reject"))
+
+    def test_migration_cannot_replace_a_suffix_with_an_apex_pattern_or_proxy(self):
+        with TemporaryDirectory() as tmp:
+            spec = ledger()
+            args, matcher = catalog(Path(tmp), spec)
+            matcher.cache["shopping-cn", "names"] = DomainSet([])
+            for kind in ("domain", "domain_keyword", "domain_regex", "domain_suffix"):
+                with self.subTest(kind=kind):
+                    matcher.cache["PfDomainsCn", "names"] = DomainSet([
+                        ("domain_suffix", "drivers.vendor.example"), (kind, "china.example")])
+                    if kind == "domain_suffix":
+                        matcher.groups["PfDomainsCn"]["outbound"] = "default"
+                    reason = "Unsubstantiated regional suffix" if kind == "domain" else "domestic source"
+                    with self.assertRaisesRegex(ValueError, reason):
+                        regional.check_catalog(matcher, args[1], spec)
+
     def test_old_program_and_unexpected_order(self):
         old = policy(*fixture())
         check_ad_order(old["order"])

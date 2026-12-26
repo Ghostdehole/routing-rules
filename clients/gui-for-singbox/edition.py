@@ -1,4 +1,5 @@
 """Prepare a desktop-only candidate. The router archive is the independent oracle in verify.py."""
+from contextlib import nullcontext
 from itertools import groupby
 import argparse
 import json
@@ -144,8 +145,8 @@ def export(template, dest, metadata):
                                       encoding="utf-8", newline="\n")
 
 
-def check_candidate(root):
-    """Offline pre-publication check of the exact proposed core and extension batch."""
+def check_candidate(root, loopback_core=None):
+    """Offline by default. CI also exercises the proposed batch against loopback-only fixtures."""
     if not __debug__:
         raise ValueError("Desktop checks require Python assertions")
     import verify
@@ -172,13 +173,21 @@ def check_candidate(root):
     indexed = {name: sha for sha, name in (line.split("  ", 1) for line in sums.decode().splitlines())}
     if not release_alignment(indexed):
         raise ValueError("New desktop candidates must include all regional rules")
-    with tempfile.TemporaryDirectory(prefix="desktop-candidate-") as tmp:
+    reader = verify.READER
+    fixture = nullcontext(SimpleNamespace(ports=dict(zip(
+        ("a", "b", "local", "remote", "control", "mixed", "dns", "origin", "witness"),
+        range(40100, 40109)), secret="offline-candidate")))
+    if loopback_core is not None:
+        reader = loopback_core.resolve(strict=True)
+        version = subprocess.check_output([reader, "version"], timeout=10).decode().splitlines()[0]
+        if version != "sing-box version 1.14.11":
+            raise ValueError("Unexpected candidate replay core: " + version)
+        fixture = verify.lab()
+    with tempfile.TemporaryDirectory(prefix="desktop-candidate-") as tmp, fixture as env:
         base = Path(tmp)
         template, additions = stage(base / "template", platforms, catalog)
-        ports = dict(zip(("a", "b", "local", "remote", "control", "mixed", "dns", "origin", "witness"),
-                         range(40100, 40109)), secret="offline-candidate")
         output = subprocess.check_output(["node", str(template / "test.cjs"), "--candidate", str(ext)],
-                                         input=json.dumps(ports).encode(), cwd=base, timeout=90)
+                                         input=json.dumps(env.ports).encode(), cwd=base, timeout=90)
         result = json.loads(output)
         files = verify.check_plan(result, platforms, catalog, bundle, package, additions)
         if any(verify.digest(data) != indexed.get(key) for key, data in files.items()):
@@ -188,17 +197,21 @@ def check_candidate(root):
             (base / f"native-{name}.json").write_text(json.dumps(candidate[name]), encoding="utf-8")
         labels = verify.check_native(base, result, candidate["config"], sidecar)
         # A selector can exist yet have every domain claimed by an earlier list.
-        # Run the same offline first-hit checks before granting publication rights.
+        # Run the same first-hit checks before granting publication rights.
         refs = {"canonical": tag, "feed": clients["feed_tag"], "extensions": sidecar["tag"],
                 "extensions_index_sha256": verify.digest(ext.read_bytes())}
         filters, _ = verify.extensions(ext.parent, refs, base, sums)
         files.update({sidecar["pinned"] + key.removeprefix("extensions/"): blob for key, blob in filters.items()})
-        verify_services(verify.READER, base, candidate["config"], labels, SimpleNamespace(files=files),
-                        verify.URL, result["plan"], check_only=True, manual=candidate.get("manual"))
-    print(f"Desktop candidate validated offline against {tag}", flush=True)
+        env.files = files
+        verify_services(reader, base, candidate["config"], labels, env, verify.URL, result["plan"],
+                        check_only=loopback_core is None, manual=candidate.get("manual"))
+    method = "offline" if loopback_core is None else "via isolated sing-box 1.14.11"
+    print(f"Desktop candidate validated {method} against {tag}", flush=True)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Validate the staged desktop batch without network or listeners")
+    parser = argparse.ArgumentParser(description="Validate the staged desktop batch offline or in a loopback lab")
     parser.add_argument("--check", type=Path, required=True, metavar="REPOSITORY")
-    check_candidate(parser.parse_args().check.resolve())
+    parser.add_argument("--loopback-core", type=Path, help="Opt in to isolated CI probes with sing-box 1.14.11")
+    args = parser.parse_args()
+    check_candidate(args.check.resolve(), args.loopback_core)

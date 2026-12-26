@@ -99,7 +99,16 @@ def fetch(url, limit):
             time.sleep(2 ** n)
 
 
-def release(directory, release_meta=None):
+def check_publication(meta, receipt, manifest, published_by):
+    """Never accredit an earlier or subsequent release to the workflow that woke us."""
+    commit, run = published_by
+    if (not re.fullmatch(r"[0-9a-f]{40}", commit) or not re.fullmatch(r"[1-9][0-9]*", run)
+            or meta.get("target_commitish") != commit or receipt["refs"].get("commit") != commit
+            or manifest["build"].get("commit") != commit or manifest["build"].get("run") != run):
+        raise ValueError("The public release does not belong to the triggering refresh")
+
+
+def release(directory, release_meta=None, published_by=None):
     def read(name, url, limit):
         if name == "latest.json" and release_meta is not None:
             path = release_meta
@@ -117,7 +126,10 @@ def release(directory, release_meta=None):
         raise ValueError("Expected a stable rules release")
     assets = {row["name"]: row for row in meta["assets"]}
     raw = {}
-    for name, limit in LIMITS.items():
+    limits = dict(LIMITS)
+    if published_by is not None:
+        limits["manifest.json"] = 4 << 20
+    for name, limit in limits.items():
         data = read(name, f"https://github.com/{REPO}/releases/download/{tag}/{name}", limit)
         if len(data) != assets[name]["size"] or "sha256:" + digest(data) != assets[name]["digest"]:
             raise ValueError(f"GitHub digest mismatch for {name}")
@@ -126,6 +138,9 @@ def release(directory, release_meta=None):
     for name, data in raw.items():
         if name != "release.json" and digest(data) != manifest["sha256"][name]:
             raise ValueError(f"Mixed releases for {name}")
+    if published_by is not None:
+        check_publication(meta, manifest, json.loads(raw["manifest.json"]), published_by)
+        print("Verified upstream refresh:", *published_by, tag, flush=True)
     bundle = json.loads(raw["router-manifest.json"])
     assert manifest["refs"]["canonical"] == bundle["canonical_tag"] == tag
     assert digest(raw["router.tar.gz"]) == bundle["router"]["sha256"]
@@ -496,6 +511,8 @@ def main():
     inputs.add_argument("--from-dir", type=Path, help="Offline fixture with latest.json, five assets, index.json and SHA256SUMS")
     inputs.add_argument("--release-meta", type=Path, help="Use the latest release response fetched by a separate CI step")
     parser.add_argument("--vue", type=Path, help="Also run the isolated Vue view via Playwright Core")
+    parser.add_argument("--published-by", nargs=2, metavar=("COMMIT", "RUN_ID"),
+                        help="Require the published receipt and core manifest from this exact Actions run")
     parser.add_argument("--gui-source", type=Path, help="Directory with pinned 1.29.0 frontend sources for native checks")
     parser.add_argument("--include-1-14-10", action="store_true", help="Check the desktop 1.14.10 core too")
     parser.add_argument("--check-only", action="store_true", help="No listeners or core service. Use CLI check and offline binary audits only.")
@@ -513,7 +530,7 @@ def main():
                             and args.upgrade_current and args.upgrade_compact and args.upgrade_before_extra
                             and args.upgrade_before_review):
         parser.error("--bundle requires the native, 95/1160/1161 migration and three-core checks")
-    platforms, catalog, bundle, package, sums, refs = release(args.from_dir, args.release_meta)
+    platforms, catalog, bundle, package, sums, refs = release(args.from_dir, args.release_meta, args.published_by)
     aligned = edition.release_alignment(sums)
     if args.require_reviewed and not aligned:
         raise ValueError("Awaiting the first complete regional rules release")

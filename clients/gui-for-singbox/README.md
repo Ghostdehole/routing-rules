@@ -152,6 +152,8 @@ node .\check-profile.cjs --index "$index" ".\generated.json"
 
 发布前在仓库根目录运行 `python3 -B clients/gui-for-singbox/edition.py --check .`，核对构建区的策略、目录、设备规则包、客户端与扩展索引。日更只允许普通新增项和同一连续代理域名段内的调序。升级会用当前模板重建并认证前版，拒绝跨段移动、替换地址和陌生脚本。测试覆盖连续新增、调序及两者组合。`desktop.json` 的 `template_sha256` 记录当前模板和各个已验证历史版本的脚本摘要，统一使用 LF、去掉末尾空白并保留空的初始防护快照。
 
+本地上面的命令只读规则文件，不启动代理。Actions 在发布前另用 sing-box 1.14.11 和回环测试服务验证候选包，覆盖每个审定品牌在不同自动首组下的 TCP 出口和 DNS，以及独立手选后的结果。测试请求不发往这些网站。发布后的桌面工作流将公开资产、源码提交和规则构建运行号一并核对。仅测试旧包兼容的记录不代表新规则已经生效。
+
 本机不允许启动代理时只做静态核对。维护者可给 `verify.py` 加 `--check-only`，不启用监听器或代理服务。加 `--from-dir` 可用离线发布快照，包含发布元数据、5 项正式资产、feeds 索引和校验清单，以及 `extensions/` 下的索引、校验清单和所需 SRS。验收地区规则时加 `--require-reviewed`，避免把旧批次兼容检查当作新版验收。发布模板还须提供五个历史检出目录，回放旧 95 组、1,160 组和三个 1,161 组版本，包括接入国内增强和地区规则前的版本。不要把私人数据目录传给测试。
 
 - GUI.for.SingBox 1.29.0 的[规则库下载逻辑](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/stores/rulesets.ts#L118-L177)、[远程与本地规则集处理](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/utils/generator.ts#L252-L279)、[配置生成顺序](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/utils/generator.ts#L477-L509)、[原生代理组](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/components/GroupsController.vue)、[首页的控制器按钮](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/index.vue#L149-L165)、[中文按钮名称](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/lang/locale/zh.ts#L391-L397)和[概览扩展位置](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/components/OverView.vue)。

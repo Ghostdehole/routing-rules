@@ -78,16 +78,15 @@ def audit(config, decoded, labels, plan, folded, verdict, manual):
             overrides[regional.CHILD + host] = key
 
     compact = first_hits(compact_profile(config, plan, folded), decoded)
-    # Keep one loopback test per reviewed selector, preferring a host on which
-    # manual selection changes the first matching group.
+    # A single selector may win normally, sit behind the mainland rule, and
+    # cover an overseas child of that rule. Exercise every observed path.
     samples = {}
     for host, goal in targets.items():
         original, chosen = verdict(host), manual(host)
         if original[1] != goal or chosen != (overrides[host], "proxy"):
             raise ValueError(f"Regional routing at {host}: auto {original}, manual {chosen}, "
                              f"expected {goal} / {overrides[host]}")
-        if chosen[0] not in samples or original != chosen:
-            samples[chosen[0]] = host
+        samples.setdefault((chosen[0], original[0]), host)
 
     # Recompute on each release. New collisions need a review even with an unchanged ledger.
     brands = set(labels) - {row[0] for row in plan} - {"PfTaboola"}
@@ -111,6 +110,7 @@ def audit(config, decoded, labels, plan, folded, verdict, manual):
 
     result = {"decisions": len(spec["decisions"]), "boundaries": len(spec["boundaries"]),
               "automatic": dict(Counter(targets.values())), "manual": len(overrides),
-              "overlap_hosts": len(candidates), "protected": blocked, "selectors": len(samples)}
+              "overlap_hosts": len(candidates), "protected": blocked,
+              "selectors": len({key for key, _ in samples}), "selector_paths": len(samples)}
     print("Regional first hits (route + DNS):", result, flush=True)
-    return result, samples
+    return result, {(key, host) for (key, _), host in samples.items()}

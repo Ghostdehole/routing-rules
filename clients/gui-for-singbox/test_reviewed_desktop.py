@@ -5,7 +5,27 @@ import unittest
 from domain_replay import check_guard_order, check_manual, first_hits, logical_parts, verify_regional_sets
 from edition import release_alignment
 from first_hit import binding_only, proxy_samples
-from verify import check_reviewed_order
+from verify import check_publication, check_reviewed_order
+
+
+class PublicationTests(unittest.TestCase):
+    def test_follow_up_requires_both_the_commit_and_run(self):
+        sha, run = "a" * 40, "12345"
+        for target, ref, commit, source, expected in (
+            (sha, sha, sha, run, (sha, run)),
+            ("b" * 40, sha, sha, run, None),
+            (sha, "b" * 40, sha, run, None),
+            (sha, sha, "b" * 40, run, None),
+            (sha, sha, sha, "12346", None),
+            (sha, sha, sha, None, None),
+        ):
+            args = ({"target_commitish": target}, {"refs": {"commit": ref}},
+                    {"build": {"commit": commit, "run": source}}, (sha, run))
+            if expected:
+                check_publication(*args)
+            else:
+                with self.subTest(args=args), self.assertRaises(ValueError):
+                    check_publication(*args)
 
 
 def projection(native):

@@ -1,9 +1,12 @@
 """Check that new region/brand collisions surface even without a ledger change."""
 import re
 import unittest
+from unittest.mock import call, patch
 
 from domain_replay import first_hits
-from regional_audit import compact_profile, compare, overlap_hosts
+from first_hit import exercise_regions, mock_direct
+from loopback import HOST, LOCAL, REMOTE
+from regional_audit import audit, compact_profile, compare, overlap_hosts
 from routing_rules.policy.regional import CHILD
 from test_reviewed_desktop import data, names, profile
 
@@ -45,6 +48,63 @@ class RegionalCollisionTests(unittest.TestCase):
         self.assertEqual(hit("tracker.test"), ("balanced-combined-001", "reject"))
         self.assertEqual(hit("normal.test"), ("fallback", "direct"))
         self.assertEqual(hit("not.testx"), ("Final", "proxy"))
+
+
+class RegionalLoopbackTests(unittest.TestCase):
+    @patch("first_hit.probe")
+    @patch("first_hit.lookup")
+    def test_every_automatic_path_and_manual_exit_for_one_selector(self, lookup, probe):
+        brand, local, child = "service.invalid", "cn.service.invalid", "api.cn.service.invalid"
+        source = {"desktop": "PfBrand", "router": "PfDomainsCn", "purpose": "fixture",
+                  "reason": "test only", "confidence": "high", "sources": ["https://service.invalid/"]}
+        spec = {"schema": 1, "basis": "rules-202601010000-000000000000", "boundaries": [],
+                "decisions": [dict(source, kind="exact", value=brand, target="proxy"),
+                              dict(source, kind="suffix", value=local, target="direct"),
+                              dict(source, kind="exact", value=child, target="proxy")]}
+        sets = {"PfBrand": data(brand), "reviewed-cn": data(local),
+                "reviewed-world-specific": data(exact=[child]), "PfAdsSafe": data(),
+                "balanced-combined-001": data(), "ad-guard-cn": data(), "ad-guard-world": data()}
+        normal, manual = profile(), profile(True)
+        for cfg in (normal, manual):
+            for section in ("route", "dns"):
+                reject = dict(action="reject") if section == "route" else dict(action="predefined", rcode="NXDOMAIN")
+                cfg[section]["rules"].insert(1, dict(clash_mode="rule", rule_set=[names("PfAdsSafe")], **reject))
+        plan = [["PfAdsSafe", "names", "reject", ""], ["reviewed-world-specific", "names", "default", ""],
+                ["reviewed-cn", "names", "direct", ""]]
+        automatic = first_hits(normal, sets)
+        with patch("regional_audit.regional.load_policy", return_value=spec), \
+                patch("regional_audit.load_protection", return_value={"protected": []}):
+            report, samples = audit(normal, sets, {"PfBrand": "brand"}, plan, {}, automatic, first_hits(manual, sets))
+        self.assertEqual((report["selectors"], report["selector_paths"]), (1, 3))
+        self.assertEqual(samples, {("PfBrand", name) for name in (brand, local, child)})
+        ports = {"b": 40101}
+        exercise_regions(ports, samples, automatic=automatic)
+        exercise_regions(ports, samples)
+        self.assertEqual(lookup.call_args_list, [
+            call(ports, child, REMOTE), call(ports, local, LOCAL), call(ports, brand, REMOTE),
+            call(ports, child, REMOTE), call(ports, local, REMOTE), call(ports, brand, REMOTE)])
+        self.assertEqual(probe.call_args_list, [
+            call(ports, child, "a", port=443), call(ports, local, "b", port=443),
+            call(ports, brand, "PfBrand", port=443), call(ports, child, "PfBrand", port=443),
+            call(ports, local, "PfBrand", port=443), call(ports, brand, "PfBrand", port=443)])
+
+    @patch("first_hit.probe")
+    @patch("first_hit.lookup")
+    def test_legacy_has_no_samples_and_wrong_owners_never_fall_back(self, lookup, probe):
+        exercise_regions({}, set(), automatic=lambda _: self.fail("unexpected legacy query"))
+        for hit in (("Final", "proxy"), ("PfOther", "proxy"), ("reviewed-cn", "proxy")):
+            with self.assertRaisesRegex(ValueError, "Unexpected regional first hit"):
+                exercise_regions({}, {("PfBrand", "service.invalid")}, automatic=lambda _: hit)
+        lookup.assert_not_called()
+        probe.assert_not_called()
+
+    def test_direct_transport_is_loopback_only(self):
+        fixture = {"outbounds": [{"type": "direct", "tag": "original", "bind_interface": "unused"},
+                                 {"type": "block", "tag": "block"}]}
+        mock_direct(fixture, {"b": 40101})
+        self.assertEqual(fixture["outbounds"], [
+            {"type": "socks", "tag": "original", "server": HOST, "server_port": 40101},
+            {"type": "block", "tag": "block"}])
 
 
 if __name__ == "__main__":
