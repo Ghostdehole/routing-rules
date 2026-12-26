@@ -4,7 +4,7 @@ import re
 import unittest
 
 from routing_rules.clients.feeds import read
-from routing_rules.checks.route_dns_consistency import CHECKS, validate_cases
+from routing_rules.checks.route_dns_consistency import CHECKS, check_owner, validate_cases
 from routing_rules.core.sources import ROOT
 from routing_rules.mainland.registry import service_hosts
 from routing_rules.policy.protected_services import PRECEDENCE, as_passwall, overseas_terms
@@ -12,6 +12,42 @@ from routing_rules.security.guard_evidence import inventory
 
 
 class ServiceBoundaries(unittest.TestCase):
+    def test_critical_login_owners_are_reviewed_separately_from_ad_exceptions(self):
+        policy = read(ROOT / "policies/route-dns-cases.json")
+        protected = {h for row in policy["cases"] for h in row["hosts"]}
+        owners = {h: r for r in policy["route_only"] if "owner" in r for h in r["hosts"]}
+        self.assertFalse(protected.intersection(owners))
+        for key, hosts in {
+            "PfApple": ["account.apple.com", "idmsa.apple.com", "iforgot.apple.com", "gsa.apple.com"],
+            "PfIcloud": ["setup.icloud.com", "www.icloud.com"],
+            "apple-cn": ["appleid.cdn-apple.com", "www.apple.com.cn"],
+            "PfGoogle": ["accounts.google.com"],
+            "PfMicrosoft": ["login.microsoftonline.com", "login.live.com"],
+            "PfOpenai": ["auth.openai.com"],
+            "PfGithub": ["api.github.com"],
+        }.items():
+            for host in hosts:
+                row = owners[host]
+                self.assertEqual(row["owner"], key)
+                self.assertEqual(row["direction"], "direct" if key == "apple-cn" else "proxy")
+                check_owner(row, host, key, {key})
+                for shadow in ("Final", "PfDomainsWorld", "unrelated-001"):
+                    with self.assertRaisesRegex(ValueError, "first matched"):
+                        check_owner(row, host, shadow, {key, shadow})
+
+    def test_extension_can_own_its_login_only_when_selected(self):
+        host = "auth.openai.com"
+        row = next(c for c in CHECKS if host in c["hosts"])
+        alt = row["extension_owner"]
+        check_owner(row, host, alt, {alt, row["owner"]})
+        for winner, active in [(alt, {row["owner"]}), (row["owner"], {alt, row["owner"]})]:
+            with self.assertRaisesRegex(ValueError, "first matched"):
+                check_owner(row, host, winner, active)
+        changed = deepcopy(CHECKS)
+        del next(c for c in changed if host in c["hosts"])["owner"]
+        with self.assertRaisesRegex(ValueError, "first-match owner"):
+            validate_cases(changed)
+
     def test_label_boundaries_and_authority(self):
         rows = PRECEDENCE["overseas_services"]
         terms = overseas_terms()

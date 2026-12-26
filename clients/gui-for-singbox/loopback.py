@@ -99,7 +99,7 @@ class Stub(socketserver.BaseRequestHandler):
                 return Origin(sock, self.client_address, self.server)
             if host == HOST and port == env.ports["remote"]:
                 return dns_answer(sock, REMOTE)
-            assert port in (80, 853)
+            assert port in (80, 443, 853)
             sock.recv(2048)
             value = (identity + " " + host).encode()
             sock.sendall(b"HTTP/1.0 200 OK\r\n\r\n" + value)

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from edition import HERE, priority_swaps, reconcile, stage
-from first_hit import proxy_samples
+from first_hit import proxy_samples, service_owners
 from verify import check_directory_priority, check_swaps
 
 
@@ -17,6 +17,39 @@ def service(label, rank):
 
 
 class DesktopEditions(unittest.TestCase):
+    def test_account_can_be_shadowed_without_losing_the_whole_selector(self):
+        keys = ("Other", "Account")
+        tags = {k: "exit-" + k for k in keys}
+        doc = {
+            "route": {"rules": [dict(rule_set=["rr." + k + ".names"], action="route",
+                                     outbound=tags[k]) for k in keys]},
+            "dns": {"rules": [dict(rule_set=["rr." + k + ".names"], action="route",
+                                   server="Remote-DNS") for k in keys]},
+        }
+        cases = [dict(hosts=["login.example.org"], direction="proxy", owner="Parent",
+                      desktop_owner="Account")]
+        decoded = {"Other": {"d": set(), "s": set(), "r": set()},
+                   "Account": {"d": set(), "s": {"example.org"}, "r": set()}}
+
+        def verify(block=False):
+            return service_owners(doc, tags, decoded, lambda host: block, cases)
+
+        self.assertEqual(verify()["login.example.org"][0], "Account")
+        with self.assertRaises(AssertionError):
+            verify(True)
+        decoded["Other"]["r"].add(re.compile(r"^login\.example\.org$"))
+        # The old root-domain witness is still reachable through Account.
+        with self.assertRaises(AssertionError):
+            verify()
+        doc["route"]["rules"].reverse()
+        with self.assertRaises(AssertionError):
+            verify()
+        doc["dns"]["rules"].reverse()
+        verify()
+        doc["dns"]["rules"][0]["server"] = "Local-DNS"
+        with self.assertRaises(AssertionError):
+            verify()
+
     def setUp(self):
         self.known = [["PfFirst", "first", "hong-kong"], ["PfLast", "last", "hong-kong"]]
         self.release = [service("first", 1), service("new", 2), service("last", 3)]

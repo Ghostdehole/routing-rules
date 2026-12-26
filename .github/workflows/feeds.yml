@@ -41,6 +41,10 @@ jobs:
           cat export/data/coverage.md export/data/diff.md >> "$GITHUB_STEP_SUMMARY"
       - name: route_dns_consistency
         run: python3 -m routing_rules.checks.route_dns_consistency export/clients
+      - name: Replay all four carrier categories, international services and suffix boundaries
+        run: |
+          set -euo pipefail
+          python3 -m routing_rules.checks.carriers dist export/clients | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Replay both DATs and every cloud SRS using the 1.14.7 decoder
         run: |
           set -euo pipefail

@@ -93,6 +93,47 @@ def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=(), 
     return selected
 
 
+def service_owners(config, labels, decoded, blocked, cases):
+    """One reachable sample per selector leaves room for partial shadowing."""
+    def first(rows, host):
+        parts = host.split(".")
+        suffixes = {".".join(parts[i:]) for i in range(len(parts))}
+        for key, row in rows:
+            terms = decoded[key]
+            if (host in terms["d"] or not terms["s"].isdisjoint(suffixes)
+                    or any(rx.search(host) for rx in terms["r"])):
+                return key, row
+        return None, {}
+
+    def named(section):
+        result = []
+        for row in config[section]["rules"]:
+            tags = row.get("rule_set", [])
+            if tags and tags[0].startswith("rr.") and tags[0].endswith(".names"):
+                assert len(tags) == 1, tags
+                result.append((tags[0].split(".")[1], row))
+        return result
+
+    routes, dns = named("route"), named("dns")
+    checked = {}
+    for case in cases:
+        if "owner" not in case:
+            continue
+        key = case.get("desktop_owner", case["owner"])
+        direct = case["direction"] == "direct"
+        outbound = "direct" if direct and key not in labels else labels[key]
+        server = "Local-DNS" if direct else "Remote-DNS"
+        for host in case["hosts"]:
+            assert host not in checked and not blocked(host), host
+            route_key, route = first(routes, host)
+            dns_key, rule = first(dns, host)
+            assert (route_key, dns_key) == (key, key), (host, route_key, dns_key, key)
+            assert (route.get("action"), route.get("outbound")) == ("route", outbound), host
+            assert (rule.get("action"), rule.get("server")) == ("route", server), host
+            checked[host] = (key if key in labels else None, LOCAL if direct else REMOTE)
+    return checked
+
+
 def verify_services(exe, folder, config, labels, env, url, plan, check_only=False):
     # Decode the pinned binaries with the tested CLI. No DNS or HTTP traffic to
     # domain owners. All candidate requests below terminate inside this job.
@@ -129,7 +170,8 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
                 value = row.get(field, [])
                 found.update([value] if isinstance(value, str) else value)
             return found
-        return key, {"d": collect("domain"), "s": collect("domain_suffix")}
+        return key, {"d": collect("domain"), "s": collect("domain_suffix"),
+                     "r": {re.compile(v, re.I) for v in collect("domain_regex")}}
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         decoded = dict(pool.map(unpack, assets))
@@ -143,14 +185,15 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
 
     def joined(prefix):
         groups = [raw for key, raw in decoded.items() if key.startswith(prefix)]
-        return {f: set().union(*(d[f] for d in groups)) for f in ("d", "s")}
+        return {f: set().union(*(d[f] for d in groups)) for f in ("d", "s", "r")}
 
     def matches(name, obj):
         pieces = name.split(".")
-        return name in obj["d"] or any(".".join(pieces[i:]) in obj["s"] for i in range(len(pieces)))
+        return (name in obj["d"] or any(".".join(pieces[i:]) in obj["s"] for i in range(len(pieces)))
+                or any(rx.search(name) for rx in obj["r"]))
 
     phishing = joined("phishing-active-")
-    assert not phishing["s"], "Phishing must never match by suffix"
+    assert not phishing["s"] and not phishing["r"], "Phishing must use exact hosts"
     ads = joined(("balanced-combined-", "global-pro-", "cn-app-lite-"))
     guards = joined("ad-guard-")
     assert guards["s"] or guards["d"]
@@ -158,6 +201,11 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
 
     def blocked(domain):
         return matches(domain, phishing) or (matches(domain, ads) and not matches(domain, guards))
+
+    source = Path(__file__).resolve().parents[2] / "policies/route-dns-cases.json"
+    owners = service_owners(config, labels, decoded, blocked, json.loads(source.read_bytes())["route_only"])
+    assert {"account.apple.com", "appleid.cdn-apple.com", "setup.icloud.com"} <= owners.keys()
+    print(f"Protected first-match owners: {len(owners)} route and DNS witnesses", flush=True)
 
     samples = proxy_samples(order, labels, decoded, blocked, guards["d"] | guards["s"],
                             lambda name: matches(name, phishing))
@@ -197,6 +245,10 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
     initial_dns = {r["rule_set"][0]: r for r in config["dns"]["rules"]
                    if r.get("rule_set") and r["rule_set"][0].startswith("rr.")}
     with running(exe, cwd, config, env.ports):
+        for host, (key, resolver) in owners.items():
+            lookup(env.ports, host, resolver)
+            if key is not None:
+                probe(env.ports, host, key, port=443)
         for key, domain in samples.items():
             if not domain:
                 lookup(env.ports, baseline[key], "reject")

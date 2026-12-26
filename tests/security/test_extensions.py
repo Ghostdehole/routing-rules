@@ -128,9 +128,11 @@ class DnsTests(unittest.TestCase):
         next(r for r in self.p['order'] if r['id']=='PfGoogleConnectivity').update({'outbound':'direct','dns':'adg'})
         m=Mock()
         m.evaluate.return_value=('PfGoogleConnectivity','direct')
-        m.dataset.return_value.matches.return_value=True
-        with self.assertRaisesRegex(ValueError,'connectivitycheck'):
-            check(self.p,render(self.p),m)
+        m.dataset.side_effect=lambda key, part: Mock(matches=Mock(return_value=key=='PfGoogleConnectivity'))
+        # The mock represents only this service. Fixture order is not policy order.
+        checks=sorted(CHECKS,key=lambda c:'connectivitycheck.gstatic.com' not in c['hosts'])
+        with self.assertRaisesRegex(ValueError,'connectivitycheck.*PfGoogleConnectivity=direct PfGoogleConnectivity=adg'):
+            check(self.p,render(self.p),m,checks)
 
     def test_default_leak(self):
         self.config['dns']['final']='adg'

@@ -20,7 +20,9 @@ CN_DOWNLOADS={r['id'] for r in read(ROOT/'policies/extension-games.json')['servi
 CRITICAL = set('connectivitycheck.gstatic.com connectivitycheck.android.com mtalk.google.com '
     'chatgpt.com api.openai.com claude.ai gemini.google.com www.perplexity.ai grok.com '
     'api.githubcopilot.com github.com www.youtube.com www.netflix.com www.tiktok.com '
-    'api.telegram.org gateway.discord.gg web.whatsapp.com chat.signal.org line.me'.split())
+    'api.telegram.org gateway.discord.gg web.whatsapp.com chat.signal.org line.me '
+    'account.apple.com idmsa.apple.com iforgot.apple.com setup.icloud.com accounts.google.com '
+    'login.microsoftonline.com auth.openai.com api.github.com challenges.cloudflare.com'.split())
 
 
 def validate_cases(cases):
@@ -29,6 +31,23 @@ def validate_cases(cases):
     if (not CRITICAL<=proxy or len(labels)!=len(set(labels)) or
             any(case['direction'] not in ('proxy','direct') for case in cases)):
         raise ValueError('Missing, duplicated or redirected route_dns_consistency sentinel')
+    for case in cases:
+        fields = case.keys() & {'owner', 'desktop_owner', 'extension_owner'}
+        if fields and ('owner' not in fields or
+                       any(not isinstance(case[f], str) or not case[f].strip() for f in fields)):
+            raise ValueError('Invalid first-match owner in ' + case['group'])
+
+
+def check_owner(case, host, winner, active):
+    """A correct action alone cannot prove a user's independent exit still works."""
+    owner = case.get('owner')
+    if owner is None:
+        return
+    # Only a selected, explicitly reviewed subservice may supersede its base.
+    overlay = case.get('extension_owner')
+    expected = overlay if overlay in active else owner
+    if winner != expected:
+        raise ValueError(f'route_dns_consistency: {host} first matched {winner}, expected {expected}')
 
 
 def check_retries(rows):
@@ -313,6 +332,7 @@ def check(program,config,matcher,checks=CHECKS):
     except (KeyError,ValueError,TypeError) as err:
         raise ValueError('route_dns_consistency: '+str(err)) from err
     guards={row['id']:row['exclude_ad_hosts'] for row in program['order'] if 'exclude_ad_hosts' in row}
+    active = {row['id'] for row in program['order'] if row['part'] == 'names'}
     results=[]
     for case in [*checks,{'group':'unknown','direction':'proxy','hosts':['unmapped.routing-rules.invalid']}]:
         for host in case['hosts']:
@@ -326,6 +346,7 @@ def check(program,config,matcher,checks=CHECKS):
             if ((actual,resolver)!=(target,{'direct':'adg','proxy':'remote'}[target])
                     or winner!=dns_key):
                 raise ValueError(f'route_dns_consistency: {host} {winner}={actual} {dns_key}={resolver} expected {target}')
+            check_owner(case, host, winner, active)
             results.append({'host':host,'group':case['group'],'winner':winner,
                             'route':actual,'dns':resolver})
     # The last row has no known service. Its DNS must be remote while its

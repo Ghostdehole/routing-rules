@@ -21,6 +21,13 @@
 4. Actions 计划于北京时间 06:53（前一天 UTC 22:53）启动。设备 14:00 首查，未就绪则在 14:15、14:30 和随后整点补查，开机也会补查。变更调度时间时一并核对设备按 GitHub 正式发布时间判断的批次边界，标签中的上游时间不能代替发布时间。直连失败再经代理，校验或健康检查失败保留上次可用版本。设备使用云端原生 SRS，Xray 按需取 DAT。大名单不写 ADG。
 5. 需要实机操作时先在电脑验证加密备份。保留原包、用户节点、微信、校园守护、登录方式、双 TProxy、ADG 和已关闭的 IPv6。按用户日常登录入口验收。临时校验使用内存盘，结束清理设备临时文件。把版本、结果、未测项目、回退和下一步写入 Notes，勿披露凭据。
 
+## 账户、运营商与容易混淆的失败
+
+1. 在 [业务回放](../policies/route-dns-cases.json) 的 `route_only` 记录关键入口。用 `owner` 指定正常策略的首个业务组，`desktop_owner` 仅声明全量桌面独有的细分选择器，`extension_owner` 仅在相应扩展已选中时适用。路由和 DNS 即使都指向同一个错误的代理组也会失败。这些检查不指定用户的节点或地区，不添加广告例外。
+2. 参考 [Apple 网络要求](https://support.apple.com/zh-cn/101555)，将账号、认证、激活、商店、iCloud 与大陆资源分开核验。例如 `account.apple.com` 归 Apple，`setup.icloud.com` 归 iCloud，`appleid.cdn-apple.com` 保持国内解析。全量桌面模板还要分别验证 Apple 更新与 iTunes 的独立选择器。CI 在隔离回环中测试选择结果，不向真实网站提交用户资料。
+3. 对照[移动](https://www.10086.cn/support/service/channel/mobile/)、[联通](https://www.10010.com/wt_links/)、[电信](https://e.189.cn/help/loginHelp.do)和[广电](https://m.10099.com.cn/h5wap/busiClient/account/d100/)的业务入口。用 `python -m routing_rules.checks.carriers dist export/clients` 读取本批 GeoSite 的四个运营商标签和境外属性，按表达式类型检查精确名、后缀、下级主机和相似域名。独立统计混用端点的拦截，禁止从运营商身份推导整网白名单。号码认证例外见[证据表](allowlist-sources.md#运营商号码认证)。
+4. 现场按域名核对第一条路由、第一条 DNS、保护包、客户端选择和最后出口。手动直连的海外服务仍可能保留远程解析，应按明确的国内解析范围判断。区分无地址、TCP 失败、TLS 超时、证书错误和 HTTP 拒绝。HTTP 响应仅说明请求抵达该入口，无法证明登录、支付或音视频可用。线路故障不应自动加入白名单或改换登录地区。
+
 ## 日常检查覆盖哪些故障
 
 - 差异报告从同一版已校验的 `coverage.json` 与 `regression.json` 读取基线。`effective_decisions` 逐项对照两次回放的首个命中组和动作。仅合并配置、查询条件和结果都相同的重复样本，同一域名的 DNS、TCP、UDP 与不同策略分别计数。新增和移出单列。

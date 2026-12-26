@@ -4,6 +4,14 @@
 
 ## 新增误拦复核与搜索回归
 
+### 运营商号码认证
+
+- [阿里云号码认证 SDK 常见问题](https://help.aliyun.com/zh/pnvs/support/faq-sdk)和[心动 SDK 接入文档](https://sdk-docs.xindong.com/guide/guide_android_config)均列出联通 5G 取号接口 `enrichgw.10010.com`。仅在广告过滤中排除此完整主机名。手机号码认证通常需要相应 SIM 卡的移动数据，Wi-Fi 回放只能核验域名策略。
+- [联通认证服务隐私政策](https://msv6.wosms.cn/html/oauth/privacy-policy.html)和[用户协议](https://msv6.wosms.cn/html/oauth/service-agreement.html)使用 `msv6.wosms.cn`。仅保护协议所在主机，避免增强广告包通过上级后缀阻断用户查看条款。
+- 两条记录均不豁免威胁或仿冒名单，不改变普通网站的出口。`auth.wosms.cn` 同时提供[统一匿名标识服务](https://auth.wosms.cn/html/oauth/protocol_uaid.html)，保留复核。`wosms.cn`、`10010.com` 和 `cmpassport.com` 均无全站豁免。
+
+### 既有业务证据
+
 | 原始证据 | 用途 |
 |---|---|
 | [小米 Android 17 适配指南](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2297) | 开发者公告和刷机指南指向 `web.vip.miui.com`。只对该完整主机豁免普通广告拦截，保留威胁检查和原有分流。 |
