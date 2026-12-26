@@ -1408,3 +1408,8 @@
 | firefox-canary | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/firefox-canary.domain.mrs) | 同左 | 0 |
 | rtc-world-reject | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/rtc-world-reject.domain.mrs) | 同左 | 0 |
 | ads-cn-extra | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/ads-cn-extra.domain.mrs) | 同左 | 0 |
+| 大陆父域下的海外服务 · reviewed-world-specific | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/reviewed-world-specific.domain.mrs) | 同左 | 0 |
+| 已核实的大陆服务 · reviewed-cn | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/reviewed-cn.domain.mrs) | 同左 | 0 |
+| 海外父域下的大陆服务 · reviewed-cn-specific | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/reviewed-cn-specific.domain.mrs) | 同左 | 0 |
+| 大陆地区规则中的海外服务 · reviewed-world | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/reviewed-world.domain.mrs) | 同左 | 0 |
+| 国内域名兜底中的海外服务 · reviewed-world-late | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/reviewed-world-late.domain.mrs) | 同左 | 0 |
