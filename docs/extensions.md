@@ -6,6 +6,8 @@
 
 扩展与核心在同一次发布中生成并校验，按需单独下载，默认关闭。路由器基础包限制为 12 MiB、单个对象 4 MiB。扩展分片上限 3 MiB。ADG 过滤目录新增占用为 0 字节。
 
+构建时，若已审核上游的 GitHub Raw 文件遇到 503 或传输中断，下载器会在四次尝试内改用一次 [GitHub Contents](https://docs.github.com/en/rest/repos/contents#get-repository-content)，锁定同一仓库、完整提交和文件路径。每份输入仍限制为 32 MiB，收到的数据继续核对许可证、Git 对象或锁定摘要。校验失败即停止发布。设备只下载已发布的成品。
+
 - [查看每个包的条数、大小、启用前后出口和核验结果](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md)
 - [机器可读清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [实际命中](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/coverage.json) · [对比上一版](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/diff.json)
 - [默认和可选策略顺序](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/policy.json) · [逐文件出处](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/upstream.json) · [使用条款](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/NOTICES.txt)

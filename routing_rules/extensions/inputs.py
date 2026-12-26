@@ -2,14 +2,15 @@
 import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
+from http.client import IncompleteRead
 from pathlib import Path
 import re
 import time
-from urllib.error import URLError
+from urllib.parse import quote
 from urllib.request import urlopen
 
 from routing_rules.clients.feeds import read, write, compact
-from routing_rules.core.sources import source_request
+from routing_rules.core.sources import retry_seconds, source_request
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = read(ROOT / 'sources/extensions.json')
@@ -27,18 +28,50 @@ def gitsha(data):
     return hashlib.sha1(b'blob %d\0' % len(data)+data).hexdigest()
 
 
+def pinned_contents(url):
+    """Only reviewed repositories and immutable, regular input paths qualify."""
+    for repo in ORIGINS.values():
+        root = f'https://raw.githubusercontent.com/{repo}/'
+        if url.startswith(root):
+            rev, _, name = url[len(root):].partition('/')
+            if (re.fullmatch('[a-f0-9]{40}', rev)
+                    and re.fullmatch(r'[a-zA-Z0-9._@!/-]+', name)
+                    and '..' not in name and not {'', '.'}.intersection(name.split('/'))):
+                return f'https://api.github.com/repos/{repo}/contents/{quote(name, safe="/")}?ref={rev}'
+    return None
+
+
 def fetch(url):
+    alternate = pinned_contents(url)
     for attempt in range(4):
+        # One alternate transport within the existing retry budget. The receipt,
+        # Git blob, license and SHA-256 checks below remain transport-independent.
+        use_api = alternate is not None and attempt == 1
+        req = source_request(alternate if use_api else url)
+        if use_api:
+            req.add_header('Accept', 'application/vnd.github.raw+json')
+            print('Retrying pinned extension via GitHub Contents:', url, flush=True)
         try:
-            with urlopen(source_request(url),timeout=65) as res:
+            with urlopen(req, timeout=65) as res:
                 raw = res.read(LIMIT+1)
+                length = res.headers.get('Content-Length')
+                if length is not None:
+                    if not length.isdecimal() or int(length) > LIMIT:
+                        raise ValueError('Input size outside transport limits')
+                    if len(raw) < int(length):
+                        raise IncompleteRead(raw)
+                    if len(raw) != int(length):
+                        raise ValueError('Inconsistent extension input length')
             if not raw or len(raw)>LIMIT:
                 raise ValueError('Input size outside transport limits')
             return raw
-        except (URLError,TimeoutError,ConnectionError):
-            if attempt==3:
+        except (OSError, IncompleteRead) as error:
+            delay = retry_seconds(error, attempt)
+            if attempt == 3 or delay is None or delay > 180:
+                if alternate:
+                    error.add_note('Pinned extension input: '+url)
                 raise
-            time.sleep(2**attempt)
+            time.sleep(delay)
 
 
 def check_files():
