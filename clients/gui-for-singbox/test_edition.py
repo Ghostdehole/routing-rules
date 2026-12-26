@@ -8,7 +8,8 @@ import unittest
 
 from edition import HERE, priority_swaps, reconcile, stage
 from first_hit import proxy_samples, service_owners
-from verify import check_directory_priority, check_swaps
+from verify import check_directory_priority, check_maintenance, check_swaps
+from domain_replay import first_hits
 
 
 def service(label, rank):
@@ -17,6 +18,38 @@ def service(label, rank):
 
 
 class DesktopEditions(unittest.TestCase):
+    def test_guide_tracks_the_real_full_preset(self):
+        plan = json.loads(subprocess.check_output(
+            ["node", "-e", "console.log(JSON.stringify(require('./check-profile.cjs').full.plan))"], cwd=HERE))
+        check_maintenance(plan)
+        with self.assertRaisesRegex(ValueError, "AGENTS"):
+            check_maintenance([row for row in plan if row[0] != "ads-cn-extra"])
+        with self.assertRaisesRegex(ValueError, "AGENTS"):
+            check_maintenance(plan[::-1])
+        with self.assertRaisesRegex(ValueError, "AGENTS"):
+            check_maintenance(plan, (HERE.parents[1] / "AGENTS.md").read_text(encoding="utf-8")
+                              .replace("dot-doq | transport | default", "dot-doq | transport | direct"))
+
+    def test_first_hits_fail_for_wrong_dns_or_earlier_parent(self):
+        ad = dict(clash_mode="rule", rule_set=["rr.ads-cn-extra.names"])
+        parent = dict(clash_mode="rule", rule_set=["rr.video-cn.names"], action="route")
+        decoded = {"video-cn": dict(s={"bilibili.com"}, d=set(), r=set()),
+                   "ads-cn-extra": dict(d={"cm.bilibili.com"}, s=set(), r=set())}
+        config = {"outbounds": [{"type": "direct", "tag": "direct"}],
+                  "route": {"rules": [dict(ad, action="reject"), dict(parent, outbound="direct")]},
+                  "dns": {"rules": [dict(ad, action="predefined", rcode="NXDOMAIN"),
+                                    dict(parent, server="Local-DNS")]}}
+        first = first_hits(config, decoded)
+        self.assertEqual(first("cm.bilibili.com"), ("ads-cn-extra", "reject"))
+        self.assertEqual(first("video.cm.bilibili.com"), ("video-cn", "direct"))
+        self.assertEqual(first("cm.bilibili.com.invalid"), ("Final", "proxy"))
+        config["dns"]["rules"][1]["server"] = "Remote-DNS"
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            first_hits(config, decoded)("www.bilibili.com")
+        config["route"]["rules"].reverse()
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            first_hits(config, decoded)("cm.bilibili.com")
+
     def test_account_can_be_shadowed_without_losing_the_whole_selector(self):
         keys = ("Other", "Account")
         tags = {k: "exit-" + k for k in keys}

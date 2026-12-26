@@ -9,6 +9,7 @@ const shield = protection();
 const { labels, source } = full;
 const feed = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/";
 const groups = {
+  "ads-cn-extra": "国内应用广告增强",
   "local-net": "局域网与组网", "rtc-cn": "国内音视频连接", "education-direct": "教育直连",
   "firefox-canary": "Firefox 加密 DNS 检测", "dns-public-world": "海外公共 DNS",
   "dns-public-cn": "国内公共 DNS", "dot-doq": "加密 DNS · DoT 与 DoQ",
@@ -230,10 +231,11 @@ function project(original, opts, previous, model = full) {
   p.route.rule_set = [...sets, ...p.route.rule_set];
   ensure(distinct(p.route.rule_set.map(s => s.id)) && distinct(p.route.rule_set.map(s => s.tag)), "规则集标签或 ID 重复");
   const routes = [], dns = [];
+  const adBoundary = plan.some(([id]) => id === "ads-cn-extra") ? "ads-cn-extra" : "PfAdsSafe";
   for (const [id, part, dir, file] of plan) {
-    if (!previous && part === "names" && (id === "PfTaboola" || id === "PfAdsSafe")) {
+    if (!previous && part === "names" && (id === "PfTaboola" || id === adBoundary)) {
       for (const [i, match] of layout.conditions(layout.initial).entries()) {
-        if (id !== (model.legacyProtection ? "PfAdsSafe" : layout.anchor(match))) continue;
+        if (id !== (model.legacyProtection || match.type === "logical" ? adBoundary : layout.anchor(match))) continue;
         const common = { type: "inline", enable: true, payload: JSON.stringify(match), invert: false };
         routes.push({ ...common, id: protectionId("route", i), action: "reject", outbound: "default",
           sniffer: [], strategy: "default", server: "" });
@@ -297,6 +299,7 @@ function baseProfile(input) {
     return p;
   const digest = createHash("sha256").update(code).digest("hex");
   ensure(code === compact.source.replaceAll("\r\n", "\n").trimEnd() ||
+    digest === "669fa611b17633b24453f057d10ac5ce8f624bcf49b78822c21e7a3b07f5e867" ||
     digest === "b3bd5578c20cd2104eb31ab3dcf28170bc7c7f349fb7f5f3ea51e94de665d119" ||
     digest === "b0fc776e56ceea4f03810255d4cc91afefb3ef8d5eb11c455ca7a9eee514a277" ||
     digest === "b828c8d1af58be7ea8213d0237402ac524a22944df7eb5c572f1ff2f9dcc13d0" ||
@@ -349,12 +352,16 @@ function earlierEdition(template) {
   const catalog = compact.catalog.filter(([id]) => !removed.has(id));
   const old = expand({ ...compact, plan, catalog }, groups);
   if (template === normalize(old.source)) return old;
-  // de7420f used a single ads boundary. Pin its non-data bytes and compare
-  // all variable lines to the trusted projection before accepting that layout.
+  // Authenticate both prior layouts against the original variable fields.
+  // A digest of the surrounding program alone cannot authorize edited data.
   const fields = /^  const (labels|plan|reserves) = .+;$/gm;
-  if (sha256(template.replace(fields, "")) === "cfa6d5f0495e144f536c3e8f8ad2f88b3cf676daa916b66f6e9a0fe09b2aa151"
-      && equal(template.match(fields), normalize(old.source).match(fields))) return { ...old, legacyProtection: true };
-  return null;
+  const digest = sha256(template.replace(fields, ""));
+  const legacyProtection = digest === "cfa6d5f0495e144f536c3e8f8ad2f88b3cf676daa916b66f6e9a0fe09b2aa151";
+  if (!legacyProtection && digest !== "626cbe1f04349ae77f362f233212c27d15767b3395b2484b048ba859372ff2e2")
+    return null;
+  const prior = expand({ ...compact, plan, catalog }, groups, { beforeDomesticAds: true });
+  if (!equal(template.match(fields), normalize(prior.source).match(fields))) return null;
+  return { ...prior, legacyProtection };
 }
 
 // Authenticate the whole script with only its validated seed normalized.

@@ -2,7 +2,9 @@ name: GUI.for.SingBox desktop
 on:
   push:
     branches: [main, 'verify/**']
-    paths: ['clients/gui-for-singbox/**', '.github/workflows/gui-for-singbox.yml']
+    paths: ['clients/gui-for-singbox/**', '.github/workflows/gui-for-singbox.yml', 'AGENTS.md',
+            'policies/bilibili-ads.json', 'policies/public-services.json', 'policies/route-dns-cases.json',
+            'routing_rules/checks/public_services.py']
   workflow_dispatch:
   workflow_run:
     workflows: ['Refresh routing rules']
@@ -34,6 +36,13 @@ jobs:
         with:
           ref: de7420fa81f8324b52e82996f4ed94c1a859c27a
           path: .cache/desktop-current
+          sparse-checkout: clients/gui-for-singbox
+          persist-credentials: false
+      - name: Load the last reviewed template without domestic app filtering
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 7a7df021d48d8d24587f376c269ead6f3bbdc17c
+          path: .cache/desktop-before-extra
           sparse-checkout: clients/gui-for-singbox
           persist-credentials: false
       - name: Load the 95-selector generator to verify custom binding detection
@@ -110,6 +119,7 @@ jobs:
             --upgrade-from .cache/desktop-baseline/clients/gui-for-singbox \
             --upgrade-current .cache/desktop-current/clients/gui-for-singbox \
             --upgrade-compact .cache/desktop-compact/clients/gui-for-singbox \
+            --upgrade-before-extra .cache/desktop-before-extra/clients/gui-for-singbox \
             --bundle "$RUNNER_TEMP/desktop-template"
           jq -r '
             "### GUI.for.SingBox 桌面模板",
@@ -121,6 +131,9 @@ jobs:
             "| 远程 SRS | 共登记 \(.library_srs) 份，生效 \(.core_srs) 份基础和 \(.active_protection_srs) 份防护 |",
             "| 首次命中 | \(.platforms - (.protected_samples | length)) 项命中平台，\(.protected_samples | length) 项防护优先 |",
             "| 防护优先的测试样本 | \(.protected_samples | join(", ")) |",
+            "| 公开服务路由与 DNS | \(.replay.services.hosts) 个，直连 \(.replay.services.directions.direct)，代理 \(.replay.services.directions.proxy)，拦截 \(.replay.services.directions.reject) |",
+            "| 国内应用广告增强 | \(.replay.domestic.exact) 条精确、\(.replay.domestic.suffix) 条后缀，\(.replay.domestic.blocked_probes) 个拦截样本通过，其中 \(.replay.domestic.earlier) 个先命中其他防护 |",
+            "| 哔哩哔哩防误拦 | \(.replay.domestic.ordinary) 个正常域名，\(.replay.domestic.boundary) 个相似域名 |",
             "| sing-box | \(.cores | join(" / ")) |",
             "",
             "已验证旧版升级、独立选择、DNS、界面和重启保留。只提供模板，未更新设备。"

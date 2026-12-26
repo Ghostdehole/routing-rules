@@ -148,7 +148,7 @@ function protection(slotCounts) {
   }
   // The phishing check must precede even a user-routable advertising platform.
   // Ad exceptions and the ordinary ad filter still belong at the ads boundary.
-  const anchor = condition => condition.type === "logical" ? "PfAdsSafe" : "PfTaboola";
+  const anchor = condition => condition.type === "logical" ? "ads-cn-extra" : "PfTaboola";
   function unwrap(sets, routes, dns) {
     const required = new Set(ids(initial).map(tag)), captured = new Map();
     sets = sets.filter(s => {

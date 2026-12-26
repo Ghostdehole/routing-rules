@@ -1806,8 +1806,11 @@ const onGenerate = async (config) => {
   const additions = new Map();
   for (const [id, , before] of catalog) {
     if (!before || !choices[id] || choices[id].kind === "off") continue;
-    if (!additions.has(before)) additions.set(before, []);
-    additions.get(before).push([id, "names", "default", "sing-box/" + id + ".srs"]);
+    // Explicit reject-only controls run before the whole protection block,
+    // just like the router's deny slots. Compact profiles have no shield.
+    const anchor = shield && before === "PfAdsSafe" ? "PfTaboola" : before;
+    if (!additions.has(anchor)) additions.set(anchor, []);
+    additions.get(anchor).push([id, "names", "default", "sing-box/" + id + ".srs"]);
   }
   const expanded = [];
   for (const [index, row] of plan.entries()) {
@@ -1841,7 +1844,7 @@ const onGenerate = async (config) => {
   const generatedAt = Date.now();
   for (const [id, part, original, value] of expanded) {
     // Both layers remain independent even when the corresponding selector is off.
-    if (shield && part === "names" && (id === "PfTaboola" || id === "PfAdsSafe"))
+    if (shield && part === "names" && (id === "PfTaboola" || id === "ads-cn-extra"))
       shield.apply(edition, captured, ruleSets, routes, dnsRules, id, generatedAt);
     const key = owner(id);
     const entry = choices[key];

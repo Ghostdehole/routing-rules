@@ -36,6 +36,17 @@ function verifyCLI(profile, seed, spec, work) {
   const changed = structuredClone(profile);
   changed.route.rule_set.find(s => s.tag === last.tag).url = "https://example.invalid/wrong.srs";
   assert.throws(() => inspect(changed, 37, spec, seed), /防护/);
+  for (const section of ["route", "dns"]) {
+    const drift = structuredClone(profile);
+    const list = drift[section].rules;
+    const i = list.findIndex(r => r.rule_set?.[0] === "rr.ads-cn-extra.names");
+    assert(i > 0 && list[i - 1].type === "logical" && list[i - 1].rules[1].invert);
+    assert.equal(list[i + 1].rule_set[0], "rr.PfAdsSafe.names");
+    assert.equal(list[i].action, section === "route" ? "reject" : "predefined");
+    if (section === "dns") assert.equal(list[i].rcode, "NXDOMAIN");
+    list.splice(i, 1);
+    assert.throws(() => inspect(drift, 37, spec, seed), /防护/);
+  }
   if (report.phishing) {
     for (const section of ["route", "dns"]) {
       const collision = structuredClone(profile);

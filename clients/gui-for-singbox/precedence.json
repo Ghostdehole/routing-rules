@@ -20,6 +20,14 @@
     "PfAdsSafe": [
       "PfTaboola"
     ],
+    "PfFigma": [
+      "PfAsus",
+      "PfIntel",
+      "PfMicrosoftDev",
+      "PfAmd",
+      "PfQualcomm",
+      "PfHsbc"
+    ],
     "shopping-global": [
       "PfAlphabet",
       "PfNvidia",

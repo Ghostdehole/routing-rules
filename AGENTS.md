@@ -1,11 +1,47 @@
 # 接手 routing-rules
 
+## 先确认改动会到哪里
+
+先看当前工作区、最近一次成功发布的清单和对应的 Actions。分别记录源码、候选产物、正式产物、客户端已导入的副本和正在运行的配置。仓库模板更新不会重写用户已保存的副本。只要求修仓库时，在隔离目录用合成配置验收，勿写入 GUI 数据、开启系统代理或 TUN、修改路由器或切换登录出口。
+
+日更从北京时间 06:53 计划触发，实际发布以 [规则工作流](.github/workflows/rules.yml) 和校验和为准。路由器 14:00 首查，保留补查、代理重试和失败沿用当前版。接续实机部署时先查看 GL-MT3600BE-Notes 和当前实机状态，先在电脑加密备份并验证，保留自动回退。规则归本仓库，gl-inet-onescript 只做外围适配。保留 PassWall2 原包、节点选择、校园守护、原厂 ADG、关闭的 IPv6 和双 TProxy。
+
+## 桌面与路由器对齐
+
 处理 GUI.for.SingBox 桌面配置时先读 [客户端操作说明](clients/gui-for-singbox/AI.md)。默认用 native.cjs 生成全量原生副本。按分类表逐 ID 建独立选择器，逐组核对原有选择组、测速组、direct、block 和本机有效节点。核对顶部远程二进制规则库和副本中的远程规则、首条命中、路由与 DNS。保留原配置、当前选择、节点和代理开关。只粘贴脚本无法完成原生导入。
 
-先读 [维护与验收](docs/maintenance.md) 和 [分流优先级](policies/precedence.json)，再看当前分支、工作区、最近一次发布及对应 CI。接续部署时，核对 GL-MT3600BE-Notes 最近的实机记录和设备当前状态。把上次的计划、仓库已发布、设备已生效分别记清。遇到新的用户决定，以最新约定为准，更新相关测试和记录。
+- 对齐当前启用的策略。全量桌面预设逐项检查活跃仿冒、PRO + TIF Mini + 秋风、广告例外、国内应用广告增强（ads-cn-extra）、基础广告、Firefox 金丝雀。三合一不包含独立的国内增强。核对有效期和降级，勿为通过检查而全开可选组。
+- 国内已知加密 DNS 直连，海外已知加密 DNS 走代理，未知 TCP/UDP 853 走代理。普通未知域名继续使用远程 DNS。检查路由与 DNS 各自的首条有效动作、例外范围及用户选择，不能靠文件数判断。
+- 改动模板、可选槽或优先级时，同步检查 [原生投影](clients/gui-for-singbox/full.cjs)、远程二进制清单、旧副本升级、[独立验收](clients/gui-for-singbox/verify.py) 和 [首次命中回放](clients/gui-for-singbox/first_hit.py)。按 [哔哩哔哩证据](policies/bilibili-ads.json) 验证 cm.bilibili.com 等精确拒绝，并验证子域、相似域、登录、播放、支付、共享资源仍可用。
+
+下表由桌面验收按生成顺序核对。`default` 沿用原代理选择组。域名规则的 DNS 分别对应本地解析、远程代理解析和 NXDOMAIN。表中只列关键位置，完整顺序以生成的路由与 DNS 为准。
+
+<!-- native-priorities -->
+| 规则 ID | 类型 | 初始方向 |
+| --- | --- | --- |
+| PfWechat | ranges | direct |
+| PfWechat | names | direct |
+| PfEducationBistu | ranges | direct |
+| firefox-canary | names | reject |
+| dns-public-world | names | default |
+| dns-public-world | ranges | default |
+| dns-public-cn | names | direct |
+| dns-public-cn | ranges | direct |
+| dot-doq | transport | default |
+| rtc-world | names | default |
+| PfEducationBistu | names | direct |
+| PfEducationChaoxing | names | direct |
+| PfTaboola | names | reject |
+| ads-cn-extra | names | reject |
+| PfAdsSafe | names | reject |
+<!-- /native-priorities -->
+
+## 来源、隐私与交付
+
+先读 [维护与验收](docs/maintenance.md) 和 [分流优先级](policies/precedence.json)。当用户约定或默认策略改变时，同步检查本文件、对应指南和可执行测试。可变数量从当前产物推导。
 
 - 动手前先查已有实现、原始来源、逐文件许可及复用条件。人工维护策略与证据，日更只写构建区。路径见 [lifecycle.json](sources/lifecycle.json)。
 - 以实际路由与 DNS 的首次命中验收。微信优先于北信科与超星，二者优先于广告。广告白名单只修正误拦，保留原出口、威胁拦截和用户选择。检查根域、子域、相似域和合成冲突。
 - 只在网络层处理有独立证据的广告。保留正常搜索、视频和共享资源，勿为隐藏同页广告扩大封锁或加装插件。
-- 规则归本仓库。gl-inet-onescript 负责外围适配。保持 PassWall2 原包和现有节点、校园守护、ADG、IPv6 关闭、双 TProxy。设备只取已验证成品。
+- 运行[四大运营商检查](routing_rules/checks/carriers.py)。[跨端公开样本](policies/public-services.json)同时由[多方案回放](routing_rules/checks/public_services.py)与[桌面二进制回放](clients/gui-for-singbox/domain_replay.py)使用。只提交有公开依据的通用样本，保留证据范围和不确定项。勿公开设备来源、安装清单、收藏、订阅或真实流量。样本不能自动生成白名单。禁止海外 CI 凭网络探活删规则。
 - 变更后做相关单测和真实内核验证。记录提交、CI、发布清单、实机结果与未测项目。勿提交私密资料、密钥、原始日志或设备备份。

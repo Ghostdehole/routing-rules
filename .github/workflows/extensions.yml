@@ -81,8 +81,13 @@ jobs:
           python3 -m routing_rules.extensions.cli verify --core .cache/core --out .cache/edition --check safety
       - name: route_dns_consistency
         run: |
+          set -euo pipefail
           python3 -m routing_rules.extensions.cli verify --core .cache/core --out .cache/edition --check dns
           python3 -m routing_rules.checks.subscriptions .cache/edition/direct
+      - name: Public service first hits across the seven policy profiles
+        run: |
+          set -euo pipefail
+          python3 -B -m routing_rules.checks.public_services .cache/core .cache/edition/direct | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Render a partial offline selection from the sealed inputs
         run: |
           python3 -m routing_rules.extensions.cli render --core .cache/core --direct .cache/edition/direct \

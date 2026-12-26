@@ -21,7 +21,7 @@ const marker = "// routing-rules/gui-platforms/native-full";
 const name = "分流规则 · 全量平台出站";
 const assert = (value, msg) => { if (!value) throw Error(msg); };
 
-function expand(compact, groups = families) {
+function expand(compact, groups = families, { beforeDomesticAds = false } = {}) {
   const { source, plan: base, labels: defaults, catalog } = compact;
   const expected = new Set(Object.keys(defaults).filter(id => !protectedIds.includes(id)));
   const anchors = new Map(), controls = [];
@@ -66,7 +66,11 @@ function expand(compact, groups = families) {
   // Promoting the entire optional catalog also promotes parent lists like
   // Alphabet, Sony and NVIDIA. Move only reviewed desktop slots. Stable order
   // of base policy rows and all locked protection rules is preserved.
-  const moved = Object.values(priority.before).flat();
+  const before = { ...priority.before };
+  // The previous release had no boundary after the mainland policy. Only
+  // use that order when reproducing a historical profile for migration.
+  if (beforeDomesticAds) delete before.PfFigma;
+  const moved = Object.values(before).flat();
   const extras = new Set(catalog.filter(r => r[2] && r[2] !== "PfAdsSafe").map(r => r[0]));
   assert(moved.every(k => extras.has(k)) && moved.length === new Set(moved).size,
     "重排只能移动独立服务，且每项只能移动一次");
@@ -76,7 +80,7 @@ function expand(compact, groups = families) {
   const previous = [];
   for (const row of anchored) {
     if (moved.includes(row[0])) continue;
-    if (row[1] === "names") for (const id of priority.before[row[0]] ?? []) {
+    if (row[1] === "names") for (const id of before[row[0]] ?? []) {
       const slot = postponed.get(id);
       assert(slot && slot[1] === "names", "分类锚点重复或失效 " + id);
       previous.push(priority.rejectByDefault.includes(id) ? [id, "names", "reject", slot[3]] : slot);
@@ -85,6 +89,18 @@ function expand(compact, groups = families) {
     previous.push(row);
   }
   assert(!postponed.size && previous.length === anchored.length, "存在没有安放的服务");
+  // The native preset mirrors the enabled router option, independent of the
+  // expiring protection bundles. The compact policy stays opt-in. Reconstruct
+  // the old order only to authenticate a previously generated profile.
+  if (!beforeDomesticAds) {
+    const cn = previous.findIndex(([id, part]) => id === "PfDomesticRegion" && part === "names");
+    assert(cn > 0 && before.PfFigma.every((id, i) => previous[cn + i + 1]?.[0] === id),
+      "国内下载、授时与银行优先级已漂移");
+    const slot = previous.findIndex(([id, part]) => id === "PfAdsSafe" && part === "names");
+    assert(slot > 0 && previous[slot - 1][0] === "PfTaboola" &&
+      !previous.some(([id]) => id === "ads-cn-extra"), "国内广告增强槽位缺失或重复");
+    previous.splice(slot, 0, ["ads-cn-extra", "names", "reject", "sing-box/ads-cn-extra.srs"]);
+  }
   const reserves = [], plan = [];
   for (const row of previous) {
     const [id, part, dir, file] = row;

@@ -28,6 +28,14 @@
 3. 对照[移动](https://www.10086.cn/support/service/channel/mobile/)、[联通](https://www.10010.com/wt_links/)、[电信](https://e.189.cn/help/loginHelp.do)和[广电](https://m.10099.com.cn/h5wap/busiClient/account/d100/)的业务入口。用 `python -m routing_rules.checks.carriers dist export/clients` 读取本批 GeoSite 的四个运营商标签和境外属性，按表达式类型检查精确名、后缀、下级主机和相似域名。独立统计混用端点的拦截，禁止从运营商身份推导整网白名单。号码认证例外见[证据表](allowlist-sources.md#运营商号码认证)。
 4. 现场按域名核对第一条路由、第一条 DNS、保护包、客户端选择和最后出口。手动直连的海外服务仍可能保留远程解析，应按明确的国内解析范围判断。区分无地址、TCP 失败、TLS 超时、证书错误和 HTTP 拒绝。HTTP 响应仅说明请求抵达该入口，无法证明登录、支付或音视频可用。线路故障不应自动加入白名单或改换登录地区。
 
+## 公开服务样本
+
+[样本表](../policies/public-services.json)仅用于回归，不参与生成白名单、出站或节点选择。按域名排序，逐条标出 `evidence`。`scope` 为域名时，来源固定到 V2Fly 数据的提交和行号，只证明该主机名或其后缀已被公开收录。`origin` 是公开网站入口，`endpoint` 是厂商公开资料。主站可访问不能证明登录、支付、游戏联机等完整业务正常。
+
+将明确的预期记为 `direct` 或 `proxy`。无法证明地域归属的用 `observe`，仍检查误拦和路由、DNS 是否一致。特定防护组合有意拦截的端点须单独核实。禁止从样本推导整站放行，禁止附带设备信息、浏览记录或私人链接。
+
+在[扩展工作流](../.github/workflows/extensions.yml)准备好本批输入后运行 `python -m routing_rules.checks.public_services .cache/core .cache/edition/direct`。桌面发版前后的检查另用同批 SRS 回放。遇到失败，先找两条真实的首次命中，再检查更早的防护、例外和平台位置。国内应用广告须同时通过整组拦截、正常域名和相似域名测试。测试不访问样本站点，也不根据境外 CI 的可达性删规则。
+
 ## 日常检查覆盖哪些故障
 
 - 差异报告从同一版已校验的 `coverage.json` 与 `regression.json` 读取基线。`effective_decisions` 逐项对照两次回放的首个命中组和动作。仅合并配置、查询条件和结果都相同的重复样本，同一域名的 DNS、TCP、UDP 与不同策略分别计数。新增和移出单列。

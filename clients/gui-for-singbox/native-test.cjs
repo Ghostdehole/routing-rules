@@ -19,7 +19,7 @@ const pins = {
   "enums/kernel.ts": "5e34e8c8e3db4692942a88a2d6ca7f008f327cd7b469076988e398341d5635a0",
   "utils/generator.ts": "6a9bf138c74bceec350a4070608dae48a543828838c63e9a5262e4b6cf76a55a"
 };
-const [src, work, baseline, current, compactBaseline] = process.argv.slice(2);
+const [src, work, baseline, current, compactBaseline, beforeExtra] = process.argv.slice(2);
 function upstream(key, from) {
   const bytes = fs.readFileSync(path.join(from, path.basename(key)));
   assert.equal(createHash("sha256").update(bytes).digest("hex"), pins[key], key);
@@ -124,6 +124,19 @@ async function main() {
   });
   const templateDigest = text => createHash("sha256").update(text.replaceAll("\r\n", "\n").trimEnd()).digest("hex");
   const fingerprints = { current: templateDigest(full.source) };
+  if (beforeExtra) {
+    const prior = require(path.resolve(beforeExtra, "native.cjs"));
+    fingerprints.before_extra = templateDigest(require(path.resolve(beforeExtra, "check-profile.cjs")).full.source);
+    const opts = { id: copy.id, cacheId: copy.experimental.cache_file.cache_id, seed };
+    const old = prior.asNative(initial, opts);
+    assert(!old.route.rule_set.some(s => s.tag === "rr.ads-cn-extra.names"));
+    assert.deepEqual(upgrade(old, seed), copy);
+    assert.deepEqual(upgrade(prior.asNative(initial, { ...opts, seed: null }), seed), copy);
+    assert(copy.route.rule_set.some(s => s.tag === "rr.ads-cn-extra.names"));
+    const altered = structuredClone(old);
+    altered.script.code = altered.script.code.replace("rrfilter.", "wrong.");
+    assert.throws(() => upgrade(altered, seed), /无法识别/);
+  }
   if (current) fingerprints.pre_fix = templateDigest(require(path.resolve(current, "check-profile.cjs")).full.source);
   if (compactBaseline) fingerprints.compact = templateDigest(require(path.resolve(compactBaseline, "check-profile.cjs")).source);
   if (baseline) {
@@ -297,14 +310,17 @@ async function main() {
   for (const rules of [skip.route.rules, skip.dns.rules]) {
     assert(!rules.some(present("PfIeee")) && rules.some(present("academic-ieee")));
     assert(!rules.some(present("PfAdsSafe")) && rules.some(r => r.type === "logical" && r.rules[1]?.invert));
-    assert(rules.findIndex(present("PfOptQihooBrowser")) < rules.findIndex(r => r.type === "logical"));
+    const manual = rules.findIndex(present("PfOptQihooBrowser"));
+    const guarded = rules.findIndex(r => r.type === "logical" && r.rules[1]?.invert);
+    assert(manual >= 0 && manual < guarded && rules.findIndex(present("ads-cn-extra")) === guarded + 1);
     const phishing = rules.findIndex(r => r.rule_set?.[0]?.startsWith("rrfilter.phishing-active-"));
-    if (phishing >= 0) assert(phishing < rules.findIndex(present("PfTaboola")));
+    if (phishing >= 0) assert(manual < phishing && phishing < rules.findIndex(present("PfTaboola")));
   }
   pref.choices.PfTaboola.kind = "off";
   const disabledAds = await generate(copy);
   for (const key of ["route", "dns"]) {
     assert(!disabledAds[key].rules.some(present("PfTaboola")));
+    assert(disabledAds[key].rules.some(present("ads-cn-extra")));
     assert.equal(disabledAds[key].rules.some(r => r.rule_set?.[0]?.startsWith("rrfilter.phishing-active-")),
       !!layer.selection(seed).phishing.length);
   }

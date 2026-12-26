@@ -9,6 +9,7 @@ from pathlib import Path
 import socket
 
 from loopback import HOST, LOCAL, REMOTE, lookup, probe, running
+from domain_replay import bilibili, first_hits, verify_domestic, verify_services_matrix
 
 
 # Explicit predecessors only. Do not infer that coverage of today's sample
@@ -134,7 +135,7 @@ def service_owners(config, labels, decoded, blocked, cases):
     return checked
 
 
-def verify_services(exe, folder, config, labels, env, url, plan, check_only=False):
+def verify_services(exe, folder, config, labels, env, url, plan, check_only=False, *, report=None):
     # Decode the pinned binaries with the tested CLI. No DNS or HTTP traffic to
     # domain owners. All candidate requests below terminate inside this job.
     cwd = folder / "witnesses"
@@ -175,6 +176,11 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         decoded = dict(pool.map(unpack, assets))
+    verdict = first_hits(config, decoded)
+    domestic = verify_domestic(verdict, decoded)
+    services = verify_services_matrix(verdict)
+    if report is not None:
+        report.update(domestic=domestic, services=services)
     order = [row["rule_set"][0].split(".")[1] for row in config["route"]["rules"]
              if (row.get("rule_set") or [""])[0].startswith("rr.") and row["rule_set"][0].endswith(".names")]
     baseline = proxy_samples(order, labels, decoded)
@@ -317,6 +323,15 @@ def exercise_protection(exe, cwd, config, env, phishing):
             slot.pop("rcode", None)
             slot.update(action="route", **({"server": "Local-DNS"} if section == "dns" else {"outbound": "direct"}))
     with running(exe, folder, check, ports) as api:
+        denied, allowed = bilibili()
+        for host in sorted(denied):
+            lookup(ports, host, "reject")
+            reject(ports, host)
+            lookup(ports, host + ".example.invalid", REMOTE)
+            probe(ports, host + ".example.invalid", "a")
+        for host in sorted(allowed):
+            lookup(ports, host, LOCAL)
+            probe(ports, host, "b")
         for host, route, resolver in [
             ("dns.alidns.com", "b", LOCAL), ("doh.pub", "b", LOCAL),
             ("dns.google", "a", REMOTE), ("cloudflare-dns.com", "a", REMOTE),

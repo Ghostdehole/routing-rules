@@ -267,6 +267,15 @@ def check_plan(result, platforms, catalog, bundle, data, additions):
             assert optional[name].startswith(b"SRS")
         assert controls == 168
         check_directory_priority(released, rendered, additions, optional)
+        # The full desktop preset opts into the same extra router slot as
+        # the enhanced profile. This file is independent of the optional
+        # advertising bundle and must have the very same bytes on both ends.
+        domestic = slots["ads-cn-extra"]
+        assert (domestic["before"], domestic["choices"], domestic["part"], domestic["file"]) == (
+            "PfAdsSafe", ["reject"], "names", "sing-box/ads-cn-extra.srs")
+        assert next(r["id"] for r in policy["order"] if r["priority"] == domestic["base_priority"]) == "PfAdsSafe"
+        optional[domestic["file"]] = read(domestic["file"])
+        assert optional[domestic["file"]].startswith(b"SRS")
         print(f"Directory: {len(catalog) + len(platforms) - 4 - controls} outbound choices + {controls} controls")
         ordered = policy["order"]
         assert len(ordered) == len(result["plan"])
@@ -302,10 +311,34 @@ def check_plan(result, platforms, catalog, bundle, data, additions):
     return {**blobs, **optional}
 
 
+def check_maintenance(plan, guide=None):
+    """Treat the documented priority rows as assertions about the generated template."""
+    if guide is None:
+        guide = (HERE.parents[1] / "AGENTS.md").read_text(encoding="utf-8")
+    sections = re.findall(r"<!-- native-priorities -->\n(.*?)<!-- /native-priorities -->", guide, re.S)
+    if len(sections) != 1:
+        raise ValueError("Missing or repeated native priority contract in AGENTS.md")
+    entries = [[part.strip() for part in row.strip("|").split("|")]
+               for row in sections[0].splitlines()[2:] if row.strip()]
+    watched = {(k, part) for k, part, _ in entries}
+    required = {"PfWechat", "PfEducationBistu", "PfEducationChaoxing", "PfAdsSafe", "PfTaboola",
+                "dns-public-cn", "dns-public-world", "firefox-canary", "dot-doq", "rtc-world", "ads-cn-extra"}
+    actual = [row[:3] for row in plan if row[0] in required or tuple(row[:2]) in watched]
+    if entries != actual or not required <= {r[0] for r in entries}:
+        raise ValueError("AGENTS.md does not match the native preset priority, type or direction")
+    for path in re.findall(r"\]\(([^)]+)\)", guide):
+        if "://" in path:
+            continue
+        source = (HERE.parents[1] / path.split("#", 1)[0]).resolve()
+        if not source.is_relative_to(HERE.parents[1]) or not source.is_file():
+            raise ValueError(f"Broken maintenance reference: {path}")
+
+
 def check_native(base, result, native, sidecar):
     """Recompute the full projection independently from the pinned release rows."""
     labels = json.loads((base / "native-labels.json").read_bytes())
     plan = json.loads((base / "native-plan.json").read_bytes())
+    check_maintenance(plan)
     locked = {"PfLocalDirect", "PfWechat", "PfEducationBistu", "PfEducationChaoxing"}
     expected = set(result["labels"]) - locked
     extra = {}
@@ -338,12 +371,20 @@ def check_native(base, result, native, sidecar):
             order.insert(target_index, slot)
     unfolded = len(result["plan"]) + sum(bool(r[2]) and r[2] != "PfAdsSafe" for r in result["catalog"])
     assert len(order) == unfolded
+    protected = next(i for i, row in enumerate(order) if row[:2] == ["PfAdsSafe", "names"])
+    order.insert(protected, ["ads-cn-extra", "names", "reject", "sing-box/ads-cn-extra.srs"])
     from first_hit import COVERED
     assert set(COVERED) <= {key + "." + part for key, part, *_ in order}
     encrypted = {"dns-public-cn": "direct", "dns-public-world": "default", "dot-doq": "default"}
     order = [[key, part, encrypted.get(key, outbound), path] for key, part, outbound, path in order
              if key + "." + part not in COVERED]
-    assert order == plan and len(order) == unfolded - len(COVERED)
+    assert order == plan and len(order) == unfolded + 1 - len(COVERED)
+    # Moving blanket brand rules ahead of mainland exceptions changes both
+    # the selected outbound and DNS even though every platform still exists.
+    positions = {key: i for i, (key, part, *_) in enumerate(order) if part == "names"}
+    for service in ("PfAsus", "PfIntel", "PfMicrosoftDev", "PfAmd", "PfQualcomm", "PfHsbc"):
+        assert max(positions[k] for k in ("bank-cn", "ntp-cn", "PfDomesticRegion")) < positions[service]
+        assert positions[service] < positions["PfMicrosoft"]
     rr = [s for s in native["route"]["rule_set"] if s["tag"].startswith("rr.")]
     files = {URL + row[3] for row in order if row[1] != "protocol"}
     assert len(rr) == len(files) == len(order) - 1 and {s["url"] for s in rr} == files
@@ -379,10 +420,11 @@ def main():
     parser.add_argument("--upgrade-from", type=Path, help="Trusted checkout of the previous desktop generator")
     parser.add_argument("--upgrade-current", type=Path, help="Trusted checkout of the pre-fix 1161-platform generator")
     parser.add_argument("--upgrade-compact", type=Path, help="Trusted checkout of the original native 95-platform generator")
+    parser.add_argument("--upgrade-before-extra", type=Path, help="Trusted checkout of the last dual-boundary generator")
     parser.add_argument("--bundle", type=Path, help="New folder for the verified public desktop template only")
     args = parser.parse_args()
     if args.bundle and not (args.gui_source and args.include_1_14_10 and args.upgrade_from
-                            and args.upgrade_current and args.upgrade_compact):
+                            and args.upgrade_current and args.upgrade_compact and args.upgrade_before_extra):
         parser.error("--bundle requires the native, 95/1160/1161 migration and three-core checks")
     platforms, catalog, bundle, package, sums, refs = release(args.from_dir, args.release_meta)
     ports = dict(zip(("a", "b", "local", "remote", "control", "mixed", "dns", "origin", "witness"),
@@ -413,7 +455,7 @@ def main():
             sidecar_files, sidecar = extensions(directory, refs, base, checksum_file.read_bytes())
             env.files.update(sidecar_files)
             baseline = [str(value.resolve()) if value else "" for value in
-                        (args.upgrade_from, args.upgrade_current, args.upgrade_compact)]
+                        (args.upgrade_from, args.upgrade_current, args.upgrade_compact, args.upgrade_before_extra)]
             subprocess.run(["node", str(template / "native-test.cjs"), str(args.gui_source.resolve()), str(base), *baseline],
                            cwd=base, check=True, timeout=155)
             raw_native = json.loads((base / "native.json").read_bytes())
@@ -434,6 +476,7 @@ def main():
             subprocess.run(["node", str(template / "native.cjs"), "--check", draft, checksum_file, base / "extensions.json"],
                            cwd=base, check=True, timeout=20)
         cores = dict(CORES)
+        replay = {}
         if args.include_1_14_10:
             cores["sing-box-desktop"] = "1.14.10"
         for name, expected in cores.items():
@@ -455,7 +498,8 @@ def main():
                     exercise(exe, folder / "native", {"config": native, "labels": native_labels}, env, URL, second="候选 1")
                 if expected == "1.14.10":
                     from first_hit import verify_services
-                    protected = verify_services(exe, folder, native, native_labels, env, URL, result["plan"], args.check_only)
+                    protected = verify_services(exe, folder, native, native_labels, env, URL, result["plan"],
+                                                args.check_only, report=replay)
                 print("Native GUI offline validation passed" if args.check_only else "Native GUI subscription routing passed", flush=True)
             if not args.check_only:
                 exercise_directory(exe, folder, result, env, URL, base / "assets")
@@ -468,7 +512,7 @@ def main():
                 "platforms": len(native_labels), "daily_additions": additions,
                 "template_sha256": json.loads((base / "template-digests.json").read_bytes()),
                 "library_srs": core_sets + len(sidecar_files), "core_srs": core_sets, "active_protection_srs": active,
-                "protected_samples": protected,
+                "protected_samples": protected, "replay": replay,
                 "cores": list(cores.values()), "loopback": not args.check_only, "ui": bool(args.vue),
             })
 

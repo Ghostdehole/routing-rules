@@ -88,6 +88,11 @@ node .\native.cjs --check "$draft"
 | 其余 TCP 或 UDP 853 | 微信、前段私网与教育 IP、已知解析器先匹配。其他 853 走代理，早于自定义直连、北信科和学习通的域名规则。例如仅凭 `www.bistu.edu.cn` 连接 853 时走代理，如果已先匹配教育 IP 则直连。普通 HTTPS 443 仍按常规分流。Firefox 金丝雀继续返回 NXDOMAIN。 |
 | 活跃仿冒 | 只匹配完整主机名，在可手选的 Taboola 出站前独立拦截。即使手选 Taboola 直连或命中广告例外，仿冒保护仍然有效。 |
 | PRO + TIF Mini + 秋风 | 只加载仓库已合并去重的分片。国内、海外两份广告例外仅抵消对应过滤命中，继续匹配后续平台，不强制直连。拒绝时路由和 DNS 同步处理。 |
+| 国内应用广告增强 | 全量副本另外引用远程 `ads-cn-extra.srs`，在三合一之后、基础广告之前独立拦截。即使三合一降级或基础广告关闭，这组仍生效。 |
+
+如果旧副本里找不到 `rr.ads-cn-extra.names`，只刷新已有规则无法补上缺失的引用。请按上文用新版模板升级副本。规则模式下，`cm.bilibili.com`、`dataflow.biliapi.com` 和 `apm-misaka.biliapi.net` 拒绝连接，DNS 返回 NXDOMAIN。保留子域 `video.cm.bilibili.com`、正常视频、账号和支付入口。点击被拦后，页面内嵌的广告卡片仍可能显示。
+
+全量目录按启用后的首次匹配检查。中国大陆的华硕、英特尔、AMD、微软下载、高通授时及汇丰银行服务优先遵循已核实的国内规则。港澳台地址可先命中当地规则。其他独立服务仍可选择出站。不同客户端的自定义选择、可选开关和兜底出口会影响实际结果。
 
 全局和直连模式先于以上规则。分流公共 DNS 连接只能决定解析器的访问路径，无法检查客户端加密查询内的域名。不要为此改动系统 DNS、路由器或原厂 ADG。
 
@@ -103,8 +108,8 @@ node .\native.cjs --check "$draft"
 | --- | --- |
 | [基础策略](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) | 95 项中，微信、自定义直连、北信科、超星学习通固定直连并保留优先级。其余 91 项各有独立选择器。 |
 | [平台目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) | 1,238 项中有 1,070 个可调服务，另有 168 个单独的安全控制。91 + 1,070 = 1,161 个平台出站。 |
-| 规则与 DNS | 1,214 个域名集、18 个 IP 集、2 个端口集，共 1,234 份基础 SRS。另有 STUN 协议匹配。防护有效时再加入仿冒与带例外过滤两条匹配，共 1,237 条路由与 1,216 条 DNS 策略。原有规则另计。 |
-| 防护文件 | 以 9 片三合一、1 片仿冒、2 份例外和 7 份备用为例，顶栏模板登记 1,253 项，实际生成时模板引用 1,246 项。备用包与三合一互斥。按索引动态计算，不据文件数推算出站数。 |
+| 规则与 DNS | 1,215 个域名集（含国内增强）、18 个 IP 集、2 个端口集，共 1,235 份基础 SRS。另有 STUN 协议匹配。防护有效时再加入仿冒与带例外过滤两条匹配，共 1,238 条路由与 1,217 条 DNS 策略。原有规则另计。 |
+| 防护文件 | 以 9 片三合一、1 片仿冒、2 份例外和 8 份备用为例，顶栏模板登记 1,255 项，实际生成时模板引用 1,247 项。备用包与三合一互斥。按索引动态计算，不据文件数推算出站数。 |
 
 [分类表](families.json)决定显示顺序，[匹配顺序修正](precedence.json)解决主平台遮住子服务的问题。Steam 商店、社区、大陆下载、全球下载各自独立。Google、Gmail、YouTube 和 YouTube Music 可以使用不同出口。微信优先于教育与广告。Taboola 在通用广告规则之前独立匹配，仍默认拦截。微软证书组包含 `www.microsoft.com`，检验微软主站时请区分具体主机名。
 
@@ -137,7 +142,7 @@ node .\check-profile.cjs --index "$index" ".\generated.json"
 
 发布前在仓库根目录运行 `python3 -B clients/gui-for-singbox/edition.py --check .`，核对构建区的策略、目录、设备规则包、客户端与扩展索引。日更只允许普通新增项和同一连续代理域名段内的调序。升级会用当前模板重建并认证前版，拒绝跨段移动、替换地址和陌生脚本。测试覆盖连续新增、调序及两者组合。`desktop.json` 的 `template_sha256` 记录当前模板和三个已验证历史版本的脚本摘要，统一使用 LF、去掉末尾空白并保留空的初始防护快照。
 
-本机不允许启动代理时只做静态核对。维护者可给 `verify.py` 加 `--check-only`，不启用监听器或代理服务。加 `--from-dir` 可用离线发布快照，包含发布元数据、5 项正式资产、feeds 索引和校验清单，以及 `extensions/` 下的索引、校验清单和所需 SRS。发布模板时还须提供工作流中的三个历史检出目录，分别回放旧 95 组、1,160 组和 1,161 组。不要把私人数据目录传给测试。
+本机不允许启动代理时只做静态核对。维护者可给 `verify.py` 加 `--check-only`，不启用监听器或代理服务。加 `--from-dir` 可用离线发布快照，包含发布元数据、5 项正式资产、feeds 索引和校验清单，以及 `extensions/` 下的索引、校验清单和所需 SRS。发布模板时还须提供工作流中的四个历史检出目录，分别回放旧 95 组、1,160 组和两个 1,161 组版本（包括尚未接入国内增强的版本）。不要把私人数据目录传给测试。
 
 - GUI.for.SingBox 1.29.0 的[规则库下载逻辑](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/stores/rulesets.ts#L118-L177)、[远程与本地规则集处理](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/utils/generator.ts#L252-L279)、[配置生成顺序](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/utils/generator.ts#L477-L509)、[原生代理组](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/components/GroupsController.vue)、[首页的控制器按钮](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/index.vue#L149-L165)、[中文按钮名称](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/lang/locale/zh.ts#L391-L397)和[概览扩展位置](https://github.com/GUI-for-Cores/GUI.for.SingBox/blob/v1.29.0/frontend/src/views/HomeView/components/OverView.vue)。
 - sing-box 的[选择器](https://sing-box.sagernet.org/en/docs/configuration/outbound/selector/)和[远程规则集](https://sing-box.sagernet.org/configuration/rule-set/)。
