@@ -47,7 +47,7 @@ def published(tag):
     return checked_receipt(meta, fetch(f'https://github.com/{REPO}/releases/download/{tag}/release.json', MIB))
 
 
-def pinned_index(receipt, key):
+def pinned_index(receipt, key, *, snapshot=None):
     refs = receipt['refs']
     base = f'https://raw.githubusercontent.com/{REPO}/{refs[key]}/'
     raw = fetch(base + 'index.json', 8 * MIB)
@@ -64,4 +64,8 @@ def pinned_index(receipt, key):
     if (core['canonical_tag'] != refs['canonical'] or core['feed_tag'] != refs['feed']
             or core['data_checksums_sha256'] != receipt['sha256']['feed-SHA256SUMS']):
         raise ValueError('Interleaved feed and extension releases')
+    if snapshot is not None:
+        # Only transfer the exact verified bytes. A later publication may
+        # retire the GitHub release before the next job starts.
+        snapshot.write_bytes(raw)
     return base, data

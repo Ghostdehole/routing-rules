@@ -2,6 +2,8 @@
 from copy import deepcopy
 from hashlib import sha256
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -64,6 +66,51 @@ class ReceiptTest(unittest.TestCase):
             self.assertEqual(pinned_index(receipt, 'feed')[1], self.feed)
             self.assertEqual(pinned_index(receipt, 'extensions')[1], self.ext)
             self.assertEqual(http.call_count, 4)
+
+    def test_extension_baseline_survives_retirement_between_jobs(self):
+        # Bind the first job's original bytes, including noncanonical whitespace.
+        from routing_rules.extensions.release import identity, matches_prior
+
+        previous = dict(self.ext, groups={'example': {'count': 11}})
+        previous.update(identity(previous))
+        payload = raw(previous) + b'\n'
+        receipt = deepcopy(self.snapshot)
+        receipt['refs']['extensions'] = previous['tag']
+        receipt['refs']['extensions_index_sha256'] = receipt['sha256']['extensions-index.json'] = sha(payload)
+        receipt = checked_receipt(self.metadata(receipt), raw(receipt))
+        with TemporaryDirectory() as d:
+            dest = Path(d)/'previous-extensions.json'
+            with patch('routing_rules.delivery.receipt.fetch', return_value=payload) as fetch:
+                pinned_index(receipt, 'extensions', snapshot=dest)
+                fetch.side_effect = AssertionError('Archived release was queried again')
+                self.assertEqual(dest.read_bytes(), payload)
+                self.assertTrue(matches_prior(json.loads(dest.read_bytes())))
+                self.assertEqual(fetch.call_count, 1)
+
+    def test_snapshot_rejects_tampering_and_wrong_baseline_before_writing(self):
+        other = dict(self.ext, core=dict(self.feed, canonical_tag='rules-202612010530-'+'a'*12))
+        with TemporaryDirectory() as d:
+            dest = Path(d)/'previous-extensions.json'
+            for payload, checksum in [(raw(self.ext) + b' ', sha(raw(self.ext))),
+                                      (raw(other), sha(raw(other)))]:
+                receipt = deepcopy(self.snapshot)
+                receipt['refs']['extensions_index_sha256'] = receipt['sha256']['extensions-index.json'] = checksum
+                with patch('routing_rules.delivery.receipt.fetch', return_value=payload), self.assertRaises(ValueError):
+                    pinned_index(receipt, 'extensions', snapshot=dest)
+                self.assertFalse(dest.exists())
+
+    def test_workflow_passes_the_verified_index_without_a_second_release_lookup(self):
+        from routing_rules.checks.lifecycle import ROOT, REGISTRY
+        workflows = ROOT/'.github/workflows'
+        self.assertIn('previous-extensions.json', json.loads((ROOT/REGISTRY).read_bytes())['dynamic'])
+        main = (workflows/'rules.yml').read_text(encoding='utf-8')
+        self.assertIn('previous-regression.json previous-extensions.json)', main)
+        self.assertIn('needs.build.outputs.previous_extensions_sha', main)
+        self.assertIn('dist export previous-extensions.json', (workflows/'feeds.yml').read_text(encoding='utf-8'))
+        steps = (workflows/'extensions.yml').read_text(encoding='utf-8')
+        self.assertNotIn('extensions.cli prior', steps)
+        self.assertIn('inputs.previous_extensions_sha', steps)
+        self.assertLess(steps.index('sha256sum --check'), steps.index('--previous .cache/prior.json'))
 
     def test_reject_drafts_incomplete_uploads_and_modified_files(self):
         files = self.meta['assets']

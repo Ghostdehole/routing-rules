@@ -107,7 +107,7 @@ jobs:
       - name: Reject changes to fixed inputs
         run: python3 -m routing_rules.checks.lifecycle check "$RUNNER_TEMP/fixed.json"
       - name: Seal checked outputs
-        run: tar czf "$RUNNER_TEMP/feeds.tar.gz" dist export
+        run: tar czf "$RUNNER_TEMP/feeds.tar.gz" dist export previous-extensions.json
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: verified-feeds

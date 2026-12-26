@@ -20,6 +20,8 @@ def previous(canonical, expected):
     if (receipt['refs']['commit']!=manifest['build']['commit'] or
             any(receipt['sha256'][name]!=digest(canonical/name) for name in CANONICAL)):
         raise ValueError('Release assets do not match GitHub digests')
+    # Pin the extension comparison while the canonical receipt is still available.
+    pinned_index(receipt,'extensions',snapshot=Path('previous-extensions.json'))
     for name in ('manifest.json','universities-coverage.json'):
         if name!='manifest.json' and digest(canonical/name)!=manifest['assets'][name]['sha256']:
             raise ValueError('Unexpected university baseline')

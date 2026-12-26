@@ -1,6 +1,10 @@
 name: Optional editions
 on:
   workflow_call:
+    inputs:
+      previous_extensions_sha:
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
@@ -19,17 +23,21 @@ jobs:
           name: verified-feeds
           path: ${{ runner.temp }}
       - name: Use candidate core for normal daily builds
+        env:
+          PREVIOUS_EXTENSIONS_SHA: ${{ inputs.previous_extensions_sha }}
         run: |
+          set -euo pipefail
           mkdir -p .cache/core
           tar xzf "$RUNNER_TEMP/feeds.tar.gz" -C .cache/core
+          mv .cache/core/previous-extensions.json .cache/prior.json
+          [[ "$PREVIOUS_EXTENSIONS_SHA" =~ ^[0-9a-f]{64}$ ]]
+          echo "$PREVIOUS_EXTENSIONS_SHA  .cache/prior.json" | sha256sum --check
       - name: Resolve reviewed snapshots, compile and verify portable packages
         env:
           GITHUB_API_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 -m routing_rules.delivery.toolchain --only sing-box --only sing-box-compat --only mihomo
-          tag=$(jq -er '.from' .cache/core/export/data/diff.json)
-          python3 -m routing_rules.extensions.cli prior --tag "$tag" --out .cache/prior.json
           python3 -m routing_rules.extensions.cli build --core .cache/core --out .cache/edition \
             --revision "$GITHUB_SHA" --refresh --previous .cache/prior.json
           head -n 34 .cache/edition/direct/coverage.md >> "$GITHUB_STEP_SUMMARY"

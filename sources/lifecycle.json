@@ -7,6 +7,6 @@
     "attribution": ["licenses", "NOTICES.txt"],
     "maintenance": ["AGENTS.md", "docs", ".github/workflows", ".gitattributes"]
   },
-  "dynamic": [".cache", "dist", "export", "previous-release", "previous-manifest.json", "previous-universities.json", "previous-coverage.json", "previous-regression.json", "previous-miit.json"],
+  "dynamic": [".cache", "dist", "export", "previous-release", "previous-manifest.json", "previous-universities.json", "previous-coverage.json", "previous-regression.json", "previous-extensions.json", "previous-miit.json"],
   "publication": ["feeds", "extensions", "release"]
 }
