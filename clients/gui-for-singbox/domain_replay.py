@@ -23,6 +23,22 @@ def verify_services_matrix(verdict):
 def first_hits(config, decoded):
     """Keep actual row order, logical exceptions and selector defaults on both planes."""
     out = {o["tag"]: o for o in config["outbounds"]}
+    dns_type = {"Local-DNS": "direct", "Remote-DNS": "proxy"}
+
+    def route_type(tag):
+        seen = set()
+        while True:
+            if tag in seen:
+                raise ValueError(f"Selector cycle in the generated test profile at {tag}")
+            seen.add(tag)
+            dest = out[tag]
+            if dest["type"] != "selector":
+                return {"direct": "direct", "block": "reject"}.get(dest["type"], "proxy")
+            tag = dest.get("default") or dest["outbounds"][0]
+
+    final = {"route": route_type(config["route"]["final"]), "dns": dns_type[config["dns"]["final"]]}
+    if final != {"route": "proxy", "dns": "proxy"}:
+        raise ValueError(f"Unexpected fallback for unknown hosts in the test profile: {final}")
 
     def selected(tag):
         if tag.startswith("rrfilter.") or (tag.startswith("rr.") and tag.endswith(".names")):
@@ -54,15 +70,12 @@ def first_hits(config, decoded):
                     direction = "reject"
                 else:
                     assert row["action"] == "route"
-                    direction = {"Local-DNS": "direct", "Remote-DNS": "proxy"}[row["server"]]
+                    direction = dns_type[row["server"]]
             elif row["action"] == "reject":
                 direction = "reject"
             else:
                 assert row["action"] == "route"
-                dest = out[row["outbound"]]
-                if dest["type"] == "selector" and dest.get("default") in out:
-                    dest = out[dest["default"]]
-                direction = {"direct": "direct", "block": "reject"}.get(dest["type"], "proxy")
+                direction = route_type(row["outbound"])
             rows.append((included, excluded, direction))
         programs[section] = rows
 
@@ -77,7 +90,7 @@ def first_hits(config, decoded):
                 owner = next((key for key, data in included if match(data)), None)
                 if owner and not any(match(data) for _, data in excluded):
                     return owner, direction
-            return "Final", "proxy"
+            return "Final", final[section]
         route, dns = resolve("route"), resolve("dns")
         if route != dns:
             raise ValueError(f"{host} first-hit mismatch: route {route}, DNS {dns}")

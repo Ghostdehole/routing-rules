@@ -24,6 +24,7 @@ STRICT = {"sunlogin.oray.com": "dynamic-hosts", "doh.dns.apple.com": "bypass-str
           "diagassets.apple.com": "native-apple", "metrics.icloud.com": "native-apple"}
 PROTECTED = {
     "direct": {"www.10086.cn", "www.10010.com", "www.189.cn", "www.10099.com.cn",
+               "bj.122.gov.cn", "www.122.gov.cn", "etax.chinatax.gov.cn", "www.etax.chinatax.gov.cn",
                "www.bilibili.com", "api.bilibili.com", "passport.bilibili.com", "www.asus.com.cn",
                "www.intel.cn", "download.visualstudio.microsoft.com", "www.hsbc.com.cn",
                "time.izatcloud.net", "servicewechat.com", "pay.weixin.qq.com"},

@@ -350,6 +350,7 @@ def check_directory_files(result, root, files):
     combined = expected | {"sing-box/ads-cn-extra.srs"}
     if available != combined:
         raise ValueError(f"Unaccounted desktop binaries: {sorted(available ^ combined)}")
+    counts = {}
     for kind in ("custom", "full"):
         entries = [s for s in result[kind]["route"]["rule_set"] if s["tag"].startswith("rr.")]
         urls = {entry["url"] for entry in entries}
@@ -359,11 +360,13 @@ def check_directory_files(result, root, files):
         if not actual <= expected or (kind == "full" and actual != expected):
             raise ValueError(f"{kind} catalog binary mismatch: extra {sorted(actual - expected)}, "
                              f"missing {sorted(expected - actual) if kind == 'full' else []}")
+        counts[kind] = len(actual)
+    return counts
 
 
 def exercise_directory(exe, folder, result, env, root, assets):
     # Reuse the checked bytes on disk for the compact loader's two catalog tests.
-    check_directory_files(result, root, env.files)
+    counts = check_directory_files(result, root, env.files)
     assets.mkdir(exist_ok=True)
     for key, data in env.files.items():
         path = assets / hashlib.sha256(data).hexdigest()
@@ -411,4 +414,4 @@ def exercise_directory(exe, folder, result, env, root, assets):
                 lookup(env.ports, "www.bilibili.com", LOCAL)
                 lookup(env.ports, "github.com", REMOTE)
                 lookup(env.ports, "connectivitycheck.gstatic.com", REMOTE)
-        print(f"{kind}: {len(expected)} verified SRS, {len(selectors)} live selectors OK", flush=True)
+        print(f"{kind}: {counts[kind]} verified SRS, {len(selectors)} live selectors OK", flush=True)

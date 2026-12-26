@@ -1,16 +1,20 @@
 """Exercise release drift without network access, subscriptions or a GUI."""
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from edition import HERE, priority_swaps, reconcile, stage
 from first_hit import proxy_samples, service_owners
 from verify import check_directory_priority, check_maintenance, check_swaps
 from domain_replay import first_hits
-from loopback import check_directory_files
+from loopback import check_directory_files, exercise_directory
 
 
 def service(label, rank):
@@ -27,13 +31,30 @@ class DesktopEditions(unittest.TestCase):
         result = {"plan": [["core", "names", "default", core], ["stun", "protocol", "direct", "stun"]],
                   "catalog": [["PfExtra", "Example", "world"]], "custom": profile(core), "full": profile(core, extra)}
         files = {core, extra, native, "extensions/one.srs"}
-        check_directory_files(result, root, files)
+        self.assertEqual(check_directory_files(result, root, files), {"custom": 1, "full": 2})
         for bad in (files - {native}, files | {"stray.srs"}, files - {extra}):
             with self.assertRaises(ValueError):
                 check_directory_files(result, root, bad)
         for bad in (profile(core), profile(core, native), profile(core, extra, native), profile(core, extra, extra)):
             with self.assertRaises(ValueError):
                 check_directory_files(dict(result, full=bad), root, files)
+
+    def test_directory_runner_accounts_for_each_fixture_without_opening_sockets(self):
+        root = "https://example.invalid/"
+        def fixture(*files):
+            entries = [dict(tag="rr." + name, url=root + name, update_interval="1d") for name in files]
+            return {"outbounds": [], "route": {"rule_set": entries}}
+        base, opt = "core.srs", "sing-box/PfControl.srs"
+        files = {name: name.encode() for name in (base, opt, "sing-box/ads-cn-extra.srs")}
+        result = dict(example=fixture(), labels={}, plan=[["core", "names", "default", base]],
+                      catalog=[["PfControl", "Control", "PfAdsSafe"]], custom=fixture(base), full=fixture(base, opt))
+        output = StringIO()
+        with (tempfile.TemporaryDirectory() as d, redirect_stdout(output),
+              patch("loopback.running") as running, patch("loopback.probe"), patch("loopback.lookup")):
+            running.return_value.__enter__.return_value.return_value = {"proxies": {}}
+            exercise_directory(None, Path(d), result, SimpleNamespace(files=files, ports={}), root, Path(d) / "assets")
+        self.assertIn("custom: 1 verified SRS", output.getvalue())
+        self.assertIn("full: 2 verified SRS", output.getvalue())
 
     def test_guide_tracks_the_real_full_preset(self):
         plan = json.loads(subprocess.check_output(
@@ -52,9 +73,9 @@ class DesktopEditions(unittest.TestCase):
         parent = dict(clash_mode="rule", rule_set=["rr.video-cn.names"], action="route")
         decoded = {"video-cn": dict(s={"bilibili.com"}, d=set(), r=set()),
                    "ads-cn-extra": dict(d={"cm.bilibili.com"}, s=set(), r=set())}
-        config = {"outbounds": [{"type": "direct", "tag": "direct"}],
-                  "route": {"rules": [dict(ad, action="reject"), dict(parent, outbound="direct")]},
-                  "dns": {"rules": [dict(ad, action="predefined", rcode="NXDOMAIN"),
+        config = {"outbounds": [{"type": "direct", "tag": "direct"}, {"type": "socks", "tag": "proxy"}],
+                  "route": {"final": "proxy", "rules": [dict(ad, action="reject"), dict(parent, outbound="direct")]},
+                  "dns": {"final": "Remote-DNS", "rules": [dict(ad, action="predefined", rcode="NXDOMAIN"),
                                     dict(parent, server="Local-DNS")]}}
         first = first_hits(config, decoded)
         self.assertEqual(first("cm.bilibili.com"), ("ads-cn-extra", "reject"))
@@ -66,6 +87,21 @@ class DesktopEditions(unittest.TestCase):
         config["route"]["rules"].reverse()
         with self.assertRaisesRegex(ValueError, "mismatch"):
             first_hits(config, decoded)("cm.bilibili.com")
+
+    def test_unknown_host_follows_real_fallback_chain(self):
+        config = {"outbounds": [dict(tag="final", type="selector", outbounds=["choice"]),
+                                dict(tag="choice", type="selector", outbounds=["proxy", "direct", "final"]),
+                                dict(tag="direct", type="direct"), dict(tag="proxy", type="socks")],
+                  "route": dict(final="final", rules=[]), "dns": dict(final="Remote-DNS", rules=[])}
+        self.assertEqual(first_hits(config, {})("unknown.invalid"), ("Final", "proxy"))
+        for tag in ("direct", "final"):
+            config["outbounds"][1]["default"] = tag
+            with self.assertRaises(ValueError):
+                first_hits(config, {})
+        config["outbounds"][1]["default"] = "proxy"
+        config["dns"]["final"] = "Local-DNS"
+        with self.assertRaisesRegex(ValueError, "fallback"):
+            first_hits(config, {})
 
     def test_account_can_be_shadowed_without_losing_the_whole_selector(self):
         keys = ("Other", "Account")
