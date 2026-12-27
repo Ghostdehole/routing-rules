@@ -29,6 +29,44 @@ class Review(unittest.TestCase):
         self.assertNotIn('oss-cn-hangzhou.aliyuncs.com',inventory())
         self.assertNotIn('other.tpns.tencent.com',inventory())
 
+    def test_mailchimp_us14_is_exact_and_keeps_security_decisions(self):
+        from routing_rules.mainland.policy import DomainSet
+        from routing_rules.policy.replay import Matcher
+        from routing_rules.security.ad_guards import eligible, suffix_match
+
+        host='us14.admin.mailchimp.com'
+        parent='admin.mailchimp.com'
+        sibling='us15.'+parent
+        child='test.'+host
+        self.assertIn(host,regions()['world'])
+        self.assertFalse(suffix_match(host))
+        self.assertIn('policies/essential-endpoints.json#mailchimp-us14-admin',inventory()[host]['evidence'])
+        # A synthetic parent-wide ad hit exercises both sides of the exact exception.
+        matcher=Matcher(None,[])
+        guard='ad-guard-world'
+        matcher.cache[guard,'names']=DomainSet(('domain',h) for h in regions()['world'])
+        ads='balanced-combined-001'
+        matcher.cache[ads,'names']=DomainSet([('domain_suffix',parent)])
+        ad=dict(id=ads,part='names',outbound='reject',dns='reject',exclude_ad_hosts={guard:'guard.srs'})
+        for dns,action in ((False,'proxy'),(True,'remote')):
+            self.assertEqual(matcher.evaluate({'order':[ad]},host,dns=dns),('Final',action))
+            for other in (parent,child,sibling,'not'+host):
+                self.assertEqual(matcher.evaluate({'order':[ad]},other,dns=dns),(ads,'reject'),other)
+            for group in ('phishing-active','threat-mini','threat-medium'):
+                self.assertNotIn(group,AD_PROFILES)
+                key=group+'-001'
+                kind='domain' if group=='phishing-active' else 'domain_suffix'
+                matcher.cache[key,'names']=DomainSet([(kind,host)])
+                deny=dict(id=key,part='names',outbound='reject',dns='reject')
+                self.assertEqual(matcher.evaluate({'order':[deny,ad]},host,dns=dns),(key,'reject'))
+        for threat in (('domain',host),('domain_suffix',host),('domain_suffix',parent)):
+            self.assertNotIn(host,eligible({threat},regions())['world'])
+        # Positive-only clients must restore a TIF child absorbed by the PRO suffix.
+        raw={('domain_suffix',host),('domain',sibling)}
+        safe,removed=subtract(raw,set(inventory()),{('domain_suffix',child)})
+        self.assertEqual(removed,{('domain_suffix',host)})
+        self.assertEqual(safe,{('domain_suffix',child),('domain',sibling)})
+
     def test_service_exceptions_retain_narrow_collection_branches(self):
         parents={'amplitude.com','tpns.tencent.com','tpns.sgp.tencent.com'}
         raw={('domain_suffix',h) for h in parents}

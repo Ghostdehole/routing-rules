@@ -63,8 +63,8 @@ def protected_deny_lists(root,groups):
         for p in group['shards']:
             rows=curated_rows(read(root/p['files']['sing-box']['path']))
             safe,removed=subtract(rows,hosts,threats if name=='balanced-combined' else ())
-            if not removed:
-                continue
+            # Keep rolling subscriptions under shared/ even when this shard
+            # has no overlap today. Raw paths serve native logical rules.
             if not safe:
                 raise ValueError('Empty protected ad shard')
             derived=compile_part((root/'shared',root/'shared',p['id'],safe,'reject'))

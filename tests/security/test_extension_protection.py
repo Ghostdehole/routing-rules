@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from routing_rules.checks.ad_projection import check_loss_report
 from routing_rules.clients.guarded import protected_deny_lists
 from routing_rules.extensions import protection, release, validity
 from routing_rules.extensions.inputs import LOCK
@@ -17,6 +18,23 @@ from routing_rules.security.ad_guards import AD_PROFILES, REGIONS, TAG_PREFIX
 
 
 SPECS={s['id']:s for s in LOCK['blocklists']}
+
+
+class AdReport(unittest.TestCase):
+    def test_report_follows_actual_predicates_including_unchanged_shards(self):
+        changes={'stable':(set(),set(),set()),
+                 'guarded':({('domain_suffix','example.org')},
+                            {('domain','example.org'),('domain_suffix','ads.example.org')},
+                            {'example.org'})}
+        record=dict(shard='guarded',kind='domain_suffix',value='example.org',includes_children=True,
+                    apex_retained=True,preserved_children=['ads.example.org'])
+        check_loss_report({'removed':[record],'suffix_losses':1},changes)
+        for row in ([],[record,record],[dict(record,shard='stable')],
+                    [dict(record,apex_retained=False)],[dict(record,preserved_children=[])]):
+            with self.subTest(row=row),self.assertRaisesRegex(ValueError,'exception report'):
+                check_loss_report({'removed':row,'suffix_losses':1},changes)
+        with self.assertRaisesRegex(ValueError,'exception report'):
+            check_loss_report({'removed':[record],'suffix_losses':0},changes)
 
 
 class ServiceProtection(unittest.TestCase):
@@ -139,6 +157,49 @@ class PositiveLists(unittest.TestCase):
             bad.update(release.identity(bad))
             with self.subTest(field=field),self.assertRaises(ValueError):
                 release.validate_index(bad)
+
+    def test_rolling_ad_paths_do_not_depend_on_overlap(self):
+        from routing_rules.clients.feeds import read
+        from routing_rules.clients.subscriptions import CLIENTS, catalog
+        from routing_rules.extensions.build import compile_part
+
+        def compile_stub(exe,mode,data,path):
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(data)
+
+        with (tempfile.TemporaryDirectory() as temp, patch('routing_rules.extensions.build.tool'),
+              patch('routing_rules.extensions.build.compile_file',compile_stub)):
+            urls={}
+            for overlap in (False,True):
+                root=Path(temp).resolve()/str(overlap)
+                portable=root.parent/('portable-'+str(overlap))
+                guard=[]
+                for region in REGIONS:
+                    row=compile_part((root,portable,TAG_PREFIX+region,{('domain',region+'.example.org')},'reject'))
+                    row.pop('archive')
+                    guard.append(row)
+                groups={}
+                for key in AD_PROFILES|{'threat-mini'}:
+                    rows={('domain_suffix','risk.example.org')}
+                    if overlap and key in AD_PROFILES:
+                        rows.add(('domain','cn.example.org'))
+                    part=compile_part((root,portable,key+'-001',rows,'reject'))
+                    groups[key]={'family':'filter','policy':'reject','shards':[part]}
+                groups['balanced-combined'].update(ad_guards=guard,ad_guard_for=sorted(AD_PROFILES))
+                native={p:p.read_bytes() for p in root.rglob('*') if p.is_file()}
+                catalog(root,'test',groups,portable=portable)
+                self.assertTrue(all(p.read_bytes()==raw for p,raw in native.items()))
+                for client in CLIENTS:
+                    for item in read(root/'subscriptions'/(client+'.json'))['groups']:
+                        self.assertEqual(item['files'],item['common'])
+                        path,=item['files']
+                        self.assertEqual(path.startswith('shared/'),item['id'] in AD_PROFILES)
+                        self.assertEqual(path,urls.setdefault((client,item['id']),path))
+                        if not overlap:
+                            self.assertEqual((root/path).read_bytes(),(root/path.removeprefix('shared/')).read_bytes())
+                for key in AD_PROFILES:
+                    data=read(root/'shared/sing-box'/(key+'-001.json'))
+                    self.assertEqual(data['rules'],[{'domain_suffix':['risk.example.org']}])
 
     def test_export_requires_two_independent_verified_predicates(self):
         with tempfile.TemporaryDirectory() as temp:

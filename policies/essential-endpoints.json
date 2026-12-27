@@ -247,6 +247,11 @@
       "hosts": ["bugsnag.com"]
     },
     {
+      "group": "mailchimp-us14-admin",
+      "url": "https://mailchimp.com/developer/marketing/api/lists/get",
+      "hosts": ["us14.admin.mailchimp.com"]
+    },
+    {
       "group": "honeybadger-site",
       "url": "https://github.com/honeybadger-io",
       "hosts": ["honeybadger.io", "www.honeybadger.io"]

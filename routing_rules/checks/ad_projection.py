@@ -31,6 +31,21 @@ def verify_apex_coverage(raw,exported,hosts):
             raise ValueError('Guarded subscription changed the parent decision: '+name)
 
 
+def check_loss_report(profile, shards):
+    """Check the published loss report against differences in the actual files."""
+    expected=set()
+    for shard,(missing,added,kept_apex) in shards.items():
+        for kind,host in missing:
+            children=tuple(sorted(v for _,v in added if v.endswith('.'+host)))
+            expected.add((shard,kind,host,kind=='domain_suffix',host in kept_apex,children))
+    rows=profile['removed']
+    recorded={(r['shard'],r['kind'],r['value'],r['includes_children'],
+               r['apex_retained'],tuple(r['preserved_children'])) for r in rows}
+    if (len(rows)!=len(expected) or recorded!=expected or
+            profile['suffix_losses']!=sum(row[3] for row in expected)):
+        raise ValueError('Advertising exception report does not match the exported shards')
+
+
 def verify(root):
     root=root.resolve()
     groups=read(root/'index.json')['groups']
@@ -48,6 +63,7 @@ def verify(root):
         tmp=Path(stage)
         for name in sorted(AD_PROFILES):
             expected={n:[] for n in CLIENTS}
+            differences={}
             count=0
             for shard in groups[name]['shards']:
                 id_=shard['id']
@@ -55,28 +71,30 @@ def verify(root):
                 raw=curated_rows(read(root/files['sing-box']))
                 combo=name=='balanced-combined'
                 safe,removed=subtract(raw,hosts,threats if combo else ())
-                if removed:
-                    files={k:'shared/'+path for k,path in files.items()}
-                    exported=curated_rows(read(root/files['sing-box']))
-                    if exported!=safe:
-                        raise ValueError('Client guard projection drift '+id_)
-                    verify_collector_coverage(raw,exported)
-                    verify_apex_coverage(raw,exported,hosts)
-                    match=predicates(safe)
-                    if any(match(h) for h in hosts):
-                        raise ValueError('Protected client host denied '+id_)
-                    verify_text(files,root,safe,'reject')
-                    part={'id':id_,'files':{n:file_info(root,files[n]) for n in ('srs','sing-box')},
-                          'count':len(safe)}
-                    for engine in ('sing-box','sing-box-compat'):
-                        decode(root,part,engine,tmp)
-                    providers[id_]={'type':'file','behavior':'domain','format':'mrs','path':'./'+files['mrs']}
-                    count+=sum(k=='domain_suffix' for k,v in removed)
-                    high+=1
+                files={k:'shared/'+path for k,path in files.items()}
+                exported=curated_rows(read(root/files['sing-box']))
+                if exported!=safe:
+                    raise ValueError('Client guard projection drift '+id_)
+                missing=raw-exported
+                differences[id_]=(missing,exported-raw,{v for _,v in missing if ('domain',v) in exported})
+                verify_collector_coverage(raw,exported)
+                verify_apex_coverage(raw,exported,hosts)
+                match=predicates(safe)
+                if any(match(h) for h in hosts):
+                    raise ValueError('Protected client host denied '+id_)
+                verify_text(files,root,safe,'reject')
+                part={'id':id_,'files':{n:file_info(root,files[n]) for n in ('srs','sing-box')},
+                      'count':len(safe)}
+                for engine in ('sing-box','sing-box-compat'):
+                    decode(root,part,engine,tmp)
+                providers[id_]={'type':'file','behavior':'domain','format':'mrs','path':'./'+files['mrs']}
+                count+=sum(k=='domain_suffix' for k,v in removed)
+                high+=bool(removed)
                 if combo:
                     combined_suffixes.update(h for kind,h in safe if kind=='domain_suffix')
                 for client,(_,fmt) in CLIENTS.items():
                     expected[client].extend(resolve(files,fmt))
+            check_loss_report(changes['profiles'][name],differences)
             for client,rows in clients.items():
                 item=rows[name]
                 if (item['files']!=expected[client] or item['common']!=expected[client]

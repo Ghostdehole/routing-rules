@@ -6,6 +6,12 @@
 
 扩展与核心在同一次发布中生成并校验，按需单独下载，默认关闭。路由器基础包限制为 12 MiB、单个对象 4 MiB。扩展分片上限 3 MiB。ADG 过滤目录新增占用为 0 字节。
 
+### 多片订阅如何更新
+
+普通客户端从 `subscriptions/<客户端>.json` 读取整组文件。PRO、PRO++、秋风、三合一的成品均走 `shared/`，即使当天某片没有命中例外，也保持该片的路径。能够执行逻辑排除的原生配置继续使用原始分片、精确例外和独立威胁判断。切勿把两种用法混在一起。
+
+分片数会变化。升级旧订阅时重新读取清单，按清单整组替换。只更新原来的几个网址，可能漏掉新增分片、继续请求退役分片，或漏用后续更新的例外。要避免滚动更新期间混用两批文件，可先读取[正式版回执](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json)，用其中的 `refs.extensions` 固定扩展标签，检查同批清单、有效期与文件摘要。全部通过后再切换，失败时保留仍有效的旧组。限时组到期须按索引停用或降级。
+
 构建时，若已审核上游的 GitHub Raw 文件遇到 503 或传输中断，下载器会在四次尝试内改用一次 [GitHub Contents](https://docs.github.com/en/rest/repos/contents#get-repository-content)，锁定同一仓库、完整提交和文件路径。每份输入仍限制为 32 MiB，收到的数据继续核对许可证、Git 对象或锁定摘要。校验失败即停止发布。设备只下载已发布的成品。
 
 - [查看每个包的条数、大小、启用前后出口和核验结果](https://github.com/Ghostdehole/routing-rules/blob/extensions/coverage.md)
@@ -90,7 +96,7 @@ python3 -m routing_rules.extensions.cli render --core .cache/core --download \
 - 每包的 `attribution` 指向原文件、许可与核心组，`source` 标示业务参考或过滤输入。引用运营方公开说明仅用于确认单项事实。见 [NOTICES.txt](../NOTICES.txt) 与 [licenses](../licenses/)。GPL 分包随同一标签提供原始可读输入、构建脚本和修改说明。保留上游署名和授权条款。Misaka 只生成与核心 CN 已有范围的交集，不能用来扩大直连。中国补集仍须同时通过 APNIC 和运营商 BGP，不使用 CN-WITHOUT-BGP。
 - [一致性检查](../routing_rules/checks/route_dns_consistency.py)读取导出的路由和 DNS 两份实际决策，先比对执行顺序与最终动作，再检验[固定域名样本](../policies/route-dns-cases.json)。已确认的直连组用 127.0.0.1:3053，代理组和未知域名的主、备用 DoH 都走代理，拦截组返回 NXDOMAIN。备用解析不能抢在国内例外前执行。该检查不枚举全网，也不代表路由器已经执行这些配置。
 - [CI](../.github/workflows/extensions.yml)记录原有文件、选择项、真实引用和样本胜出四项状态。两个 sing-box 版本分别解码每片并比对内容，另用真实内核检查组合、Mihomo 校验提供者、Node.js 校验并执行 PAC。微信独立验收任务检查七条链路及每个过滤包。离线验证不测真实通话、延迟或物理出口。
-- 每次更新使用同一上游的单一提交。上游许可变化、文件缺失、规则数骤变、命中误差、分片超限或前置版本改变均会阻止更新扩展分支。发布时先校验不可变标签与全部附件，再快进分支。扩展以独立预发布版提供，不占用核心的 latest 入口。
+- 每次更新使用同一上游的单一提交。上游许可变化、文件缺失、规则数骤变、命中误差、分片超限或前置版本改变均会阻止更新扩展分支。发布时先校验不可变标签与全部附件，再快进分支。正式版的 `release.json` 在 `files.extensions` 中列出扩展附件的发布文件名。
 
 ~~~bash
 python3 -m routing_rules.delivery.toolchain --only sing-box --only sing-box-compat --only mihomo

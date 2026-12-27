@@ -7,15 +7,15 @@ from routing_rules.checks.provider_files import read_binary
 from routing_rules.checks.srs_membership import verify_tree
 from routing_rules.clients.feeds import digest, read
 from routing_rules.clients.native import WORKERS, split_matchers
-from routing_rules.security.ad_guards import parts
+from routing_rules.security.ad_guards import AD_PROFILES, parts
 
 
 def paired_providers(root, groups):
     """Require the same group, shard and common/full scope in both catalogues."""
     files = {}
     projections = read(root / 'ad-exceptions.json')['profiles']
-    if not projections.keys() <= groups.keys():
-        raise ValueError('Unknown guarded extension')
+    if projections.keys() != AD_PROFILES.intersection(groups):
+        raise ValueError('Incorrect guarded extension inventory')
     for shard in parts(groups):
         key = shard['id']
         refs = shard['files']
@@ -40,17 +40,16 @@ def paired_providers(root, groups):
         if key != mihomo['id'] or key not in groups or key in seen:
             raise ValueError('Extension subscription order mismatch: ' + key)
         seen.add(key)
-        guarded = {row['shard'] for row in projections.get(key, {}).get('removed', [])}
+        changed = {row['shard'] for row in projections.get(key, {}).get('removed', [])}
         shards = groups[key]['shards']
-        if not shards or not guarded <= {s['id'] for s in shards}:
+        if not shards or not changed <= {s['id'] for s in shards}:
             raise ValueError('Incorrect guard scope: ' + key)
-        expected = [('shared/' if s['id'] in guarded else '') + s['files']['srs']['path']
-                    for s in shards]
+        prefix = 'shared/' if key in AD_PROFILES else ''
+        expected = [prefix + s['files']['srs']['path'] for s in shards]
         for view in ('files', 'common'):
             if sing[view] != expected:
                 raise ValueError('Wrong extension shard order: ' + key)
             for src, provider in zip(sing[view], mihomo[view], strict=True):
-                prefix = 'shared/' if src.startswith('shared/') else ''
                 if provider != prefix + files[src.removeprefix('shared/')]:
                     raise ValueError('MRS and SRS refer to different scopes: ' + key)
                 files[src] = provider
