@@ -47,6 +47,13 @@ const ensure = (flag, msg) => { if (!flag) throw Error(msg); };
 const distinct = fields => fields.every(x => x && typeof x === "string") && new Set(fields).size === fields.length;
 const key = (id, part) => "rr." + id + "." + part;
 const stable = tag => "ID_rr" + createHash("sha256").update(tag).digest("hex").slice(0, 12);
+function filterResources(counts) {
+  return protection(counts).library.map(([id, name]) => {
+    const tag = shield.tag(id);
+    return { id: stable(tag), name, updateTime: 0, format: "binary", type: "Http",
+      url: shield.url(id), count: 0, path: "data/rulesets/" + tag + ".srs", disabled: false };
+  });
+}
 function resources(seed = bundledSeed, previous = false, model = full) {
   const { labels, plan } = model;
   const items = plan.filter(row => row[1] !== "protocol").map(([id, part, , file]) => {
@@ -57,11 +64,7 @@ function resources(seed = bundledSeed, previous = false, model = full) {
       format: "binary", type: "Http", url: feed + file, count: 0,
       path: "data/rulesets/" + tag + ".srs", disabled: false };
   });
-  if (!previous) for (const [id, name] of protection(seed?.counts).library) {
-    const tag = shield.tag(id);
-    items.push({ id: stable(tag), name, updateTime: 0, format: "binary", type: "Http",
-      url: shield.url(id), count: 0, path: "data/rulesets/" + tag + ".srs", disabled: false });
-  }
+  if (!previous) items.push(...filterResources(seed?.counts));
   for (const k of ["id", "name", "path", "url"]) ensure(distinct(items.map(x => x[k].toLowerCase())), "重复字段 " + k);
   // Sort the library by family only. Never sort route or DNS rules here.
   const rank = new Map(Object.keys(labels).map((id, index) => [id, index]));
@@ -296,16 +299,84 @@ function project(original, opts, previous, model = full) {
 }
 
 
-function libraryMatches(library, row) {
-  return library.filter(r => r.id === row.id || r.url === row.url ||
-    r.path?.toLowerCase() === row.path.toLowerCase());
+const defaultScript = /^const onGenerate\s*=\s*async\s*\(config\)\s*=>\s*\{\s*return config;?\s*\};?$/;
+function libraryLookup(library) {
+  // Compare path spellings without resolving or opening user-supplied paths.
+  // Use positions so a YAML alias repeated twice is still a duplicate.
+  const win = require("node:path").win32;
+  const keys = r => ["id:" + r.id, "url:" + r.url,
+    "path:" + (typeof r.path === "string" ? win.normalize(r.path).toLowerCase() : "")];
+  const byKey = new Map();
+  library.forEach((row, index) => {
+    for (const k of keys(row)) {
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push(index);
+    }
+  });
+  return row => Array.from(new Set(keys(row).flatMap(k => byKey.get(k) || [])), i => library[i]);
+}
+
+// Old drafts may already contain a newer seed alongside an obsolete library
+// row. Reconstruct all supported shard identities from this template instead
+// of trusting the old seed alone. Never remove files or read a library path.
+function reconcileShards(library, seed, profiles, target, mode) {
+  const wanted = new Set(filterResources(seed?.counts).map(r => r.id));
+  const removed = new Set(), retainedShards = [], removedShards = [];
+  const lookup = libraryLookup(library);
+  const unknown = profiles.some(p => {
+    if (!Array.isArray(p.route?.rule_set)) return true;
+    if (p.mixin && (typeof p.mixin !== "object" || Array.isArray(p.mixin))) return true;
+    const config = p.mixin?.config ?? "";
+    if (typeof config !== "string" || config.trim()) return true;
+    if (p === target || !p.script) return false;
+    const code = p.script.code;
+    return typeof code !== "string" || !!code.trim() && !defaultScript.test(code.trim());
+  });
+  // Local GUI rule sets store the library ID in path. Also cover nested
+  // route/DNS payloads, paths, URLs and references outside the usual fields.
+  let references;
+  for (const row of filterResources(shield.groups.map(() => 32))) {
+    if (wanted.has(row.id)) continue;
+    const id = row.url.split("/").at(-1).slice(0, -4);
+    const matches = lookup(row);
+    if (!matches.length) continue;
+    const [item] = matches;
+    // GUI updates the timestamp after downloading a binary. Any other
+    // difference (including an extra field) may be a user's customization.
+    const original = Number.isSafeInteger(item.updateTime) && item.updateTime >= 0 &&
+      equal(item, { ...row, updateTime: item.updateTime });
+    let reason;
+    if (matches.length !== 1) reason = "标识、地址或缓存路径冲突";
+    else if (!original) reason = "登记已修改或无法确认归属";
+    else if (unknown) reason = "其他配置或混入可能动态引用";
+    else {
+      references ??= JSON.stringify(profiles).toLowerCase();
+      const mentions = text => [row.id, id, row.name].some(k => text.includes(k.toLowerCase()));
+      if (mentions(references) || library.some(r => r !== item && mentions(JSON.stringify(r).toLowerCase())))
+        reason = "配置或其他登记仍有引用";
+      else if (mode === "install") reason = "首次创建副本，保留已有登记";
+    }
+    if (reason) retainedShards.push({ id, reason });
+    else {
+      removed.add(item);
+      removedShards.push(id);
+    }
+  }
+  ensure(mode !== "audit" || !removed.size,
+    "顶栏仍有未引用的旧防护分片（" + removedShards.join("、") + "），请用同批索引重新升级草稿。");
+  const report = {};
+  if (removed.size) report.removedShards = removedShards;
+  if (retainedShards.length) report.retainedShards = retainedShards;
+  return { library: library.filter(r => !removed.has(r)), report };
 }
 
 function mergeLibrary(existing, seed) {
   const all = structuredClone(existing || []);
   ensure(Array.isArray(all), "规则集清单格式错误。");
+  // resources() has already checked uniqueness among all incoming rows.
+  const lookup = libraryLookup(all);
   for (const row of resources(seed)) {
-    const matches = libraryMatches(all, row);
+    const matches = lookup(row);
     ensure(matches.length <= 1, "已有重复的规则集记录，请先核对 ID、地址和缓存路径。");
     const [match] = matches;
     if (match?.id === row.id) {
@@ -329,7 +400,7 @@ function baseProfile(input) {
   const p = structuredClone(input);
   const code = (p.script?.code || "").replaceAll("\r\n", "\n").trimEnd();
   ensure(!p.mixin?.config?.trim(), "所选配置有自定义混入，请先准备一个干净的基础配置。");
-  if (!code || /^const onGenerate\s*=\s*async\s*\(config\)\s*=>\s*\{\s*return config;?\s*\};?$/.test(code))
+  if (!code || defaultScript.test(code))
     return p;
   const digest = createHash("sha256").update(code).digest("hex");
   ensure(code === compact.source.replaceAll("\r\n", "\n").trimEnd() ||
@@ -492,11 +563,12 @@ function prepare(input, output, selection = "", options = {}) {
   const added = options.upgrade ? upgrade(base, seed) : asNative(baseProfile(base), { seed });
   const existing = fs.existsSync(path.join(dir, "rulesets.yaml")) ? clean(read("rulesets")) : [];
   const layoutSeed = readSeed(added.script.code);
-  const library = mergeLibrary(existing, layoutSeed);
   const encode = x => yaml.stringify(x, { lineWidth: 0, aliasDuplicateObjects: false });
   const next = profiles.slice();
   if (options.upgrade) next[index] = added;
   else next.push(added);
+  const { library, report } = reconcileShards(mergeLibrary(existing, layoutSeed), layoutSeed, next, added,
+    options.upgrade ? "upgrade" : "install");
   const result = options.upgrade ? encode(next) : raw + (raw.endsWith("\n") ? "" : "\n") + encode([added]);
   const records = encode(library);
   ensure(isSame(clean(result), next) && isSame(clean(records), library),
@@ -506,7 +578,7 @@ function prepare(input, output, selection = "", options = {}) {
     fs.writeFileSync(path.join(dest, name + ".yaml"), bytes, { mode: 0o600, flag: "wx" });
   }
   return { previousProfiles: profiles.length, profiles: next.length, platforms: Object.keys(labels).length,
-    httpBinary: resources(layoutSeed).length, libraryTotal: library.length, userSettingsChanged: false };
+    httpBinary: resources(layoutSeed).length, libraryTotal: library.length, userSettingsChanged: false, ...report };
 }
 
 // Local, data-only verification. Never execute the profile script or read subscriptions.
@@ -529,6 +601,7 @@ function audit(input, sumsPath, extPath) {
   const library = read("rulesets");
   ensure(Array.isArray(library), "原生规则库格式错误。");
   const { tags, routes, dns } = unbind(p, false, seed);
+  const { report } = reconcileShards(library, seed, profiles, p, "audit");
   const sums = new Map();
   const extension = new Map();
   if (extPath) {
@@ -539,6 +612,8 @@ function audit(input, sumsPath, extPath) {
     for (const r of [...shield.groups.flatMap(k => manifest.groups[k].shards),
       ...manifest.groups["balanced-combined"].ad_guards]) extension.set(shield.url(r.id), r.files.srs.sha256);
     ensure(!seed || current.tag !== seed.tag || equal(seed, current), "安装快照与清单冲突。");
+    ensure(equal(filterResources(seed?.counts), filterResources(current.counts)),
+      "安装快照与扩展索引的防护分片不一致，请使用同批索引升级草稿。");
   }
   if (sumsPath) {
     for (const line of fs.readFileSync(sumsPath, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
@@ -549,8 +624,9 @@ function audit(input, sumsPath, extPath) {
     }
   }
   let files = 0, bytes = 0, verified = 0;
+  const lookup = libraryLookup(library);
   for (const row of expected) {
-    const matches = libraryMatches(library, row);
+    const matches = lookup(row);
     ensure(matches.length === 1 && !matches[0].disabled &&
       ["id", "type", "format", "url", "path"].every(k => matches[0][k] === row[k]),
       "规则库缺项、重复、禁用或地址不符，检查 " + row.name);
@@ -575,25 +651,32 @@ function audit(input, sumsPath, extPath) {
   }
   return { platforms: tags.size, registered: expected.length, routeRules: routes.size, dnsRules: dns.size,
     remoteTotal: p.route.rule_set.filter(s => s.type === "remote").length,
-    downloaded: files, missing: expected.length - files, bytes, sha256Verified: verified };
+    downloaded: files, missing: expected.length - files, bytes, sha256Verified: verified, ...report };
 }
 
 module.exports = { baseProfile, resources, asNative, mergeLibrary, prepare, libraryText, audit, indexSeed, upgrade };
 if (require.main === module) {
   try {
+    const warnRetained = info => {
+      for (const { id, reason } of info.retainedShards || [])
+        console.warn("已保留旧防护分片 " + id + "（" + reason + "），请复核顶栏更新。");
+    };
     const args = process.argv.slice(2);
     if (args[0] === "--library" && args.length === 1) process.stdout.write(libraryText());
     else if (args[0] === "--check") {
       ensure([2, 4].includes(args.length), "用法 node native.cjs --check <数据目录或草稿目录> [feeds 校验清单 extensions 索引]");
       const info = audit(args[1], args[2], args[3]);
       console.log("原生绑定核对通过。", info);
+      warnRetained(info);
       if (info.missing) console.log("部分 GUI 缓存尚未下载，可在规则集页更新。");
     } else {
       const upgrade = args[0] === "--upgrade";
       if (upgrade) args.shift();
       const index = args[0] === "--index" ? args.splice(0, 2)[1] : undefined;
       ensure(args.length === 2 || args.length === 3, "用法 node native.cjs [--upgrade] [--index 扩展索引] <GUI 数据目录> <新输出目录> [原配置序号]");
-      console.log("草稿生成并回读成功。未修改原文件。", prepare(args[0], args[1], args[2], { upgrade, index }));
+      const info = prepare(args[0], args[1], args[2], { upgrade, index });
+      console.log("草稿生成并回读成功。未修改原文件。", info);
+      warnRetained(info);
     }
   } catch (error) {
     // Never report YAML fragments, subscription identifiers, or private paths.

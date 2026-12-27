@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 PUBLIC = ("on-generate.js", "families.json", "rulesets.yaml", "precedence.json", "protection-seed.json", "check-profile.cjs",
           "full.cjs", "native.cjs", "protection.cjs", "package.json", "package-lock.json", "README.md", "AI.md")
 TESTS = ("test.cjs", "ui-test.cjs", "native-test.cjs", "protection-test.cjs", "regression-test.cjs",
-         "regional-test.cjs")
+         "regional-test.cjs", "library-upgrade-test.cjs")
 REGIONAL = frozenset({"reviewed-world-specific", "reviewed-cn", "reviewed-cn-specific",
                       "reviewed-world", "reviewed-world-late"})
 

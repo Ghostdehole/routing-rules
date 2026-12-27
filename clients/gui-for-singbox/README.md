@@ -1,6 +1,6 @@
 # GUI.for.SingBox · 每个平台单独选择出站
 
-[给 AI 的安装要求](AI.md) · [按分类查看全部出站](families.json) · [远程二进制清单](rulesets.yaml) · [桌面验证](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml)
+[给 AI 的安装要求](AI.md) · [按分类查看全部出站](families.json) · [顶栏清单示例](rulesets.yaml) · [桌面验证](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml)
 
 在 **GUI.for.SingBox 1.29.0** 里，YouTube 可以固定用一个节点，GitHub 交给自动选择，Steam 大陆下载保持直连，Steam 商店和社区各自选出口。每一项都能在软件自带的出站设置里找到。按平台归类显示，匹配时优先照顾具体服务。
 
@@ -10,7 +10,7 @@
 
 [打开桌面验证记录](https://github.com/Ghostdehole/routing-rules/actions/workflows/gui-for-singbox.yml?query=branch%3Amain)，选择 `main` 上最近成功的一次运行，登录 GitHub 后在 Artifacts 下载 `desktop-template`。解压后核对 `desktop.json` 中的发布标签、平台数和新增项，再从下文的 `npm ci` 开始。也可以直接使用本目录中的已归类模板。
 
-**更新远程 SRS 只会刷新已有规则的内容。** 添加地区规则或新增出站都需要[升级全量副本](#生成两份草稿)。选择 `desktop.json` 中 `regional_alignment` 为 `true` 的完整包。字段缺失或为 `false` 时，仍按旧版顺序处理。例如从 1,160 项升级到已归类版本还会增加「在线视频 · MrBeast」，可与 YouTube 分开选。
+**顶栏「更新全部」只刷新已登记的文件。** 防护分片增减、添加地区规则或新增出站时，请用当期扩展索引[升级全量副本](#生成两份草稿)。选择 `desktop.json` 中 `regional_alignment` 为 `true` 的完整包。字段缺失或为 `false` 时，仍按旧版顺序处理。例如从 1,160 项升级到已归类版本还会增加「在线视频 · MrBeast」，可与 YouTube 分开选。
 
 桌面验证会把符合条件的普通新服务放进「新增平台」，逐项对照同批规则、优先级和 DNS。新增的安全控制、平台删除、跨策略移动等需要先复核。验证有误时不提供该次模板。工作流只读主规则发布，不会更新设备。
 
@@ -54,6 +54,8 @@
 
 使用 Node.js 22 或以上版本和 npm。已解压桌面模板时在含有 `native.cjs` 的目录从 `npm ci` 开始。下面是 Windows PowerShell 示例，便携版请将 `$gui` 换成自己的数据目录。
 
+**首次生成和升级都建议传入 `--index`。** 生成前下载[扩展索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json)，保留原文件供生成和离线核对。仓库中的[防护快照](protection-seed.json)和[顶栏清单](rulesets.yaml)是同一批次的静态示例，分片数量可能已变化。安装时使用本次按索引生成的两份草稿。
+
 ```powershell
 git clone --depth 1 https://github.com/Ghostdehole/routing-rules.git
 Set-Location .\routing-rules\clients\gui-for-singbox
@@ -65,6 +67,7 @@ Invoke-WebRequest 'https://raw.githubusercontent.com/Ghostdehole/routing-rules/e
 node .\native.cjs --index "$index" "$gui" "$draft"
 if ($LASTEXITCODE -ne 0) { throw '请检查上方提示，停止导入。' }
 node .\native.cjs --check "$draft"
+if ($LASTEXITCODE -ne 0) { throw '草稿未通过检查，请保留原配置。' }
 Write-Output $draft
 ```
 
@@ -76,7 +79,26 @@ Write-Output $draft
 node .\native.cjs --upgrade --index "$index" "$gui" "$draft"
 if ($LASTEXITCODE -ne 0) { throw '未完成升级，请保留原配置。' }
 node .\native.cjs --check "$draft"
+if ($LASTEXITCODE -ne 0) { throw '升级草稿未通过检查，请保留原配置。' }
 ```
+
+### 核对分片增减
+
+升级会在顶栏补登记新分片。若 PRO 从 7 片减到 6 片，旧顶栏的 `global-pro-007.srs` 在更新时可能返回 404。请核对升级报告，下列字段只在有对应记录时显示。
+
+- `removedShards` 列出从草稿顶栏移除的旧登记。工具只移除能确认由模板生成、未经改动且所有保留副本都没有引用的多余防护分片。磁盘上的旧文件和缓存原样保留。
+- `retainedShards` 列出保留项及原因。遇到共享引用、手工改动、冲突或引用不明时，先核对相关副本。保留项仍启用时，「更新全部」可能继续请求旧地址。不要按编号批量删除记录或文件。
+
+首次创建全量副本时，工具会保留原有登记。若 `--check` 明确提示仍有未引用的旧防护分片，请先确认草稿中只有一个全量副本，并从 `profiles.yaml` 核对其序号（从 1 开始）。草稿没有 `user.yaml`，需显式指定序号。用同一索引把首份草稿升级到另一个新目录，检查通过后再安装第二份草稿。以下命令中的 `$nextDraft` 是新的外部目录路径，`$copyNumber` 是核实的序号。
+
+```powershell
+node .\native.cjs --upgrade --index "$index" "$draft" "$nextDraft" "$copyNumber"
+if ($LASTEXITCODE -ne 0) { throw '未完成草稿升级，请保留原配置。' }
+node .\native.cjs --check "$nextDraft"
+if ($LASTEXITCODE -ne 0) { throw '新草稿未通过检查，请保留原配置。' }
+```
+
+要确认本次生成的配置引用了哪些分片，请按[离线核对](#离线核对)检查生成的 JSON。实际加载情况需另查核心运行状态。
 
 ### 安装、更新与恢复
 
@@ -104,7 +126,7 @@ node .\native.cjs --check "$draft"
 
 全局和直连模式先于以上规则。分流公共 DNS 连接只能决定解析器的访问路径，无法检查客户端加密查询内的域名。不要为此改动系统 DNS、路由器或原厂 ADG。
 
-[扩展索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) 提供分片、例外与有效期。发布包用同批索引生成[防护快照](protection-seed.json)和顶栏清单，备用分片增减时也会更新。安装时指定的 `--index` 优先。省略该参数时，新副本使用随包快照，升级会优先保留旧副本已有的快照。安装索引比发布包新时，按实际索引核对分片数。
+桌面发布包按同一批扩展索引生成防护快照和顶栏清单。安装时指定的 `--index` 优先。省略该参数时，新副本使用随包快照，升级会优先保留旧副本已有的快照。安装索引比发布包新时，按实际索引核对分片数和有效期。
 
 生成全量配置时，GUI 通过 `HttpGet` 读取公开索引，核对仓库地址、批次摘要和有效期。只缓存公开批次、分片数和时间。刷新失败沿用已核验快照，不延长有效期。TIF 过期后下一次生成只用 PRO 与秋风，仿冒包独立到期停用。旧版无快照副本首次刷新失败时只用保守备用组合。
 
@@ -119,7 +141,7 @@ node .\native.cjs --check "$draft"
 | [基础策略](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) | 95 项中，微信、自定义直连、北信科、超星学习通固定直连并保留优先级。其余 91 项各有独立选择器。 |
 | [平台目录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) | 1,238 项中有 1,070 个可调服务，另有 168 个单独的安全控制。91 + 1,070 = 1,161 个平台出站。 |
 | 规则与 DNS | 1,220 个域名集（含国内增强和 5 份地区规则）、18 个 IP 集、2 个端口集，共 1,240 份基础 SRS。算入 STUN、仿冒与带例外过滤，默认有 1,243 条路由和 1,222 条 DNS 策略。原有规则和手选产生的交集条件另计。 |
-| 防护文件 | 以 9 片三合一、1 片仿冒、2 份例外和 8 份备用为例，顶栏模板登记 1,260 项，实际生成时模板引用 1,252 项。备用包与三合一互斥。以本批 `desktop.json` 和扩展索引为准，不据文件数推算出站数。 |
+| 防护文件 | 以 9 片三合一、1 片仿冒、2 份例外和 7 份备用（6 片 PRO、1 片秋风）为例，顶栏模板登记 1,259 项。三合一与仿冒均有效时，核心引用其中 1,252 项。备用包与三合一互斥。以本批 `desktop.json` 和扩展索引为准。 |
 
 [分类表](families.json)决定显示顺序，[匹配顺序修正](precedence.json)解决主平台遮住子服务的问题。Steam 商店、社区、大陆下载、全球下载各自独立。Google、Gmail、YouTube 和 YouTube Music 可以使用不同出口。微信优先于教育与广告。Taboola 在通用广告规则之前独立匹配，仍默认拦截。微软证书组包含 `www.microsoft.com`，检验微软主站时请区分具体主机名。
 
@@ -135,7 +157,7 @@ node .\check-profile.cjs --index "$index" ".\generated.json"
 ```
 
 - 第一行核对两份清单、出站成员、路由与 DNS 顺序、已下载的 SRS 标头。草稿中的 `missing` 表示该目录下还没下载的文件数。
-- 第二行可选。全部下载后使用同批次的 [feeds 校验清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/SHA256SUMS) 和扩展索引。比较 `registered`、`downloaded`、`sha256Verified` 并确认 `missing` 为零。只统计当前模板负责的文件。
+- 第二行可选。全部下载后使用同批次的 [feeds 校验清单](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/SHA256SUMS) 和扩展索引。比较 `registered`、`downloaded`、`sha256Verified` 并确认 `missing` 为零。只统计当前模板负责的文件。 若安装快照与索引的分片不一致，请按该批索引升级副本并检查新草稿。
 - 后两行针对「生成配置并查看」导出的完整 JSON。按实际路径替换文件名。`--index` 必须对应生成时的防护标签，用于核对有效期、分片总数、远程二进制及路由和 DNS 引用。若 GUI 刚刷新到另一批次，请核实该标签的公开索引后重查。省略索引仅检查结构，无法证明分片齐全。再让本机核心检查语法。生成文件含私人信息，检查后妥善清理。已在目录做过自定义时，数量和标签可能改变，请用核心检查并按实际选择复核。
 
 | 现象 | 处理 |
@@ -143,6 +165,7 @@ node .\check-profile.cjs --index "$index" ".\generated.json"
 | 顶部「规则集」为空，或仍只有少数组 | 核对数据目录、导入的两份清单和副本名称。请在全量副本的编辑器里检查，旧配置不会自动升级。 |
 | 看不到辅助目录 | 确认当前使用全量副本、缓存 ID 独立、脚本接口可用。在当前副本生成配置后，核心运行期间从概览进入。 |
 | 节点数偏少或存在公告 | 核对基础组引用的订阅和筛选条件。同名节点只在生成结果里编号。若订阅元数据缺失或与实际节点对不上，请更新订阅或为不同订阅设置各自的名称前缀。 |
+| 顶栏旧分片返回 404 | 先对照本批索引。分片已撤下时，用 `--upgrade --index` 生成草稿并[核对分片增减](#核对分片增减)。分片仍在索引中时，按同批标签检查发布文件和下载路径。 |
 | 下载远程文件失败 | 先核实代理节点域名能否解析、远程 DNS 是否可用、原有下载路径能否访问 `raw.githubusercontent.com` 及其他继承的规则源。避免下载依赖尚未初始化的规则。 |
 | 只想使用精简脚本 | [on-generate.js](on-generate.js) 单独粘贴仅提供 95 组运行时基础版，不会填充原生编辑器或规则库。用 `node check-profile.cjs --compact "generated.json"` 检查。全量副本已内嵌生成脚本，无需重复粘贴。 |
 

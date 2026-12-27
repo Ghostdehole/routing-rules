@@ -570,6 +570,8 @@ def main():
             baseline = [str(value.resolve()) if value else "" for value in
                         (args.upgrade_from, args.upgrade_current, args.upgrade_compact, args.upgrade_before_extra,
                          args.upgrade_before_review)]
+            subprocess.run(["node", str(template / "library-upgrade-test.cjs"), str(base / "extensions.json")],
+                           cwd=base, check=True, timeout=155)
             subprocess.run(["node", str(template / "native-test.cjs"), str(args.gui_source.resolve()), str(base), *baseline],
                            cwd=base, check=True, timeout=155)
             raw_native = json.loads((base / "native.json").read_bytes())
