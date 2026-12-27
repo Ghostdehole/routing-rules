@@ -15,7 +15,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, build_opener
 
 from routing_rules.clients.feeds import CANONICAL, REPO, compact, read, verified_release
-from routing_rules.core.sources import retry_seconds, sha, source_request
+from routing_rules.core.sources import pinned_github_contents, retry_seconds, sha, source_request, transport_failure
 
 MIB = 1 << 20
 UPSTREAM = ("SagerNet/sing-geosite", "SagerNet/sing-geoip")
@@ -32,7 +32,7 @@ class SecureRedirect(HTTPRedirectHandler):
 
 
 def pinned_contents_url(url):
-    """Only immutable subscriptions from this repository have an equivalent API path."""
+    """Keep both a published feed tag and an upstream Git revision immutable."""
     match = re.fullmatch(
         re.escape(f"https://raw.githubusercontent.com/{REPO}/")
         + r"((?:feeds|extensions)-[0-9]{12}-[0-9a-f]{12}-[0-9a-f]{16})/"
@@ -40,6 +40,11 @@ def pinned_contents_url(url):
     if match:
         ref, path = match.groups()
         return f"https://api.github.com/repos/{REPO}/contents/{path}?ref={ref}"
+    filename = url.split('/',6)[-1]
+    if filename in ('LICENSE', 'README.md', 'chnroutes.txt'):
+        return pinned_github_contents(url, ('misakaio/chnroutes2',))
+    if filename in ('accelerated-domains.china.conf', 'apple.china.conf', 'google.china.conf'):
+        return pinned_github_contents(url, ('felixonmars/dnsmasq-china-list',))
     return None
 
 
@@ -55,6 +60,8 @@ def fetch(url, limit=64 * MIB):
             if current != url:
                 request.add_header("Accept", "application/vnd.github.raw+json")
             with build_opener(SecureRedirect()).open(request, timeout=60) as response:
+                if alternative and response.geturl() != current:
+                    raise ValueError("Redirected pinned input")
                 length = response.headers.get("Content-Length")
                 if (response.status != 200 or "Content-Range" in response.headers
                         or length is not None and (not length.isdecimal() or not 0 < int(length) <= limit)):
@@ -70,12 +77,16 @@ def fetch(url, limit=64 * MIB):
             if isinstance(error, HTTPError):
                 error.close()
             if attempt == attempts - 1 or wait is None or wait > 90:
+                if alternative:
+                    error.add_note("Pinned source: " + url)
                 raise
             # An overloaded raw backend can keep failing across all retries.
             # Retry the *same tag*, never a moving branch or another release.
             # Permission and rate responses must follow the original endpoint's policy.
-            if alternative and (not isinstance(error, HTTPError) or error.code in (408, 500, 502, 503, 504)):
+            if alternative and transport_failure(error):
                 current = alternative if current == url else url
+                if current == alternative:
+                    print('Retrying same revision via GitHub Contents:', url, flush=True)
             time.sleep(wait)
 
 

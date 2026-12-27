@@ -7,6 +7,17 @@
 3. 按 [feeds 工作流](../.github/workflows/feeds.yml) 回读实际 SRS、MRS、DAT 和 MRS 无法表达的补充文件。用 [扩展检查](../routing_rules/checks/extension_binaries.py) 核对各客户端指向同一分片，并回读完整和共同子集的 MRS。IPv4、IPv6 单独比较地址并集。保留域名精确与后缀的区别，以及端口和协议同时成立的条件。
 4. 按策略顺序检查域名命中、地址命中、DNS、可选防护和例外。全量结构核验无法证明每个站点的业务归属，也无法替代设备上的真实连通性验证。证据不清时记录疑点，保留现有用户选项。
 
+## 下载失败的复核
+
+先看失败步骤和调用栈。即使都报 `503`，上游数据与已发布批次的下载路径也可能不同。已审核的外部文件在解析出 40 位提交号后才可使用 [GitHub Contents](https://docs.github.com/en/rest/repos/contents#get-repository-content) 返回的原始字节。回执仍记载原始 URL、长度和摘要。遇到限速时遵守当前端点的等待要求，禁止为重试改用主分支或改变仓库。
+
+| 路径 | 必须复查 | 断网测试 |
+| --- | --- | --- |
+| 核心 | 注册来源、校验和、许可证、缓存的输入回执 | [来源与缓存](../tests/test_sources_maintenance.py) |
+| 国内 BGP 和发布回执 | Misaka 的 LICENSE、README 和前缀列表同一提交，国内域名校对使用固定提交，已发布文件使用同一不可变标签 | [固定批次](../tests/delivery/test_pinned_transport.py) |
+| 扩展 | 提交、Git 文件标识、许可和时效，拒绝半截数据 | [扩展下载](../tests/security/test_extension_transport.py) |
+| 白名单 | 仅限日更清单中的文件和许可，按来源整体复用已审核缓存或标注不可用 | [白名单下载](../tests/security/test_allowlist_transport.py) |
+
 ## 从哪里接手
 
 先看 `git status --short --branch`、近期提交与改动，再核对[工作流](https://github.com/Ghostdehole/routing-rules/actions/workflows/rules.yml)和[发布清单](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json)。发布清单与设备当前加载版本要分别核实。设备的现场记录保存在 GL-MT3600BE-Notes。续做时先查未验收项，避免重复已做的部署。不要把配置快照当作当前运行状态。

@@ -8,6 +8,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from routing_rules.core import inputs, sources
 
@@ -50,6 +51,28 @@ class SourceMaintenance(TestCase):
         self.enterContext(patch.dict(sources.sources, clear=True))
         self.sleep = self.enterContext(patch.object(sources.time, 'sleep'))
         self.open = self.enterContext(patch.object(sources, 'urlopen'))
+
+    def test_registry_files_use_same_revision_and_keep_original_receipt(self):
+        repo='gaoyifan/china-operator-ip'
+        raw=f'https://raw.githubusercontent.com/{repo}/{REV}/china.txt'
+        api=f'https://api.github.com/repos/{repo}/contents/china.txt?ref={REV}'
+        def busy(url,code):
+            return HTTPError(url,code,'temporary',{'Retry-After':'2'},None)
+        self.open.side_effect=[busy(raw,503),busy(api,429),response(b'prefix',url=api)]
+        self.assertEqual(sources.get('china.txt',raw),b'prefix')
+        reqs=[c.args[0] for c in self.open.call_args_list]
+        self.assertEqual([req.full_url for req in reqs],[raw,api,api])
+        self.assertEqual(reqs[1].get_header('Accept'),'application/vnd.github.raw+json')
+        self.assertEqual(sources.sources['china.txt'],{'url':raw,'sha256':sources.sha(b'prefix'),'size':6})
+        self.assertEqual((self.cache/'china.txt').read_bytes(),b'prefix')
+        for unsafe in [raw+'#x',raw+'?ref=main',raw.replace(REV,'main'),raw.replace('/china','/../china'),
+                       raw.replace('china.txt','%2e%2e/china.txt'), raw.replace(repo,'third/party')]:
+            self.assertIsNone(sources.pinned_github_contents(unsafe,sources.core_repositories()))
+        self.open.side_effect=[busy(raw,502),response(b'wrong',url=api.replace(REV,'master'))]
+        with self.assertRaisesRegex(ValueError,'redirect'):
+            sources.get('other',raw)
+        self.assertFalse((self.cache/'other').exists())
+        self.assertNotIn('other',sources.sources)
 
     def test_partial_empty_and_inconsistent_bodies_never_enter_cache(self):
         partial = response(b'a')

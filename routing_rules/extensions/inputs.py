@@ -6,11 +6,12 @@ from http.client import IncompleteRead
 from pathlib import Path
 import re
 import time
-from urllib.parse import quote
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 from routing_rules.clients.feeds import read, write, compact
-from routing_rules.core.sources import retry_seconds, source_request
+from routing_rules.core.sources import (pinned_github_contents, read_response, retry_seconds,
+                                        source_request, transport_failure)
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = read(ROOT / 'sources/extensions.json')
@@ -30,47 +31,38 @@ def gitsha(data):
 
 def pinned_contents(url):
     """Only reviewed repositories and immutable, regular input paths qualify."""
-    for repo in ORIGINS.values():
-        root = f'https://raw.githubusercontent.com/{repo}/'
-        if url.startswith(root):
-            rev, _, name = url[len(root):].partition('/')
-            if (re.fullmatch('[a-f0-9]{40}', rev)
-                    and re.fullmatch(r'[a-zA-Z0-9._@!/-]+', name)
-                    and '..' not in name and not {'', '.'}.intersection(name.split('/'))):
-                return f'https://api.github.com/repos/{repo}/contents/{quote(name, safe="/")}?ref={rev}'
-    return None
+    return pinned_github_contents(url, ORIGINS.values())
 
 
 def fetch(url):
+    if not url.startswith(('https://raw.githubusercontent.com/', 'https://api.github.com/')):
+        raise ValueError('Unexpected extension source URL')
     alternate = pinned_contents(url)
+    endpoint = url
+    tried_api = False
     for attempt in range(4):
         # One alternate transport within the existing retry budget. The receipt,
         # Git blob, license and SHA-256 checks below remain transport-independent.
-        use_api = alternate is not None and attempt == 1
-        req = source_request(alternate if use_api else url)
-        if use_api:
+        req = source_request(endpoint)
+        if endpoint != url:
+            tried_api = True
             req.add_header('Accept', 'application/vnd.github.raw+json')
             print('Retrying pinned extension via GitHub Contents:', url, flush=True)
         try:
             with urlopen(req, timeout=65) as res:
-                raw = res.read(LIMIT+1)
-                length = res.headers.get('Content-Length')
-                if length is not None:
-                    if not length.isdecimal() or int(length) > LIMIT:
-                        raise ValueError('Input size outside transport limits')
-                    if len(raw) < int(length):
-                        raise IncompleteRead(raw)
-                    if len(raw) != int(length):
-                        raise ValueError('Inconsistent extension input length')
-            if not raw or len(raw)>LIMIT:
-                raise ValueError('Input size outside transport limits')
-            return raw
+                if res.geturl() != endpoint:
+                    raise ValueError('Unexpected extension source redirect')
+                return read_response(res, LIMIT)
         except (OSError, IncompleteRead) as error:
             delay = retry_seconds(error, attempt)
+            if isinstance(error, HTTPError):
+                error.close()
             if attempt == 3 or delay is None or delay > 180:
                 if alternate:
                     error.add_note('Pinned extension input: '+url)
                 raise
+            if alternate and transport_failure(error):
+                endpoint = url if tried_api else alternate
             time.sleep(delay)
 
 

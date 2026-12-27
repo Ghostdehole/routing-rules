@@ -17,10 +17,11 @@ def err(code, **headers):
     return HTTPError(RAW, code, 'backend failure', headers, None)
 
 
-def response(data=b'verified', status=200, **headers):
+def response(data=b'verified', status=200, url=RAW, **headers):
     obj = BytesIO(data)
     obj.status = status
     obj.headers = headers
+    obj.geturl = lambda: url
     return obj
 
 
@@ -30,7 +31,7 @@ def response(data=b'verified', status=200, **headers):
 class FixedReferenceTests(TestCase):
     def test_overloaded_backend_uses_original_ref_and_raw_bytes(self, opener, sleep):
         client = opener.return_value.open
-        client.side_effect = [err(503, **{'Retry-After': '4'}), response()]
+        client.side_effect = [err(503, **{'Retry-After': '4'}), response(url=API)]
         self.assertEqual(sources.fetch(RAW), b'verified')
         a, b = [call.args[0] for call in client.call_args_list]
         self.assertEqual([a.full_url, b.full_url], [RAW, API])
@@ -60,6 +61,31 @@ class FixedReferenceTests(TestCase):
         self.assertEqual([x.args[0].full_url for x in client.call_args_list], [RAW, API, RAW, API])
         self.assertEqual([x.args[0] for x in sleep.call_args_list], [1, 2, 4])
 
+    def test_mainland_sources_retry_only_reviewed_files_at_the_same_commit(self, opener, sleep):
+        client = opener.return_value.open
+        revision = 'ab' * 20
+        for repo, files in [('misakaio/chnroutes2', ('LICENSE', 'README.md', 'chnroutes.txt')),
+                            ('felixonmars/dnsmasq-china-list', ('apple.china.conf', 'google.china.conf',
+                                                              'accelerated-domains.china.conf'))]:
+            for filename in files:
+                url = f'https://raw.githubusercontent.com/{repo}/{revision}/{filename}'
+                alt = f'https://api.github.com/repos/{repo}/contents/{filename}?ref={revision}'
+                client.reset_mock()
+                client.side_effect = [err(503), response(b'signed', url=alt)]
+                self.assertEqual(sources.fetch(url), b'signed')
+                a,b = [call.args[0] for call in client.call_args_list]
+                self.assertEqual([a.full_url,b.full_url],[url,alt])
+                self.assertEqual(b.get_header('Accept'), 'application/vnd.github.raw+json')
+                self.assertIsNone(a.get_header('Authorization'))
+                self.assertNotIn('Authorization', b.headers)
+                for changed in (url.replace(revision,'master'),url.replace(revision,revision[:12]),
+                                url.replace(filename,'other/'+filename),url+'?bad=1',
+                                url.replace(repo,'other/project')):
+                    self.assertIsNone(sources.pinned_contents_url(changed))
+        client.side_effect = [err(503), response(url=alt.replace(revision,'master'))]
+        with self.assertRaisesRegex(ValueError, 'Redirected'):
+            sources.fetch(url)
+
     def test_not_found_denied_partial_and_invalid_size_fail_closed(self, opener, sleep):
         client = opener.return_value.open
         for failure in (err(404), err(403), err(429, **{'Retry-After': '1000'}),
@@ -78,7 +104,7 @@ class FixedReferenceTests(TestCase):
         for url, failure in [(RAW, err(429, **{'Retry-After': '7'})),
                              (RAW.replace(REPO, 'other/repository'), err(503))]:
             client.reset_mock()
-            client.side_effect = [failure, response()]
+            client.side_effect = [failure, response(url=url)]
             self.assertEqual(sources.fetch(url), b'verified')
             self.assertEqual([c.args[0].full_url for c in client.call_args_list], [url, url])
         self.assertEqual([c.args[0] for c in sleep.call_args_list], [7, 1])

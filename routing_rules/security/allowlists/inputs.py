@@ -6,15 +6,17 @@ to the router, used as a rule provider or interpreted as a URL queue.
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from hashlib import sha256
-from http.client import HTTPException
+from http.client import HTTPException, IncompleteRead
 from pathlib import Path
 import re
+import time
 from urllib.parse import quote
 from urllib.request import urlopen
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 from routing_rules.clients.feeds import read
-from routing_rules.core.sources import ROOT, sha, source_request
+from routing_rules.core.sources import (ROOT, pinned_github_contents, read_response,
+                                        retry_seconds, sha, source_request, transport_failure)
 from routing_rules.security.allowlists.syntax import parse, FORMATS, MAXIMUM
 
 LOCK = ROOT/'sources/allowlists.json'
@@ -75,14 +77,40 @@ def sources():
     return doc['sources']
 
 
+def _download(url, *, contents=False):
+    req=source_request(url)
+    if contents:
+        req.add_header('Accept','application/vnd.github.raw+json')
+    try:
+        with urlopen(req,timeout=12) as response:
+            if response.geturl()!=url:
+                raise ValueError('Unexpected source redirect')
+            return read_response(response,MAXIMUM)
+    except HTTPError as error:
+        error.close()
+        raise
+
+
 def fetch(url):
-    with urlopen(source_request(url),timeout=12) as response:
-        if response.status!=200 or response.geturl()!=url:
-            raise ValueError('Unexpected origin or response')
-        data=response.read(MAXIMUM+1)
-    if not data or len(data)>MAXIMUM:
-        raise ValueError('Bad response size')
-    return data
+    if not url.startswith((RAW,GITHUB,GITLAB)):
+        raise ValueError('Unexpected evidence source URL')
+    try:
+        return _download(url)
+    except (OSError,IncompleteRead) as error:
+        if not url.startswith(RAW) or not transport_failure(error):
+            raise
+        delay=retry_seconds(error,0)
+        if delay is None or delay>12:
+            raise
+        # One alternate read of a registered file. Never retry HEAD or archived hints.
+        path=url[len(RAW):].split('/',3)[-1]
+        repos={s['project'] for s in sources() if s['host']=='github' and s['mode']=='daily'
+               and (s['license_path']==path or any(f['path']==path for f in s['files']))}
+        alternate=pinned_github_contents(url,repos)
+        if alternate is None:
+            raise
+    time.sleep(delay)
+    return _download(alternate,contents=True)
 
 
 def api(s):

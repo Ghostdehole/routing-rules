@@ -7,8 +7,9 @@ import os
 import re
 import time
 from http.client import IncompleteRead
+from functools import cache
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
@@ -46,16 +47,41 @@ def retry_seconds(error, attempt):
         return max(backoff, int(reset) - int(time.time()) + 1)
     return max(60, backoff) if limited else backoff
 
-def read_response(res):
+def pinned_github_contents(url, repos):
+    """Translate a reviewed raw URL to GitHub Contents, preserving the exact commit."""
+    match = re.fullmatch(
+        r'https://raw\.githubusercontent\.com/'
+        r'([A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*)/'
+        r'([0-9a-f]{40})/([a-zA-Z0-9._@!/-]+)', url)
+    if not match:
+        return None
+    repo, revision, path = match.groups()
+    if repo not in repos or '..' in url or {'', '.'}.intersection(path.split('/')):
+        return None
+    return f'https://api.github.com/repos/{repo}/contents/{quote(path, safe="/")}?ref={revision}'
+
+
+@cache
+def core_repositories():
+    registry = json.loads((ROOT / 'sources/registry.json').read_bytes())
+    return frozenset(row['repo'] for row in registry['repositories'])
+
+
+def transport_failure(error):
+    """A temporary download fault may switch transport. Never sidestep a rate or permission response."""
+    return not isinstance(error, HTTPError) or error.code in (408, 500, 502, 503, 504)
+
+
+def read_response(res, limit=MAX_SOURCE):
     if res.status != 200 or 'Content-Range' in res.headers or urlsplit(res.geturl()).scheme != 'https':
         raise ValueError('Unexpected source response')
     length = res.headers.get('Content-Length')
-    if length is not None and (not length.isdecimal() or not 0 < int(length) <= MAX_SOURCE):
+    if length is not None and (not length.isdecimal() or not 0 < int(length) <= limit):
         raise ValueError('Invalid source length')
-    data = res.read(MAX_SOURCE + 1)
+    data = res.read(limit + 1)
     if length is not None and len(data) < int(length):
         raise IncompleteRead(data)
-    if not data or len(data) > MAX_SOURCE or (length is not None and len(data) != int(length)):
+    if not data or len(data) > limit or (length is not None and len(data) != int(length)):
         raise ValueError('Empty, inconsistent or oversized source')
     return data
 
@@ -79,19 +105,29 @@ def get(name, url, *, dest=None, records=None, frozen=None):
         if frozen[name] != {'url':url,'sha256':sha(data),'size':len(data)}:
             raise ValueError(f'Cached source mismatch for {name}')
     else:
+        alternate = (pinned_github_contents(url, core_repositories())
+                     if origin.netloc == 'raw.githubusercontent.com' else None)
+        current = url
         for attempt in range(4):
             try:
-                with urlopen(source_request(url), timeout=100) as res:
+                request = source_request(current)
+                if current != url:
+                    request.add_header('Accept', 'application/vnd.github.raw+json')
+                with urlopen(request, timeout=100) as res:
                     if (origin.netloc in ('api.github.com','raw.githubusercontent.com','codeload.github.com')
-                            and res.geturl() != url):
+                            and res.geturl() != current):
                         raise ValueError('Unexpected GitHub source redirect for '+name)
-                    data = read_response(res)
+                    data = read_response(res, MAX_SOURCE)
                 break
             except (OSError, IncompleteRead) as error:
                 delay = retry_seconds(error, attempt)
+                if isinstance(error, HTTPError):
+                    error.close()
                 if attempt == 3 or delay is None or delay > 180:
                     raise
-                print(f'Retrying {name} in {delay}s', flush=True)
+                if alternate and transport_failure(error):
+                    current = alternate if current == url else url
+                print(f'Retrying {name} via {urlsplit(current).hostname} in {delay}s', flush=True)
                 time.sleep(delay)
     if name != 'dbip-page.html' and data[:256].lstrip().lower().startswith((b'<!doctype html',b'<html')):
         raise ValueError('Unexpected HTML for '+name)
