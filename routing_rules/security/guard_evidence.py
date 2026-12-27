@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 from routing_rules.core.sources import ROOT
 from routing_rules.education.supplements import TRAINING, campus_facts
-from routing_rules.security.ad_guards import BILI_ROLES, REGIONS, valid, validate
+from routing_rules.security.ad_guards import BILI_ROLES, GUARD_LIMIT, REGIONS, valid, validate
 
 UNSUITABLE = re.compile(r'(^|\.)(?:ad[sx]?|adserver|analytics|tracking|tracker|telemetry|'
                         r'copilot-telemetry|metrics|beacon|stats|ingest|log-upload(?:-os)?)(?:[.-]|$)')
@@ -18,51 +18,75 @@ GUIDES={'docs.github.com':'world','docs.gitlab.com':'world','docs.docker.com':'w
         'help.openai.com':'world','support.apple.com':'world','learn.microsoft.com':'world',
         'meeting.tencent.com':'cn','opendoc.jd.com':'cn','cloud.tencent.com':'cn',
         'www.epicgames.com':'world','code.claude.com':'world','code.visualstudio.com':'world',
-        'docs.bugsnag.com':'world','support.signal.org':'world',
+        'support.signal.org':'world',
         'www.meiqia.com':'cn',
         'help.dropbox.com':'world','doc.rust-lang.org':'world','support.mozilla.org':'world'}
-# A review of one vendor's document does not approve its whole documentation
-# site as a future source of arbitrary hosts. Bind region, publisher, exact
-# document query (where required), and narrowly approved service endpoints.
+# Narrow exceptions are tied to the individual document, including its path
+# and query. Another page on the same vendor or hosting site is not evidence.
 SERVICE_SCOPES={
-    'hhu-business-school': ('cn', 'gs.hhu.edu.cn', '',
+    'hhu-business-school': ('cn',
+        'https://gs.hhu.edu.cn/2026/0227/c3624a323181/page.htm',
         frozenset({'hhbs.hhu.edu.cn'})),
-    'bucea-news': ('cn', 'chxy.bucea.edu.cn', '',
+    'bucea-news': ('cn',
+        'https://chxy.bucea.edu.cn/xwgg/xyxw/e5de4a55e50845dc93924ac7e07d5edc.htm',
         frozenset({'xww.bucea.edu.cn'})),
-    'suzhou-talent': ('cn', 'www.suzhou.gov.cn', '',
+    'suzhou-talent': ('cn',
+        'https://www.suzhou.gov.cn/szsrmzf/zwgg/202512/c357e36dc6b446df947c384292513a5c.shtml',
         frozenset({'sst.suzhou.gov.cn'})),
-    'qwen-code-download': ('cn', 'qwenlm.github.io', '',
+    'qwen-code-download': ('cn',
+        'https://qwenlm.github.io/qwen-code-docs/zh/users/overview/',
         frozenset({'qwen-code-assets.oss-cn-hangzhou.aliyuncs.com'})),
-    'mi-app-releases': ('cn', 'dev.mi.com', 'pId=1134',
+    'mi-app-releases': ('cn',
+        'https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1134',
         frozenset({'api.developer.xiaomi.com'})),
-    'mi-notifications': ('cn', 'dev.mi.com', 'pId=1559',
+    'mi-notifications': ('cn',
+        'https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1559',
         frozenset({'api.xmpush.xiaomi.com'})),
-    'mi-privacy': ('cn', 'ir.mi.com', '',
+    'mi-privacy': ('cn',
+        'https://ir.mi.com/static-files/8ca09a6f-2cbc-45fd-a359-3b0f8fdc869a',
         frozenset({'privacy.miui.com'})),
-    'wps-updates': ('cn', 'open.wps.cn', '',
+    'wps-updates': ('cn',
+        'https://open.wps.cn/documents/app-integration-dev/guide/isv-app/debug',
         frozenset({'update.wps.cn'})),
-    'huawei-gaming': ('cn', 'developer.huawei.com', '',
+    'huawei-gaming': ('cn',
+        'https://developer.huawei.com/consumer/cn/doc/games-guides/games-gamemme-faq-0000002304632344',
         frozenset({'grs.dbankcloud.cn', 'grs.dbankcloud.com', 'dnkeeper.platform.dbankcloud.cn'})),
-    'appgallery-token': ('cn', 'developer.huawei.com', '',
+    'appgallery-token': ('cn',
+        'https://developer.huawei.com/consumer/cn/doc/APPGallery-connect-References/clouddb-obtaintoken-rest-0000001446607602/',
         frozenset({'connect-drcn.dbankcloud.cn'})),
-    'appgallery-regional': ('world', 'developer.huawei.com', '',
+    'appgallery-regional': ('world',
+        'https://developer.huawei.com/consumer/en/doc/appgallery-connect-Guides/agc-common-faq-0000001063210244/',
         frozenset({'connect-dra.dbankcloud.cn', 'connect-dre.dbankcloud.cn', 'connect-drru.dbankcloud.cn', 'connect-dre.hispace.hicloud.com'})),
-    'tencent-push-cn': ('cn', 'cloud.tencent.com', '',
+    'tencent-push-cn': ('cn',
+        'https://cloud.tencent.com/document/product/548/107695',
         frozenset({'tpns.tencent.com'})),
-    'tencent-push-sgp': ('world', 'cloud.tencent.com', '',
+    'tencent-push-sgp': ('world',
+        'https://cloud.tencent.com/document/product/548/36652',
         frozenset({'tpns.sgp.tencent.com'})),
-    'bt-download': ('cn', 'docs.bt.cn', '',
+    'bt-download': ('cn',
+        'https://docs.bt.cn/user-guide/config/panel-settings',
         frozenset({'download.bt.cn'})),
-    'rongcloud-navigation': ('cn', 'docs.rongcloud.cn', '',
+    'rongcloud-navigation': ('cn',
+        'https://docs.rongcloud.cn/miniprogram-imlib/request-domain',
         frozenset({'nav.cn.ronghub.com'})),
-    'yandex-competition': ('world', 'admin.contest.yandex.ru', '',
+    'yandex-competition': ('world',
+        'https://admin.contest.yandex.ru/docs/en/contest/restrict-access',
         frozenset({'yandex.st'})),
-    'amplitude-reference': ('world', 'amplitude.com', '',
+    'amplitude-reference': ('world',
+        'https://amplitude.com/docs/sdks',
         frozenset({'amplitude.com'})),
-    'mi-push-global': ('world', 'dev.mi.com', 'pId=1696',
+    'mi-push-global': ('world',
+        'https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1696',
         frozenset({'sgp-api.xmpush.global.xiaomi.com'})),
-    'mi-cloud-login': ('cn', 'www.mi.com', '',
+    'mi-cloud-login': ('cn',
+        'https://www.mi.com/c/experience/3.html',
         frozenset({'i.xiaomi.com'})),
+    'bugsnag-settings': ('world',
+        'https://github.com/bugsnag',
+        frozenset({'bugsnag.com'})),
+    'bugsnag-dashboard': ('world',
+        'https://docs.bugsnag.com/security/responsible-disclosure/',
+        frozenset({'docs.bugsnag.com', 'www.bugsnag.com', 'app.bugsnag.com', 'api.bugsnag.com'})),
 }
 # Co-occurrence on a vendor page is not a reason to exempt SDKs, collection,
 # experiments or entire cloud storage services. Check every import path.
@@ -91,9 +115,8 @@ def endpoint_region(entry):
         raise ValueError('Invalid service evidence')
     scope=SERVICE_SCOPES.get(entry['group'])
     if scope:
-        region,source,query,hosts=scope
-        if ((ref.hostname,ref.query,set(targets))!=(source,query,hosts)
-                or (query and ref.path!='/xiaomihyperos/documentation/detail')):
+        region,source,hosts=scope
+        if entry['url']!=source or set(targets)!=hosts:
             raise ValueError('Service evidence outside its reviewed scope')
         return region
     if ref.query or (ref.hostname not in GUIDES and targets!=[ref.hostname]):
@@ -237,6 +260,8 @@ def inventory():
                 continue
             region='cn' if row.get('policy')=='direct' or row['family']=='mainland' else 'world'
             add(region,row['probe'],path+'#'+row['id'])
-    if any(not 100<=list(locations.values()).count(k)<=2048 for k in REGIONS):
-        raise ValueError('Unexpected protected endpoint count')
+    for region in REGIONS:
+        size=list(locations.values()).count(region)
+        if not 100<=size<=GUARD_LIMIT:
+            raise ValueError(f'Unexpected protected endpoint count for {region}: {size}, limit {GUARD_LIMIT}')
     return {h:{'region':locations[h],'evidence':sorted(sources[h])} for h in sorted(locations)}

@@ -17,6 +17,13 @@ class IgnoreNone:
 
 
 class Suffixes(TestCase):
+    def test_guard_report_shows_inventory_headroom_before_threat_removals(self):
+        from routing_rules.extensions.reports import guard_capacity
+        inventory={i:{'region':'cn'} for i in range(2044)}
+        inventory[2044]={'region':'world'}
+        self.assertIn('国内 2,044/2,048（余 4）',guard_capacity(inventory))
+        self.assertIn('海外 1/2,048（余 2,047）',guard_capacity(inventory))
+
     def test_extension_report_renders_the_same_approved_suffixes(self):
         from routing_rules.extensions.reports import format_report, previous
 

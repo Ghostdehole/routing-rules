@@ -238,8 +238,13 @@
       "group": "bugsnag-dashboard",
       "url": "https://docs.bugsnag.com/security/responsible-disclosure/",
       "hosts": [
-        "docs.bugsnag.com", "www.bugsnag.com", "app.bugsnag.com"
+        "docs.bugsnag.com", "www.bugsnag.com", "app.bugsnag.com", "api.bugsnag.com"
       ]
+    },
+    {
+      "group": "bugsnag-settings",
+      "url": "https://github.com/bugsnag",
+      "hosts": ["bugsnag.com"]
     },
     {
       "group": "signal-calls-and-sharing",

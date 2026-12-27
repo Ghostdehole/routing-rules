@@ -9,7 +9,8 @@ from routing_rules.extensions.overlap import read_sets, summarize
 from routing_rules.extensions.protection import TELEMETRY
 from routing_rules.clients.feeds import read, write, compact
 from routing_rules.delivery.router_package import PASSWALL
-from routing_rules.security.ad_guards import ad_suffixes, guards
+from routing_rules.security.ad_guards import GUARD_LIMIT, ad_suffixes, guards
+from routing_rules.security.guard_evidence import inventory
 
 
 def stats(index):
@@ -65,6 +66,14 @@ def service_conflicts(groups):
     return result
 
 
+def guard_capacity(hosts):
+    # The inventory cap applies before a TIF match can remove an exception.
+    # Counting only the emitted SRS would overstate the remaining capacity.
+    sizes=Counter(entry['region'] for entry in hosts.values())
+    return '，'.join(f"{label} {sizes[key]:,}/{GUARD_LIMIT:,}（余 {GUARD_LIMIT-sizes[key]:,}）"
+                    for key,label in (('cn','国内'),('world','海外')))
+
+
 def format_report(report,index,delta):
     tally=report['summary']
     lines=['# 扩展覆盖与变更报告','',
@@ -74,6 +83,7 @@ def format_report(report,index,delta):
         f"- {tally['packs']} 个可选包，{tally['shards']} 个分片。最大 SRS 为 {tally['max_bytes']['srs']:,} 字节。",
         f"- PRO、TIF Mini、秋风的去重组合含 {tally['combined']['count']:,} 条，SRS 共 {tally['combined']['srs_bytes']:,} 字节。",
         f"- 精确广告例外共 {sum(v['hosts'] for v in tally['ad_guards'].values())} 个主机。命中后继续原有分流，TIF Mini 命中者剔除，仿冒防护单独判断。",
+        f"- 扣除威胁命中前，例外清单容量为{guard_capacity(inventory())}。超限会中止发布，不截断已有保护。",
         f"- 另有 {len(ad_suffixes())} 个经审核的广告例外后缀。只在合并威胁源前扣除广告项。",
         f"- 用 {index['ad_review']['checked_service_terms']:,} 个服务域名条件核查 PRO，实际冲突已保护 {len(index['ad_review']['corrected']['global-pro'])} 个主机。另有 {index['ad_review']['unverified']:,} 个重叠候选，仅供复核。详见 ad-review.json。",
         f"- {len(report['slots'])} 个已补策略位和 {len(report['extensions'])} 个扩展均完成四项检查。每个选项另有实际命中记录。",

@@ -1,10 +1,12 @@
 {
   "bugsnag.com": {
     "reference": "https://docs.bugsnag.com/security/responsible-disclosure/",
+    "performance_reference": "https://github.com/bugsnag/bugsnag-js-performance/blob/84c14b2acc1a3263893b9e0ccfa247f7752ae1d5/packages/core/lib/core.ts#L95",
     "suffixes": [
       "notify.bugsnag.com",
       "sessions.bugsnag.com",
-      "build.bugsnag.com"
+      "build.bugsnag.com",
+      "otlp.bugsnag.com"
     ]
   },
   "sentry.io": {

@@ -19,6 +19,7 @@ class Review(unittest.TestCase):
                 self.assertTrue(set(row['hosts'])<=regions()[region])
                 for bad in ({'hosts':['different.example.org']},
                             {'hosts':row['hosts']+['other.example.org']},
+                            {'url':row['url'].split('?')[0]+'/unreviewed'},
                             {'url':row['url']+'?unreviewed=1'},
                             {'url':'https://example.org/guide'}):
                     with self.assertRaises(ValueError):
@@ -52,9 +53,10 @@ class Review(unittest.TestCase):
             subtract(raw,guards,{('domain_suffix','tpns.tencent.com')})
 
     def test_approved_sources_can_be_traced(self):
-        links=re.findall(r'^\| \[.*?\]\((https://[^)]+)\) \|',
-                         (ROOT/'docs/allowlist-sources.md').read_text(encoding='utf8'),re.M)
+        document=(ROOT/'docs/allowlist-sources.md').read_text(encoding='utf8')
+        links=re.findall(r'^\| \[[^\]\n]+\]\((https://[^)\n]+)\) \|',document,re.M)
         self.assertEqual(len(links),len(set(links)))
+        self.assertIn(f'首列列出 {len(links)} 个不同网址',document)
         for filename,section,field in (('asset-evidence','pages','source'),
                                        ('essential-endpoints','evidence','url'),
                                        ('search-services','services','source'),
@@ -128,15 +130,28 @@ class Review(unittest.TestCase):
         # The merged input has already collapsed the malicious child.
         raw={('domain_suffix','bugsnag.com'),('domain_suffix','elsewhere.org')}
         threat={('domain_suffix','compromised.bugsnag.com'),('domain_suffix','other.net')}
-        safe,removed=subtract(raw,{'docs.bugsnag.com','www.bugsnag.com','app.bugsnag.com'},threat)
+        services={'bugsnag.com','docs.bugsnag.com','www.bugsnag.com','app.bugsnag.com','api.bugsnag.com'}
+        self.assertTrue(services<=regions()['world'])
+        safe,removed=subtract(raw,services,threat)
         self.assertEqual(removed,{('domain_suffix','bugsnag.com')})
         hit=predicates(safe)
-        for prefix in ('notify','sessions','build','compromised','child.compromised'):
+        for prefix in ('notify','sessions','build','otlp','project.otlp','compromised','child.compromised'):
             self.assertTrue(hit(prefix+'.bugsnag.com'))
-        for h in ('docs.bugsnag.com','app.bugsnag.com','www.bugsnag.com','other.net'):
+        for h in services|{'other.net'}:
             self.assertFalse(hit(h))
         with self.assertRaises(ValueError):
             subtract(raw,{'app.bugsnag.com'},{('domain_suffix','bugsnag.com')})
+
+    def test_guard_projection_requires_descendants_of_ingestion_branches(self):
+        from routing_rules.checks.ad_projection import verify_collector_coverage
+        raw={('domain_suffix','bugsnag.com')}
+        safe,_=subtract(raw,{'bugsnag.com'})
+        verify_collector_coverage(raw,safe)
+        verify_collector_coverage({('domain','bugsnag.com')},set())
+        safe.remove(('domain_suffix','otlp.bugsnag.com'))
+        for incomplete in (safe,safe|{('domain','otlp.bugsnag.com')}):
+            with self.assertRaisesRegex(ValueError,'otlp'):
+                verify_collector_coverage(raw,incomplete)
 
     def test_review_threshold_and_delta(self):
         old={'ad_review':{'hosts':100,'corrected':{'global-pro':['before.com']}}}

@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 from routing_rules.core.sources import ROOT
 
 REGIONS = ('cn','world')
+# Count accepted by the installed router updater for each action-free shard.
+GUARD_LIMIT = 2048
 AD_PROFILES = frozenset(('balanced-combined','global-pro','global-pro-plus','cn-app-lite'))
 TAG_PREFIX = 'ad-guard-'
 LABEL = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?')
@@ -96,7 +98,7 @@ def validate(doc):
                     raise ValueError('Unsafe or duplicate ad guard host: '+str(name))
                 seen.add(name)
                 groups[region].add(name)
-        if not 100<=len(groups[region])<=2048:
+        if not 100<=len(groups[region])<=GUARD_LIMIT:
             raise ValueError('Review ad guard size')
     if not {'www.bilibili.com','pay.weixin.qq.com'}<=groups['cn'] or not {
             'iproyal.com','www.iproyal.com','github.com'}<=groups['world']:
@@ -169,7 +171,7 @@ def require_guards(groups):
         paths={'sing-box':'sing-box/'+key+'.json','srs':'sing-box/'+key+'.srs',
                'mrs':'mrs/'+key+'.domain.mrs'}
         if (set(a)!={'id','part','count','files'} or a['part']!='names'
-                or type(a['count']) is not int or not 1<=a['count']<=2048
+                or type(a['count']) is not int or not 1<=a['count']<=GUARD_LIMIT
                 or not isinstance(a['files'],dict) or a['files'].keys()!=paths.keys()):
             raise ValueError('Invalid ad guard metadata')
         for fmt,path in paths.items():

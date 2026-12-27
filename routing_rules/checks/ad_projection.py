@@ -11,7 +11,16 @@ from routing_rules.extensions.native_check import decode
 from routing_rules.extensions.build import file_info
 from routing_rules.security.ad_guards import AD_PROFILES, guards
 from routing_rules.security.ad_review import entries, predicates
+from routing_rules.security.guard_evidence import collectors
 from routing_rules.core.advertising import parents
+
+
+def verify_collector_coverage(raw,exported):
+    """Require suffix coverage, including project-specific ingestion subdomains."""
+    for name in collectors():
+        scope={('domain_suffix',p) for p in parents(name)}
+        if not raw.isdisjoint(scope) and exported.isdisjoint(scope):
+            raise ValueError('Collector suffix lost from guarded subscription: '+name)
 
 
 def verify(root):
@@ -40,8 +49,10 @@ def verify(root):
                 safe,removed=subtract(raw,hosts,threats if combo else ())
                 if removed:
                     files={k:'shared/'+path for k,path in files.items()}
-                    if curated_rows(read(root/files['sing-box']))!=safe:
+                    exported=curated_rows(read(root/files['sing-box']))
+                    if exported!=safe:
                         raise ValueError('Client guard projection drift '+id_)
+                    verify_collector_coverage(raw,exported)
                     match=predicates(safe)
                     if any(match(h) for h in hosts):
                         raise ValueError('Protected client host denied '+id_)
