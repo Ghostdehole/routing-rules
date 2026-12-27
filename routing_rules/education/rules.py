@@ -10,8 +10,10 @@ from urllib.parse import urlsplit
 
 from routing_rules.education.education_assets import merge_direct_rules
 from routing_rules.education.crosscheck import load_crosschecks
-from routing_rules.education.directory import valid_host
+from routing_rules.education.directory import valid_host, validate_source
 from routing_rules.education.federation import load_membership
+from routing_rules.education.public_directories import directory_facts
+from routing_rules.education.ror import RECORD, validate_snapshot
 from routing_rules.education.roster import validate as validate_roster
 from routing_rules.education.supplements import (campus_facts, load_supplement, reviewed_campus_zones,
                                                  verify_affiliations)
@@ -82,14 +84,10 @@ def build_universities(root, dist):
         raise ValueError("Unrecognized school in provincial education department directory")
     current_sources = Path(root) / ".cache/university-public-directories.json"
     sources = read(current_sources if current_sources.is_file() else base / "public-directories.json")
-    if set(sources) != {"official", "library"}:
-        raise ValueError("Unexpected set of primary school directories")
-    directories = {kind: {name_key(n): {"domain": host, "source": src["source"], "checked": src["checked"]}
-                          for n, host in src["entries"].items()} for kind, src in sources.items()}
+    directories = directory_facts(sources, roster)
     latest = Path(root) / ".cache/university-directory.json"
     leads = read(latest if latest.is_file() else base / "homepage-leads.json")
-    if not re.fullmatch(r"[0-9a-f]{64}", leads["sha256"]) or leads["license"] != "MIT":
-        raise ValueError("Missing homepage directory provenance")
+    validate_source(leads)
     additions, secondary, pending = load_supplement(base, roster, leads)
     crosschecks, withheld, wikidata = load_crosschecks(Path(root), roster, leads)
     known = defaultdict(set)
@@ -110,6 +108,7 @@ def build_universities(root, dist):
     campus, campus_pending = campus_facts(read(base / "campus-references.json"), roster, known, reviewed=approved)
     current_ror = Path(root) / ".cache/university-ror.json"
     ror = read(current_ror if current_ror.is_file() else base / "ror-websites.json")
+    validate_snapshot(ror)
     name_counts = Counter(name_key(r["name"]) for r in roster)
     verified = dict.fromkeys(LABELS, 0)
     totals = Counter()
@@ -168,7 +167,7 @@ def build_universities(root, dist):
         if registry and name_key(registry["name"]) == name and registry["host"] in candidates:
             host = registry["host"]
             if (not valid_host(host) or not host.endswith(".edu.cn")
-                    or not re.fullmatch(r"https://ror\.org/[a-z0-9]{9}", registry["source"])):
+                    or not RECORD.fullmatch(registry["source"])):
                 raise ValueError(f"Invalid corroborated university website: {code}")
             items["domain"].add(host)
             official["corroboration"] = {"domain": host, "record": registry["source"],

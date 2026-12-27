@@ -13,6 +13,7 @@ from routing_rules.policy import regional
 from routing_rules.policy.protected_services import PRECEDENCE, protected_hosts, terms, wechat
 from routing_rules.core.sources import CACHE, ROOT
 from routing_rules.core.supplement import intervals, intersection
+from routing_rules.security.ad_guards import BILI_ROLES, bili_rows
 
 NETWORK = json.loads((ROOT / 'policies/network.json').read_bytes())
 SCENES = json.loads((ROOT / 'policies/scenarios.json').read_bytes())
@@ -124,7 +125,8 @@ def qualify_ads(anti, geo, allowed, domestic, already):
             continue
         if k == 'domain_suffix' and enclosing.isdisjoint(suffixes):
             continue
-        result.add((k, v))
+        # Limit the reviewed parent before removing redundant subdomains.
+        result.add(('domain' if v in BILI_ROLES else k, v))
     blocks = {v for k, v in result if k == 'domain_suffix'}
     return {(k, v) for k, v in result if not any(p in blocks for p in list(parents(v))[int(k == 'domain_suffix'):])}
 
@@ -146,14 +148,9 @@ def ad_extension(manifest, site, curated, protected):
     cn = {'cn'} | {v for k, v in geo_group(site, 'geolocation-cn') if k in DNS_NAMES}
     cn.update(re.findall(r'^server=/([^/]+)/', verified_input(manifest, 'accelerated-domains.china.conf'), re.M))
     from routing_rules.security.web_access import filter_ads
-    from routing_rules.security.ad_guards import bili_rows
     # Separately reviewed application endpoints, never an entire video suffix.
     proposed=qualify_ads(legal, geo_group(site, 'category-ads-all'), allow, cn, curated['ads'])
-    specific=bili_rows()
-    if any(kind=='domain_suffix' and any(h==s or h.endswith('.'+s) for _,h in specific)
-           for kind,s in proposed):
-        raise ValueError('Unexpected expansion of a reviewed Bilibili host')
-    return filter_ads(proposed | specific, 'ads-cn-extra')
+    return filter_ads(proposed | bili_rows(), 'ads-cn-extra')
 
 
 def resolve(manifest, site, ips, curated):

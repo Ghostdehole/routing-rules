@@ -84,6 +84,28 @@ class PinnedDownloads(unittest.TestCase):
 
 
 class DesktopEditions(unittest.TestCase):
+    def test_shard_changes_rebuild_the_library_without_catalog_changes(self):
+        source = (HERE / "on-generate.js").read_text(encoding="utf-8")
+        catalog = [dict(id=row[0], label=row[1], rank=i)
+                   for i, row in enumerate(json.loads(table(source, "catalog")), 1)]
+        seed = json.loads((HERE / "protection-seed.json").read_bytes())
+        original = (HERE / "rulesets.yaml").read_bytes()
+        with tempfile.TemporaryDirectory() as temp:
+            for count in (2, 3):
+                # The parser and digest get their own real-index tests. Isolate
+                # the boundary between the validated snapshot and the artifact.
+                snapshot = dict(seed, counts=[1, 1, count, 1])
+                index = Path(temp) / "verified.json"
+                with patch("edition.protection_snapshot", return_value=snapshot) as validated:
+                    dest, added = stage(Path(temp) / str(count), [], catalog, protection_index=index)
+                validated.assert_called_once_with(dest, index)
+                self.assertFalse(added)
+                self.assertEqual(json.loads((dest / "protection-seed.json").read_bytes()), snapshot)
+                records = [json.loads(line[2:]) for line in (dest / "rulesets.yaml").read_bytes().splitlines()]
+                shards = [r["url"].split("/")[-1] for r in records if "/global-pro-" in r["url"]]
+                self.assertEqual(shards, [f"global-pro-{i:03}.srs" for i in range(1, count + 1)])
+                self.assertEqual((HERE / "rulesets.yaml").read_bytes(), original)
+
     def test_regional_assets_are_atomic_and_native_direct_is_separate(self):
         inventory = {f"sing-box/{key}.srs" for key in REGIONAL}
         self.assertFalse(release_alignment({"sing-box/PfAcer.srs"}))

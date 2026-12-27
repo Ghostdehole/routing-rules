@@ -34,8 +34,8 @@
 | Amazon | PfAmazon | 3 | 与 AWS 相同，组内没有可涵盖这些权威域名的原生后缀或关键词。 |
 | 已标注中国区域 | PfDomesticRegion | 5 | 涉及 AWS DNS 子域、Akamai 和 Google 地区主机。 |
 | 国内域名补充 | PfDomainsCn | 4 | 已有 cn 后缀涵盖一条 AWS 中国表达式。其他 AWS、Akamai、Google 地区主机仍需精确识别。 |
-| 海外域名补充 | PfDomainsWorld | 21 | 同时含任意长度数字、跨标签匹配及超过每条 512 项的有限枚举。 |
+| 海外域名补充 | PfDomainsWorld | 21 | 同时含任意长度数字、跨标签匹配及超过初次核验时每条 512 项预算的有限枚举。 |
 
 以 AWS 为例，x.awsdns-00.com 和 a.b.awsdns-00.com 都应匹配，awsdns-00.com 应排除。使用后缀会额外命中裸域。开发者确认 HOST-WILDCARD 支持星号和问号，公开示例没有规定星号跨多个点号的行为，本次也没有 iOS 设备对这一边界做原生对照。保留这项差异，可以避免错误归属其他域名。[Quantumult X 开发者配置示例](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf) · [开发者在 App Store 的版本记录](https://apps.apple.com/us/app/quantumult-x/id1443988620)
 
-构建保留原始域名、关键词与 IP 类型。对于正则，只有能在 512 项预算内严格展开，或能证明同一组的原生条件已涵盖所有结果，才会发布完整组。HTTP URL 重写和域名分流检查的对象不同。依赖这些完整分组的用户可选支持域名正则的原生格式，例如 sing-box SRS 或 Egern YAML。[各客户端订阅格式](feeds.md)
+当前构建保留原始域名、关键词与 IP 类型。对于正则，只有能在[单条 120,000 项的预算](../routing_rules/clients/feeds_quantumult.py)内严格展开，或能证明同一组的原生条件已涵盖所有结果，才会发布完整组。[共同子集](../routing_rules/clients/subscriptions.py)累计展开超过 300,000 项时会暂停构建并要求复核。HTTP URL 重写和域名分流检查的对象不同。依赖这些完整分组的用户可选支持域名正则的原生格式，例如 sing-box SRS 或 Egern YAML。[各客户端订阅格式](feeds.md)

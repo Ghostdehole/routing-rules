@@ -90,11 +90,19 @@ async function main() {
   const wrong = structuredClone(initial);
   wrong.route.rule_set[0].type = "local";
   assert.throws(() => asNative(wrong), /二进制/);
-  assert.deepEqual(yaml.parse(fs.readFileSync(path.join(__dirname, "rulesets.yaml"), "utf8")), resources());
-  assert.deepEqual(yaml.parse(libraryText()), resources());
+  assert.deepEqual(require("./protection-seed.json"), seed);
+  assert.deepEqual(yaml.parse(fs.readFileSync(path.join(__dirname, "rulesets.yaml"), "utf8")), registry);
+  assert.deepEqual(yaml.parse(libraryText()), registry);
   assert.deepEqual(mergeLibrary(registry, seed), registry);
   assert.throws(() => mergeLibrary([{ ...registry[0], url: "https://example.invalid" }]), /停用/);
   const existing = { ...registry[0], name: "旧规则", id: "own", path: "data/rulesets/own.srs", url: "https://example.invalid/own.srs" };
+  for (const field of ["id", "url", "path"]) {
+    const conflict = { ...existing, [field]: registry[0][field] };
+    assert.throws(() => mergeLibrary([registry[0], conflict], seed), /重复/);
+  }
+  const shared = structuredClone(initial);
+  shared.route.rule_set.push({ ...shared.route.rule_set[0], id: "other", tag: "other", url: registry[0].url });
+  assert.throws(() => asNative(shared), /重复地址/);
   const original = path.join(work, "fixture"), output = path.join(work, "draft");
   fs.mkdirSync(original);
   fs.writeFileSync(path.join(original, "profiles.yaml"), profile);
@@ -112,6 +120,7 @@ async function main() {
   assert.deepEqual(before, initial);
   assert.notEqual(copy.id, initial.id);
   assert.notEqual(copy.experimental.cache_file.cache_id, initial.experimental.cache_file.cache_id);
+  assert.deepEqual(asNative(initial, { id: copy.id, cacheId: copy.experimental.cache_file.cache_id }), copy);
   const lib = yaml.parse(fs.readFileSync(path.join(output, "rulesets.yaml"), "utf8"));
   assert.deepEqual(lib, [existing, ...registry]);
   assert.equal(cmd("--check", output).status, 0);
@@ -261,7 +270,7 @@ async function main() {
     if (n === 37) {
       const { testProtection, verifyCLI } = require("./protection-test.cjs");
       verifyCLI(generated, seed, full, work);
-      await testProtection(JSON.parse(fs.readFileSync(index)), copy, generate, full, work);
+      await testProtection(JSON.parse(fs.readFileSync(index)), copy, generate, full, work, asNative(initial, { seed: null }));
       const manual = await require("./regional-test.cjs").exerciseRegional(
         full, generated, copy, () => generate(copy), "候选 2", initial.outbounds[1].tag);
       if (manual) fs.writeFileSync(path.join(work, "native-manual.json"), JSON.stringify(manual));

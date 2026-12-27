@@ -10,7 +10,7 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from routing_rules.core.geo import cidrs, fields, tags
+from routing_rules.core.geo import cidrs, domain_records, fields, tags
 from routing_rules.clients.feeds_egern import render_egern
 from routing_rules.clients.feeds_mihomo import mihomo_regex
 from routing_rules.clients.feeds_quantumult import qx_context, qx_gap_reason, qx_terms
@@ -67,35 +67,8 @@ def domain_tag(record):
     # The canonical wire format includes per-expression attributes. Preserve their
     # optional scalar values and distinguish missing fields from explicit false/0.
     found = defaultdict(set)
-    for key, body in fields(record):
-        if key != 2:
-            continue
-        kind, value = 0, ""
-        attrs = []
-        for index, entry in fields(body):
-            if index == 1:
-                kind = entry
-            elif index == 2:
-                value = bytes(entry).decode("utf-8")
-            elif index == 3:
-                attr = {}
-                for field, scalar in fields(entry):
-                    if field == 1:
-                        attr["key"] = bytes(scalar).decode("utf-8")
-                    elif field == 2:
-                        attr["bool"] = bool(scalar)
-                    elif field == 3:
-                        attr["int"] = scalar if scalar < 1 << 63 else scalar - (1 << 64)
-                    else:
-                        raise ValueError("Unexpected GeoSite attribute field")
-                if not attr.get("key") or len(attr) > 2:
-                    raise ValueError("Malformed GeoSite attribute")
-                attrs.append(compact(attr))
-            else:
-                raise ValueError("Unexpected GeoSite matcher field")
-        if not value or kind not in range(len(KINDS)):
-            raise ValueError("Malformed GeoSite matcher")
-        found[(KINDS[kind], value)].update(attrs)
+    for kind, value, attrs in domain_records(record):
+        found[(KINDS[kind], value)].update(compact(attr) for attr in attrs)
     return found
 
 

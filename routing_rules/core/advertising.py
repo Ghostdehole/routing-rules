@@ -6,9 +6,13 @@ from datetime import date
 from urllib.parse import urlsplit
 from routing_rules.core.geo import domains
 from routing_rules.core.sources import CACHE, ROOT
+from routing_rules.security.ad_guards import BILI_ROLES
 from routing_rules.security.web_access import filter_ads
 
-HOST=r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}'
+# HOST is used both alone and inside ABP filters. Bound just the DNS name,
+# and keep case folding ASCII-only even when the caller uses re.I.
+HOST=(r'(?a:(?=[a-z0-9.-]{3,253}(?![a-z0-9.-]))'
+      r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9])')
 BLOCK=re.compile(r'\|\|('+HOST+r')\^', re.I)
 ALLOW=re.compile(r'@@\|\|('+HOST+r')\^(?:\$.*)?', re.I)
 def parents(name):
@@ -55,6 +59,9 @@ def build_ads(site,education):
     protected.update(protected_hosts())
     ancestor_exemptions={p for h in protected for p in parents(h)}
     suffixes={h for h in suffixes if h not in ancestor_exemptions and not any(p in protected for p in parents(h))}
+    # A reviewed exact host cannot absorb separately corroborated children.
+    exact.update(suffixes.intersection(BILI_ROLES))
+    suffixes.difference_update(BILI_ROLES)
     suffixes={h for h in suffixes if not any(p in suffixes for p in list(parents(h))[1:])}
     excluded_exact=suffixes|protected
     exact -= ancestor_exemptions

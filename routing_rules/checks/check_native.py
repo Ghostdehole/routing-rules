@@ -9,7 +9,9 @@ import tempfile
 
 from routing_rules.clients.cloud_geo import as_source, providers_for, required, source_rows
 from routing_rules.clients.feeds import compact, digest, read
-from routing_rules.clients.native import WORKERS, run
+from routing_rules.clients.native import WORKERS, run, split_matchers
+from routing_rules.checks.provider_files import read_binary
+from routing_rules.checks.srs_membership import verify_tree
 from routing_rules.delivery.router_package import verify_combined
 from routing_rules.delivery.toolchain import tool, VERSIONS
 
@@ -56,6 +58,20 @@ def expand(doc):
 
 def member_hash(rows):
     return sha256((compact(as_source(rows))+'\n').encode()).hexdigest()
+
+
+def check_geo_providers(folder, scratch, key, rows, providers):
+    """A matching index alone does not prove that a provider has the expected members."""
+    expected = {mode: values for mode, values in split_matchers(as_source(rows)).items() if values}
+    if providers.keys() != expected.keys():
+        raise ValueError('Missing or unexpected provider type: ' + key)
+    for mode, values in expected.items():
+        path = folder / providers[mode]['file']
+        if mode == 'residual':
+            if path.read_text('utf-8').splitlines() != sorted(values):
+                raise ValueError('Changed Geo residual rules: ' + key)
+        else:
+            read_binary(path, mode, values, scratch)
 
 
 def unpack_and_replay(src,out,tmp):
@@ -107,9 +123,11 @@ def unpack_and_replay(src,out,tmp):
         rows=expand(read(dest))
         if labels[key]['source_sha256']!=member_hash(rows) or len(rows)!=labels[key]['members']:
             raise ValueError('SRS membership changed: '+key)
+        check_geo_providers(tmp/'mrs', tmp, key, rows, labels[key]['providers'])
         return len(rows)
     with ThreadPoolExecutor(min(4,WORKERS)) as pool:
         atoms=sum(pool.map(decode, sorted(labels,key=lambda k:labels[k]['members'])))
+    print('Verified client binary membership', compact(verify_tree(clients, native_hashes=table.values())), flush=True)
     return {'decoded_with':VERSIONS['sing-box-compat'],'srs':len(labels),'members':atoms,
             'mrs':native['mrs'],'classical':native['classical'],'selectors':len(table),
             'default_download':'srs','adg_added':0}

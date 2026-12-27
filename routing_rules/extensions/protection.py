@@ -6,13 +6,13 @@ import re
 
 from routing_rules.core.advertising import parents
 from routing_rules.core.address_space import AddressSpace as PrefixGuard
-from routing_rules.extensions.catalog import COMBINED, COMBO, game_keys, stable, valid_domain
+from routing_rules.extensions.catalog import COMBINED, COMBO, game_keys, minimized, stable, valid_domain
 from routing_rules.extensions.inputs import LOCK
 from routing_rules.core.geo import tags, cidrs
 from routing_rules.policy.protected_services import wechat, protected_hosts
 from routing_rules.policy.scenarios import NETWORK
 from routing_rules.security.web_access import ad_hosts, check_blockers, PRE_AD
-from routing_rules.security.ad_guards import ad_source, ad_suffixes, suffix_match
+from routing_rules.security.ad_guards import BILI_ROLES, ad_source, ad_suffixes, suffix_match
 
 IMPORTANT = ('payment-cn','net-check-cn','PfGoogleConnectivity','PfMicrosoftCopilot','PfGooglefcm',
              'rtc-cn','rtc-world','education-direct','gov-direct','ai-cn','mirrors-cn',
@@ -207,9 +207,13 @@ def parse_list(spec, lines, guard):
                 {str(ip)+'/32' for _,block in rows for ip in ipaddress.ip_network(block)}!=values):
             raise ValueError('IP union changed '+spec['id'])
     else:
-        rows = {('domain_suffix',v) for v in minimal_hosts(values)}
+        # Split exact advertising hosts before minimization, so a separately
+        # listed child survives. Threat sources retain their original scope.
+        exact = values.intersection(BILI_ROLES) if advertising else set()
+        rows = {('domain_suffix',v) for v in minimal_hosts(values-exact if exact else values)}
         if advertising:
-            check_blockers(spec['id'],rows,ad_suffixes())
+            check_blockers(spec['id'],rows,ad_suffixes().union(BILI_ROLES))
+            rows.update(('domain',v) for v in exact)
     stats['redundant_or_collapsed'] = len(values)-len(rows)
     return rows,dict(stats)
 
@@ -274,10 +278,11 @@ def block_sets(inputs,guard):
             check_blockers(name,data,ad_hosts())
         if name in COMBO:
             before+=len(data)
-            union.update(v for _,v in data)
+            union.update(data)
         yield name,data,{'family':'filter','policy':'reject','source':r['origin']+'/'+r['file'],
                          'stats':stat,'probe':min(v for _,v in data).split('/')[0]}
-    result = {('domain_suffix',v) for v in minimal_hosts(union)}
+    # Preserve exact ad matches unless TIF independently covers the subtree.
+    result = minimized(union)
     yield COMBINED,result,{'family':'filter','policy':'reject','source':list(COMBO),
                            'probe':min(v for _,v in result),
                            'stats':{'input_matches':before,'duplicates':before-len(union),

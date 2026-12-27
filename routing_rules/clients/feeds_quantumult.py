@@ -5,6 +5,8 @@ from functools import lru_cache
 from re import _constants as op
 from re import _parser
 
+from routing_rules.core.regex_compat import ambiguous_repeat
+
 
 NATIVE = {"domain": "HOST", "domain_suffix": "HOST-SUFFIX", "domain_keyword": "HOST-KEYWORD",
           "ipv4": "IP-CIDR", "ipv6": "IP6-CIDR"}
@@ -96,6 +98,8 @@ def _finite(nodes):
 
 @lru_cache(maxsize=1024)
 def _parsed(pattern):
+    if ambiguous_repeat(pattern):
+        return ()
     try:
         tree = _parser.parse(pattern, 0)
     except (re.error, ValueError, OverflowError):

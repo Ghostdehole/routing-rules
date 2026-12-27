@@ -16,10 +16,19 @@ from routing_rules.education.directory import ROOT, extract_host, fetch, write_s
 ZENODO = "https://zenodo.org"
 CONCEPT = "6347574"
 RECORD = re.compile(r"https://ror\.org/0[0-9a-z]{8}")
+VERSION = re.compile(r"v[0-9]+\.[0-9]+(?:\.[0-9]+)?")
 
 
 def read(path):
     return json.loads(path.read_bytes())
+
+
+def validate_snapshot(snapshot):
+    if (snapshot.get("license") != "CC0-1.0" or not VERSION.fullmatch(snapshot.get("version", ""))
+            or not re.fullmatch(re.escape(ZENODO) + r"/records/[0-9]+", snapshot.get("source", ""))
+            or not re.fullmatch("[0-9a-f]{64}", snapshot.get("archive_sha256", ""))):
+        raise ValueError("Invalid ROR dataset provenance")
+    date.fromisoformat(snapshot["release_date"])
 
 
 def qualified_leads(roster, directory):
@@ -77,7 +86,7 @@ def archive_description(meta):
         raise ValueError("Unexpected ROR release identity or license")
     version = data["version"]
     published = date.fromisoformat(data["publication_date"]).isoformat()
-    if not re.fullmatch(r"v[0-9]+\.[0-9]+(?:\.[0-9]+)?", version):
+    if not VERSION.fullmatch(version):
         raise ValueError("Unknown ROR release version format")
     key = f"{version}-{published}-ror-data.zip"
     [entry] = [e for e in meta["files"] if e["key"] == key]

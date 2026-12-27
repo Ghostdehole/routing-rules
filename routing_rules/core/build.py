@@ -8,13 +8,15 @@ import re
 import shutil
 import subprocess
 import sys
-from routing_rules.core.geo import build_ip, cidrs, domains, fields, tags
-from routing_rules.core.inputs import ASN, derive_labels, fetch
+import tempfile
+from routing_rules.core.geo import build_ip, cidrs, domain_records, domains, fields, tags
+from routing_rules.core.regex_compat import python_regex
+from routing_rules.core.inputs import ASN, fetch
 from routing_rules.core.sources import CACHE, DIST, ROOT, sha
 from routing_rules.core.supplement import supplement
 from routing_rules.core.advertising import build_ads
 from routing_rules.core.platform_ips import provider_services, coverage
-from routing_rules.checks.country_check import verify_countries
+from routing_rules.checks.country_check import verify_countries, verify_supplement
 from routing_rules.education.education_assets import UNIVERSITY_REPORTS, merge_direct_rules
 from routing_rules.education.rules import build_universities
 from routing_rules.core.telegram_proof import dc_proof
@@ -25,7 +27,39 @@ def dump(path,data):
 def load(path):
     return json.loads(path.read_text(encoding='utf8'))
 
-def country_baselines(raw):
+def validate_geosite(site, binary):
+    """Check every original matcher before any grouping or deduplication."""
+    kinds = ('domain_keyword', 'domain_regex', 'domain_suffix', 'domain')
+    counts = dict.fromkeys((*kinds, 'attributes'), 0)
+    patterns = []
+    for name, record in site.items():
+        rows = 0
+        try:
+            for kind, text, attrs in domain_records(record):
+                if kind == 1:
+                    # The offline replay and the actual core must both parse it.
+                    python_regex(text)
+                    patterns.append(text)
+                counts[kinds[kind]] += 1
+                counts['attributes'] += len(attrs)
+                rows += 1
+        except (ValueError, re.error, OverflowError, RecursionError) as exc:
+            raise ValueError(f'Invalid GeoSite group {name}, row {rows + 1}') from exc
+        if not rows:
+            raise ValueError('Empty GeoSite group ' + name)
+    if patterns:
+        # Loading the complete set compiles all expressions in the native
+        # engine, including those found only in optional or unused categories.
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'expressions.json'
+            dump(source, {'version': 3, 'rules': [{'domain_regex': patterns}]})
+            subprocess.run([binary, '--disable-color', 'rule-set', 'match', '-f', 'source',
+                            str(source), 'geosite-validation.invalid'],
+                           check=True, stdout=subprocess.DEVNULL, timeout=60)
+    return counts
+
+def country_baselines(raw, *, exclusions=None):
+    """Keep the deny-only input separate from every exported GeoIP group."""
     records = tags(raw)
     selected = {}
     for name in ('cn', 'private'):
@@ -39,9 +73,18 @@ def country_baselines(raw):
         if not networks:
             raise ValueError(f'Empty required GeoIP group: {name}')
         selected[name] = networks
-    extra = sorted(records.keys() - selected.keys())
+    extra = records.keys() - selected.keys()
+    if exclusions is not None:
+        name = 'cn-without-bgp'
+        if name not in records:
+            raise ValueError('Missing required GeoIP exclusion: ' + name)
+        denied = list(cidrs(records[name]))
+        if {net.version for net in denied} != {4, 6}:
+            raise ValueError('Missing address family in GeoIP exclusion: ' + name)
+        exclusions.extend(denied)
+        extra.discard(name)
     if extra:
-        print(f'GeoIP input groups outside the CN/private policy: {", ".join(extra)}')
+        print(f'GeoIP input groups outside the CN/private policy: {", ".join(sorted(extra))}')
     return selected
 
 def public_prefixes():
@@ -49,7 +92,8 @@ def public_prefixes():
     raw=(CACHE/'geoip-only-cn-private.dat').read_bytes()
     if sha(raw)!=(CACHE/'geoip-only-cn-private.dat.sha256sum').read_text().split()[0]:
         raise ValueError('CN/private SHA-256 mismatch')
-    pool=country_baselines(raw)
+    exclusions=[]
+    pool=country_baselines(raw, exclusions=exclusions)
     for n,members in ASN.items():
         nets=set()
         for asn in members:
@@ -65,7 +109,7 @@ def public_prefixes():
     data=load(CACHE/'cloudfront.json')
     pool['cloudfront']={ip(s.get('ip_prefix') or s['ipv6_prefix']) for s in data['prefixes']+data['ipv6_prefixes'] if s['service'] in ('CLOUDFRONT','CLOUDFRONT_ORIGIN_FACING')}
     if any(not nets for nets in pool.values()): raise ValueError('Provider input empty')
-    return pool
+    return pool, exclusions
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -75,28 +119,28 @@ def main():
     parser.add_argument('--previous',type=Path)
     parser.add_argument('--previous-ads',type=Path,help='Verified previous default advertising rules')
     args=parser.parse_args()
-    if not args.cached: fetch()
-    sources=load(CACHE/'sources.json')
+    sources=fetch(cached=args.cached)
     for name,metadata in sources.items():
         if not re.fullmatch(r'[a-zA-Z0-9_.-]+',name) or sha((CACHE/name).read_bytes())!=metadata['sha256']:
             raise ValueError('Source checksum mismatch: '+name)
-    derive_labels((CACHE/'domain-source.tar.gz').read_bytes(),load(CACHE/'domain-source-ref.json')[0]['sha'])
     DIST.mkdir(exist_ok=True)
     geo=(CACHE/'geosite.dat').read_bytes()
     if sha(geo)!=(CACHE/'geosite.sha256').read_text().split()[0]: raise ValueError('GeoSite digest changed')
     site=tags(geo)
     if not 1300<=len(site)<=10000: raise ValueError('Unexpected domain category count')
-    for name in ('cn','google','youtube','tiktok','steam','github','openai','chaoxing','telegram','geolocation-!cn'):
-        if not list(domains(site[name])): raise ValueError('Empty '+name)
+    required = {'cn','google','youtube','tiktok','steam','github','openai','chaoxing','telegram','geolocation-!cn'}
+    if missing := required - site.keys():
+        raise ValueError('Missing GeoSite categories: ' + ', '.join(sorted(missing)))
+    print('Validated GeoSite source rows:', validate_geosite(site, args.sing_box))
     (DIST/'geosite.dat').write_bytes(geo)
-    prefix=public_prefixes()
+    prefix, exclusions=public_prefixes()
     prefix.update(provider_services())
     raw,counts,rows,conflicts=build_ip((CACHE/'country.csv.gz').read_bytes(),prefix,args.geoip.resolve() if args.geoip else None)
     verified_countries=verify_countries(CACHE/'country.csv.gz', tags(raw), prefix['cn'], conflicts)
     if not 600000<=rows<=1300000 or len(counts)<259 or min(counts.values())<1:
         raise ValueError('Unexpected GeoIP size or coverage')
     (DIST/'geoip.dat').write_bytes(raw)
-    rule,report=supplement(site,prefix['cn'])
+    rule,report=supplement(site,prefix['cn'],exclusions)
     education=[]
     for group in load(ROOT/'policies/education.json')['groups'].values():
         kinds=('domain_keyword','domain_regex','domain_suffix','domain')
@@ -123,6 +167,7 @@ def main():
     dump(DIST/'cn-supplement.json',rule)
     for kind in ('cn-supplement','education-direct','ads'):
         subprocess.run([args.sing_box,'rule-set','compile','--output',str(DIST/(kind+'.srs')),str(DIST/(kind+'.json'))],check=True)
+    verify_supplement(rule, DIST/'cn-supplement.srs', args.sing_box, exclusions)
     subprocess.run([sys.executable,str(ROOT/'policies/test_education.py')],check=True)
     subprocess.run([sys.executable,'-m','routing_rules.core.platforms'],check=True)
     index=load(DIST/'tag-index.json')

@@ -100,7 +100,13 @@ def split_matchers(document):
         if len(rule) != 1:
             raise ValueError('Compound rules must remain in the transport policy')
         (kind, values), = rule.items()
+        # Our source JSON always uses lists. Iterating a scalar suffix would
+        # turn one hostname into a set of unrelated single-character suffixes.
+        if not isinstance(values, list) or not values:
+            raise ValueError('Expected a nonempty matcher list for ' + kind)
         for v in values:
+            if not isinstance(v, str) or not v:
+                raise ValueError('Invalid matcher value for ' + kind)
             if kind == 'ip_cidr':
                 result['ipcidr'].add(v)
             elif kind in ('domain','domain_suffix') and re.fullmatch(r'[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*', v):

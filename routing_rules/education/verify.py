@@ -5,17 +5,21 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from routing_rules.clients.feeds import curated_rows, read
+from routing_rules.clients.feeds import KINDS, curated_rows, domain_tag, read
 from routing_rules.core.address_space import AddressSpace as Space
 from routing_rules.core.geo import cidrs, tags
 from routing_rules.mainland.education import _homepages
 from routing_rules.mainland.policy import suffixes
 from routing_rules.education.crosscheck import classify
-from routing_rules.education.directory import valid_host
+from routing_rules.education.directory import valid_host, validate_source
+from routing_rules.education.education_assets import merge_direct_rules
 from routing_rules.education.federation import validate as validate_federation
+from routing_rules.education.public_directories import directory_facts
+from routing_rules.education.ror import RECORD, validate_snapshot
 from routing_rules.education.roster import validate as validate_roster
 from routing_rules.education.rules import LABELS, name_key, validate_fact
-from routing_rules.education.supplements import campus_facts, reviewed_campus_zones, verify_affiliations
+from routing_rules.education.supplements import (campus_facts, load_supplement, reviewed_campus_zones,
+                                                 verify_affiliations)
 
 ROSTER_RECORD = Path(__file__).resolve().parents[2] / "universities" / "roster-source.json"
 
@@ -75,6 +79,19 @@ def check_ip_policy(networks, policy, geo):
         raise ValueError("Campus addresses missing from direct policy")
 
 
+def education_terms(folder, hosts, zones, networks):
+    """Reconstruct exactly the authorized union, independent of candidate-only leads."""
+    policy = read(ROSTER_RECORD.parents[1] / "policies/education.json")
+    site = tags((folder / "geosite.dat").read_bytes())
+    rules = [{"domain": list(hosts)}, {"domain_suffix": list(zones)},
+             {"ip_cidr": [str(net) for net in networks]}]
+    for group in policy["groups"].values():
+        rules.extend({k: group[k]} for k in (*KINDS, "ip_cidr") if group.get(k))
+        for tag in group["geosite"]:
+            rules.extend({kind: [value]} for kind, value in domain_tag(site[tag]))
+    return curated_rows({"rules": merge_direct_rules(rules)})
+
+
 def verify_asset(folder, name, hosts, zones, networks, binary):
     pairs = curated_rows(read(folder / (name + ".json")))
     if binary:
@@ -94,6 +111,34 @@ def verify_asset(folder, name, hosts, zones, networks, binary):
     addresses = Space(ip_network(v) for k, v in pairs if k in ("ipv4", "ipv6"))
     if any(not addresses.contains(net) for net in networks):
         raise ValueError(f"{name}: gap in a campus network")
+    # cn-supplement additionally contains non-education rules. The dedicated
+    # education asset must not silently widen an exact host to a whole zone.
+    if name == "education-direct" and pairs != education_terms(folder, hosts, zones, networks):
+        raise ValueError("education-direct: matchers differ from reviewed evidence and policy")
+
+
+def report_leads(folder, report):
+    """Recover the full reviewed revision when available, including identity conflicts."""
+    source = report["homepage_directory"]
+    validate_source(source)
+    pinned = read(folder / "homepage-leads.json")
+    if source["source"] != pinned["source"]:
+        # A newer release only publishes the leads associated with matched names.
+        matched = {s["code"]: {"name": s["name"], "hosts": s["homepage_leads"]}
+                   for s in report["schools"] if s.get("homepage_leads")}
+        return {**source, "schools": matched}, False
+    if source["sha256"] != pinned["sha256"]:
+        raise ValueError("Reviewed homepage directory digest mismatch")
+    mismatched = 0
+    for row in report["schools"]:
+        item = pinned["schools"].get(row["code"])
+        renamed = item is not None and name_key(item["name"]) != name_key(row["name"])
+        mismatched += renamed
+        if (item["hosts"] if item and not renamed else []) != row.get("homepage_leads", []):
+            raise ValueError("Homepage leads disagree with the reviewed directory")
+    if mismatched != report["counts"].get("directory_name_mismatches", 0):
+        raise ValueError("Incorrect university name mismatch count")
+    return pinned, True
 
 
 def inspect_evidence(report):
@@ -104,12 +149,17 @@ def inspect_evidence(report):
     validate_roster(roster, report["roster_source"])
     # Do not let a self-consistent change to a release and its digest replace the reviewed list.
     validate_roster(roster, read(ROSTER_RECORD))
-    verify_affiliations(rows, {})
     # Recompute the ceiling from reviewed files, independently of the report.
     # Exact public hosts need no suffix grant. A blanked-out live contender
     # must never be enough to turn a reviewed shared zone into a private one.
     folder = ROSTER_RECORD.parent
     manual = read(folder / "evidence.json")["schools"]
+    provinces = read(folder / "provincial-websites.json")["schools"]
+    directories = directory_facts(report["public_directories"], roster)
+    directory, full_directory = report_leads(folder, report)
+    validate_snapshot(report["ror_directory"])
+    additions, secondary, pending = load_supplement(folder, roster, directory)
+    verify_affiliations(rows, additions)
     observed = {row["code"]: set(row.get("homepage_leads", [])) for row in rows}
     for row in rows:
         official = row["services"]["official"]
@@ -118,13 +168,13 @@ def inspect_evidence(report):
             observed[row["code"]].add(official["corroboration"]["domain"])
     campus, _ = campus_facts(read(folder / "campus-references.json"), roster, observed,
                              reviewed=reviewed_campus_zones(folder, roster))
-    combined = {}
+    combined, withheld = {}, set()
     if "wikidata_check" in report:
-        leads = {"source": report["homepage_directory"]["source"], "schools": {
-            s["code"]: {"name": s["name"], "hosts": s["homepage_leads"]}
-            for s in rows if s.get("homepage_leads")}}
-        combined, _ = classify(read(ROSTER_RECORD.with_name("website-crosschecks.json")),
-                               report["wikidata_check"], roster, leads)
+        combined, withheld = classify(read(ROSTER_RECORD.with_name("website-crosschecks.json")),
+                                      report["wikidata_check"], roster, directory)
+        if full_directory and (report["counts"].get("pending_secondary") != pending
+                               or report["counts"].get("pending_crosschecks") != len(withheld)):
+            raise ValueError("Inconsistent pending university directory counts")
     if "federation_directory" in report or "carsi_members" in report["counts"]:
         members = validate_federation(report["federation_directory"], roster)["schools"]
         if (len(members) != report["counts"]["carsi_members"] or
@@ -145,6 +195,7 @@ def inspect_evidence(report):
             or report["counts"].get("schools_with_shared_leads") != len(set().union(*shared.values()))):
         raise ValueError("Incorrect shared university homepage lead report")
     for row in rows:
+        code = row["code"]
         services = row["services"]
         if set(services) != set(LABELS):
             raise ValueError("Unexpected university service columns")
@@ -158,6 +209,22 @@ def inspect_evidence(report):
             raise ValueError("Inconsistent university homepage evidence")
         if not active and (bool(candidates) != (official["status"] == "candidate_only")):
             raise ValueError("Wrong candidate-only classification")
+        if active:
+            reasons = {None}
+        elif code in withheld:
+            reasons = {"withheld"}
+        elif candidates:
+            reasons = {"insufficient_evidence"}
+        elif full_directory:
+            reasons = {"name_mismatch" if code in directory["schools"] else "no_matching_lead"}
+        else:
+            reasons = {"name_mismatch", "no_matching_lead"}
+        # Newer snapshots omit conflicting leads, so only the pinned revision
+        # can independently reproduce every reason for withdrawing a listing.
+        if not full_directory and not active and code in combined:
+            reasons.add("withheld")
+        if row.get("homepage_review") not in reasons:
+            raise ValueError("Inconsistent university homepage review reason")
         if "corroboration" in official:
             ref = official["corroboration"]
             if not active or ("directory" in ref and ref["directory"] != report["homepage_directory"]["source"]):
@@ -168,10 +235,13 @@ def inspect_evidence(report):
             confirmations[source] += 1
             if source == "combined" and ref != combined.get(row["code"]):
                 raise ValueError("Unreviewed university cross-check")
+            if source == "secondary" and ref != secondary.get(row["code"]):
+                raise ValueError("Unreviewed secondary university listing")
             if source == "ror":
                 registry = report["ror_directory"]
                 entry = registry["schools"].get(row["code"])
-                if (not entry or name_key(entry["name"]) != name_key(row["name"])
+                if (not entry or not RECORD.fullmatch(ref["record"])
+                        or name_key(entry["name"]) != name_key(row["name"])
                         or (entry["host"], entry["source"], registry["source"]) !=
                            (ref["domain"], ref["record"], ref["dataset"])):
                     raise ValueError("University website does not match the ROR record")
@@ -191,12 +261,19 @@ def inspect_evidence(report):
             documented[kind] += service["status"] == "documented"
             if (service["status"] == "documented") != bool(facts):
                 raise ValueError(f"Missing or mislabeled university evidence: {row['code']} {kind}")
+            reviewed = [fact for source in (manual, additions, campus)
+                        for fact in source.get(code, {}).get(kind, [])]
+            if kind == "official":
+                reviewed.extend(provinces.get(code, []))
+            listed = directories.get(kind, {}).get(name_key(row["name"]))
+            if listed:
+                reviewed.append(listed)
             for fact in facts:
                 route = validate_fact(kind, fact, owned)
-                if ("domain_suffix" in fact or "covered_by" in fact) and (
-                        fact not in manual.get(row["code"], {}).get(kind, []) and
-                        fact not in campus.get(row["code"], {}).get(kind, [])):
-                    raise ValueError("Unreviewed university suffix or scoped service: " + row["code"])
+                if fact not in reviewed:
+                    if "domain_suffix" in fact or "covered_by" in fact:
+                        raise ValueError("Unreviewed university suffix or scoped service: " + code)
+                    raise ValueError(f"Unreviewed university evidence: {code} {kind}")
                 if route is None:
                     references.add((row["code"], kind, fact["covered_by"]))
                 elif route[0] == "ip_cidr":
@@ -234,11 +311,14 @@ def audit_routes(folder, engine, binary=None):
             if action != "direct":
                 raise ValueError(f"Public university host {h} routes to {rid}/{action}, ads={ads}")
     # Leads may happen to match unrelated rules. This does not qualify them for promotion.
-    unresolved = sorted(h for h in candidates if
-                        any(engine.choose(h, ads=mode)[1] != "direct" for mode in (True, False)))
+    off_route = {h for h in candidates if
+                 tuple(engine.choose(h, ads=mode)[1] for mode in (True, False)) != ("direct", "direct")}
+    affected = sum(s["services"]["official"]["status"] == "candidate_only"
+                   and not off_route.isdisjoint(s.get("homepage_leads", [])) for s in report["schools"])
     return {"public_hosts": len(hosts), "public_hosts_by_service": {k: len(v) for k, v in services.items()},
             "with_and_without_ads": len(hosts) * 2, "campus_suffixes": len(zones),
             "scoped_references": len(refs), "all_required": complete, "compiled_assets": 2 if binary else 0,
             "ipv4_cidrs": sum(n.version == 4 for n in networks), "ipv6_cidrs": sum(n.version == 6 for n in networks),
-            "candidate_hosts": len(candidates), "candidate_already_direct": len(candidates) - len(unresolved),
-            "candidate_other": len(unresolved), "candidate_other_hosts": unresolved}
+            "candidate_hosts": len(candidates), "candidate_already_direct": len(candidates) - len(off_route),
+            "candidate_also_official": len(candidates & services["official"]), "candidate_other_schools": affected,
+            "candidate_other": len(off_route), "candidate_other_hosts": sorted(off_route)}

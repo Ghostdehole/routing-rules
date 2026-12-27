@@ -72,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m routing_rules.checks.carriers dist export/clients | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Replay both DATs and every cloud SRS using the 1.14.7 decoder
+      - name: Replay both DATs, Geo MRS and client SRS with the official decoders
         run: |
           set -euo pipefail
           python3 -m routing_rules.checks.check_native dist export | tee -a "$GITHUB_STEP_SUMMARY"

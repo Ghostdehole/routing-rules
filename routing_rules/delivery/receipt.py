@@ -48,6 +48,8 @@ def published(tag):
 
 
 def pinned_index(receipt, key, *, snapshot=None):
+    if key not in ('feed', 'extensions'):
+        raise ValueError('Unknown subscription scope')
     refs = receipt['refs']
     base = f'https://raw.githubusercontent.com/{REPO}/{refs[key]}/'
     raw = fetch(base + 'index.json', 8 * MIB)
@@ -58,9 +60,10 @@ def pinned_index(receipt, key, *, snapshot=None):
         validate_index(data)
         core = data
     else:
-        if key != 'extensions' or data['tag'] != refs[key] or data['source_commit'] != refs['commit']:
+        if data['tag'] != refs[key] or data['source_commit'] != refs['commit']:
             raise ValueError('Extension index reference mismatch')
         core = data['core']
+        validate_index({'schema': 1, **core})
     if (core['canonical_tag'] != refs['canonical'] or core['feed_tag'] != refs['feed']
             or core['data_checksums_sha256'] != receipt['sha256']['feed-SHA256SUMS']):
         raise ValueError('Interleaved feed and extension releases')

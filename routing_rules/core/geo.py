@@ -14,7 +14,11 @@ import re
 def vread(raw, offset):
     result=0
     for shift in range(0,70,7):
+        if offset >= len(raw):
+            raise ValueError('Truncated protobuf varint')
         byte=raw[offset]
+        if shift == 63 and byte > 1:
+            raise ValueError('Overflowing protobuf varint')
         offset+=1
         result |= (byte & 127) << shift
         if byte < 128:
@@ -25,6 +29,8 @@ def fields(raw):
     offset=0
     while offset<len(raw):
         key,offset=vread(raw,offset)
+        if not 1 <= key >> 3 < 1 << 29:
+            raise ValueError('Invalid protobuf field number')
         if key&7==0:
             v,offset=vread(raw,offset)
         elif key&7==2:
@@ -40,30 +46,96 @@ def fields(raw):
 def tags(raw):
     index={}
     for key,body in fields(memoryview(raw)):
-        if key != 1:
+        if key != 1 or isinstance(body, int):
             raise ValueError('Malformed GeoData')
-        name=bytes(next(x for k,x in fields(body) if k==1)).decode('ascii').lower()
+        # A second code can make a first-field reader and a native decoder
+        # assign the same rules to different categories.
+        labels = [value for number, value in fields(body) if number == 1]
+        if len(labels) != 1 or isinstance(labels[0], int):
+            raise ValueError('Expected a single GeoData category')
+        name=bytes(labels[0]).decode('ascii').lower()
+        if not re.fullmatch(r'[a-z0-9_!-]+', name):
+            raise ValueError('Malformed GeoData category')
         if name in index: raise ValueError('Duplicate category '+name)
         index[name]=body
     return index
 
-def domains(record, attribute=None):
-    for tag,sub in fields(record):
-        if tag!=2:
+
+_LABEL = re.compile(r'[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?')
+
+
+def _attribute(raw):
+    # bool and int are a protobuf oneof. Absence differs from false and zero.
+    attr = {}
+    for key, value in fields(raw):
+        if key == 1 and 'key' not in attr and not isinstance(value, int):
+            attr['key'] = bytes(value).decode()
+        elif key in (2, 3) and isinstance(value, int) and 'bool' not in attr and 'int' not in attr:
+            if key == 2:
+                if value not in (0, 1):
+                    raise ValueError('Malformed GeoSite boolean')
+                attr['bool'] = bool(value)
+            else:
+                attr['int'] = value if value < 1 << 63 else value - (1 << 64)
+        else:
+            raise ValueError('Malformed GeoSite attribute field')
+    if not attr.get('key') or not attr['key'].isprintable() or attr['key'].strip() != attr['key']:
+        raise ValueError('Malformed GeoSite attribute key')
+    return attr
+
+
+def domain_records(record):
+    """Decode each source row once, preserving its original case and attributes."""
+    for tag, sub in fields(record):
+        if tag == 1:
             continue
-        d, kind, attrs = '',0,set()
+        if tag != 2 or isinstance(sub, int):
+            raise ValueError('Malformed GeoSite record')
+        kind = text = None
+        attrs = []
         for key, value in fields(sub):
-            if key==1: kind=value
-            if key==2: d=bytes(value).decode()
-            if key==3: attrs.update(bytes(x).decode().lower() for k,x in fields(value) if k==1)
-        if d and (not attribute or attribute in attrs):
-            yield kind,d
+            if key == 1 and kind is None and isinstance(value, int) and value in range(4):
+                kind = value
+            elif key == 2 and text is None and not isinstance(value, int):
+                text = bytes(value).decode()
+            elif key == 3 and not isinstance(value, int):
+                attrs.append(_attribute(value))
+            else:
+                raise ValueError('Malformed GeoSite matcher field')
+        if not text or not text.isprintable():
+            raise ValueError('Missing or invalid GeoSite matcher')
+        if kind in (2, 3) and (len(text) > 253 or any(
+                not _LABEL.fullmatch(label) for label in text.split('.'))):
+            raise ValueError('Invalid GeoSite DNS literal')
+        # The proto3 default (plain keyword) may be omitted on the wire.
+        yield 0 if kind is None else kind, text, attrs
+
+
+def domains(record, attribute=None):
+    for kind, value, attrs in domain_records(record):
+        if not attribute or any(attr['key'].lower() == attribute for attr in attrs):
+            yield kind, value
 
 def cidrs(record):
-    for k,entry in fields(record):
-        if k==2:
-            row=dict(fields(entry))
-            yield ipaddress.ip_network((ipaddress.ip_address(bytes(row[1])),row.get(2,0)))
+    """Decode positive CIDR records without silently turning missing fields into /0."""
+    for key, entry in fields(record):
+        if key == 3 and entry != 0:
+            raise ValueError('Inverted GeoIP group')
+        if key != 2:
+            continue
+        if isinstance(entry, int):
+            raise ValueError('Invalid GeoIP CIDR record')
+        packed = length = None
+        for number, value in fields(entry):
+            if number == 1 and packed is None and not isinstance(value, int) and len(value) in (4, 16):
+                packed = value
+            elif number == 2 and length is None and isinstance(value, int):
+                length = value
+            else:
+                raise ValueError('Invalid or duplicate GeoIP CIDR field')
+        if packed is None or not length or length > len(packed) * 8:
+            raise ValueError('Incomplete GeoIP CIDR or invalid prefix length')
+        yield ipaddress.ip_network((ipaddress.ip_address(bytes(packed)), length))
 
 def compile_ip(groups, executable=None):
     """Write only plain CIDR inputs. V2Fly owns the entire DAT format."""
@@ -91,6 +163,12 @@ def build_ip(csv, extra, executable=None):
     groups=defaultdict(list)
     counts=defaultdict(int)
     entries=0
+    # Normalize each input once. An iterable must survive both address families
+    # and the second pass that writes CN after clipping the country records.
+    extra = {tag: tuple(nets) for tag, nets in extra.items()}
+    for tag, nets in extra.items():
+        if not nets or tag.upper() == 'CN-WITHOUT-BGP':
+            raise ValueError('Empty or forbidden IP tag: ' + tag)
     # Clip DB-IP country rows against the routing policy's authoritative CN
     # membership. Provider, CDN and private groups remain independent.
     cn = {}
@@ -149,6 +227,8 @@ def build_ip(csv, extra, executable=None):
         if tag.upper() in groups: raise ValueError('Duplicate category '+tag)
         for family in (4,6):
             for net in ipaddress.collapse_addresses(n for n in nets if n.version==family):
+                if not net.prefixlen:
+                    raise ValueError('Default route in IP tag: ' + tag)
                 groups[tag.upper()].append(str(net))
                 counts[tag.upper()]+=1
     if any(not x for x in groups.values()):

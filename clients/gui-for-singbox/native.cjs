@@ -2,10 +2,13 @@
 // GUI.for.SingBox 1.29.0 stores the public HTTP library and the active remote
 // definition separately. Both are derived from the same ordered policy here.
 const { createHash, randomBytes } = require("node:crypto");
-const { full, compact } = require("./check-profile.cjs");
+const { full, compact, checkDNSFallback } = require("./check-profile.cjs");
 const { isDeepStrictEqual: equal } = require("node:util");
 const { protection } = require("./protection.cjs");
 const shield = protection();
+// Edition staging replaces this public snapshot using the verified index.
+// Explicit null still reproduces historical profiles with no install seed.
+const bundledSeed = shield.validate(require("./protection-seed.json"));
 const { labels, source } = full;
 const feed = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/";
 const groups = {
@@ -44,7 +47,7 @@ const ensure = (flag, msg) => { if (!flag) throw Error(msg); };
 const distinct = fields => fields.every(x => x && typeof x === "string") && new Set(fields).size === fields.length;
 const key = (id, part) => "rr." + id + "." + part;
 const stable = tag => "ID_rr" + createHash("sha256").update(tag).digest("hex").slice(0, 12);
-function resources(seed, previous = false, model = full) {
+function resources(seed = bundledSeed, previous = false, model = full) {
   const { labels, plan } = model;
   const items = plan.filter(row => row[1] !== "protocol").map(([id, part, , file]) => {
     const tag = key(id, part);
@@ -69,14 +72,30 @@ function resources(seed, previous = false, model = full) {
   return items.sort((a, b) => weight(a) - weight(b));
 }
 
+function guiCondition(row) {
+  const match = row.type === "inline" ? JSON.parse(row.payload)
+    : { [row.type]: row.type === "query_type" ? row.payload.split(",") : row.payload };
+  return { ...match, invert: row.invert || match.invert };
+}
+
 function insertAtMarker(list, addition) {
   const at = list.findIndex(row => row.type === "InsertionPoint");
   const leading = list.slice(0, at).filter(row => row.enable);
-  ensure(at >= 0 && ["direct", "global"].every(mode => leading.some(r => r.type === "clash_mode"
-    && r.payload === mode && r.action === "route" && !r.invert))
-    && leading.every(r => ["sniff", "hijack-dns", "route-options"].includes(r.action)
-      || (r.type === "clash_mode" && ["direct", "global"].includes(r.payload))),
+  const modes = ["direct", "global"];
+  const modeRule = r => r.type === "clash_mode" && modes.includes(r.payload);
+  const prelude = r => modeRule(r) || ["sniff", "hijack-dns", "route-options"].includes(r.action);
+  ensure(at >= 0 && modes.every(mode => leading.some(r => modeRule(r) && r.payload === mode
+    && r.action === "route" && !r.invert)) && leading.every(prelude),
     "请使用保留全局、直连和插入点的 GUI 基础配置。");
+  // GUI removes insertion points. The script keeps the whole leading block
+  // of mode rules, including any immediately after the original marker.
+  for (const r of list) {
+    if (!r.enable || r.type === "InsertionPoint") continue;
+    const condition = guiCondition(r);
+    if (!prelude(r) && !modes.includes(condition.clash_mode)) break;
+    ensure(!modes.includes(condition.clash_mode) || !condition.invert,
+      "反选的全局或直连模式会抢先匹配平台规则，请核对基础配置。");
+  }
   return [...list.slice(0, at + 1), ...addition, ...list.slice(at + 1)];
 }
 
@@ -172,7 +191,7 @@ const protectionId = (kind, i) => stable(kind + "/rrfilter." + ["phishing", "gua
 
 // Only prepare a new object. No reads from subscriptions, writes to the GUI, or core launches.
 function asNative(original, opts = {}) {
-  return project(original, opts, false);
+  return project(original, { ...opts, seed: opts.seed === undefined ? bundledSeed : opts.seed }, false);
 }
 function project(original, opts, previous, model = full) {
   const { labels, plan } = model;
@@ -233,6 +252,8 @@ function project(original, opts, previous, model = full) {
   const lib = resources(opts.seed, previous, model).filter(r => r.url.startsWith(feed) || active.has(r.url));
   const sets = lib.map(r => ({ id: r.id, tag: r.path.slice("data/rulesets/".length, -4), type: "remote",
     format: r.format, url: r.url, http_client: "", update_interval: "1d", rules: "", path: "" }));
+  const managedURLs = new Set(sets.map(s => s.url));
+  ensure(!p.route.rule_set.some(s => managedURLs.has(s.url)), "原配置已引用相同的远程规则集，请先核对重复地址。");
   p.route.rule_set = [...sets, ...p.route.rule_set];
   ensure(distinct(p.route.rule_set.map(s => s.id)) && distinct(p.route.rule_set.map(s => s.tag)), "规则集标签或 ID 重复");
   const routes = [], dns = [];
@@ -264,6 +285,8 @@ function project(original, opts, previous, model = full) {
   }
   p.route.rules = insertAtMarker(p.route.rules, routes);
   p.dns.rules = insertAtMarker(p.dns.rules, dns);
+  checkDNSFallback(original.dns.rules.filter(r => r.enable && !r.match_response && r.type !== "InsertionPoint")
+    .map(r => ({ ...guiCondition(r), action: r.action, server: r.server })), remote.id);
   const freshId = () => "ID_" + randomBytes(8).toString("hex");
   p.id = opts.id || freshId();
   p.name = opts.name || full.name;
@@ -273,18 +296,24 @@ function project(original, opts, previous, model = full) {
 }
 
 
+function libraryMatches(library, row) {
+  return library.filter(r => r.id === row.id || r.url === row.url ||
+    r.path?.toLowerCase() === row.path.toLowerCase());
+}
+
 function mergeLibrary(existing, seed) {
   const all = structuredClone(existing || []);
   ensure(Array.isArray(all), "规则集清单格式错误。");
   for (const row of resources(seed)) {
-    const match = all.find(x => x.id === row.id);
-    if (match) {
+    const matches = libraryMatches(all, row);
+    ensure(matches.length <= 1, "已有重复的规则集记录，请先核对 ID、地址和缓存路径。");
+    const [match] = matches;
+    if (match?.id === row.id) {
       ensure(["id", "url", "format", "type", "path"].every(k => match[k] === row[k]) && !match.disabled,
         "已有同名规则集被修改或停用，请先核实。");
       continue;
     }
-    ensure(!all.some(x => x.url === row.url || x.name === row.name ||
-      x.path?.toLowerCase() === row.path.toLowerCase()), "已有同源规则集，请先检查以免重复。");
+    ensure(!match && !all.some(x => x.name === row.name), "已有同源规则集，请先检查以免重复。");
     all.push(row);
   }
   return all;
@@ -421,7 +450,7 @@ function upgrade(p, seed) {
   const code = normalize(p.script?.code || "");
   const { previous, data: oldSeed, model } = migration(code);
   const { base, opts } = unbind(p, previous, oldSeed, model);
-  const next = asNative(base, { ...opts, seed: seed || oldSeed });
+  const next = asNative(base, { ...opts, seed: seed || oldSeed || bundledSeed });
   const added = new Set(Object.keys(labels).filter(id => !Object.hasOwn(model.labels, id)).map(stable));
   ensure(equal(p.outbounds, next.outbounds.filter(o => !added.has(o.id))) &&
     next.outbounds.length === p.outbounds.length + added.size && equal(p.experimental, next.experimental),
@@ -521,8 +550,7 @@ function audit(input, sumsPath, extPath) {
   }
   let files = 0, bytes = 0, verified = 0;
   for (const row of expected) {
-    const matches = library.filter(r => r.id === row.id || r.url === row.url
-      || r.path?.toLowerCase() === row.path.toLowerCase());
+    const matches = libraryMatches(library, row);
     ensure(matches.length === 1 && !matches[0].disabled &&
       ["id", "type", "format", "url", "path"].every(k => matches[0][k] === row[k]),
       "规则库缺项、重复、禁用或地址不符，检查 " + row.name);

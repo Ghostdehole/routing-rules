@@ -10,6 +10,8 @@ from urllib.parse import urlsplit
 
 from routing_rules.clients.feeds import KINDS, curated_rows, domain_tag, read
 from routing_rules.core.geo import tags
+from routing_rules.core.regex_compat import python_regex
+from routing_rules.mainland.directory import service_source
 
 GOVERNMENT_FILES = ("windows.json", "services.json", "hypotheses.json", "industry.json", "cities.json")
 
@@ -48,6 +50,11 @@ def samples(windows, services, industry=None, cities=None):
             ids.add(row["id"])
             if name == "windows" and row["kind"] not in ("department", "region"):
                 raise ValueError("Unknown window category")
+            if name == "windows" and row["scope"] == "service":
+                service_source(data, row)
+            if (name == "windows" and row["scope"] == "portal"
+                    and row["sources"][0] in {"department-list", "national"}):
+                raise ValueError("A department roster does not establish a portal host")
             if name != "windows" and not row["sector"]:
                 raise ValueError("Missing service sector")
             urls = [data["sources"][key] for key in row["sources"]]
@@ -56,10 +63,9 @@ def samples(windows, services, industry=None, cities=None):
                 if parsed.scheme != "https" or not parsed.hostname or parsed.netloc != parsed.hostname:
                     raise ValueError("Invalid evidence URL")
             host = row["host"]
-            if host is None:
-                if row["scope"] != "unknown":
-                    raise ValueError("Missing known host")
-            elif hostname(host) != host:
+            if (host is None) != (row["scope"] == "unknown"):
+                raise ValueError("Service host and evidence scope disagree")
+            if host is not None and hostname(host) != host:
                 raise ValueError("Host must be canonical ASCII")
             yield {**row, "directory": name, "as_of": data["as_of"], "citations": urls}
     if cities is not None:
@@ -83,13 +89,24 @@ class DomainSet:
     """Match canonical GeoSite terms in the same order-independent way as check.py."""
     def __init__(self, entries):
         self.exact, self.suffix, self.patterns, self.keywords = set(), set(), [], []
+        self.children = set()
         for kind, val in entries:
+            if not isinstance(val, str) or not val:
+                raise ValueError("Empty or invalid domain expression")
             if kind == "domain":
                 self.exact.add(val.lower())
             elif kind == "domain_suffix":
-                self.suffix.add(val.lower())
+                # sing-box uses a leading dot to exclude the suffix apex.
+                if val.startswith("."):
+                    if val == "." or val.startswith(".."):
+                        raise ValueError("Invalid strict domain suffix")
+                    self.children.add(val[1:].lower())
+                else:
+                    self.suffix.add(val.lower())
             elif kind == "domain_regex":
-                self.patterns.append(re.compile(val, re.I))
+                # The query name is already canonical. Preserve the expression's
+                # own case and flags, including \S and an explicit (?i).
+                self.patterns.append(python_regex(val))
             elif kind == "domain_keyword":
                 self.keywords.append(val.lower())
             else:
@@ -97,6 +114,7 @@ class DomainSet:
 
     def matches(self, host, suffixes):
         return (host in self.exact or not self.suffix.isdisjoint(suffixes)
+                or (self.children and any(s != host and s in self.children for s in suffixes))
                 or any(term in host for term in self.keywords)
                 or any(regex.search(host) for regex in self.patterns))
 

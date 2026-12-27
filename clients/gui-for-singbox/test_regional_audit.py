@@ -3,8 +3,8 @@ import re
 import unittest
 from unittest.mock import call, patch
 
-from domain_replay import first_hits
-from first_hit import exercise_regions, mock_direct
+from domain_replay import first_hits, matches
+from first_hit import decode_domains, exercise_regions, mock_direct, proxy_samples
 from loopback import HOST, LOCAL, REMOTE
 from regional_audit import audit, compact_profile, compare, overlap_hosts
 from routing_rules.policy.regional import CHILD
@@ -12,6 +12,29 @@ from test_reviewed_desktop import data, names, profile
 
 
 class RegionalCollisionTests(unittest.TestCase):
+    def test_strict_suffix_never_claims_the_apex_or_a_similar_label(self):
+        sets = {"reviewed-cn": data(".brand.test"), "PfBrand": data("brand.test"),
+                "reviewed-world-specific": data(), "balanced-combined-001": data(),
+                "ad-guard-cn": data(), "ad-guard-world": data()}
+        verdict = first_hits(profile(), sets)
+        self.assertEqual(verdict("brand.test"), ("PfBrand", "proxy"))
+        self.assertEqual(verdict("a.b.brand.test"), ("reviewed-cn", "direct"))
+        self.assertEqual(verdict("otherbrand.test"), ("Final", "proxy"))
+        self.assertEqual(overlap_hosts(sets, {"PfBrand"}, {"reviewed-cn"}), {CHILD + "brand.test"})
+        order = ["reviewed-cn", "PfBrand"]
+        self.assertEqual(proxy_samples(order, order, sets), {
+            "reviewed-cn": "rr-witness.brand.test", "PfBrand": "brand.test"})
+
+    def test_regex_case_is_explicit_in_the_decoded_binary(self):
+        rows = [{"domain_regex": [r"^UPPER\.test$", r"(?i)^FOLDED\.test$", r"^\w+\.ascii$"]}]
+        raw = decode_domains("fixture", rows)
+        self.assertFalse(matches("upper.test", raw))
+        self.assertTrue(matches("folded.test", raw))
+        self.assertTrue(matches("alpha.ascii", raw))
+        self.assertFalse(matches("é.ascii", raw))
+        with self.assertRaisesRegex(ValueError, "Unsupported"):
+            decode_domains("fixture", [{"domain": "home.test", "port": 443}])
+
     def test_nested_scopes_both_ways_and_no_partial_label_matches(self):
         sets = {"b": data("brand.test", "service.cn.test", "notcn.test",
                           exact=["exact.cn.test", "child.apex.test"]),

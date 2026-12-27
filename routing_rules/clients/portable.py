@@ -58,11 +58,13 @@ def index_pac(program, loader):
     for kind,rows in indexes.items():
         for name,code in rows.items():
             labels=name[1:].split('.')
+            best=code
             for i in range(int(kind=='domain_suffix'),len(labels)):
                 other=indexes['domain_suffix'].get('#'+'.'.join(labels[i:]))
-                if other is not None and other<code:
-                    parents['opposite' if other%4!=code%4 else 'same']+=1
-                    break
+                if other is not None and other<best:
+                    best=other
+            if best<code:
+                parents['opposite' if best%4!=code%4 else 'same']+=1
     template=(ROOT/'templates/proxy.pac.in').read_text(encoding='utf-8')
     if reviewed:
         table=compact({'#'+h:n or 0 for h,n in reviewed.items()})

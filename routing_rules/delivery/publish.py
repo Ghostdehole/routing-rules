@@ -55,6 +55,15 @@ def assemble(dest, groups, refs, *, directory=None):
     return hashes
 
 
+def matches_release(entry, hashes, revision):
+    """The target commit and every uploaded asset must match the sealed candidate."""
+    return (entry and not entry['prerelease'] and entry.get('target_commitish') == revision
+            and len(entry['assets']) == len(hashes)
+            and all(a['state'] == 'uploaded' for a in entry['assets'])
+            and {a['name']: a['digest'] for a in entry['assets']} ==
+                {k: 'sha256:' + v for k, v in hashes.items()})
+
+
 def release(folder,tag,hashes,guard):
     if (not re.fullmatch('rules-[0-9]{12}-[0-9a-f]{12}',tag)
             or set(p.name for p in folder.iterdir())!=set(hashes)
@@ -69,9 +78,13 @@ def release(folder,tag,hashes,guard):
         return found[0] if found else None
 
     def matches(r):
-        return (r and not r['prerelease'] and len(r['assets'])==len(hashes) and
-                all(a['state']=='uploaded' for a in r['assets']) and
-                {a['name']:a['digest'] for a in r['assets']}=={k:'sha256:'+v for k,v in hashes.items()})
+        return matches_release(r, hashes, os.environ.get('GITHUB_SHA'))
+
+    def owned_draft(r):
+        return (r and r['draft'] and r.get('author',{}).get('login')=='github-actions[bot]'
+                and r.get('target_commitish')==os.environ['GITHUB_SHA']
+                and not r.get('published_at') and not r.get('prerelease')
+                and r.get('immutable') is False)
 
     def current():
         return gh('api',f'repos/{repo}/releases/latest','--jq','.tag_name')
@@ -89,10 +102,7 @@ def release(folder,tag,hashes,guard):
         # unrelated draft, a previously archived edition or a mismatched byte.
         remaining=dict(hashes)
         if prior:
-            if (prior.get('author',{}).get('login')!='github-actions[bot]'
-                    or prior.get('target_commitish')!=os.environ['GITHUB_SHA']
-                    or prior.get('published_at') or prior.get('prerelease')
-                    or prior.get('immutable') is not False):
+            if not owned_draft(prior):
                 raise ValueError('Draft ownership or revision conflict')
             for asset in prior['assets']:
                 name=asset['name']
@@ -103,17 +113,20 @@ def release(folder,tag,hashes,guard):
             guard()
             gh('release','upload',tag,*[str(folder/n) for n in remaining])
         staged=find()
-        if not matches(staged) or not staged['draft']:
+        if (not owned_draft(staged) or not matches(staged)
+                or (prior and staged.get('id') != prior.get('id'))):
             raise ValueError('Remote draft verification failed')
         guard()
         gh('release','edit',tag,'--draft=false','--latest')
     else:
         if not matches(prior):
             raise ValueError('Published tag conflict')
+        staged=prior
         if current()!=tag:
             guard()
             gh('release','edit',tag,'--latest')
     final=find()
-    if not matches(final) or final['draft'] or current()!=tag:
+    if (not matches(final) or final['draft'] or final.get('id') != staged.get('id')
+            or current()!=tag):
         raise ValueError('Latest release not verified')
     print('Verified release',tag,len(hashes),'files')

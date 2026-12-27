@@ -97,6 +97,27 @@ def school_names(roster):
     return {key(row["name"]): row["name"] for row in roster if counts[key(row["name"])] == 1}
 
 
+def directory_facts(sources, roster):
+    """Revalidate dated snapshots on use, including when no refresh ran."""
+    if set(sources) != set(SECTIONS):
+        raise ValueError("Unexpected set of primary school directories")
+    names, owners, facts = school_names(roster), {}, {}
+    for kind, src in sources.items():
+        legacy = kind == "library" and src["source"] == LEGACY_LIBRARY
+        if (not legacy and src["source"] != SOURCES[kind]) or not src["entries"]:
+            raise ValueError("Invalid public directory provenance")
+        date.fromisoformat(src["checked"])
+        facts[kind] = {}
+        for name, host in src["entries"].items():
+            label = key(name)
+            if (names.get(label) != name or not valid_host(host) or not host.endswith(".edu.cn")
+                    or (kind == "library" and not library_host(host))
+                    or owners.setdefault(campus(host), name) != name):
+                raise ValueError("Invalid public directory school or host")
+            facts[kind][label] = {"domain": host, "source": src["source"], "checked": src["checked"]}
+    return facts
+
+
 def extract(data, kind, names, known, old):
     try:
         page = data.decode("utf-8-sig")

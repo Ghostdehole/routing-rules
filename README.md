@@ -107,7 +107,7 @@
 
 数据构建保留原始 GeoSite 的精确、后缀、正则与关键词含义。Felix Yan 的大陆、Apple 和 Google 表均纳入来源清单。主表中新出现、尚未覆盖的域名须另有独立来源方可自动加入。机构官网的相关证据列于 [域名证据](domains/independent-evidence.json)。Apple、Google 和带中国属性的具体服务按平台规则处理。待核实项可在发布清单查看。
 
-IP 补集先求 APNIC 中国分配记录与运营商 BGP 前缀的交集，再扣除现有 CN 地址空间。IPv4 与 IPv6 独立计算。APNIC 反映初始登记，BGP 反映网络通告，两项均有地域判定局限。
+IP 补集先求 APNIC 中国分配记录与运营商 BGP 前缀的交集，再按地址扣除已有 `CN` 和同批上游的 `CN-WITHOUT-BGP`。两份路由快照有分歧时，重叠部分仍排除。IPv4 与 IPv6 独立计算，某一地址族可以没有新增地址。APNIC 反映初始登记，BGP 反映网络通告，两项均有地域判定局限。
 
 ## 广告过滤和平台 IP
 
@@ -141,6 +141,6 @@ GitHub Actions 每天北京时间 **06:53**（前一天 UTC 22:53）计划启动
 
 全球国家与地区分组按地址互斥。大陆路由采用 `geoip:cn`。同一地址若也出现在 DB-IP 的海外地区，就从该海外分组扣除。未冲突的海外地址完整保留，连续的同地区范围尽量合并。服务商、CDN 和私有地址分组可以与地区范围重叠。每版 `manifest.json` 的 `country_routing` 记录按地区、IPv4 和 IPv6 分开的扣除地址数，采用十进制字符串以保留 IPv6 的精度。这是大陆分流策略对归属争议的处理，物理位置仍可能与路由归属不同。
 
-构建器从上游 GeoIP 文件按名称读取 `CN`（大陆路由）和 `PRIVATE`（私有地址）。上游另外提供的 `CN-WITHOUT-BGP` 是已分配但未在 BGP 宣告的大陆地址。它单独出现时不会扩大本仓库的大陆直连范围。新增标签会记入构建日志，所需分组缺失、为空或反向匹配时会中止发布。[上游分组说明](https://github.com/Loyalsoldier/geoip/pull/475)
+构建器从上游 GeoIP 文件按名称读取 `CN`（大陆路由）和 `PRIVATE`（私有地址）。`CN-WITHOUT-BGP` 仅用于排除，不作为分组发布。必需分组缺失、为空或反向匹配，排除集缺少任一地址族，或排除范围与 `CN`、合并教育规则后的补集重叠时，构建会中止。发布清单的 `cn_supplement.without_bgp` 分别记录 IPv4 和 IPv6 候选、排除及保留的地址数。[上游分组说明](https://github.com/Loyalsoldier/geoip/pull/475)
 
 IP Geolocation by [DB-IP](https://db-ip.com)，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。网页应用使用该数据时，应在显示结果的页面链接到 DB-IP。其他输入和条款见 [来源说明](NOTICES.txt)、[许可证原文](licenses/) 和各版本的 manifest。

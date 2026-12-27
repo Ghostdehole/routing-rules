@@ -1,9 +1,11 @@
 """Check representative platform, education, advertising, source and format boundaries."""
 import argparse
-import gzip
+from collections import defaultdict
 import json
 import subprocess
 from pathlib import Path
+from routing_rules.checks.record_identity import verified_rows
+from routing_rules.checks.selector_identity import SelectorAudit
 from routing_rules.clients.feeds import FORMATS, SHARED_TYPES, UNIVERSITY_REPORTS, curated_rows, read, verified_release
 from routing_rules.delivery.feeds_publish import verify
 from routing_rules.clients.feeds_gov import snapshot
@@ -55,6 +57,35 @@ def check_education(clients, bulk, groups, records, canonical=None):
             raise ValueError("Education export differs from the canonical release: " + name)
 
 
+def check_records(bulk, counts, canonical=None, *, audit=None):
+    """Verify attribution and totals while retaining only values needed by the other audits."""
+    normalized_gov = []
+    education = {"education-direct": [], "cn-supplement": []}
+    for data, count, unique_key in (("domains.jsonl.gz", "domain_records", "unique_domain_matchers"),
+                                    ("ips.jsonl.gz", "ip_records", "unique_ip_prefixes")):
+        unique, actual = defaultdict(set), 0
+        for row in verified_rows(bulk / data, canonical):
+            if audit is not None:
+                audit.observe(row)
+            if row["group"] == "gov-direct" or row["source"] == "gov-direct.json":
+                if (data != "domains.jsonl.gz" or row["source"] != "gov-direct.json"
+                        or row["group"] != "gov-direct" or row["kind"] != "domain"):
+                    raise ValueError("Unexpected public service matcher")
+                normalized_gov.append(row["value"])
+            if row["group"] in education or row["source"] in ("education-direct.json", "cn-supplement.json"):
+                if (row["group"] not in education or row["source"] != row["group"] + ".json"
+                        or (data == "ips.jsonl.gz") != (row["kind"] in ("ipv4", "ipv6"))):
+                    raise ValueError("Misattributed education record")
+                education[row["group"]].append((row["kind"], row["value"]))
+            unique[row["kind"]].add(row["value"])
+            actual += 1
+        distinct = sum(map(len, unique.values()))
+        if (type(counts[count]) is not int or type(counts[unique_key]) is not int
+                or actual != counts[count] or distinct != counts[unique_key]):
+            raise ValueError("Normalized data count mismatch: " + data)
+    return normalized_gov, education
+
+
 def check(out, compiler, canonical=None):
     clients, bulk = out / "clients", out / "data"
     verify(clients, ("index.json",))
@@ -62,7 +93,8 @@ def check(out, compiler, canonical=None):
     index = read(clients / "index.json")
     catalog = read(clients / "catalog.json")
     groups = {g["id"]: g for g in catalog["groups"]}
-    if len(groups) != index["counts"]["client_groups"] or catalog["canonical_tag"] != index["canonical_tag"]:
+    if (len(groups) != len(catalog["groups"]) or len(groups) != index["counts"]["client_groups"]
+            or catalog["canonical_tag"] != index["canonical_tag"]):
         raise ValueError("Incomplete client catalog")
     if canonical:
         if verified_release(canonical)[0] != index["canonical_tag"]:
@@ -186,30 +218,13 @@ def check(out, compiler, canonical=None):
                 raise ValueError("AdGuard DNS filter mismatch")
         if g["program"] == "advertising" and g["outbound"] != "reject":
             raise ValueError("Advertising program mixed with routing")
-    normalized_gov = []
-    education = {"education-direct": [], "cn-supplement": []}
-    for data, count, unique_key in (("domains.jsonl.gz", "domain_records", "unique_domain_matchers"),
-                                    ("ips.jsonl.gz", "ip_records", "unique_ip_prefixes")):
-        unique, actual = set(), 0
-        with gzip.open(bulk / data, "rt", encoding="utf-8") as src:
-            for line in src:
-                row = json.loads(line)
-                if not row["source"] or not row["group"]:
-                    raise ValueError("Missing provenance or category")
-                if row["group"] == "gov-direct" or row["source"] == "gov-direct.json":
-                    if (data != "domains.jsonl.gz" or row["source"] != "gov-direct.json"
-                            or row["group"] != "gov-direct" or row["kind"] != "domain"):
-                        raise ValueError("Unexpected public service matcher")
-                    normalized_gov.append(row["value"])
-                if row["group"] in education or row["source"] in ("education-direct.json", "cn-supplement.json"):
-                    if (row["group"] not in education or row["source"] != row["group"] + ".json"
-                            or (data == "ips.jsonl.gz") != (row["kind"] in ("ipv4", "ipv6"))):
-                        raise ValueError("Misattributed education record")
-                    education[row["group"]].append((row["kind"], row["value"]))
-                unique.add((row["kind"], row["value"]))
-                actual += 1
-        if actual != index["counts"][count] or len(unique) != index["counts"][unique_key]:
-            raise ValueError("Normalized data count mismatch: " + data)
+    audit = SelectorAudit(canonical) if canonical else None
+    normalized_gov, education = check_records(bulk, index["counts"], canonical, audit=audit)
+    if audit:
+        print("Verified every selector (groups, memberships):", audit.verify(clients, bulk, groups))
+    if canonical is not None:
+        print(f"Verified {index['counts']['domain_records']} domain records and "
+              f"{index['counts']['ip_records']} IP records against their source groups")
     if normalized_gov != gov_hosts:
         raise ValueError("Normalized public service records differ from the feed")
     university_cases = ()

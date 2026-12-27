@@ -9,7 +9,7 @@ from routing_rules.mainland.policy import Replay, government_samples, public_sum
 from routing_rules.core.sources import ROOT
 from routing_rules.delivery.replay_diff import decisions, delta, platform_samples
 from routing_rules.policy.protected_services import PRECEDENCE
-from routing_rules.core.supplement import intervals, intersection, check_regional_metrics
+from routing_rules.core.supplement import intervals, intersection, check_regional_metrics, check_exclusion_metrics
 
 LIMIT = PRECEDENCE['limits']
 MIN_SIZE = {
@@ -157,6 +157,7 @@ def compare(src, previous, tag, coverage, replay, prior_coverage, prior_replay):
         raise ValueError('The publisher requires a verified comparison release')
     before,old=verified_release(previous)
     upstream_guard(current,old)
+    check_exclusion_metrics(current['cn_supplement'], old.get('cn_supplement'))
     sizes=previous_sizes(prior_coverage,before)
     compactions=guard_groups(coverage['group_sizes'],sizes,(previous,src))
     report={'schema':2,'from':before,'to':tag,'geoip':ip_changes(previous,src),
@@ -179,6 +180,7 @@ def compare(src, previous, tag, coverage, replay, prior_coverage, prior_replay):
     for key in ('ads','education-direct','cn-supplement'):
         report['sets'][key]={**set_change(*(curated_rows(read(path/(key+'.json'))) for path in (previous,src))),
                              'srs_unchanged':digest(previous/(key+'.srs'))==digest(src/(key+'.srs'))}
+    report['sets']['cn-supplement']['without_bgp'] = current['cn_supplement']['without_bgp']
     for field in ('schools',*SCOPES):
         report['universities'][field]=[s['universities'].get(field) for s in (old,current)]
     report['source_changes']=sorted(key for key,value in current['sources'].items() if
@@ -283,6 +285,11 @@ def text_reports(clients,bulk,report,diff):
             f"GeoSite 语义变动 {len(diff['geosite']['changed_groups'])} 组。",
             '', '| 直链集合 | 新增 | 删除 | SRS 字节一致 |','|---|---:|---:|---|']
     lines.extend(f"| {k} | {v['added']} | {v['removed']} | {v['srs_unchanged']} |" for k,v in diff['sets'].items())
+    lines += ['', '大陆 IP 补集先取 APNIC 与 BGP 的交集并扣除已有 CN，再按地址排除 CN-WITHOUT-BGP。', '',
+              '| 地址族 | 候选地址数 | 排除地址数 | 保留地址数 |', '|---|---:|---:|---:|']
+    for family in ('ipv4', 'ipv6'):
+        row = diff['sets']['cn-supplement']['without_bgp'][family]
+        lines.append(f"| {family} | {row['candidate_addresses']} | {row['removed_addresses']} | {row['retained_addresses']} |")
     for key, proof in diff.get('verified_compactions', {}).items():
         lines+=['',f"{key} 从 {proof['before']} 条缩减到 {proof['after']} 条。逐条核实了移除的 {proof['redundant_hosts']} 个完整主机名，全部仍由原有后缀覆盖。"]
     decisions_diff=diff['effective_decisions']

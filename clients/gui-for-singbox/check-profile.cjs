@@ -15,6 +15,28 @@ const compact = { labels, plan, source, alias, catalog };
 const full = require("./full.cjs").expand(compact);
 const shield = require("./protection.cjs").protection();
 
+const references = (rule, prefix) => (Array.isArray(rule.rule_set) ? rule.rule_set : [rule.rule_set])
+  .some(tag => tag?.startsWith(prefix)) || rule.rules?.some(child => references(child, prefix));
+
+// A final server is only consulted if no earlier rule resolved the query.
+// Check unconditional address routes without changing scoped user exceptions.
+function checkDNSFallback(rows, remote) {
+  const fields = ["action", "server", "query_type", "clash_mode", "invert", "disable_cache", "client_subnet"];
+  const pending = new Set(["A", "AAAA"]);
+  for (const row of rows) {
+    if (row.action !== "route" || !Object.keys(row).every(k => fields.includes(k))) continue;
+    const types = [row.query_type ?? []].flat().map(t => String(t).trim().toUpperCase());
+    for (const name of pending) {
+      const address = !types.length || types.includes(name) || types.includes(name === "A" ? "1" : "28");
+      const applies = address && (!row.clash_mode || row.clash_mode === "rule");
+      if (applies === !!row.invert) continue;
+      check(row.server === remote, "普通 A 或 AAAA 查询会绕过最终 DNS");
+      pending.delete(name);
+    }
+    if (!pending.size) break;
+  }
+}
+
 function inspectProtection(config, snapshot, now = Date.now()) {
   const all = config.route.rule_set.filter(s => s.tag.startsWith("rrfilter."));
   const map = new Map();
@@ -60,13 +82,31 @@ function inspectProtection(config, snapshot, now = Date.now()) {
       remove.add(anchor - 1);
     }
     const rest = src.filter((_, i) => !remove.has(i));
-    const referencesFilter = r => (Array.isArray(r.rule_set) ? r.rule_set : [r.rule_set])
-      .some(tag => tag?.startsWith("rrfilter.")) || r.rules?.some(referencesFilter);
-    check(!rest.some(referencesFilter), "存在额外的防护规则引用");
+    check(!rest.some(r => references(r, "rrfilter.")), "存在额外的防护规则引用");
     return rest;
   }
   return { rules: strip(config.route.rules, false), dns: strip(config.dns.rules, true),
     count: map.size, extra: rows.length, balanced: !!combo.length, phishing: !!phishing.length };
+}
+
+// An independent platform can select any original group. A single invalid
+// branch matters even if another branch leads to a working proxy node.
+function inspectBaseGroups(out, groups, platforms) {
+  const visiting = new Set(), done = new Set();
+  function visit(tag) {
+    if (done.has(tag)) return;
+    const row = out.get(tag);
+    check(row && !platforms.has(tag) && !visiting.has(tag), "基础出站有循环或失效引用");
+    if (["selector", "urltest"].includes(row.type)) {
+      check(Array.isArray(row.outbounds) && row.outbounds.length &&
+        (!row.default || row.outbounds.includes(row.default)), "基础出站为空或默认成员失效");
+      visiting.add(tag);
+      row.outbounds.forEach(visit);
+      visiting.delete(tag);
+    }
+    done.add(tag);
+  }
+  for (const group of groups) visit(group.tag);
 }
 
 function inspect(config, expectedNodes = 0, spec = compact, snapshot, now) {
@@ -80,6 +120,7 @@ function inspect(config, expectedNodes = 0, spec = compact, snapshot, now) {
     && typeof o.server === "string" && o.server.trim()
     && !["selector", "urltest", "block", "direct", "dns"].includes(o.type)).map(o => o.tag);
   check(out.size === config.outbounds.length, "出站标签重复");
+  if (spec === full) inspectBaseGroups(out, groups, nameSet);
   check(nodes.length && (!expectedNodes || expectedNodes === nodes.length),
     "实际发现 " + nodes.length + " 个节点，请核对原始订阅");
   check(new Set(names).size === names.length, "平台标签重复");
@@ -105,6 +146,8 @@ function inspect(config, expectedNodes = 0, spec = compact, snapshot, now) {
   if (spec === full) {
     check([...sets.values()].every(s => s.type === "remote" && s.format === "binary"
       && /^https:\/\//.test(s.url)), "全量副本有非 HTTPS 远程二进制规则集");
+    const managed = new Set([...sets.values()].filter(s => /^rr(filter)?\./.test(s.tag)).map(s => s.url));
+    check([...sets.values()].filter(s => managed.has(s.url)).length === managed.size, "平台或防护远程规则集地址重复");
     check(config.outbounds.filter(o => nameSet.has(o.tag)).every((o, i) => o.tag === names[i]),
       "出站分类顺序不符");
   }
@@ -113,19 +156,27 @@ function inspect(config, expectedNodes = 0, spec = compact, snapshot, now) {
   const dns = layer?.dns || config.dns.rules;
   const start = rules.findIndex(r => r.rule_set?.[0] === "rr.local-net.ranges");
   const dnsStart = dns.findIndex(r => r.rule_set?.[0] === "rr.PfWechat.names");
-  const prelude = r => ["direct", "global"].includes(r.clash_mode)
-    || ["sniff", "hijack-dns", "route-options"].includes(r.action);
-  check(start >= 0 && dnsStart >= 0 && rules.slice(0, start).every(prelude)
-    && dns.slice(0, dnsStart).every(prelude), "平台规则缺失或先被其他规则匹配");
+  const modes = ["direct", "global"];
+  const prelude = rows => rows.every(r => modes.includes(r.clash_mode)
+    ? !r.invert : ["sniff", "hijack-dns", "route-options"].includes(r.action))
+    && (spec !== full || modes.every(mode => rows.some(r => r.clash_mode === mode && r.action === "route")));
+  check(start >= 0 && dnsStart >= 0 && prelude(rules.slice(0, start))
+    && prelude(dns.slice(0, dnsStart)), "平台规则缺失或先被其他规则匹配，请核对全局和直连模式");
   const servers = new Map(config.dns.servers.map(s => [s.tag, s]));
   const usedDNS = new Map();
   let hostCount = 0, srs = 0;
   const exactSet = (rule, tag) => rule?.rule_set?.length === 1 && rule.rule_set[0] === tag;
+  // GUI emits invert: undefined and sometimes an explicit default reject
+  // method. An additional port or query type would silently narrow the SRS.
+  const exactFields = (row, match, target) => Object.keys(row).every(k =>
+    ["action", "clash_mode", "invert", match, target].includes(k));
   for (const [index, [id, part, dir, value]] of plan.entries()) {
     const tag = "rr." + id + "." + part;
     const r = rules[start + index];
     const owner = labels[alias[id] || id];
     check(r?.clash_mode === "rule" && !r.invert, tag + " 模式错误");
+    check(exactFields(r, part === "protocol" ? "protocol" : "rule_set", r.action === "reject" ? "method" : "outbound")
+      && (r.method === undefined || r.method === "default"), tag + " 路由条件或拒绝方式不符");
     if (part === "protocol") {
       check(r.protocol === value && !r.rule_set, "STUN 协议规则错位");
     } else {
@@ -143,7 +194,8 @@ function inspect(config, expectedNodes = 0, spec = compact, snapshot, now) {
     }
     if (part !== "names") continue;
     const d = dns[dnsStart + hostCount++];
-    check(exactSet(d, tag) && d.clash_mode === "rule" && !d.invert, tag + " DNS 优先级错误");
+    check(exactSet(d, tag) && d.clash_mode === "rule" && !d.invert
+      && exactFields(d, "rule_set", dir === "reject" ? "rcode" : "server"), tag + " DNS 条件或优先级错误");
     if (dir === "reject") {
       check(d.action === "predefined" && d.rcode === "NXDOMAIN", tag + " DNS 未拦截");
     } else {
@@ -155,6 +207,11 @@ function inspect(config, expectedNodes = 0, spec = compact, snapshot, now) {
   }
   check(sets.size === config.route.rule_set.length && [...sets.keys()].filter(t => t.startsWith("rr.")).length === srs,
     "重复或多余的规则集");
+  for (const [rows, at, count] of [[rules, start, plan.length], [dns, dnsStart, hostCount]]) {
+    check(!rows.some((row, i) => (i < at || i >= at + count) && references(row, "rr.")),
+      "存在额外的平台规则引用");
+  }
+  if (spec === full) checkDNSFallback(dns.slice(dnsStart + hostCount), config.dns.final);
   const remote = servers.get(usedDNS.get("remote"));
   const seen = new Set();
   function throughProxy(tag) {
@@ -173,7 +230,7 @@ function inspect(config, expectedNodes = 0, spec = compact, snapshot, now) {
     ...(layer && { protectionSets: layer.count, balanced: layer.balanced, phishing: layer.phishing }) };
 }
 
-module.exports = { inspect, inspectProtection, ...compact, full, compact };
+module.exports = { inspect, inspectProtection, checkDNSFallback, ...compact, full, compact };
 if (require.main === module) {
   try {
     const args = process.argv.slice(2);

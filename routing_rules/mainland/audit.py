@@ -145,8 +145,11 @@ def summary(lock, report, coverage):
                   f"校域覆盖依据 {audit['scoped_references']} 条，七项都有证据的学校共 {audit['all_required']} 所。", "",
                   f"已比对 {audit['compiled_assets']} 份编译成品。{audit['ipv4_cidrs']} 项 IPv4 和 "
                   f"{audit['ipv6_cidrs']} 项 IPv6 的全部地址均被直连范围覆盖，未与美区范围重叠。", "",
-                  f"仅作线索的 {audit['candidate_hosts']} 个主机中，{audit['candidate_already_direct']} 个已按通用规则直连，"
-                  f"{audit['candidate_other']} 个需继续核对。命中通用规则不计入学校归属证据。"]
+                  f"仅有候选的 {counts['candidate_only']} 所学校涉及 {audit['candidate_hosts']} 个去重主机，"
+                  f"其中 {audit['candidate_also_official']} 个同时是其他学校有依据的官网。"
+                  f"两种设置下均直连的有 {audit['candidate_already_direct']} 个，"
+                  f"其余 {audit['candidate_other']} 个涉及 {audit['candidate_other_schools']} 所学校。"
+                  "命中直连不计入学校归属证据。"]
     lines += ["", "## SagerNet 双向比对", "",
               f"校验并解码 {groups['total']} 份 SRS，{groups['compared']} 份有对应项，可作结构比较。"
               "格式不同、正则和共享上游都会影响解释，不能将差异数量视为错分数量。", ""]

@@ -2,6 +2,8 @@
 import json
 import re
 
+from routing_rules.core.regex_compat import ambiguous_repeat
+
 
 FIELDS = {
     "domain": "domain_set",
@@ -19,7 +21,8 @@ REGEX_TOKEN = re.compile(r"(?:[0-9A-Za-z_.^$|()*+?\[\]{},-]|\\[.dwS-])+")
 
 def egern_regex(pattern):
     """Restrict future additions to the shared, ASCII hostname-regex syntax."""
-    if not REGEX_TOKEN.fullmatch(pattern) or "(?" in pattern or "(*" in pattern:
+    if (not REGEX_TOKEN.fullmatch(pattern) or "(?" in pattern or "(*" in pattern
+            or ambiguous_repeat(pattern)):
         return None
     # Go/RE2 defines \d and \w as ASCII. Avoid depending on the destination
     # engine's Unicode flags, and preserve character class boundaries.

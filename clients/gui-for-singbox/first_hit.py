@@ -9,7 +9,7 @@ from pathlib import Path
 import socket
 
 from loopback import HOST, LOCAL, REMOTE, lookup, probe, running
-from domain_replay import (EARLY, bilibili, check_manual, first_hits, verify_domestic,
+from domain_replay import (EARLY, bilibili, check_manual, first_hits, matches, suffixes, verify_domestic,
                            verify_regional_sets, verify_services_matrix)
 
 
@@ -62,6 +62,8 @@ def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=(), 
     patterns = set()
     under = {}
     for domain in exceptions:
+        if domain.startswith("."):
+            domain = "rr-exception" + domain
         parts = domain.split(".")
         for i in range(1, len(parts)):
             under.setdefault(".".join(parts[i:]), set()).add(domain)
@@ -78,19 +80,19 @@ def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=(), 
         def candidates(children=False):
             # A protected subdomain can still reach its selector even if the
             # root is blocked (e.g. an account portal on a telemetry domain).
-            extra = {name for root in suffix if root in under for name in under[root]}
-            choices = ("rr-witness." + s for s in suffix) if children else direct | suffix | extra
+            extra = {name for root in suffix for name in under.get(root.removeprefix("."), ())}
+            choices = (("rr-witness." + s.removeprefix(".") for s in suffix) if children
+                       else direct | {s for s in suffix if not s.startswith(".")} | extra)
             for domain in choices:
                 if "." not in domain and domain in suffix:
                     domain = "routing-rules-fixture." + domain
                 if domain in seen_names or "." not in domain or not re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+", domain):
                     continue
-                parts = domain.split(".")
                 if threat_protected and phishing(domain):
                     continue
                 if any(rx.search(domain) for rx in patterns):
                     continue
-                if not any(".".join(parts[i:]) in seen_suffixes for i in range(len(parts))) and not (protected and blocked(domain)):
+                if seen_suffixes.isdisjoint(suffixes(domain)) and not (protected and blocked(domain)):
                     yield domain
         if key in labels:
             selected[key] = min(candidates(), key=lambda d:(len(d),d), default=None)
@@ -106,12 +108,9 @@ def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=(), 
 def service_owners(config, labels, decoded, blocked, cases):
     """One reachable sample per selector leaves room for partial shadowing."""
     def first(rows, host):
-        parts = host.split(".")
-        suffixes = {".".join(parts[i:]) for i in range(len(parts))}
+        candidates = suffixes(host)
         for key, row in rows:
-            terms = decoded[key]
-            if (host in terms["d"] or not terms["s"].isdisjoint(suffixes)
-                    or any(rx.search(host) for rx in terms["r"])):
+            if matches(host, decoded[key], candidates):
                 return key, row
         return None, {}
 
@@ -176,6 +175,18 @@ def exercise_regions(ports, samples, automatic=None):
         probe(ports, host, target, port=443)
 
 
+def decode_domains(key, rows):
+    terms = {"domain": set(), "domain_suffix": set(), "domain_regex": set()}
+    for row in rows:
+        if set(row) - terms.keys():
+            raise ValueError(f"Unsupported domain rule in {key}")
+        for field, value in row.items():
+            terms[field].update([value] if isinstance(value, str) else value)
+    # The core only folds case on an explicit (?i) and uses ASCII word classes.
+    return {"d": terms["domain"], "s": terms["domain_suffix"],
+            "r": {re.compile(v, re.ASCII) for v in terms["domain_regex"]}}
+
+
 def verify_services(exe, folder, config, labels, env, url, plan, check_only=False, *, report=None, manual=None):
     # Decode the pinned binaries with the tested CLI. No DNS or HTTP traffic to
     # domain owners. All candidate requests below terminate inside this job.
@@ -209,16 +220,7 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
         target = cwd / (key + ".json")
         subprocess.run([exe, "rule-set", "decompile", "-o", target, binary],
                        check=True, timeout=15, stdout=subprocess.DEVNULL)
-        rows = json.loads(target.read_bytes())["rules"]
-        def collect(field):
-            found = set()
-            for row in rows:
-                assert set(row) <= {"domain", "domain_suffix", "domain_regex"}, (key, set(row))
-                value = row.get(field, [])
-                found.update([value] if isinstance(value, str) else value)
-            return found
-        return key, {"d": collect("domain"), "s": collect("domain_suffix"),
-                     "r": {re.compile(v, re.I) for v in collect("domain_regex")}}
+        return key, decode_domains(key, json.loads(target.read_bytes())["rules"])
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         decoded = dict(pool.map(unpack, assets))
@@ -257,11 +259,6 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
     def joined(prefix):
         groups = [raw for key, raw in decoded.items() if key.startswith(prefix)]
         return {f: set().union(*(d[f] for d in groups)) for f in ("d", "s", "r")}
-
-    def matches(name, obj):
-        pieces = name.split(".")
-        return (name in obj["d"] or any(".".join(pieces[i:]) in obj["s"] for i in range(len(pieces)))
-                or any(rx.search(name) for rx in obj["r"]))
 
     phishing = joined("phishing-active-")
     assert not phishing["s"] and not phishing["r"], "Phishing must use exact hosts"

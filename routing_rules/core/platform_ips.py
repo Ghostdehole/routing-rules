@@ -1,22 +1,10 @@
 """Only assign provider networks to services whose ownership/scope is documented."""
 import ipaddress
 import json
+from routing_rules.core.address_space import subtract
 from routing_rules.core.geo import cidrs
 from routing_rules.core.sources import CACHE, ROOT
 from routing_rules.core.supplement import intervals, intersection
-
-def subtract(left,right):
-    j=0
-    for start,end in left:
-        while j<len(right) and right[j][1]<start: j+=1
-        k=j
-        while k<len(right) and right[k][0]<=end:
-            cut,through=right[k]
-            if start<cut: yield start,cut-1
-            start=max(start,through+1)
-            if start>end: break
-            k+=1
-        if start<=end: yield start,end
 
 def service_ranges(included,removed,also_owned=None):
     allow,exclude=intervals(included),intervals(removed)

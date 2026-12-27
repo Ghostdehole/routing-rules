@@ -23,6 +23,13 @@ LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 DOMAIN = re.compile(rf"(?:{LABEL}\.)+[a-z](?:[a-z0-9-]{{0,61}}[a-z0-9])?")
 
 
+def validate_source(directory):
+    source = re.escape(f"{SITE}/datasets/{DATASET}/resolve/") + "[a-f0-9]{40}/" + re.escape(FILENAME)
+    if (directory.get("license") != "MIT" or not re.fullmatch("[a-f0-9]{64}", directory.get("sha256", ""))
+            or not re.fullmatch(source, directory.get("source", ""))):
+        raise ValueError("Missing homepage directory provenance")
+
+
 def valid_host(host):
     if not isinstance(host, str) or len(host) > 253 or not DOMAIN.fullmatch(host):
         return False
@@ -36,11 +43,16 @@ def valid_host(host):
 
 
 def extract_host(value):
+    # urlsplit silently discards tabs/newlines and does not check a port
+    # until it is read. Never turn a malformed listing into a second vote.
+    if not isinstance(value, str) or re.search(r"[\s\x00-\x1f\x7f\\]", value):
+        return None
     try:
         url = urlsplit(value)
-        if url.scheme not in ("http", "https") or url.username is not None or url.password is not None:
+        if (url.scheme not in ("http", "https") or url.username is not None or url.password is not None
+                or url.netloc.endswith(":") or url.port == 0):
             return None
-        host = (url.hostname or "").encode("idna").decode("ascii").lower().rstrip(".")
+        host = (url.hostname or "").encode("idna").decode("ascii").lower().removesuffix(".")
         return host if valid_host(host) else None
     except (ValueError, UnicodeError):
         return None

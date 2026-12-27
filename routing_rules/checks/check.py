@@ -2,11 +2,11 @@
 from functools import cache
 import ipaddress
 import json
-import re
 import subprocess
 import sys
 from routing_rules.policy.adapter import ReleaseCatalog
 from routing_rules.core.geo import cidrs
+from routing_rules.core.regex_compat import python_regex
 from routing_rules.core.sources import DIST, ROOT
 from routing_rules.mainland.registry import service_hosts
 from routing_rules.policy.protected_services import overseas_terms
@@ -34,7 +34,7 @@ for r in rows+choices:
 def tag_index(spec):
     n,_,a=spec.partition('@')
     vals=db.entries(n)[a]
-    return vals,[v for k,v in vals if k==0],[re.compile(v,re.I) for k,v in vals if k==1]
+    return vals,[v for k,v in vals if k==0],[python_regex(v) for k,v in vals if k==1]
 
 @cache
 def match_tag(spec,host):
@@ -53,7 +53,7 @@ def hit(expr,h):
     if k=='geosite': return match_tag(v,h)
     if k=='domain': return h==v or h.endswith('.'+v)
     if k=='full': return h==v
-    if k=='regexp': return re.search(v,h,re.I) is not None
+    if k=='regexp': return python_regex(v).search(h) is not None
     if k=='keyword': raise ValueError('PassWall2 treats keyword: as literal text; emit an escaped regexp')
     if k=='rule-set' and v=='local:/usr/share/routing-rules/current/ads.srs':
         parts=h.split('.')

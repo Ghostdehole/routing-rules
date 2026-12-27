@@ -19,8 +19,9 @@ using these data. Registration and actual location can differ.
 https://ftp.apnic.net/stats/apnic/  https://github.com/gaoyifan/china-operator-ip
 Loyalsoldier/geoip lists CC BY-SA 4.0 AND GPL-3.0. Retain both notices.
 https://github.com/Loyalsoldier/geoip/blob/e1c7dda900c2b269dfc40cf5f37ab83ee59614b8/README.md#license
-The input geoip-only-cn-private.dat supplies only the CN announced ranges
-(gaoyifan, MIT) and private/reserved groups. CN-WITHOUT-BGP is never imported.
+The input geoip-only-cn-private.dat supplies the CN announced ranges
+(gaoyifan, MIT) and private/reserved groups. CN-WITHOUT-BGP is used only
+to exclude overlapping addresses from the supplement and is not redistributed.
 text/tor.txt supplies the Tor exit group. Its upstream data retain their terms.
 Ghostdehole/routing-rules filters and re-encodes these groups, subtracts
 authoritative CN prefixes from other countries and keeps providers separate.

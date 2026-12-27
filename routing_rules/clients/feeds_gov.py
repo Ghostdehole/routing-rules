@@ -3,9 +3,8 @@ from datetime import date
 from hashlib import sha256
 import json
 from pathlib import Path
-import re
 
-from routing_rules.mainland.directory import PAGES
+from routing_rules.mainland.directory import service_source
 
 
 WINDOWS = Path(__file__).resolve().parents[2] / "government/windows.json"
@@ -18,15 +17,11 @@ def service_windows(snapshot):
         if row["scope"] != "service":
             continue
         host = row["host"]
-        source = row["kind"] + "-nav"
-        if (source not in PAGES or source not in row["sources"]
-                or snapshot["sources"].get(source) != PAGES[source]
-                or not isinstance(host, str) or not re.fullmatch(
-                    r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.gjzwfw\.gov\.cn", host)
-                or host in seen):
+        source = service_source(snapshot, row)
+        if host in seen:
             raise ValueError("Invalid public service directory entry: " + row["id"])
         seen.add(host)
-        yield {key: row[key] for key in ("id", "host", "name", "kind", "scope")} | {"source": PAGES[source]}
+        yield {key: row[key] for key in ("id", "host", "name", "kind", "scope")} | {"source": source}
 
 
 def snapshot(tag, choose, path=WINDOWS):

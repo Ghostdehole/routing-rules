@@ -45,6 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m routing_rules.checks.ad_projection .cache/edition/direct
+          python3 -m routing_rules.checks.extension_binaries .cache/edition/direct
           python3 -m routing_rules.checks.lifecycle check "$RUNNER_TEMP/fixed.json"
           tar czf "$RUNNER_TEMP/edition.tar.gz" -C .cache/edition direct data
           tar czf "$RUNNER_TEMP/validation.tar.gz" -C .cache core edition/source/inputs/dlc/data edition/allowlist-evidence.json

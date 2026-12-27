@@ -19,6 +19,19 @@ PAGES = {
 }
 SECTIONS = {"department-nav": "nav_Apply_con_bw", "region-nav": "nav_Apply_con_df"}
 LIMIT = 256 * 1024
+WINDOW_HOST = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.gjzwfw\.gov\.cn")
+
+
+def service_source(snapshot, row):
+    """Only a matching first citation establishes a national platform service."""
+    source = row["kind"] + "-nav"
+    citations = row["sources"]
+    if (source not in PAGES or not isinstance(citations, list) or not citations
+            or citations[0] != source or any(key in PAGES for key in citations[1:])
+            or snapshot["sources"].get(source) != PAGES[source]
+            or not isinstance(row["host"], str) or not WINDOW_HOST.fullmatch(row["host"])):
+        raise ValueError("Invalid public service directory entry: " + row["id"])
+    return PAGES[source]
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -47,8 +60,7 @@ def _homepage(href):
     url = urlsplit(href)
     host = url.hostname or ""
     if (url.scheme not in {"http", "https"} or url.netloc.lower() != host
-            or url.path not in {"", "/"} or not re.fullmatch(
-                r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.gjzwfw\.gov\.cn", host)):
+            or url.path not in {"", "/"} or not WINDOW_HOST.fullmatch(host)):
         raise ValueError("unreviewed destination format")
     return host
 
@@ -59,6 +71,7 @@ class Navigation(HTMLParser):
         super().__init__()
         self.section = SECTIONS[source]
         self.depth = 0
+        self.excluded_depth = 0
         self.finished = False
         self.anchor = None
         self.entries = {}
@@ -69,25 +82,29 @@ class Navigation(HTMLParser):
             classes = (attrs.get("class") or "").split()
             if self.depth:
                 self.depth += 1
+                if "nav_Apply_con_dfzq" in classes and not self.excluded_depth:
+                    self.excluded_depth = self.depth
             elif self.section in classes and "nav_Apply_con_dfzq" not in classes:
                 if self.finished:
                     raise ValueError("ambiguous navigation section")
                 self.depth = 1
-        if self.depth and tag == "a":
+        if self.depth and not self.excluded_depth and tag == "a":
             if self.anchor is not None:
                 raise ValueError("nested link")
             self.anchor = (_homepage(attrs.get("href")), [])
 
     def handle_data(self, text):
-        if self.anchor is not None:
+        if self.anchor is not None and not self.excluded_depth:
             self.anchor[1].append(text)
 
     def handle_endtag(self, tag):
         if tag == "div" and self.depth:
+            if self.depth == self.excluded_depth:
+                self.excluded_depth = 0
             self.depth -= 1
             if not self.depth:
                 self.finished = True
-        if self.anchor is not None and tag == "a":
+        if self.anchor is not None and not self.excluded_depth and tag == "a":
             host, parts = self.anchor
             name = "".join("".join(parts).split())
             if not re.fullmatch(r"[\u3400-\u9fff（）()·]{2,64}", name) or name in self.entries:

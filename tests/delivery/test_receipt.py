@@ -89,10 +89,11 @@ class ReceiptTest(unittest.TestCase):
 
     def test_snapshot_rejects_tampering_and_wrong_baseline_before_writing(self):
         other = dict(self.ext, core=dict(self.feed, canonical_tag='rules-202612010530-'+'a'*12))
+        mixed = dict(self.ext, core=dict(self.feed, client_checksums_sha256=sha(b'other clients')))
         with TemporaryDirectory() as d:
             dest = Path(d)/'previous-extensions.json'
             for payload, checksum in [(raw(self.ext) + b' ', sha(raw(self.ext))),
-                                      (raw(other), sha(raw(other)))]:
+                                      (raw(other), sha(raw(other))), (raw(mixed), sha(raw(mixed)))]:
                 receipt = deepcopy(self.snapshot)
                 receipt['refs']['extensions_index_sha256'] = receipt['sha256']['extensions-index.json'] = checksum
                 with patch('routing_rules.delivery.receipt.fetch', return_value=payload), self.assertRaises(ValueError):

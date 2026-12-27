@@ -69,6 +69,7 @@ def verify_text(files,base,chosen,action):
 def surge_alternatives(skipped):
     # Surge explicitly documents that * spans dots and ? matches one
     # character. Never claim those semantics for a different glob engine.
+    # https://manual.nssurge.com/rules/domain.html
     patterns=set()
     left=[]
     for row in skipped:
@@ -85,10 +86,17 @@ def surge_alternatives(skipped):
             # *.example deliberately excludes the apex of the suffix.
             for host in qx_terms('domain_regex','^'+p[4:]):
                 patterns.add('*.'+host[1])
-        elif p in (r'(^|\.)apiproxy-device-prod-nlb-.+\.amazonaws\.com$',
-                    r'(^|\.)apiproxy-website-nlb-prod-.+\.amazonaws\.com$'):
-            prefix=p[6:].split('.+')[0]
-            patterns.update((a+prefix+'?*.amazonaws.com' for a in ('','*.')))
+        elif p.startswith(r'(^|\.)'):
+            # Match a literal prefix and optional literal tail around one .+.
+            # Emit both label boundaries. ?* requires at least one character,
+            # and escaped dots in literals must stay dots in the wildcard.
+            body=p.removeprefix(r'(^|\.)')
+            match=re.fullmatch(r'((?:[a-z0-9-]|\\\.)+)\.\+((?:[a-z0-9-]|\\\.)*)\$',body)
+            if not match:
+                left.append(row)
+                continue
+            wildcard='?*'.join(s.replace(r'\.','.') for s in match.groups())
+            patterns.update((wildcard,'*.'+wildcard))
         else:
             left.append(row)
     return sorted(patterns),left

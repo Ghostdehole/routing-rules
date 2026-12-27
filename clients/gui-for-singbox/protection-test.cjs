@@ -44,6 +44,11 @@ function verifyCLI(profile, seed, spec, work) {
     assert.equal(list[i + 1].rule_set[0], "rr.PfAdsSafe.names");
     assert.equal(list[i].action, section === "route" ? "reject" : "predefined");
     if (section === "dns") assert.equal(list[i].rcode, "NXDOMAIN");
+    for (const changed of section === "route" ? [{ port: 25 }, { method: "drop" }] : [{ query_type: "AAAA" }]) {
+      const narrowed = structuredClone(profile);
+      Object.assign(narrowed[section].rules[i], changed);
+      assert.throws(() => inspect(narrowed, 37, spec, seed), /条件/);
+    }
     list.splice(i, 1);
     assert.throws(() => inspect(drift, 37, spec, seed), /防护/);
   }
@@ -59,7 +64,7 @@ function verifyCLI(profile, seed, spec, work) {
   }
 }
 
-async function testProtection(x, profile, generate, spec, work) {
+async function testProtection(x, profile, generate, spec, work, unseeded) {
   const shield = protection();
   const seed = shield.fromIndex(x);
   const [combo, phishing] = seed.windows.map(pair => pair.map(Date.parse));
@@ -146,16 +151,13 @@ async function testProtection(x, profile, generate, spec, work) {
       }
     }
     Date.now = () => active;
-    const fresh = structuredClone(profile);
-    fresh.script.code = spec.source;
-    if (seed.counts.join(",") === "9,1,6,1") {
-      const off = await generate(fresh);
-      const state = inspect(off, 37, spec, null);
-      assert(!state.balanced && !state.phishing);
-      globalThis.Plugins = result(x);
-      const loaded = await generate(fresh);
-      assert.deepEqual(inspect(loaded, 37, spec, seed), inspect(await generate(profile), 37, spec, seed));
-    }
+    // Exercise the old, unseeded profile even when today's shard counts differ.
+    const off = await generate(unseeded);
+    const state = inspect(off, 37, spec, null);
+    assert(!state.balanced && !state.phishing);
+    globalThis.Plugins = result(x);
+    const loaded = await generate(unseeded);
+    assert.deepEqual(inspect(loaded, 37, spec, seed), inspect(await generate(profile), 37, spec, seed));
   } finally {
     Date.now = clock;
     if (plugins === undefined) delete globalThis.Plugins;

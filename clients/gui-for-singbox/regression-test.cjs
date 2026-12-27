@@ -67,6 +67,53 @@ async function nativeRegressions({ adapter, initial, copy, seed, current, compac
   badDNS.dns.final = "Local-DNS";
   data.set("demo", [{ type: "socks", tag: "demo", server: "127.0.0.1", server_port: 1090 }]);
   await assert.rejects(generate(badDNS), /最终 DNS/);
+  const verified = await generate(copy);
+  const rejectExport = (change, reason) => {
+    const config = structuredClone(verified);
+    change(config);
+    assert.throws(() => inspect(config, 1, full, seed), reason);
+  };
+  for (const section of ["route", "dns"]) {
+    for (const offset of [0, 1]) {
+      const draft = structuredClone(initial);
+      const rows = draft[section].rules;
+      const inverted = { ...rows.find(r => r.payload === "direct"), id: "inverted", invert: true };
+      rows.splice(rows.findIndex(r => r.type === "InsertionPoint") + offset, 0, inverted);
+      assert.throws(() => asNative(draft, opts), /反选/);
+      if (offset) {
+        Object.assign(inverted, { type: "inline", payload: '{"clash_mode":"direct","invert":true}', invert: false });
+        assert.throws(() => asNative(draft, opts), /反选/);
+      }
+    }
+    rejectExport(c => {
+      const rows = c[section].rules;
+      rows.unshift({ ...rows.find(r => r.clash_mode === "direct"), invert: true });
+    }, /平台规则/);
+    rejectExport(c => c[section].rules = c[section].rules.filter(r => r.clash_mode !== "global"), /平台规则/);
+  }
+  for (const tag of [full.labels.PfGoogle, "missing", verified.outbounds[0].tag])
+    rejectExport(c => c.outbounds[0].outbounds.push(tag), /循环或失效/);
+  rejectExport(c => c.outbounds[1].outbounds = [], /基础出站为空/);
+  rejectExport(c => c.route.rule_set.push({
+    ...c.route.rule_set.find(r => r.tag === "rr.ads-cn-extra.names"), tag: "duplicate"
+  }), /地址重复/);
+  for (const section of ["route", "dns"])
+    rejectExport(c => c[section].rules.push({ type: "logical", mode: "or", rules: [
+      { rule_set: "rr.PfGoogle.names" }
+    ] }), /额外的平台/);
+  for (const [type, payload] of [["query_type", "A,AAAA"], ["query_type", "28"], ["clash_mode", "rule"],
+                                ["inline", '{"query_type":["A"]}']]) {
+    const original = structuredClone(initial);
+    original.dns.rules.push({ enable: true, type, payload, action: "route", server: "Local-DNS" });
+    assert.throws(() => asNative(original, opts), /绕过最终 DNS/);
+  }
+  const local = { action: "route", server: "Local-DNS" };
+  rejectExport(c => c.dns.rules.push(local), /绕过最终 DNS/);
+  rejectExport(c => c.dns.rules.push({ ...local, query_type: ["A", 28] }), /绕过最终 DNS/);
+  const scoped = structuredClone(verified);
+  scoped.dns.rules.push({ ...local, query_type: "A", domain: ["local.invalid"] }, { ...local, query_type: "TXT" });
+  scoped.dns.rules.push({ ...local, query_type: ["A", "AAAA"], server: "Remote-DNS" }, local);
+  inspect(scoped, 1, full, seed);
 
   const leaf = (tag, server_port) => ({ type: "socks", tag, server: "127.0.0.1", server_port });
   const sub = id => ({ type: "Subscription", id, tag: id });

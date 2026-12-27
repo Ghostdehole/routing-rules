@@ -15,8 +15,8 @@ from routing_rules.delivery.router_package import verify_combined
 from routing_rules.clients.guide import build, html
 
 
-def guard(revision,previous,tag):
-    if remote_ref('refs/heads/main')!=revision or latest() not in (previous,tag):
+def guard(revision,*allowed_tags):
+    if remote_ref('refs/heads/main')!=revision or latest() not in allowed_tags:
         raise RuntimeError('Superseded build, keeping current subscriptions')
 
 
@@ -26,6 +26,31 @@ def advance(commits):
     run('git','push','--atomic','origin',*(c+':refs/heads/'+b for b,c in commits.items()))
     if any(remote_ref('refs/heads/'+b)!=c for b,c in commits.items()):
         raise RuntimeError('Unverified distribution heads')
+
+
+def activate(target, tag, files, commits, revision, previous):
+    before = latest()
+    try:
+        release(target, tag, files, lambda: guard(revision, previous, tag))
+        # A maintainer may have selected the previous edition again since publication.
+        guard(revision, tag)
+        advance(commits)
+    except Exception:
+        # Don't undo a successful atomic push if only its acknowledgement was lost.
+        if (before == previous and before != tag
+                and all(remote_ref('refs/heads/' + b) != c for b, c in commits.items())
+                and latest() == tag):
+            run('gh', 'release', 'edit', before, '--latest')
+            if latest() != before:
+                raise RuntimeError('Previous release selection could not be confirmed')
+        raise
+
+    def check_active():
+        guard(revision, tag)
+        if any(remote_ref('refs/heads/' + b) != c for b, c in commits.items()):
+            raise RuntimeError('Current edition changed, retaining earlier files')
+
+    retire(tag, files['release.json'], check_active, hashes=files, revision=revision)
 
 
 def promote(*, preview=False):
@@ -48,15 +73,12 @@ def promote(*, preview=False):
             or verify(export/'data')['SHA256SUMS']!=index['data_checksums_sha256']):
         raise ValueError('An artifact changed during transfer')
 
-    def check():
-        guard(revision,diff['from'],tag)
-
     def sealed(*args):
         # Archives are released together after both immutable trees have been checked.
         pass
 
     if not preview:
-        check()
+        guard(revision,diff['from'],tag)
     with tempfile.TemporaryDirectory() as work:
         target=Path(work)/'release'
         refs={'canonical':tag,'feed':index['feed_tag'],'extensions':extension['tag'],'commit':revision,
@@ -76,23 +98,7 @@ def promote(*, preview=False):
         commits={'feeds':publish(export,sealed,stage_only=True),
                  'extensions':publish_tree('extensions',extension['tag'],(edition/'direct').resolve(),
                          (edition/'data').resolve(),checks,sealed,lambda:True,stage_only=True)}
-        before=latest()
-        try:
-            release(target,tag,files,check)
-            check()
-            advance(commits)
-        except Exception:
-            # Don't undo a successful atomic push if only its acknowledgement was lost.
-            if latest()==tag and all(remote_ref('refs/heads/'+b)!=c for b,c in commits.items()):
-                if before==diff['from'] and before!=tag:
-                    run('gh','release','edit',before,'--latest')
-            raise
-
-        def check_active():
-            check()
-            if latest()!=tag or any(remote_ref('refs/heads/'+b)!=c for b,c in commits.items()):
-                raise RuntimeError('Current edition changed, retaining earlier files')
-        retire(tag,files['release.json'],check_active)
+        activate(target,tag,files,commits,revision,diff['from'])
 
 
 if __name__=='__main__':

@@ -17,6 +17,25 @@ def intervals(networks):
     return by_family
 
 
+def subtract(left, right):
+    """Subtract ordered inclusive intervals from one address family."""
+    j = 0
+    for start, end in left:
+        while j < len(right) and right[j][1] < start:
+            j += 1
+        k = j
+        while k < len(right) and right[k][0] <= end:
+            cut, through = right[k]
+            if start < cut:
+                yield start, cut - 1
+            start = max(start, through + 1)
+            if start > end:
+                break
+            k += 1
+        if start <= end:
+            yield start, end
+
+
 class AddressSpace:
     """Index the union within one rule only. Never merge across policy priorities."""
 

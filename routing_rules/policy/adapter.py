@@ -1,6 +1,6 @@
 from collections import defaultdict
 from functools import cache
-from routing_rules.core.geo import fields, tags
+from routing_rules.core.geo import domain_records, tags
 from routing_rules.core.sources import CACHE as HERE, DIST
 
 class ReleaseCatalog:
@@ -11,15 +11,8 @@ class ReleaseCatalog:
     @cache
     def entries(self,tag):
         output=defaultdict(set)
-        for key,record in fields(self.site[tag]):
-            if key!=2: continue
-            kind=0
-            value=''
-            attrs=set()
-            for k,v in fields(record):
-                if k==1: kind=v
-                elif k==2: value=bytes(v).decode()
-                elif k==3: attrs.update(bytes(x).decode().lower() for n,x in fields(v) if n==1)
+        for kind, value, attributes in domain_records(self.site[tag]):
+            attrs = {attr['key'].lower() for attr in attributes}
             pair=(kind,value if kind==1 else value.lower())
             for a in attrs|{''}: output[a].add(pair)
         return output

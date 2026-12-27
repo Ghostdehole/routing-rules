@@ -5,7 +5,7 @@ import re
 from datetime import date
 from fractions import Fraction
 from urllib.parse import urlsplit
-from routing_rules.core.address_space import intervals
+from routing_rules.core.address_space import intervals, subtract
 from routing_rules.core.sources import CACHE, ROOT
 from routing_rules.core.geo import domains
 from routing_rules.mainland.registry import service_hosts
@@ -79,15 +79,51 @@ def intersection(a,b):
         if a[i][1]<b[j][1]: i+=1
         else: j+=1
 
-def extra_prefixes(baseline, metrics=None):
+def check_exclusion_metrics(report, previous=None):
+    """Validate exact address accounting, including a fully excluded family."""
+    fields = {'source_addresses', 'candidate_addresses', 'removed_addresses', 'retained_addresses'}
+    proof = report.get('without_bgp')
+    if not isinstance(proof, dict) or proof.keys() != {'ipv4', 'ipv6'}:
+        raise ValueError('Missing CN-WITHOUT-BGP accounting')
+    if previous is not None and 'without_bgp' in previous:
+        check_exclusion_metrics(previous)
+    for family, bits in (('ipv4', 32), ('ipv6', 128)):
+        row = proof[family]
+        if (not isinstance(row, dict) or row.keys() != fields
+                or any(not isinstance(v, str) or not re.fullmatch(r'0|[1-9][0-9]{0,38}', v)
+                       for v in row.values())):
+            raise ValueError('Invalid CN-WITHOUT-BGP accounting for ' + family)
+        source = int(row['source_addresses'])
+        candidates = int(row['candidate_addresses'])
+        removed = int(row['removed_addresses'])
+        retained = int(row['retained_addresses'])
+        count = report.get('extra_' + family)
+        agreed = int(report['ip_inputs']['intersection:' + family]['addresses'])
+        if (not 0 < source < (1 << bits) or candidates > agreed or removed > source
+                or candidates != removed + retained or type(count) is not int
+                or not 0 <= count <= retained or bool(count) != bool(retained)):
+            raise ValueError('Inconsistent CN-WITHOUT-BGP accounting for ' + family)
+        if previous is not None and 'without_bgp' in previous:
+            prior = int(previous['without_bgp'][family]['source_addresses'])
+            minimum = Fraction(str(PRECEDENCE['limits']['minimum_source_ratio']))
+            if source < prior * minimum:
+                raise ValueError('CN-WITHOUT-BGP coverage dropped for ' + family)
+
+
+def extra_prefixes(baseline, metrics=None, *, exclusions=None, accounting=None):
     apnic=[]
     records={4:set(), 6:set()}
     for line in (CACHE/'apnic.txt').read_text().splitlines():
         p=line.split('|')
-        if len(p)<7 or p[1]!='CN' or p[2] not in ('ipv4','ipv6') or p[6] not in ('allocated','assigned'):continue
+        if len(p)<3 or p[1]!='CN' or p[2] not in ('ipv4','ipv6'):continue
+        if len(p)<7 or p[0]!='apnic':
+            raise ValueError('Invalid APNIC allocation record')
+        if p[6] not in ('allocated','assigned'):continue
+        if '%' in p[3] or not re.fullmatch(r'[1-9][0-9]*', p[4]):
+            raise ValueError('Invalid APNIC address or size')
         addr=ipaddress.ip_address(p[3])
         size=int(p[4])
-        if p[0]!='apnic' or p[2]!=f'ipv{addr.version}' or size<=0:
+        if p[2]!=f'ipv{addr.version}':
             raise ValueError('Invalid APNIC address family or size')
         records[addr.version].add((addr,size))
         if p[2]=='ipv4':
@@ -95,15 +131,26 @@ def extra_prefixes(baseline, metrics=None):
         else: apnic.append(ipaddress.ip_network(p[3]+'/'+p[4]))
     ia,ic=map(intervals,(apnic,baseline))
     report={}
-    def measure(key, count, ranges):
+    def size(ranges):
         # Preserve exact IPv6 cardinalities in clients that use JS numbers.
-        report[key]={'rows':count, 'addresses':str(sum(hi-lo+1 for lo,hi in ranges))}
+        return str(sum(hi-lo+1 for lo,hi in ranges))
+    def measure(key, count, ranges):
+        report[key]={'rows':count, 'addresses':size(ranges)}
     agreed={}
     for ver,filename in ((4,'china.txt'),(6,'china6.txt')):
         lines=(CACHE/filename).read_text().splitlines()
-        bgp={ipaddress.ip_network(s.strip()) for s in lines if s.strip() and not s.lstrip().startswith('#')}
-        if any(n.version != ver or not n.prefixlen for n in bgp):
-            raise ValueError('Unexpected prefix or address family in '+filename)
+        bgp=set()
+        for line in lines:
+            value=line.strip()
+            if not value or value.startswith('#'):continue
+            # ip_network also accepts bare hosts, scoped addresses and dotted
+            # host masks. These files must contain explicit BGP CIDR prefixes.
+            if '%' in value or not re.fullmatch(r'[1-9][0-9]{0,2}', value.partition('/')[2]):
+                raise ValueError('Unexpected prefix in '+filename)
+            network=ipaddress.ip_network(value)
+            if network.version != ver:
+                raise ValueError('Unexpected address family in '+filename)
+            bgp.add(network)
         ib=intervals(bgp)[ver]
         agreed[ver]=list(intersection(ia[ver],ib))
         measure(f'apnic.txt:ipv{ver}',len(records[ver]),ia[ver])
@@ -112,21 +159,28 @@ def extra_prefixes(baseline, metrics=None):
     check_regional_metrics(report)
     if metrics is not None:
         metrics.update(report)
+    denied = intervals(exclusions) if exclusions is not None else {4: [], 6: []}
     result=[]
     for ver in (4,6):
         addr=ipaddress.IPv4Address if ver==4 else ipaddress.IPv6Address
-        limit=(1<<(32 if ver==4 else 128))-1
-        unclaimed=[]
-        pos=0
-        for start,end in ic[ver]:
-            if start>pos: unclaimed.append((pos,start-1))
-            pos=end+1
-        if pos<=limit: unclaimed.append((pos,limit))
-        for start,end in intersection(agreed[ver],unclaimed):
+        if exclusions is not None and not denied[ver]:
+            raise ValueError(f'Missing CN-WITHOUT-BGP IPv{ver} source')
+        if next(intersection(ic[ver], denied[ver]), None) is not None:
+            raise ValueError(f'Canonical CN conflicts with CN-WITHOUT-BGP IPv{ver}')
+        candidates = list(subtract(agreed[ver], ic[ver]))
+        retained = list(subtract(candidates, denied[ver]))
+        if accounting is not None:
+            accounting[f'ipv{ver}'] = {
+                'source_addresses': size(denied[ver]),
+                'candidate_addresses': size(candidates),
+                'removed_addresses': size(intersection(candidates, denied[ver])),
+                'retained_addresses': size(retained),
+            }
+        for start,end in retained:
             result.extend(str(x) for x in ipaddress.summarize_address_range(addr(start),addr(end)))
     return result
 
-def supplement(site,cn_prefixes):
+def supplement(site,cn_prefixes,exclusions):
     files=('accelerated-domains.china.conf','apple.china.conf','google.china.conf')
     pools={n:set(re.findall(r'^server=/([A-Za-z0-9._-]+)/',(CACHE/n).read_text('utf8'),re.M)) for n in files}
     if min(map(len,pools.values()))<25 or len(pools[files[0]])<80000:
@@ -144,9 +198,12 @@ def supplement(site,cn_prefixes):
             raise ValueError('Invalid public direct suffix')
     names.update(direct)
     regional={}
-    extra=extra_prefixes(cn_prefixes,regional)
+    accounting={}
+    extra=extra_prefixes(cn_prefixes,regional,exclusions=exclusions,accounting=accounting)
     rules=[{'domain_suffix':sorted(names)}, {'domain':service_hosts()}]
     if extra: rules.append({'ip_cidr':extra})
     report={'domain_inputs': {n:len(v) for n,v in pools.items()},'unconfirmed_or_redundant_candidates':sorted(candidates-set(evidence)), 'confirmed_extra_domains': sorted(names),'extra_ipv4':sum(':' not in x for x in extra),'extra_ipv6':sum(':' in x for x in extra)}
     report['ip_inputs']=regional
+    report['without_bgp']=accounting
+    check_exclusion_metrics(report)
     return {'version':3,'rules':rules},report

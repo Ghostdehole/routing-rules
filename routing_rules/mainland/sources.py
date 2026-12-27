@@ -2,7 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
-from http.client import HTTPException
+from http.client import HTTPException, IncompleteRead
 import io
 import json
 from pathlib import Path
@@ -11,7 +11,7 @@ import subprocess
 import tarfile
 import tempfile
 import time
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, build_opener
 
 from routing_rules.clients.feeds import CANONICAL, REPO, compact, read, verified_release
@@ -31,20 +31,51 @@ class SecureRedirect(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+def pinned_contents_url(url):
+    """Only immutable subscriptions from this repository have an equivalent API path."""
+    match = re.fullmatch(
+        re.escape(f"https://raw.githubusercontent.com/{REPO}/")
+        + r"((?:feeds|extensions)-[0-9]{12}-[0-9a-f]{12}-[0-9a-f]{16})/"
+          r"([a-zA-Z0-9_-][a-zA-Z0-9._-]*(?:/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)*)", url)
+    if match:
+        ref, path = match.groups()
+        return f"https://api.github.com/repos/{REPO}/contents/{path}?ref={ref}"
+    return None
+
+
 def fetch(url, limit=64 * MIB):
     if not url.startswith("https://"):
         raise ValueError("HTTPS required")
-    for attempt in range(3):
+    alternative = pinned_contents_url(url)
+    current = url
+    attempts = 4 if alternative else 3
+    for attempt in range(attempts):
         try:
-            with build_opener(SecureRedirect()).open(source_request(url), timeout=60) as response:
+            request = source_request(current)
+            if current != url:
+                request.add_header("Accept", "application/vnd.github.raw+json")
+            with build_opener(SecureRedirect()).open(request, timeout=60) as response:
+                length = response.headers.get("Content-Length")
+                if (response.status != 200 or "Content-Range" in response.headers
+                        or length is not None and (not length.isdecimal() or not 0 < int(length) <= limit)):
+                    raise ValueError("Unexpected status, partial response or invalid size")
                 data = response.read(limit + 1)
-                if response.status != 200 or len(data) > limit or not data:
+                if len(data) > limit or not data:
                     raise ValueError("Empty, incomplete or oversized response")
+                if length is not None and len(data) != int(length):
+                    raise IncompleteRead(b"", int(length) - len(data))
                 return data
         except (OSError, HTTPException) as error:
             wait = retry_seconds(error, attempt)
-            if attempt == 2 or wait is None or wait > 90:
+            if isinstance(error, HTTPError):
+                error.close()
+            if attempt == attempts - 1 or wait is None or wait > 90:
                 raise
+            # An overloaded raw backend can keep failing across all retries.
+            # Retry the *same tag*, never a moving branch or another release.
+            # Permission and rate responses must follow the original endpoint's policy.
+            if alternative and (not isinstance(error, HTTPError) or error.code in (408, 500, 502, 503, 504)):
+                current = alternative if current == url else url
             time.sleep(wait)
 
 

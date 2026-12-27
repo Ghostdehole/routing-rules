@@ -2,7 +2,9 @@
 
 ## 怎么订阅
 
-从 [稳定索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) 读取一次 `canonical_tag`、`feed_tag`、`pinned` 和 `data`。后续文件使用这次读到的两个固定地址。先核对 `data + feed-SHA256SUMS` 的摘要是否等于 `data_checksums_sha256`，再逐项核对清单。客户端目录的校验根为 `client_checksums_sha256`。不要在一次更新中反复读取 latest。
+单独订阅平台时，从 [稳定索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) 读取一次 `canonical_tag`、`feed_tag`、`pinned` 和 `data`。客户端目录用 `pinned + SHA256SUMS` 核对 `client_checksums_sha256`，批量附件用 `data + feed-SHA256SUMS` 核对 `data_checksums_sha256`，再逐项校验文件。
+
+自动更新器先用 GitHub 的附件摘要校验同一次[正式发布](https://github.com/Ghostdehole/routing-rules/releases/latest)中的 `release.json`。按 `refs.feed` 与 `refs.extensions` 两个固定标签分别读取 `index.json`，核对 `feed_index_sha256` 和 `extensions_index_sha256`。基础索引的 `canonical_tag`、`feed_tag` 应分别等于 `refs.canonical`、`refs.feed`。验证过程中不要重读滚动分支或切换到另一批发布。
 
 | 用途 | 固定路径 | 说明 |
 | --- | --- | --- |
@@ -13,6 +15,12 @@
 | Xray | `router-manifest.json → passwall → geosite.dat / geoip.dat` | 仅按需下载两项各自的 `url`。核对 `bytes`、`sha256` 及 `native.dat_sha256`。两项必须属于同一核心版本。 |
 | 覆盖统计 | `data + native-coverage.json` | 区分原始标签、属性、二进制、文本配套与路由器复用数。 |
 | 可选防护与服务 | [独立扩展](extensions.md) | 按同一核心版本的扩展索引取选定的分片。未明确启用的包不参与分流。 |
+
+## 保留同版文件
+
+新版本验收后，旧的自动发布会[转为草稿](../routing_rules/delivery/retention.py)。`pinned` 对应的 Git 标签保留，`data` 指向的旧版附件可能已无法公开下载。需要离线复现时，在电脑上保存该批 `release.json`、对应的校验清单和所需附件。计划使用 Xray 时，一并保存 `router-manifest.json`、`geosite.dat` 和 `geoip.dat`。
+
+路由器日常用 SRS，可能还没下载 DAT。设备落后于公开版本或已经回退时，若 `prepare-xray` 找不到校验相符的本地文件，也取不到原版附件，请保留现用配置和增强入口。确认要升级后，先备份，再预检、更新并验收规则，随后重新准备同版 DAT。不要用其他批次的文件拼包。
 
 ## 路由器使用边界
 

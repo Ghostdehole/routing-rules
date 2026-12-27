@@ -13,6 +13,20 @@ EARLY = {"reviewed-world-specific": "proxy", "reviewed-cn": "direct"}
 REGIONS = tuple(f"rr.{key}.names" for key in EARLY)
 
 
+def suffixes(host):
+    """sing-box matches example.org at the apex and below, .example.org only below."""
+    terms = {host}
+    for dot, char in enumerate(host):
+        if char == ".":
+            terms.update((host[dot:], host[dot + 1:]))
+    return terms
+
+
+def matches(host, data, terms=None):
+    return (host in data["d"] or not data["s"].isdisjoint(terms if terms is not None else suffixes(host))
+            or any(rx.search(host) for rx in data["r"]))
+
+
 def logical_parts(row):
     """Accept only the two generated AND forms. A rule_set array by itself is OR."""
     parts = row.get("rules")
@@ -216,11 +230,9 @@ def first_hits(config, decoded):
         programs[section] = rows
 
     def verdict(host):
-        parts = host.split(".")
-        suffixes = {".".join(parts[i:]) for i in range(len(parts))}
+        terms = suffixes(host)
         def match(data):
-            return (host in data["d"] or not data["s"].isdisjoint(suffixes)
-                    or any(rx.search(host) for rx in data["r"]))
+            return matches(host, data, terms)
         def resolve(section):
             for included, required, excluded, direction in programs[section]:
                 if required and not any(match(data) for _, data in required):
@@ -253,11 +265,12 @@ def verify_domestic(verdict, decoded):
     denied, allowed = bilibili()
     assert denied <= ads["d"] and ads["s"] and not ads["r"], "Review domestic SRS changes"
     counts = Counter()
-    for host in sorted(ads["d"] | ads["s"]):
-        for name in ([host, "rr-witness." + host] if host in ads["s"] else [host]):
-            key, direction = verdict(name)
-            assert direction == "reject", (name, key, direction)
-            counts["slot" if key == "ads-cn-extra" else "earlier"] += 1
+    probes = ads["d"] | {s for s in ads["s"] if not s.startswith(".")}
+    probes.update("rr-witness." + s.removeprefix(".") for s in ads["s"])
+    for name in sorted(probes):
+        key, direction = verdict(name)
+        assert direction == "reject", (name, key, direction)
+        counts["slot" if key == "ads-cn-extra" else "earlier"] += 1
     for host in sorted(allowed):
         assert verdict(host)[1] == "direct", host
     for host in sorted(denied):

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 # Never copy a working directory, subscriptions, npm dependencies or test profiles into the artifact.
-PUBLIC = ("on-generate.js", "families.json", "rulesets.yaml", "precedence.json", "check-profile.cjs",
+PUBLIC = ("on-generate.js", "families.json", "rulesets.yaml", "precedence.json", "protection-seed.json", "check-profile.cjs",
           "full.cjs", "native.cjs", "protection.cjs", "package.json", "package-lock.json", "README.md", "AI.md")
 TESTS = ("test.cjs", "ui-test.cjs", "native-test.cjs", "protection-test.cjs", "regression-test.cjs",
          "regional-test.cjs")
@@ -104,7 +104,15 @@ def table(source, name):
     return raw
 
 
-def stage(dest, platforms, catalog, *, aligned=True):
+def protection_snapshot(template, index):
+    """Use the installer to check the index digest, expiry and shard layout."""
+    output = subprocess.check_output([
+        "node", "-e", "console.log(JSON.stringify(require('./native.cjs').indexSeed(process.argv[1])))",
+        str(index.resolve())], cwd=template, timeout=15)
+    return json.loads(output)
+
+
+def stage(dest, platforms, catalog, *, aligned=True, protection_index=None):
     source = (HERE / "on-generate.js").read_text(encoding="utf-8")
     tables = {name: table(source, name) for name in ("plan", "catalog")}
     old = json.loads(tables["plan"])
@@ -117,7 +125,7 @@ def stage(dest, platforms, catalog, *, aligned=True):
     order, directory, additions = reconcile(old, json.loads(tables["catalog"]), platforms, catalog)
     moves = [new[0] for orig, new in zip(old, order, strict=True) if orig != new]
     print(f"Desktop projection, added {list(additions)}, rank changes {moves}", flush=True)
-    if aligned and not moves and not additions:
+    if aligned and not moves and not additions and protection_index is None:
         return HERE, additions
     dest.mkdir()
     for name in PUBLIC + TESTS:
@@ -131,6 +139,11 @@ def stage(dest, platforms, catalog, *, aligned=True):
         families.setdefault("新增平台", {}).update(additions)
     (dest / "families.json").write_text(json.dumps(families, ensure_ascii=False, indent=2) + "\n",
                                        encoding="utf-8", newline="\n")
+    if protection_index is not None:
+        # Even without catalog changes, the number of fallback shards can change.
+        seed = protection_snapshot(dest, protection_index)
+        (dest / "protection-seed.json").write_text(
+            json.dumps(seed, indent=2) + "\n", encoding="utf-8", newline="\n")
     subprocess.run(["node", "--check", "on-generate.js"], cwd=dest, check=True, timeout=10)
     library = subprocess.check_output(["node", "native.cjs", "--library"], cwd=dest, timeout=15)
     (dest / "rulesets.yaml").write_bytes(library)
@@ -185,7 +198,7 @@ def check_candidate(root, loopback_core=None):
         fixture = verify.lab()
     with tempfile.TemporaryDirectory(prefix="desktop-candidate-") as tmp, fixture as env:
         base = Path(tmp)
-        template, additions = stage(base / "template", platforms, catalog)
+        template, additions = stage(base / "template", platforms, catalog, protection_index=ext)
         output = subprocess.check_output(["node", str(template / "test.cjs"), "--candidate", str(ext)],
                                          input=json.dumps(env.ports).encode(), cwd=base, timeout=90)
         result = json.loads(output)

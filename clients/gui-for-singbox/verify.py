@@ -541,7 +541,13 @@ def main():
     env_context = nullcontext(SimpleNamespace(ports=ports)) if args.check_only else lab()
     with tempfile.TemporaryDirectory(prefix="gui-singbox-") as temp, env_context as env:
         base = Path(temp)
-        template, additions = edition.stage(base / "template", platforms, catalog, aligned=aligned)
+        if args.gui_source:
+            checksum_file = base / "SHA256SUMS"
+            checksum_file.write_bytes("".join(f"{sha}  {key}\n" for key, sha in sums.items()).encode())
+            directory = args.from_dir / "extensions" if args.from_dir else None
+            sidecar_files, sidecar = extensions(directory, refs, base, checksum_file.read_bytes())
+        template, additions = edition.stage(base / "template", platforms, catalog, aligned=aligned,
+                                            protection_index=base / "extensions.json" if args.gui_source else None)
         # Daily candidates and the trusted prior fixture use the pinned local dependencies.
         os.environ["NODE_PATH"] = os.pathsep.join(filter(None, (str(HERE / "node_modules"), os.getenv("NODE_PATH"))))
         result = json.loads(subprocess.check_output(
@@ -560,10 +566,6 @@ def main():
         original.write_text(json.dumps(result["config"], ensure_ascii=False), encoding="utf-8")
         subprocess.run(["node", str(template / "check-profile.cjs"), "--compact", str(original), "66"], check=True, timeout=15)
         if args.gui_source:
-            checksum_file = base / "SHA256SUMS"
-            checksum_file.write_bytes("".join(f"{sha}  {key}\n" for key, sha in sums.items()).encode())
-            directory = args.from_dir / "extensions" if args.from_dir else None
-            sidecar_files, sidecar = extensions(directory, refs, base, checksum_file.read_bytes())
             env.files.update(sidecar_files)
             baseline = [str(value.resolve()) if value else "" for value in
                         (args.upgrade_from, args.upgrade_current, args.upgrade_compact, args.upgrade_before_extra,

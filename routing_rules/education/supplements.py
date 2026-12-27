@@ -5,7 +5,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
-from routing_rules.education.directory import DATASET, FILENAME, SITE, valid_host
+from routing_rules.education.directory import valid_host, validate_source
 from routing_rules.education.public_directories import campus, key
 
 DIRECTORY = re.compile(r"https://www\.gx211\.cn/gxmd/gx-[a-z]{2,5}\.html")
@@ -142,10 +142,8 @@ def reviewed_campus_zones(folder, roster, *, previous=None):
     """
     leads = json.loads((folder / "homepage-leads.json").read_bytes())
     crosschecks = json.loads((folder / "website-crosschecks.json").read_bytes())
-    source = re.escape(f"{SITE}/datasets/{DATASET}/resolve/") + "[a-f0-9]{40}/" + re.escape(FILENAME)
-    if (leads["license"] != "MIT" or not re.fullmatch("[a-f0-9]{64}", leads["sha256"])
-            or not re.fullmatch(source, leads["source"]) or not leads["schools"]
-            or crosschecks["schema"] != 1 or not crosschecks["schools"]):
+    validate_source(leads)
+    if not leads["schools"] or crosschecks["schema"] != 1 or not crosschecks["schools"]:
         raise ValueError("Missing reviewed campus ownership evidence")
     names = {row["code"]: key(row["name"]) for row in roster}
     claims, named = defaultdict(set), set()

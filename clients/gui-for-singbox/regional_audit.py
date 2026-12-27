@@ -1,7 +1,7 @@
 """Compare the compact policy with the generated desktop's additional brands offline."""
 from collections import Counter
 
-from domain_replay import first_hits
+from domain_replay import first_hits, matches
 from routing_rules.policy import regional
 from routing_rules.checks.regional_profiles import load_protection
 
@@ -15,21 +15,16 @@ def overlap_hosts(decoded, brands, domestic):
                 merged[kind].update(terms)
         return merged
 
-    def matches(name, data):
-        parts = name.split(".")
-        return (name in data["d"] or any(".".join(parts[i:]) in data["s"] for i in range(len(parts)))
-                or any(rx.search(name) for rx in data["r"]))
-
     left, right = union(brands), union(domestic)
     result = set()
     for src, other in ((left, right), (right, left)):
-        for name in src["d"] | src["s"]:
+        for name in src["d"] | {s for s in src["s"] if not s.startswith(".")}:
             if matches(name, other):
                 result.add(name)
-            if name in src["s"]:
-                child = regional.CHILD + name
-                if len(child) <= 253 and matches(child, other):
-                    result.add(child)
+        for suffix in src["s"]:
+            child = regional.CHILD + suffix.removeprefix(".")
+            if len(child) <= 253 and matches(child, other):
+                result.add(child)
     return result
 
 
