@@ -1,10 +1,10 @@
 # 广告误拦排查与资料来源
 
-2026 年 12 月 27 日核查。下列表格首列列出 321 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+2026 年 12 月 27 日核查。下列表格首列列出 325 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
 
 ## 服务入口的广告误拦修正
 
-下表只用于核验 [26 个完整主机名](../policies/essential-endpoints.json)。例外只排除广告命中，不改出站和 DNS，亦不覆盖独立的威胁、仿冒或用户主动选择的设备过滤。单个主机不会放行整个品牌、云存储或共享 CDN。
+下表用于核验这轮修正的 [35 个完整主机名](../policies/essential-endpoints.json)。例外只排除广告命中，不改出站和 DNS，亦不覆盖独立的威胁、仿冒或用户主动选择的设备过滤。单个主机不会放行整个品牌、云存储或共享 CDN。
 
 支持逻辑取反的客户端仍按完整主机名保护。仅支持正向列表的格式需要去掉相交的拦截后缀，无法重建全部未知子域。发布时在 `ad-exceptions.json` 记录这项损失，保留原有子规则，并从 [已知采集入口](../policies/collection-services.json) 恢复被父后缀覆盖的腾讯推送日志、Amplitude 采集及回放子域。只在原父域已经拦截时执行。依据包括已有 GeoSite 的 `category-ads-all`、[Amplitude 的 ads 和 telemetry 双标记](https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/amplitude)和[回放 SDK 文档](https://github.com/amplitude/Amplitude-TypeScript/blob/e3d6c6d7a511284a13d29334f630eb10f26d217e/packages/session-replay-browser/README.md#L266)。
 
@@ -31,8 +31,16 @@
 | [小米云服务](https://www.mi.com/c/experience/3.html) | 查找设备和云笔记登录入口 |
 | [BugSnag 官方组织](https://github.com/bugsnag) | 仅限[设置说明](https://github.com/bugsnag/bugsnag-go/blob/a0d9fa9945ee1cc6d61da94e4249c79bd5871d5b/configuration.go#L19)中的裸域 `bugsnag.com` |
 | [BugSnag 官方数据访问工具](https://github.com/bugsnag/bugsnag-api-ruby) | 仅增加 `api.bugsnag.com` 数据查询入口 |
+| [Honeybadger 官方组织](https://github.com/honeybadger-io) | 裸域和 www |
+| [Honeybadger 区域说明](https://docs.honeybadger.io/resources/data-residency/) | 文档、状态页及美国和欧洲控制台 |
+| [Crownpeak 开发者中心](https://developer.crownpeak.com/) | 只覆盖 developer 和 www |
+| [Crownpeak 支持入口](https://support.crownpeak.com/) | 客户支持页面，跳转至新品牌站点 |
 
 BugSnag 的错误、会话、构建上报与[性能采集](https://github.com/bugsnag/bugsnag-js-performance/blob/84c14b2acc1a3263893b9e0ccfa247f7752ae1d5/packages/core/lib/core.ts#L95)使用独立的子域。原广告包覆盖这些子域时，纯正向订阅也必须保留对应的后缀，覆盖项目专属的 `*.otlp.bugsnag.com`。构建会核对实际导出的后缀和例外报告，避免仅保留采集入口的裸域。
+
+只支持正向列表时，移除整条后缀会丢失该后缀原本覆盖的请求。若只有子域得到批准，构建会把未获批准的父域本身保留为精确匹配，并在 `ad-exceptions.json` 中以 `apex_retained` 标出。未知子域仍有表达能力损失。例如 `gs.statcounter.com` 可以查看报表，`statcounter.com` 的原始拦截和[计数脚本及图片请求](https://statcounter.com/support/faq/304-how-can-i-make-statcounter-compliant-with-the-w3c-validator/)则分别保留。
+
+当原始拦截已覆盖父域时，还会保留 [Honeybadger 上报端点](https://docs.honeybadger.io/lib/javascript/reference/configuration/)及其[浏览器脚本](https://docs.honeybadger.io/lib/javascript/integration/browser/)、[Amplitude 用户画像接口](https://amplitude.com/docs/apis/analytics/user-profile)，以及 [GeoSite 广告分类](https://github.com/Loyalsoldier/v2ray-rules-dat/releases/tag/202612262203)中单列的 `echidna.honeybadger.io` 和 `wco.crownpeak.com`。这些信息用于缩小例外范围，不增加独立票数。没有对应拦截时不会新建拒绝规则。
 
 ## 新增误拦复核与搜索回归
 

@@ -31,6 +31,10 @@ def subtract(rows,hosts,threats=()):
     for kind,name in removed:
         if kind!='domain_suffix':
             continue
+        # Exempting docs.vendor.example does not exempt vendor.example.
+        # Preserve the apex as an exact predicate when subtracting its subtree.
+        if name not in hosts:
+            safe.add(('domain',name))
         for child in read(ROOT/'policies/collection-services.json').get(name,{}).get('suffixes',[]):
             if not child.endswith('.'+name) or child in parents:
                 raise ValueError('Collection branch escapes its blocked parent or covers a guard')
@@ -69,6 +73,7 @@ def protected_deny_lists(root,groups):
                 raise ValueError('Ad exceptions lost on export')
             replacements[p['id']]=files
             edits.extend({'shard':p['id'],'kind':k,'value':v,'includes_children':k=='domain_suffix',
+                          'apex_retained':('domain',v) in safe,
                           'preserved_children':sorted(q for t,q in safe-rows if q.endswith('.'+v))}
                          for k,v in sorted(removed))
         report[name]={'removed':edits,'suffix_losses':sum(t['includes_children'] for t in edits)}

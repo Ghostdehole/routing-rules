@@ -9,6 +9,30 @@
       "otlp.bugsnag.com"
     ]
   },
+  "honeybadger.io": {
+    "reference": "https://docs.honeybadger.io/lib/javascript/reference/configuration/",
+    "script_reference": "https://docs.honeybadger.io/lib/javascript/integration/browser/",
+    "classification_reference": "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/202612262203/geosite.dat#category-ads-all",
+    "suffixes": [
+      "api.honeybadger.io",
+      "eu-api.honeybadger.io",
+      "js.honeybadger.io",
+      "echidna.honeybadger.io"
+    ]
+  },
+  "crownpeak.com": {
+    "reference": "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/202612262203/geosite.dat#category-ads-all",
+    "suffixes": [
+      "wco.crownpeak.com"
+    ]
+  },
+  "statcounter.com": {
+    "reference": "https://statcounter.com/support/faq/304-how-can-i-make-statcounter-compliant-with-the-w3c-validator/",
+    "suffixes": [
+      "c.statcounter.com",
+      "secure.statcounter.com"
+    ]
+  },
   "sentry.io": {
     "reference": "https://sentry.io/changelog/ingestion-ip-addresses-are-changing/",
     "suffixes": [
@@ -19,6 +43,7 @@
   },
   "amplitude.com": {
     "reference": "https://www.amplitude.com/docs/apis/analytics/http-v2",
+    "profile_reference": "https://amplitude.com/docs/apis/analytics/user-profile",
     "suffixes": [
       "api-secure.amplitude.com",
       "api-secure.eu.amplitude.com",
@@ -37,6 +62,7 @@
       "gs.eu.amplitude.com",
       "lab.amplitude.com",
       "lab.eu.amplitude.com",
+      "profile-api.amplitude.com",
       "regionconfig.amplitude.com",
       "regionconfig.eu.amplitude.com",
       "sr-client-cfg.amplitude.com",

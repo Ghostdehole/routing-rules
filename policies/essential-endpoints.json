@@ -247,6 +247,26 @@
       "hosts": ["bugsnag.com"]
     },
     {
+      "group": "honeybadger-site",
+      "url": "https://github.com/honeybadger-io",
+      "hosts": ["honeybadger.io", "www.honeybadger.io"]
+    },
+    {
+      "group": "honeybadger-console",
+      "url": "https://docs.honeybadger.io/resources/data-residency/",
+      "hosts": ["docs.honeybadger.io", "status.honeybadger.io", "app.honeybadger.io", "eu-app.honeybadger.io"]
+    },
+    {
+      "group": "crownpeak-developer",
+      "url": "https://developer.crownpeak.com/",
+      "hosts": ["developer.crownpeak.com", "www.crownpeak.com"]
+    },
+    {
+      "group": "crownpeak-support",
+      "url": "https://support.crownpeak.com/",
+      "hosts": ["support.crownpeak.com"]
+    },
+    {
       "group": "signal-calls-and-sharing",
       "url": "https://support.signal.org/hc/en-us/articles/360007320291-Firewall-and-Internet-settings",
       "hosts": [

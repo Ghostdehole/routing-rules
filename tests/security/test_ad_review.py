@@ -153,6 +153,47 @@ class Review(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'otlp'):
                 verify_collector_coverage(raw,incomplete)
 
+    def test_console_guards_keep_collection_and_unapproved_ancestors_blocked(self):
+        from routing_rules.checks.ad_projection import verify_apex_coverage,verify_collector_coverage
+        raw={('domain_suffix',k) for k in ('honeybadger.io','crownpeak.com','statcounter.com','amplitude.com')}
+        hosts=set(inventory())
+        safe,removed=subtract(raw,hosts)
+        self.assertEqual(removed,raw)
+        verify_apex_coverage(raw,safe,hosts)
+        verify_collector_coverage(raw,safe)
+        hit=predicates(safe)
+        for h in ('honeybadger.io','www.honeybadger.io','app.honeybadger.io','eu-app.honeybadger.io',
+                  'status.honeybadger.io','docs.honeybadger.io','developer.crownpeak.com','support.crownpeak.com',
+                  'www.crownpeak.com','gs.statcounter.com','amplitude.com'):
+            self.assertIn(h,hosts)
+            self.assertFalse(hit(h),h)
+        for h in ('api.honeybadger.io','eu-api.honeybadger.io','js.honeybadger.io','echidna.honeybadger.io',
+                  'wco.crownpeak.com','profile-api.amplitude.com','c.statcounter.com','secure.statcounter.com'):
+            self.assertFalse(exact_host(h))
+            self.assertTrue(hit(h))
+            self.assertTrue(hit('child.'+h))
+        for h in ('crownpeak.com','statcounter.com'):
+            self.assertEqual(hit(h),('domain',h))
+            with self.assertRaisesRegex(ValueError,'parent decision'):
+                verify_apex_coverage(raw,safe-{('domain',h)},hosts)
+        self.assertFalse(hit('notcrownpeak.com'))
+        self.assertEqual(subtract(safe,hosts),(safe,set()))
+        self.assertEqual(subtract(set(),hosts),(set(),set()))
+        self.assertTrue(all(predicates(raw)(name) for _,name in safe))
+
+    def test_multiple_protected_descendants_keep_only_exact_unapproved_parents(self):
+        from routing_rules.checks.ad_projection import verify_apex_coverage
+        raw={('domain_suffix','vendor.org'),('domain_suffix','images.vendor.org'),
+             ('domain','cdn.images.vendor.org'),('domain','private.vendor.org')}
+        hosts={'cdn.images.vendor.org','docs.vendor.org'}
+        safe,_=subtract(raw,hosts)
+        self.assertEqual(safe,{('domain','vendor.org'),('domain','images.vendor.org'),('domain','private.vendor.org')})
+        verify_apex_coverage(raw,safe,hosts)
+        extra,_=subtract(raw,hosts|{'vendor.org'})
+        self.assertEqual(extra,safe-{('domain','vendor.org')})
+        with self.assertRaisesRegex(ValueError,'parent decision'):
+            verify_apex_coverage(raw,safe,hosts|{'vendor.org'})
+
     def test_review_threshold_and_delta(self):
         old={'ad_review':{'hosts':100,'corrected':{'global-pro':['before.com']}}}
         def current(count):

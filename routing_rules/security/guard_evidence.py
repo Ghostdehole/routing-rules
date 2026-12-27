@@ -87,6 +87,18 @@ SERVICE_SCOPES={
     'bugsnag-dashboard': ('world',
         'https://docs.bugsnag.com/security/responsible-disclosure/',
         frozenset({'docs.bugsnag.com', 'www.bugsnag.com', 'app.bugsnag.com', 'api.bugsnag.com'})),
+    'honeybadger-site': ('world',
+        'https://github.com/honeybadger-io',
+        frozenset({'honeybadger.io', 'www.honeybadger.io'})),
+    'honeybadger-console': ('world',
+        'https://docs.honeybadger.io/resources/data-residency/',
+        frozenset({'docs.honeybadger.io', 'status.honeybadger.io', 'app.honeybadger.io', 'eu-app.honeybadger.io'})),
+    'crownpeak-developer': ('world',
+        'https://developer.crownpeak.com/',
+        frozenset({'developer.crownpeak.com', 'www.crownpeak.com'})),
+    'crownpeak-support': ('world',
+        'https://support.crownpeak.com/',
+        frozenset({'support.crownpeak.com'})),
 }
 # Co-occurrence on a vendor page is not a reason to exempt SDKs, collection,
 # experiments or entire cloud storage services. Check every import path.

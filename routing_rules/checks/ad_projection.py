@@ -23,6 +23,14 @@ def verify_collector_coverage(raw,exported):
             raise ValueError('Collector suffix lost from guarded subscription: '+name)
 
 
+def verify_apex_coverage(raw,exported,hosts):
+    """Removing a suffix may exempt only the reviewed apex, not every parent."""
+    check=predicates(exported)
+    for kind,name in raw-exported:
+        if kind=='domain_suffix' and bool(check(name))!=(name not in hosts):
+            raise ValueError('Guarded subscription changed the parent decision: '+name)
+
+
 def verify(root):
     root=root.resolve()
     groups=read(root/'index.json')['groups']
@@ -53,6 +61,7 @@ def verify(root):
                     if exported!=safe:
                         raise ValueError('Client guard projection drift '+id_)
                     verify_collector_coverage(raw,exported)
+                    verify_apex_coverage(raw,exported,hosts)
                     match=predicates(safe)
                     if any(match(h) for h in hosts):
                         raise ValueError('Protected client host denied '+id_)
