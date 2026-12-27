@@ -15,8 +15,8 @@ const write = (dir, file, value) => fs.writeFileSync(path.join(dir, file + ".yam
 const slot = n => "global-pro-" + String(n).padStart(3, "0");
 const find = (items, n) => items.find(r => r.url?.endsWith("/" + slot(n) + ".srs"));
 
-function fixtureIndex(dir, count) {
-  const api = protection([9, 1, count, 1]);
+function fixtureIndex(dir, count, combined = 9, phishingCount = 1) {
+  const api = protection([combined, phishingCount, count, 1]);
   const part = id => {
     const files = {};
     for (const [type, ext] of [["sing-box", ".json"], ["srs", ".srs"], ["mrs", ".domain.mrs"]]) {
@@ -43,7 +43,7 @@ function fixtureIndex(dir, count) {
     core: { canonical_tag: "rules-" + revision, client_checksums_sha256: sha("") }, groups };
   const tag = "extensions-" + revision + "-" + sha(JSON.stringify(body)).slice(0, 16);
   const pinned = "https://raw.githubusercontent.com/Ghostdehole/routing-rules/" + tag + "/";
-  const file = path.join(dir, "index-" + count + ".json");
+  const file = path.join(dir, "index-" + [combined, phishingCount, count].join("-") + ".json");
   fs.writeFileSync(file, JSON.stringify({ tag, download: "extensions", pinned, ...body }));
   return file;
 }
@@ -143,6 +143,9 @@ function run(root) {
 
   for (const [name, change] of Object.entries({
     script: { script: { code: "throw Error('must never run')" } },
+    partialScript: { script: { enabled: true } },
+    invalidCode: { script: { code: 1 } },
+    partialMixin: { mixin: { enabled: true } },
     mixin: { mixin: { config: "unknown" } }
   })) {
     write(source, "profiles", [{ ...original, ...change }, current]);
@@ -151,6 +154,57 @@ function run(root) {
     assert.match(notice.retainedShards[0].reason, /动态引用/);
     assert.deepEqual(read(retained, "rulesets"), prior);
     assert.deepEqual(audit(retained).retainedShards, notice.retainedShards);
+  }
+
+  // A two-digit shard name must not keep the similarly named single digit.
+  // Keep genuine references by display name even when the ID is absent.
+  const twenty = indexSeed(fixtureIndex(root, 20)), one = fixtureIndex(root, 1);
+  const many = resources(twenty);
+  write(source, "profiles", [original, asNative(original, { ...opts, seed: twenty })]);
+  write(source, "rulesets", many);
+  const [single, reduced] = upgrade(source, "single", one);
+  assert.deepEqual(reduced.removedShards, Array.from({ length: 19 }, (_, i) => slot(i + 2)));
+  assert.equal(reduced.retainedShards, undefined);
+  assert.equal(audit(single).registered, resources(indexSeed(one)).length);
+  write(source, "profiles", [{ ...original, note: find(many, 2).name }, current]);
+  const [named, namedReport] = upgrade(source, "named", one);
+  assert.deepEqual(namedReport.retainedShards.map(x => x.id), [slot(2)]);
+  assert.deepEqual(audit(named).retainedShards, namedReport.retainedShards);
+
+  // Both active families change size. The editor, route and DNS definitions
+  // must agree with a fresh projection, even after a grow/shrink round trip.
+  const changed = fixtureIndex(root, 6, 8, 2), changedSeed = indexSeed(changed);
+  const narrower = asNative(original, { ...opts, seed: changedSeed });
+  const [resized, activeReport] = upgrade(same, "resized", changed);
+  assert.deepEqual(activeReport.removedShards, ["balanced-combined-009"]);
+  assert.deepEqual(read(resized, "profiles"), [original, narrower]);
+  assert.equal(audit(resized).registered, resources(changedSeed).length);
+  const [restored, restoredReport] = upgrade(resized, "restored");
+  assert.deepEqual(restoredReport.removedShards, ["phishing-active-002"]);
+  assert.deepEqual(read(restored, "profiles"), [original, current]);
+  assert.equal(audit(restored).registered, local.length);
+
+  // A library entry cannot replace the profile-local definition. Check both
+  // the live upgrade and an already broken draft, including nested payloads.
+  const shard = current.route.rule_set.find(s => s.tag === "rrfilter.balanced-combined-009");
+  for (const kind of ["route", "dns"]) for (const inline of [false, true]) {
+    const name = kind + (inline ? "-inline" : "-gui");
+    const custom = { ...current[kind].rules.find(r => r.type === "rule_set"), id: name,
+      enable: true, type: inline ? "inline" : "rule_set", payload: inline ?
+        JSON.stringify({ type: "logical", mode: "or", rules: [{ rule_set: [shard.tag] }] }) : shard.id };
+    const withRule = profile => {
+      const copy = structuredClone(profile);
+      copy[kind].rules.push(custom);
+      return copy;
+    };
+    write(source, "profiles", [original, withRule(current)]);
+    write(source, "rulesets", local);
+    assert.equal(audit(source).registered, local.length);
+    assert.throws(() => upgrade(source, name, changed), /仍引用.*balanced-combined-009/);
+    assert(!fs.existsSync(path.join(root, name)));
+    write(source, "profiles", [original, withRule(narrower)]);
+    write(source, "rulesets", [...resources(changedSeed), local.find(r => r.id === shard.id)]);
+    assert.throws(() => audit(source), /仍引用.*balanced-combined-009/);
   }
   // A conflicting *required* ID must still fail before any draft is written.
   write(source, "profiles", [original, current]);

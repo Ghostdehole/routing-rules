@@ -47,6 +47,41 @@ const ensure = (flag, msg) => { if (!flag) throw Error(msg); };
 const distinct = fields => fields.every(x => x && typeof x === "string") && new Set(fields).size === fields.length;
 const key = (id, part) => "rr." + id + "." + part;
 const stable = tag => "ID_rr" + createHash("sha256").update(tag).digest("hex").slice(0, 12);
+const maxSlots = shield.groups.map(() => 32);
+const maxLayout = protection(maxSlots);
+// Only these shards ever have native definitions. Standby library entries
+// (PRO and cn-app-lite) may be referenced independently by other profiles.
+const activeShards = maxLayout.ids(maxLayout.initial).map(id => {
+  const tag = shield.tag(id);
+  return { id, tag, key: stable(tag) };
+});
+function checkShardBindings(p, sets) {
+  const bound = new Set(sets.map(s => s.id));
+  const missing = new Map();
+  for (const { id, tag, key } of activeShards) {
+    if (bound.has(key)) continue;
+    missing.set(key, id);
+    missing.set(tag, id);
+  }
+  const check = value => {
+    for (const item of [value].flat()) {
+      if (typeof item !== "string") continue;
+      for (const token of item.split(",")) {
+        const id = missing.get(token.trim());
+        if (id) throw Error("自定义路由或 DNS 仍引用已撤下的防护分片 " + id + "，请先核对绑定。");
+      }
+    }
+  };
+  const inspect = rule => {
+    if (rule?.type === "rule_set") check(rule.payload);
+    check(rule?.rule_set);
+    if (Array.isArray(rule?.rules)) rule.rules.forEach(inspect);
+  };
+  for (const rule of [...p.route.rules, ...p.dns.rules]) {
+    inspect(rule);
+    if (rule.type === "inline") inspect(JSON.parse(rule.payload));
+  }
+}
 function filterResources(counts) {
   return protection(counts).library.map(([id, name]) => {
     const tag = shield.tag(id);
@@ -255,6 +290,9 @@ function project(original, opts, previous, model = full) {
   const lib = resources(opts.seed, previous, model).filter(r => r.url.startsWith(feed) || active.has(r.url));
   const sets = lib.map(r => ({ id: r.id, tag: r.path.slice("data/rulesets/".length, -4), type: "remote",
     format: r.format, url: r.url, http_client: "", update_interval: "1d", rules: "", path: "" }));
+  // Keeping a library item cannot restore a missing profile-local rule set.
+  // Both upgrade and audit rebuild the profile through this path.
+  if (!previous) checkShardBindings(p, sets);
   const managedURLs = new Set(sets.map(s => s.url));
   ensure(!p.route.rule_set.some(s => managedURLs.has(s.url)), "原配置已引用相同的远程规则集，请先核对重复地址。");
   p.route.rule_set = [...sets, ...p.route.rule_set];
@@ -326,7 +364,7 @@ function reconcileShards(library, seed, profiles, target, mode) {
   const unknown = profiles.some(p => {
     if (!Array.isArray(p.route?.rule_set)) return true;
     if (p.mixin && (typeof p.mixin !== "object" || Array.isArray(p.mixin))) return true;
-    const config = p.mixin?.config ?? "";
+    const config = p.mixin == null ? "" : p.mixin.config;
     if (typeof config !== "string" || config.trim()) return true;
     if (p === target || !p.script) return false;
     const code = p.script.code;
@@ -335,7 +373,7 @@ function reconcileShards(library, seed, profiles, target, mode) {
   // Local GUI rule sets store the library ID in path. Also cover nested
   // route/DNS payloads, paths, URLs and references outside the usual fields.
   let references;
-  for (const row of filterResources(shield.groups.map(() => 32))) {
+  for (const row of filterResources(maxSlots)) {
     if (wanted.has(row.id)) continue;
     const id = row.url.split("/").at(-1).slice(0, -4);
     const matches = lookup(row);
@@ -351,7 +389,8 @@ function reconcileShards(library, seed, profiles, target, mode) {
     else if (unknown) reason = "其他配置或混入可能动态引用";
     else {
       references ??= JSON.stringify(profiles).toLowerCase();
-      const mentions = text => [row.id, id, row.name].some(k => text.includes(k.toLowerCase()));
+      // A generated name ending in " · 20" is not a reference to " · 2".
+      const mentions = text => [row.id, id, JSON.stringify(row.name)].some(k => text.includes(k.toLowerCase()));
       if (mentions(references) || library.some(r => r !== item && mentions(JSON.stringify(r).toLowerCase())))
         reason = "配置或其他登记仍有引用";
       else if (mode === "install") reason = "首次创建副本，保留已有登记";
@@ -529,6 +568,7 @@ function upgrade(p, seed) {
   return next;
 }
 
+const hasFullScript = p => typeof p.script?.code === "string" && p.script.code.includes(full.marker);
 // This utility emits a pair of drafts. It never writes to the live GUI directory.
 function prepare(input, output, selection = "", options = {}) {
   const path = require("node:path");
@@ -550,7 +590,7 @@ function prepare(input, output, selection = "", options = {}) {
   const index = selection ? Number(selection) - 1 : profiles.findIndex(p => p.id === chosen);
   const base = profiles[index];
   ensure(Number.isInteger(index) && base && (!selection || /^[1-9][0-9]*$/.test(selection)), "请指定已有配置的序号，从 1 开始。");
-  const copies = profiles.filter(p => p.name === full.name || p.script?.code?.includes(full.marker));
+  const copies = profiles.filter(p => p.name === full.name || hasFullScript(p));
   if (options.upgrade)
     ensure(copies.length === 1 && copies[0] === base && profiles.every(p => p === base ||
       (p.id !== base.id && p.experimental?.cache_file?.cache_id !== base.experimental?.cache_file?.cache_id)),
@@ -589,7 +629,7 @@ function audit(input, sumsPath, extPath) {
   const read = name => yaml.parse(fs.readFileSync(path.join(dir, name + ".yaml"), "utf8"),
     { logLevel: "silent", maxAliasCount: 100 });
   const profiles = read("profiles");
-  const found = profiles.filter(p => p.script?.code?.includes(full.marker));
+  const found = profiles.filter(hasFullScript);
   ensure(found.length === 1, "未找到唯一的平台副本，请检查配置文件。");
   const p = found[0];
   const seed = readSeed(p.script.code);
