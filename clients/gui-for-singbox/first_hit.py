@@ -11,6 +11,7 @@ import socket
 from loopback import HOST, LOCAL, REMOTE, lookup, probe, running
 from domain_replay import (EARLY, bilibili, check_manual, first_hits, matches, suffixes, verify_domestic,
                            verify_regional_sets, verify_services_matrix)
+from routing_rules.core.regex_compat import python_regex
 
 
 # Explicit predecessors only. Do not infer that coverage of today's sample
@@ -184,7 +185,7 @@ def decode_domains(key, rows):
             terms[field].update([value] if isinstance(value, str) else value)
     # The core only folds case on an explicit (?i) and uses ASCII word classes.
     return {"d": terms["domain"], "s": terms["domain_suffix"],
-            "r": {re.compile(v, re.ASCII) for v in terms["domain_regex"]}}
+            "r": {python_regex(v) for v in terms["domain_regex"]}}
 
 
 def verify_services(exe, folder, config, labels, env, url, plan, check_only=False, *, report=None, manual=None):
@@ -231,6 +232,7 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
     regional_samples = set()
     if aligned:
         from regional_audit import audit
+        from all_names import compare_defaults
 
         counts = verify_regional_sets(decoded)
         manual = copy.deepcopy(manual)
@@ -238,7 +240,11 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
         manual["route"]["rule_set"] = config["route"]["rule_set"]
         manual_verdict = first_hits(manual, decoded)
         regional, regional_samples = audit(config, decoded, labels, plan, COVERED, verdict, manual_verdict)
+        # Manual choices can intentionally change exits. Check automatic defaults
+        # independently of the manual and per-platform witnesses below.
+        population = compare_defaults(config, decoded, plan, COVERED)
         if report is not None:
+            report["all_names"] = population
             report["reviewed_sets"] = counts
             report["regional"] = regional
     domestic = verify_domestic(verdict, decoded)

@@ -170,7 +170,7 @@ def verify_services_matrix(verdict):
     return {"hosts": len(cases), "directions": dict(directions)}
 
 
-def first_hits(config, decoded):
+def compile_programs(config, decoded):
     """Keep actual row order, logical exceptions and selector defaults on both planes."""
     out = {o["tag"]: o for o in config["outbounds"]}
     dns_type = {"Local-DNS": "direct", "Remote-DNS": "proxy"}
@@ -228,6 +228,11 @@ def first_hits(config, decoded):
                 direction = route_type(row["outbound"])
             rows.append((included, required, excluded, direction))
         programs[section] = rows
+    return programs, final
+
+
+def first_hits(config, decoded):
+    programs, final = compile_programs(config, decoded)
 
     def verdict(host):
         terms = suffixes(host)
