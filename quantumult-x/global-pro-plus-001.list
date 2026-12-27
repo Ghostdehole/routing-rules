@@ -1,3 +1,4 @@
+HOST,dataflow.biliapi.com,reject
 HOST-SUFFIX,0--0-0-0apache-metric-ejemplo.supertms.com,reject
 HOST-SUFFIX,0--4.com,reject
 HOST-SUFFIX,0--d.com,reject
@@ -756,6 +757,7 @@ HOST-SUFFIX,030023.com,reject
 HOST-SUFFIX,0300o.com,reject
 HOST-SUFFIX,03019.com,reject
 HOST-SUFFIX,03023.com,reject
+HOST-SUFFIX,03032004.com,reject
 HOST-SUFFIX,030363cc95.com,reject
 HOST-SUFFIX,030463.com,reject
 HOST-SUFFIX,03048.com,reject
@@ -1344,7 +1346,6 @@ HOST-SUFFIX,0b74655a28.com,reject
 HOST-SUFFIX,0b8b518f70.com,reject
 HOST-SUFFIX,0b8igaax.xyz,reject
 HOST-SUFFIX,0backend.com,reject
-HOST-SUFFIX,0bb8jytek.com,reject
 HOST-SUFFIX,0bc457ce1f.com,reject
 HOST-SUFFIX,0bdjveks9e.data.adobedc.net,reject
 HOST-SUFFIX,0bfd8.sanitairkamer.nl,reject
@@ -1419,7 +1420,6 @@ HOST-SUFFIX,0f1qtj.ru,reject
 HOST-SUFFIX,0fa43ea1de.com,reject
 HOST-SUFFIX,0fae9be8f1.com,reject
 HOST-SUFFIX,0fees.net,reject
-HOST-SUFFIX,0feta-8434.sbs,reject
 HOST-SUFFIX,0ff34e8ab8.com,reject
 HOST-SUFFIX,0fjnh2z07k.data.adobedc.net,reject
 HOST-SUFFIX,0floyzy50t.data.adobedc.net,reject
@@ -2082,6 +2082,7 @@ HOST-SUFFIX,1024zzq.com,reject
 HOST-SUFFIX,1025default.cadriamarketing.com,reject
 HOST-SUFFIX,1025kc.com,reject
 HOST-SUFFIX,1025kmgi.rocks,reject
+HOST-SUFFIX,102747event3838bilety82929.sbs,reject
 HOST-SUFFIX,1027nashfm.net,reject
 HOST-SUFFIX,1027nashicon.com,reject
 HOST-SUFFIX,1027nashicon.net,reject
@@ -2089,6 +2090,7 @@ HOST-SUFFIX,1028.me,reject
 HOST-SUFFIX,102887.com,reject
 HOST-SUFFIX,1028f.com,reject
 HOST-SUFFIX,1029619716.dr-emiskin.de,reject
+HOST-SUFFIX,1029c921.sunweb.co.uk,reject
 HOST-SUFFIX,1029nashicon.net,reject
 HOST-SUFFIX,102ch.us,reject
 HOST-SUFFIX,102d.pandasuite.io,reject
@@ -2334,7 +2336,6 @@ HOST-SUFFIX,10xelerator.com,reject
 HOST-SUFFIX,10xhackers.com,reject
 HOST-SUFFIX,10xlaunch.ai,reject
 HOST-SUFFIX,10xlove.com,reject
-HOST-SUFFIX,10xmac.com,reject
 HOST-SUFFIX,10xreachpr.com,reject
 HOST-SUFFIX,10xstack.com,reject
 HOST-SUFFIX,10xvideos.com,reject
@@ -3201,6 +3202,7 @@ HOST-SUFFIX,126ps.com,reject
 HOST-SUFFIX,126sz.com,reject
 HOST-SUFFIX,126zh.com,reject
 HOST-SUFFIX,127309.com,reject
+HOST-SUFFIX,12742hd.com,reject
 HOST-SUFFIX,1278996401.lottaundemil.de,reject
 HOST-SUFFIX,127e2202ec.com,reject
 HOST-SUFFIX,127rewards.com,reject
@@ -3244,12 +3246,10 @@ HOST-SUFFIX,12ezo5v60.com,reject
 HOST-SUFFIX,12freedownloads.com,reject
 HOST-SUFFIX,12ft.net,reject
 HOST-SUFFIX,12h21-21h12.net,reject
-HOST-SUFFIX,12hack.com,reject
 HOST-SUFFIX,12heureslatuque.com,reject
 HOST-SUFFIX,12hoursforgreece.com,reject
 HOST-SUFFIX,12iwde4ezr.data.adobedc.net,reject
 HOST-SUFFIX,12iwinr-auto.com,reject
-HOST-SUFFIX,12k3o1209d.cfd,reject
 HOST-SUFFIX,12leosafaris.com,reject
 HOST-SUFFIX,12lionsconsulting.com,reject
 HOST-SUFFIX,12luxury.com,reject
@@ -3277,6 +3277,7 @@ HOST-SUFFIX,12thplayer.com,reject
 HOST-SUFFIX,12tis.info,reject
 HOST-SUFFIX,12titanstrust.com,reject
 HOST-SUFFIX,12twelve.net,reject
+HOST-SUFFIX,12voltguy.net,reject
 HOST-SUFFIX,12wet.com,reject
 HOST-SUFFIX,12wo.com,reject
 HOST-SUFFIX,12xhardcore.com,reject
@@ -3821,12 +3822,12 @@ HOST-SUFFIX,180pk66.com,reject
 HOST-SUFFIX,180searchassistant.com,reject
 HOST-SUFFIX,180xpjdc.net,reject
 HOST-SUFFIX,1814955989.dachbleche24-shop.de,reject
-HOST-SUFFIX,18158509791.com,reject
 HOST-SUFFIX,1816065.com,reject
 HOST-SUFFIX,1816460cba.com,reject
 HOST-SUFFIX,1816567220.handgefertigtes.de,reject
 HOST-SUFFIX,181926.com,reject
 HOST-SUFFIX,181m2fscr.de,reject
+HOST-SUFFIX,1821814325.rsc.cdn77.org,reject
 HOST-SUFFIX,1822218888.wahuboard.com,reject
 HOST-SUFFIX,1824297607.namuk.com,reject
 HOST-SUFFIX,182608.com,reject
@@ -4091,6 +4092,7 @@ HOST-SUFFIX,1b8d56a9a3.com,reject
 HOST-SUFFIX,1bb4f2018f.com,reject
 HOST-SUFFIX,1bbl.com,reject
 HOST-SUFFIX,1bc1au5l.xyz,reject
+HOST-SUFFIX,1bd21g4.fussbodenheizungswelt.de,reject
 HOST-SUFFIX,1be953d1cc.com,reject
 HOST-SUFFIX,1bet-casino.fr,reject
 HOST-SUFFIX,1bet.com,reject
@@ -4380,7 +4382,6 @@ HOST-SUFFIX,1qb9v7nu97nq1olnk7h7i19im9frvmm3kyp.cfd,reject
 HOST-SUFFIX,1qggpwzly2i55519nnb1b9r.cfd,reject
 HOST-SUFFIX,1qgxtxd2n.com,reject
 HOST-SUFFIX,1qi.info,reject
-HOST-SUFFIX,1qkssfop4l.com,reject
 HOST-SUFFIX,1qmhlwziglrh1x4hbr.cyou,reject
 HOST-SUFFIX,1qocqk1fho.com,reject
 HOST-SUFFIX,1r0br5zeq.com,reject
@@ -5444,6 +5445,7 @@ HOST-SUFFIX,2ke4ik4w4w.data.adobedc.net,reject
 HOST-SUFFIX,2kgs.sg.fr,reject
 HOST-SUFFIX,2kn40j226.de,reject
 HOST-SUFFIX,2kool4u.net,reject
+HOST-SUFFIX,2kslots.com,reject
 HOST-SUFFIX,2ktraffic.com,reject
 HOST-SUFFIX,2kvhrgxfor4bir5hbi2wt6qrhf2jp9e6pfcnm.cyou,reject
 HOST-SUFFIX,2l6ddsmnm.de,reject
@@ -5722,6 +5724,7 @@ HOST-SUFFIX,30sbmtpqa8n9.top,reject
 HOST-SUFFIX,30se9p8a0.de,reject
 HOST-SUFFIX,30sec.info,reject
 HOST-SUFFIX,30secondfeedback.com,reject
+HOST-SUFFIX,30shikaku.com,reject
 HOST-SUFFIX,30tgh64jp.de,reject
 HOST-SUFFIX,30uhqp7a7t.data.adobedc.net,reject
 HOST-SUFFIX,30uso.com,reject
@@ -5776,6 +5779,7 @@ HOST-SUFFIX,3202983590.walser-shop.com,reject
 HOST-SUFFIX,321.jintang114.org,reject
 HOST-SUFFIX,3211492713.feuerwear.de,reject
 HOST-SUFFIX,3216171705.noorlys.com,reject
+HOST-SUFFIX,321bc34.sunweb.fr,reject
 HOST-SUFFIX,321blink.com,reject
 HOST-SUFFIX,3223520810.boxspringliebe.de,reject
 HOST-SUFFIX,3224624180.stratchd.com,reject
@@ -5884,6 +5888,7 @@ HOST-SUFFIX,344192.xyz,reject
 HOST-SUFFIX,3448906454.schilder.kaufen,reject
 HOST-SUFFIX,344d12bc9b.com,reject
 HOST-SUFFIX,344d623b6061211f98139844d18f2a5f.com,reject
+HOST-SUFFIX,345.e543.sunweb.se,reject
 HOST-SUFFIX,3451616693.artitree.com,reject
 HOST-SUFFIX,3456.tv,reject
 HOST-SUFFIX,3458182350.ampelmann.de,reject
@@ -5908,6 +5913,7 @@ HOST-SUFFIX,34rwxn.net,reject
 HOST-SUFFIX,34trkjpdpt.data.adobedc.net,reject
 HOST-SUFFIX,34twscl0hl.com,reject
 HOST-SUFFIX,34w1xmik.xyz,reject
+HOST-SUFFIX,34ys.com,reject
 HOST-SUFFIX,350.com,reject
 HOST-SUFFIX,3505152250.did.ie,reject
 HOST-SUFFIX,3511007961.strayz.de,reject
@@ -6641,6 +6647,7 @@ HOST-SUFFIX,41e23q892bwpqg.cyou,reject
 HOST-SUFFIX,41e5ce9c.org,reject
 HOST-SUFFIX,41fun8xi9zh53ic.cfd,reject
 HOST-SUFFIX,41hckkm9.xyz,reject
+HOST-SUFFIX,41oqkfu54vop1l6b3w3.cfd,reject
 HOST-SUFFIX,41tfhpv43yc97vcnwmb4t9qgy.cyou,reject
 HOST-SUFFIX,41yrolo837ewwb72un48.cfd,reject
 HOST-SUFFIX,420cannabshop.com,reject
@@ -6914,6 +6921,7 @@ HOST-SUFFIX,4e35c093c9.com,reject
 HOST-SUFFIX,4e5902f95e.com,reject
 HOST-SUFFIX,4e7byvspsi.data.adobedc.net,reject
 HOST-SUFFIX,4ebggfenil.data.adobedc.net,reject
+HOST-SUFFIX,4ejx0m68ka.com,reject
 HOST-SUFFIX,4emhls.net,reject
 HOST-SUFFIX,4energy.es,reject
 HOST-SUFFIX,4eric.org,reject
@@ -7016,6 +7024,7 @@ HOST-SUFFIX,4mkej28ikgux28n.cyou,reject
 HOST-SUFFIX,4mlhn1ocg4.com,reject
 HOST-SUFFIX,4months3weeksand2days.com,reject
 HOST-SUFFIX,4mpg.com,reject
+HOST-SUFFIX,4muhammed.org,reject
 HOST-SUFFIX,4mvkxs0o0.com,reject
 HOST-SUFFIX,4mwe9ki9r.com,reject
 HOST-SUFFIX,4mycna.com,reject
@@ -7059,7 +7068,6 @@ HOST-SUFFIX,4qsurvey.com,reject
 HOST-SUFFIX,4quhjm.net,reject
 HOST-SUFFIX,4qwtgt17ji.data.adobedc.net,reject
 HOST-SUFFIX,4qxjn9.net,reject
-HOST-SUFFIX,4r52t2zal5nl.top,reject
 HOST-SUFFIX,4rabet.fr,reject
 HOST-SUFFIX,4rabet.sbs,reject
 HOST-SUFFIX,4rabettraff.com,reject
@@ -7740,7 +7748,6 @@ HOST-SUFFIX,5vszw5ab2.com,reject
 HOST-SUFFIX,5vxbv2n63tehrnkc5.cyou,reject
 HOST-SUFFIX,5w.fit,reject
 HOST-SUFFIX,5w1lw7z61lttzp.cyou,reject
-HOST-SUFFIX,5w215jn782wq8qvxml3b5q.rest,reject
 HOST-SUFFIX,5w31xv1a2.com,reject
 HOST-SUFFIX,5w3i1mcpy73fcv8iit7kjhv7fu4ez.cfd,reject
 HOST-SUFFIX,5w8.fun,reject
@@ -8161,7 +8168,6 @@ HOST-SUFFIX,6mrhrbfqw9.com,reject
 HOST-SUFFIX,6mujth3wgx.com,reject
 HOST-SUFFIX,6mwc5wtep.com,reject
 HOST-SUFFIX,6myndyzteh.data.adobedc.net,reject
-HOST-SUFFIX,6n2443d64.com,reject
 HOST-SUFFIX,6n528aywi9.com,reject
 HOST-SUFFIX,6n5uxtcq1l2ncvr19w44iwhnitu525.cfd,reject
 HOST-SUFFIX,6neek.com,reject
@@ -8448,7 +8454,6 @@ HOST-SUFFIX,777-partners.net,reject
 HOST-SUFFIX,777.com,reject
 HOST-SUFFIX,777.funnyy.net,reject
 HOST-SUFFIX,777777pay.com,reject
-HOST-SUFFIX,777betsp.com,reject
 HOST-SUFFIX,777casino-fr.fr,reject
 HOST-SUFFIX,777casino-france.fr,reject
 HOST-SUFFIX,777ebfeef8.com,reject
@@ -8623,6 +8628,7 @@ HOST-SUFFIX,7e115.v.fwmrm.net,reject
 HOST-SUFFIX,7e14d.v.fwmrm.net,reject
 HOST-SUFFIX,7e1d2-dstack.v.fwmrm.net,reject
 HOST-SUFFIX,7e28b.v.fwmrm.net,reject
+HOST-SUFFIX,7e5f5c9pi5y7jo74hz158lil5m.cfd,reject
 HOST-SUFFIX,7eee1xb9z82txgfkvxqv.cyou,reject
 HOST-SUFFIX,7eehi3vqy3.com,reject
 HOST-SUFFIX,7ef68.v.fwmrm.net,reject
@@ -8833,6 +8839,7 @@ HOST-SUFFIX,7z.si,reject
 HOST-SUFFIX,7z3mn9x7i.com,reject
 HOST-SUFFIX,7z5k.net,reject
 HOST-SUFFIX,7z66.com,reject
+HOST-SUFFIX,7zd4df.net,reject
 HOST-SUFFIX,7zew4rv5fvpp4f.cfd,reject
 HOST-SUFFIX,7zgd.net,reject
 HOST-SUFFIX,7zgiest3zy.data.adobedc.net,reject
@@ -8875,7 +8882,6 @@ HOST-SUFFIX,8080i.com,reject
 HOST-SUFFIX,8083.play.quizzop.com,reject
 HOST-SUFFIX,80aczhyfg8v3bu7jzesb.viomil.ro,reject
 HOST-SUFFIX,80ans-leparisien.fr,reject
-HOST-SUFFIX,80dp.buzz,reject
 HOST-SUFFIX,80juqing.com,reject
 HOST-SUFFIX,80vn.cn,reject
 HOST-SUFFIX,80xmedia.com,reject
@@ -9611,6 +9617,7 @@ HOST-SUFFIX,98405.com,reject
 HOST-SUFFIX,9862271b2d.com,reject
 HOST-SUFFIX,9869r9ozvocnifb55pe.cfd,reject
 HOST-SUFFIX,987258.com,reject
+HOST-SUFFIX,987s789.sunweb.dk,reject
 HOST-SUFFIX,9888.st,reject
 HOST-SUFFIX,9889adl.dxnqt.shop,reject
 HOST-SUFFIX,988d.xyz,reject
@@ -10065,6 +10072,7 @@ HOST-SUFFIX,a.bedrop.li,reject
 HOST-SUFFIX,a.bedrop.nl,reject
 HOST-SUFFIX,a.bedrop.pl,reject
 HOST-SUFFIX,a.bedrop.uk,reject
+HOST-SUFFIX,a.berlei.com.au,reject
 HOST-SUFFIX,a.bfking.cn,reject
 HOST-SUFFIX,a.bgov.com,reject
 HOST-SUFFIX,a.bigdipperhub.com,reject
@@ -10079,11 +10087,14 @@ HOST-SUFFIX,a.bloomberglaw.com,reject
 HOST-SUFFIX,a.bloombergtax.com,reject
 HOST-SUFFIX,a.bloombergtaxtech.com,reject
 HOST-SUFFIX,a.bonds.com.au,reject
+HOST-SUFFIX,a.bondsoutlet.com.au,reject
 HOST-SUFFIX,a.bonker.dev,reject
 HOST-SUFFIX,a.boredpanda.bio,reject
 HOST-SUFFIX,a.boringordinary.com,reject
 HOST-SUFFIX,a.bpcdn.co,reject
 HOST-SUFFIX,a.brack.ch,reject
+HOST-SUFFIX,a.brasnthings.co.nz,reject
+HOST-SUFFIX,a.brasnthings.com,reject
 HOST-SUFFIX,a.brasov.net,reject
 HOST-SUFFIX,a.bullionstar.com,reject
 HOST-SUFFIX,a.buyist.app,reject
@@ -10145,6 +10156,7 @@ HOST-SUFFIX,a.frezeporn.site,reject
 HOST-SUFFIX,a.fsaddoncompare.com,reject
 HOST-SUFFIX,a.fsho.st,reject
 HOST-SUFFIX,a.fucker.com,reject
+HOST-SUFFIX,a.full-metal-mayrhofen.com,reject
 HOST-SUFFIX,a.furnishedfinder.com,reject
 HOST-SUFFIX,a.garage-services-online.co.uk,reject
 HOST-SUFFIX,a.gdfsnt.com,reject
@@ -10154,7 +10166,11 @@ HOST-SUFFIX,a.getemoji.me,reject
 HOST-SUFFIX,a.getepic.com,reject
 HOST-SUFFIX,a.getflowbox.com,reject
 HOST-SUFFIX,a.gigl.ist,reject
+HOST-SUFFIX,a.girav.at,reject
+HOST-SUFFIX,a.girav.be,reject
+HOST-SUFFIX,a.girav.com,reject
 HOST-SUFFIX,a.girav.de,reject
+HOST-SUFFIX,a.girav.nl,reject
 HOST-SUFFIX,a.globo.io,reject
 HOST-SUFFIX,a.gloe.net,reject
 HOST-SUFFIX,a.gocompare.com,reject
@@ -10247,6 +10263,7 @@ HOST-SUFFIX,a.meloja.com.br,reject
 HOST-SUFFIX,a.menards.com,reject
 HOST-SUFFIX,a.mera-petfood.com,reject
 HOST-SUFFIX,a.messerspezialist.de,reject
+HOST-SUFFIX,a.metaltix.com,reject
 HOST-SUFFIX,a.mfcad.net,reject
 HOST-SUFFIX,a.mhthemes.com,reject
 HOST-SUFFIX,a.mktw.net,reject
@@ -10299,6 +10316,7 @@ HOST-SUFFIX,a.powerstationatlas.com,reject
 HOST-SUFFIX,a.prado.co,reject
 HOST-SUFFIX,a.press24.mk,reject
 HOST-SUFFIX,a.procook.co.uk,reject
+HOST-SUFFIX,a.protoelectro.com,reject
 HOST-SUFFIX,a.proxycheck.io,reject
 HOST-SUFFIX,a.pur.agency,reject
 HOST-SUFFIX,a.pxkiln.com,reject
@@ -10333,6 +10351,8 @@ HOST-SUFFIX,a.seroperson.me,reject
 HOST-SUFFIX,a.setao.cc,reject
 HOST-SUFFIX,a.setup.moe,reject
 HOST-SUFFIX,a.shenchuang.com,reject
+HOST-SUFFIX,a.sheridan.com.au,reject
+HOST-SUFFIX,a.sheridanoutlet.com.au,reject
 HOST-SUFFIX,a.shopserve.jp,reject
 HOST-SUFFIX,a.short.io,reject
 HOST-SUFFIX,a.shundo.cc,reject
@@ -10459,6 +10479,7 @@ HOST-SUFFIX,a1.289.com,reject
 HOST-SUFFIX,a1.51shiti.cn,reject
 HOST-SUFFIX,a1.99933.cn,reject
 HOST-SUFFIX,a1.99966.cn,reject
+HOST-SUFFIX,a1.asiae.co.kr,reject
 HOST-SUFFIX,a1.awin1.com,reject
 HOST-SUFFIX,a1.bajiu.cn,reject
 HOST-SUFFIX,a1.bookapka.com,reject
@@ -11710,6 +11731,7 @@ HOST-SUFFIX,a7af5o28.eulerian.io,reject
 HOST-SUFFIX,a7c5844fbb626903cd4e58a71413dff67527c67373263ee43f2db103.com,reject
 HOST-SUFFIX,a7deg.com,reject
 HOST-SUFFIX,a7e.monnierfreres.de,reject
+HOST-SUFFIX,a7gsa.messmer.at,reject
 HOST-SUFFIX,a7sqltools.com,reject
 HOST-SUFFIX,a7trust.com,reject
 HOST-SUFFIX,a7trust.eu,reject
@@ -11802,7 +11824,6 @@ HOST-SUFFIX,a8cv.madoguchi.com,reject
 HOST-SUFFIX,a8cv.naturecan-fitness.jp,reject
 HOST-SUFFIX,a8cv.nijiun.com,reject
 HOST-SUFFIX,a8cv.o-juku.com,reject
-HOST-SUFFIX,a8cv.postcoffee.co,reject
 HOST-SUFFIX,a8cv.premium.aidemy.net,reject
 HOST-SUFFIX,a8cv.shibuya-scramble-figure.com,reject
 HOST-SUFFIX,a8cv.starpeg-music.com,reject
@@ -11971,6 +11992,7 @@ HOST-SUFFIX,aajumjptgqnah.website,reject
 HOST-SUFFIX,aakbsrffmrrae.site,reject
 HOST-SUFFIX,aakvewesiefbx.website,reject
 HOST-SUFFIX,aalearninghub.com,reject
+HOST-SUFFIX,aalhykiewihuy.website,reject
 HOST-SUFFIX,aaljgufqhdgwg.space,reject
 HOST-SUFFIX,aalnk.com,reject
 HOST-SUFFIX,aalpyojlgmvbu.space,reject
@@ -12949,7 +12971,6 @@ HOST-SUFFIX,accessrealtyco.com,reject
 HOST-SUFFIX,accesssearch.click,reject
 HOST-SUFFIX,accesssrewards.firebaseapp.com,reject
 HOST-SUFFIX,accesstocapital.com,reject
-HOST-SUFFIX,accesstoevent.ru,reject
 HOST-SUFFIX,accesstra.de,reject
 HOST-SUFFIX,accesstrade.com.vn,reject
 HOST-SUFFIX,accesstrade.in.th,reject
@@ -13173,6 +13194,7 @@ HOST-SUFFIX,acetosetunna.cfd,reject
 HOST-SUFFIX,acetousaminish.cyou,reject
 HOST-SUFFIX,acevupgymfcdc.website,reject
 HOST-SUFFIX,acexedge.com,reject
+HOST-SUFFIX,acexio.com,reject
 HOST-SUFFIX,aceyearling.com,reject
 HOST-SUFFIX,acf-webmaster.net,reject
 HOST-SUFFIX,acfe-vf2021.com,reject
@@ -13461,7 +13483,6 @@ HOST-SUFFIX,action24-24.fr,reject
 HOST-SUFFIX,actionableagile.com,reject
 HOST-SUFFIX,actionads.ru,reject
 HOST-SUFFIX,actionbutton.co,reject
-HOST-SUFFIX,actioncamerafr.fr,reject
 HOST-SUFFIX,actiondesk.com,reject
 HOST-SUFFIX,actionenlivraison.fr,reject
 HOST-SUFFIX,actionflash.com,reject
@@ -13769,6 +13790,7 @@ HOST-SUFFIX,ad-delivery.net,reject
 HOST-SUFFIX,ad-delivery.uk,reject
 HOST-SUFFIX,ad-delphi.net,reject
 HOST-SUFFIX,ad-detector.appbrain.com,reject
+HOST-SUFFIX,ad-digitalmarketing.com,reject
 HOST-SUFFIX,ad-display.wikawika.xyz,reject
 HOST-SUFFIX,ad-dl.4sh.jp,reject
 HOST-SUFFIX,ad-dl02.4sh.jp,reject
@@ -14610,6 +14632,7 @@ HOST-SUFFIX,ad.miui.com,reject
 HOST-SUFFIX,ad.mobiuspace.net,reject
 HOST-SUFFIX,ad.modellismo.it,reject
 HOST-SUFFIX,ad.mojisead.co.kr,reject
+HOST-SUFFIX,ad.moneta.co.kr,reject
 HOST-SUFFIX,ad.moo-mam-tai.com,reject
 HOST-SUFFIX,ad.moonton.cn,reject
 HOST-SUFFIX,ad.msn.com,reject
@@ -14743,6 +14766,7 @@ HOST-SUFFIX,ad.reachppc.com,reject
 HOST-SUFFIX,ad.realmcdn.net,reject
 HOST-SUFFIX,ad.redepos.com.br,reject
 HOST-SUFFIX,ad.rejuvacare.com,reject
+HOST-SUFFIX,ad.reklam.xyz,reject
 HOST-SUFFIX,ad.reklm.com,reject
 HOST-SUFFIX,ad.report.jihuoniao.com,reject
 HOST-SUFFIX,ad.repubblica.it,reject
@@ -15142,7 +15166,6 @@ HOST-SUFFIX,ad4.sibnet.ru,reject
 HOST-SUFFIX,ad4.sina.com.cn,reject
 HOST-SUFFIX,ad4.speedbit.com,reject
 HOST-SUFFIX,ad4.tmgrup.com.tr,reject
-HOST-SUFFIX,ad4.udn.com,reject
 HOST-SUFFIX,ad407.tdum.alibaba.com,reject
 HOST-SUFFIX,ad41.atlas.cz,reject
 HOST-SUFFIX,ad42.com,reject
@@ -16201,10 +16224,12 @@ HOST-SUFFIX,aditude.cloud,reject
 HOST-SUFFIX,aditude.io,reject
 HOST-SUFFIX,adityask.com,reject
 HOST-SUFFIX,adivery.com,reject
+HOST-SUFFIX,adiwstxtxgvci.space,reject
 HOST-SUFFIX,adiy42o0w.com,reject
 HOST-SUFFIX,adizio.com,reject
 HOST-SUFFIX,adjacenthairshag.com,reject
 HOST-SUFFIX,adjal.com,reject
+HOST-SUFFIX,adjarabet.click,reject
 HOST-SUFFIX,adjarabet.com,reject
 HOST-SUFFIX,adjb.5nd.com,reject
 HOST-SUFFIX,adjectivedessertcaricature.com,reject
@@ -16513,6 +16538,7 @@ HOST-SUFFIX,admi49236.check-out.shop,reject
 HOST-SUFFIX,admicro.vn,reject
 HOST-SUFFIX,admicrosoft.com,reject
 HOST-SUFFIX,admidadsp.com,reject
+HOST-SUFFIX,admidainsight.admida.com,reject
 HOST-SUFFIX,admidainsight.com,reject
 HOST-SUFFIX,admigiesi.casa,reject
 HOST-SUFFIX,admile.ru,reject
@@ -17832,6 +17858,7 @@ HOST-SUFFIX,ads.ads-bu.com,reject
 HOST-SUFFIX,ads.adsense.al,reject
 HOST-SUFFIX,ads.adsflyapp.com,reject
 HOST-SUFFIX,ads.adsflydev.com,reject
+HOST-SUFFIX,ads.adspro.name,reject
 HOST-SUFFIX,ads.adstore.com.cy,reject
 HOST-SUFFIX,ads.adstream.com.ro,reject
 HOST-SUFFIX,ads.adsvelio.com,reject
@@ -18156,6 +18183,7 @@ HOST-SUFFIX,ads.cracked.com,reject
 HOST-SUFFIX,ads.crakmedia.com,reject
 HOST-SUFFIX,ads.creatives.no,reject
 HOST-SUFFIX,ads.credifoz.coop.br,reject
+HOST-SUFFIX,ads.crnobelo.com,reject
 HOST-SUFFIX,ads.crnobelo.mk,reject
 HOST-SUFFIX,ads.cscmobicorp.com,reject
 HOST-SUFFIX,ads.csdn.net,reject
@@ -19089,6 +19117,7 @@ HOST-SUFFIX,ads.pramer.tv,reject
 HOST-SUFFIX,ads.prayatna.co.in,reject
 HOST-SUFFIX,ads.prd.ie.internal.unity3d.com,reject
 HOST-SUFFIX,ads.press24.mk,reject
+HOST-SUFFIX,ads.primissima.it,reject
 HOST-SUFFIX,ads.princesscum.com,reject
 HOST-SUFFIX,ads.prisacom.com,reject
 HOST-SUFFIX,ads.privacy.qq.com,reject
@@ -19466,6 +19495,7 @@ HOST-SUFFIX,ads.us.nextdoor.com,reject
 HOST-SUFFIX,ads.usatoday.com,reject
 HOST-SUFFIX,ads.usermatrix.my.id,reject
 HOST-SUFFIX,ads.uutest.cn,reject
+HOST-SUFFIX,ads.uway.com,reject
 HOST-SUFFIX,ads.uwayapply.com,reject
 HOST-SUFFIX,ads.uxs.at,reject
 HOST-SUFFIX,ads.v-lazer.com,reject
@@ -19477,6 +19507,7 @@ HOST-SUFFIX,ads.vcnc.co.kr,reject
 HOST-SUFFIX,ads.vecer.mk,reject
 HOST-SUFFIX,ads.vecer.press,reject
 HOST-SUFFIX,ads.vecernji.hr,reject
+HOST-SUFFIX,ads.velomania.ru,reject
 HOST-SUFFIX,ads.versteigerungskalender.de,reject
 HOST-SUFFIX,ads.verticalresponse.com,reject
 HOST-SUFFIX,ads.vertikal.net,reject
@@ -20030,6 +20061,8 @@ HOST-SUFFIX,ads99.io.vn,reject
 HOST-SUFFIX,ads99.routingsrvr.com,reject
 HOST-SUFFIX,adsa.socdate.net,reject
 HOST-SUFFIX,adsaay.com,reject
+HOST-SUFFIX,adsadmin.ekipa.mk,reject
+HOST-SUFFIX,adsadmin.faktor.mk,reject
 HOST-SUFFIX,adsadminister.com,reject
 HOST-SUFFIX,adsadvisor.io,reject
 HOST-SUFFIX,adsafee.io,reject
@@ -20510,6 +20543,7 @@ HOST-SUFFIX,adserver.growzee.io,reject
 HOST-SUFFIX,adserver.gslb.pandora.com,reject
 HOST-SUFFIX,adserver.guiademoteis.com.br,reject
 HOST-SUFFIX,adserver.happynewyear.com.au,reject
+HOST-SUFFIX,adserver.hardwareand.co,reject
 HOST-SUFFIX,adserver.heraldextra.com,reject
 HOST-SUFFIX,adserver.hipertextual.com,reject
 HOST-SUFFIX,adserver.home.pl,reject
@@ -21163,7 +21197,6 @@ HOST-SUFFIX,adspredictiv.com,reject
 HOST-SUFFIX,adspreemedia.com,reject
 HOST-SUFFIX,adspremium.it,reject
 HOST-SUFFIX,adspro.it,reject
-HOST-SUFFIX,adspro.name,reject
 HOST-SUFFIX,adspropeller.click,reject
 HOST-SUFFIX,adsprotection.com,reject
 HOST-SUFFIX,adspruce.com,reject
@@ -21839,7 +21872,6 @@ HOST-SUFFIX,advancetecmate.com,reject
 HOST-SUFFIX,advancets.org,reject
 HOST-SUFFIX,advancing.acams.org,reject
 HOST-SUFFIX,advancingdune.com,reject
-HOST-SUFFIX,advancinginfinitely.com,reject
 HOST-SUFFIX,advancingtheirs.com,reject
 HOST-SUFFIX,advandeo.com,reject
 HOST-SUFFIX,advangelists.com,reject
@@ -22266,6 +22298,7 @@ HOST-SUFFIX,advil.gcp.wazestg.com,reject
 HOST-SUFFIX,advil.waze.com,reject
 HOST-SUFFIX,advimg-mezzomedia.dl.onscdn.co.kr,reject
 HOST-SUFFIX,advimg.danawa.com,reject
+HOST-SUFFIX,advimg.enuri.com,reject
 HOST-SUFFIX,advimg.khan.co.kr,reject
 HOST-SUFFIX,advincent.com,reject
 HOST-SUFFIX,advinci.bid,reject
@@ -22839,6 +22872,8 @@ HOST-SUFFIX,adzep.io,reject
 HOST-SUFFIX,adzerk.s3.amazonaws.com,reject
 HOST-SUFFIX,adzerver.com,reject
 HOST-SUFFIX,adzestoads.xyz,reject
+HOST-SUFFIX,adzestoads.xyz.adzesto.com,reject
+HOST-SUFFIX,adzestocp.adzesto.com,reject
 HOST-SUFFIX,adzestocp.com,reject
 HOST-SUFFIX,adzgame.com,reject
 HOST-SUFFIX,adzglobe.com,reject
@@ -23444,7 +23479,6 @@ HOST-SUFFIX,afiadwcsvntpn.space,reject
 HOST-SUFFIX,afiioankzbbgw.online,reject
 HOST-SUFFIX,afile2.com,reject
 HOST-SUFFIX,afiles.webengage.com,reject
-HOST-SUFFIX,afiletoget.click,reject
 HOST-SUFFIX,afiliados.esportiva.bet,reject
 HOST-SUFFIX,afiliadoscasadellibro.uinterbox.com,reject
 HOST-SUFFIX,afilio.com.br,reject
@@ -23459,6 +23493,7 @@ HOST-SUFFIX,afiyahlab.com,reject
 HOST-SUFFIX,afjihibzfmiqq.online,reject
 HOST-SUFFIX,afjin62986a.xyz,reject
 HOST-SUFFIX,afk-spins-fr.fr,reject
+HOST-SUFFIX,afkfolvy.cn,reject
 HOST-SUFFIX,afknfnosaxyps.website,reject
 HOST-SUFFIX,afkp.net,reject
 HOST-SUFFIX,afksesonhbwsv.online,reject
@@ -24021,6 +24056,7 @@ HOST-SUFFIX,ahajmjcfkfqsx.site,reject
 HOST-SUFFIX,ahakpwwhhweot.online,reject
 HOST-SUFFIX,ahalogy.com,reject
 HOST-SUFFIX,ahana.io,reject
+HOST-SUFFIX,ahaphim.com,reject
 HOST-SUFFIX,aharmusic.ir,reject
 HOST-SUFFIX,ahatm12od.top,reject
 HOST-SUFFIX,ahaurgoo.net,reject
@@ -24063,6 +24099,7 @@ HOST-SUFFIX,ahjdx.com,reject
 HOST-SUFFIX,ahkbpootnm.com,reject
 HOST-SUFFIX,ahkbteatdcm.in,reject
 HOST-SUFFIX,ahkkaqduccac.de,reject
+HOST-SUFFIX,ahkkcjymzerki.online,reject
 HOST-SUFFIX,ahkmdc.com,reject
 HOST-SUFFIX,ahlibola.com,reject
 HOST-SUFFIX,ahllyqzgtyuln.space,reject
@@ -24154,7 +24191,6 @@ HOST-SUFFIX,ai-lumina-southkorea.com,reject
 HOST-SUFFIX,ai-mono.jp,reject
 HOST-SUFFIX,ai-ne.net,reject
 HOST-SUFFIX,ai-openclaw.com.cn,reject
-HOST-SUFFIX,ai-project-invest.shop,reject
 HOST-SUFFIX,ai-rdx2-lgtvsdp-com.aws-prd.net,reject
 HOST-SUFFIX,ai-recommendation.grvs.ai,reject
 HOST-SUFFIX,ai-referee.com,reject
@@ -24288,8 +24324,6 @@ HOST-SUFFIX,aihouboort.net,reject
 HOST-SUFFIX,aihryemflflsa.website,reject
 HOST-SUFFIX,aiibwewvtdhkr.site,reject
 HOST-SUFFIX,aiinvestimentossa.digital,reject
-HOST-SUFFIX,aiisoo.com,reject
-HOST-SUFFIX,aiiyoosioydfm.website,reject
 HOST-SUFFIX,aijkepdhnphlt.online,reject
 HOST-SUFFIX,aikatuz.jp,reject
 HOST-SUFFIX,aikdaibvdijmd.online,reject
@@ -24394,6 +24428,7 @@ HOST-SUFFIX,aiq-in.quicken.com,reject
 HOST-SUFFIX,aiq-in.seaworld.com,reject
 HOST-SUFFIX,aiqidwcfrm.com,reject
 HOST-SUFFIX,aiqua.io,reject
+HOST-SUFFIX,air-ads.net,reject
 HOST-SUFFIX,air-canada.fr,reject
 HOST-SUFFIX,air-jordanpascher.fr,reject
 HOST-SUFFIX,air-up-turkiye.com,reject
@@ -24804,6 +24839,7 @@ HOST-SUFFIX,akamaimedia.net,reject
 HOST-SUFFIX,akamnikclanks.com,reject
 HOST-SUFFIX,akamoihd.net,reject
 HOST-SUFFIX,akanoo.com,reject
+HOST-SUFFIX,akariu.com,reject
 HOST-SUFFIX,akariyer.com,reject
 HOST-SUFFIX,akaselkorea.co.kr,reject
 HOST-SUFFIX,akashdayalgroups.com,reject
@@ -24894,7 +24930,6 @@ HOST-SUFFIX,akoxwanaydqya.space,reject
 HOST-SUFFIX,akpjjfwhzcdhn.space,reject
 HOST-SUFFIX,akrabatable.com,reject
 HOST-SUFFIX,akroproorokerdavra.com,reject
-HOST-SUFFIX,akroproro-kerdaura.club,reject
 HOST-SUFFIX,akroprorokerdayra.net,reject
 HOST-SUFFIX,akrparis.fr,reject
 HOST-SUFFIX,akrqoqimiltaw.space,reject
@@ -25075,7 +25110,6 @@ HOST-SUFFIX,alb-vlyby-tracking-prebid-720843281.eu-central-1.elb.amazonaws.com,r
 HOST-SUFFIX,alb-whatsapp.com,reject
 HOST-SUFFIX,alb52x8373.com,reject
 HOST-SUFFIX,albacontainersgmbh.de,reject
-HOST-SUFFIX,albafundorixai.pro,reject
 HOST-SUFFIX,albaitalshamy.com,reject
 HOST-SUFFIX,albalondres.com,reject
 HOST-SUFFIX,albamargroup.com,reject
@@ -25165,6 +25199,7 @@ HOST-SUFFIX,aldisued.sc.omtrdc.net,reject
 HOST-SUFFIX,aldisued.tt.omtrdc.net,reject
 HOST-SUFFIX,alditalk-kundenbetreuung.de.data.adobedc.net,reject
 HOST-SUFFIX,aldkfsd.cn,reject
+HOST-SUFFIX,aldll.store,reject
 HOST-SUFFIX,aldobolsasmexico.com,reject
 HOST-SUFFIX,aldocoronado.com,reject
 HOST-SUFFIX,aldoct.xyz,reject
@@ -25286,7 +25321,6 @@ HOST-SUFFIX,alexionglobalprod.data.adobedc.net,reject
 HOST-SUFFIX,alexisceilingrelease.com,reject
 HOST-SUFFIX,alexisggpools.com,reject
 HOST-SUFFIX,alexistogel8zud.buzz,reject
-HOST-SUFFIX,alexoai.pro,reject
 HOST-SUFFIX,alexrubalcava.com,reject
 HOST-SUFFIX,alexseaboldclientfr.web.app,reject
 HOST-SUFFIX,alexstewartinternationalltd.rw,reject
@@ -25471,6 +25505,7 @@ HOST-SUFFIX,alinable.com,reject
 HOST-SUFFIX,alincoas.com,reject
 HOST-SUFFIX,alini.de,reject
 HOST-SUFFIX,alinitroods.qpon,reject
+HOST-SUFFIX,alink.red,reject
 HOST-SUFFIX,alinpay.store,reject
 HOST-SUFFIX,alinstante-capitalaprobados.com,reject
 HOST-SUFFIX,alion.nl,reject
@@ -26274,7 +26309,10 @@ HOST-SUFFIX,alvenda.com,reject
 HOST-SUFFIX,alveolicrossed.click,reject
 HOST-SUFFIX,alvericosalmeron.net,reject
 HOST-SUFFIX,alverogmbh.myshopify.com,reject
+HOST-SUFFIX,alvessendre-pt.com,reject
+HOST-SUFFIX,alvessendre.info,reject
 HOST-SUFFIX,alvessendre.org,reject
+HOST-SUFFIX,alvessendre.top,reject
 HOST-SUFFIX,alvessendre.vip,reject
 HOST-SUFFIX,alvesta.analys.cloud,reject
 HOST-SUFFIX,alvexosolution.com,reject
@@ -26479,7 +26517,6 @@ HOST-SUFFIX,amazon-net.shop,reject
 HOST-SUFFIX,amazon-pago.shop,reject
 HOST-SUFFIX,amazon-pay.shop,reject
 HOST-SUFFIX,amazon-pets.shop,reject
-HOST-SUFFIX,amazon-promo.one,reject
 HOST-SUFFIX,amazon-securealerts.shop,reject
 HOST-SUFFIX,amazon-shop.fr,reject
 HOST-SUFFIX,amazon-tam-match.dotomi.com,reject
@@ -26501,6 +26538,7 @@ HOST-SUFFIX,amazonhr.sc.omtrdc.net,reject
 HOST-SUFFIX,amazonhr.tt.omtrdc.net,reject
 HOST-SUFFIX,amazonjack.net,reject
 HOST-SUFFIX,amazonparis.fr,reject
+HOST-SUFFIX,amazonprime-support.fr,reject
 HOST-SUFFIX,amazonrehedge.cyou,reject
 HOST-SUFFIX,amazonservices.d2.sc.omtrdc.net,reject
 HOST-SUFFIX,amazonservices.sc.omtrdc.net,reject
@@ -26956,10 +26994,14 @@ HOST-SUFFIX,ampersulcontabilidade.com.br,reject
 HOST-SUFFIX,ampfeed.com,reject
 HOST-SUFFIX,amphitqakalf.in,reject
 HOST-SUFFIX,ampiwik.alphamosa.net,reject
+HOST-SUFFIX,ample-quotelure.cfd,reject
 HOST-SUFFIX,ample-quotelure.com,reject
+HOST-SUFFIX,ample-quotelure.info,reject
 HOST-SUFFIX,ample-quotelure.net,reject
+HOST-SUFFIX,ample-quotelure.top,reject
 HOST-SUFFIX,amplemart.shop,reject
 HOST-SUFFIX,amplequotelure.shop,reject
+HOST-SUFFIX,amplequotelures.com,reject
 HOST-SUFFIX,ampletransgress.com,reject
 HOST-SUFFIX,amplia-valiaduria.net,reject
 HOST-SUFFIX,amplience.com,reject
@@ -27219,6 +27261,7 @@ HOST-SUFFIX,an.getro.com,reject
 HOST-SUFFIX,an.inform.kz,reject
 HOST-SUFFIX,an.mail.ru,reject
 HOST-SUFFIX,an.pornone.com,reject
+HOST-SUFFIX,an.productionboosters.com,reject
 HOST-SUFFIX,an.raventic.ai,reject
 HOST-SUFFIX,an.timetrackcentral.com,reject
 HOST-SUFFIX,an.to,reject
@@ -27252,6 +27295,8 @@ HOST-SUFFIX,ana.lyse.io,reject
 HOST-SUFFIX,ana.mediable.info,reject
 HOST-SUFFIX,ana.messerinzidenz.de,reject
 HOST-SUFFIX,ana.printerpix.co.uk,reject
+HOST-SUFFIX,ana.qartcode.de,reject
+HOST-SUFFIX,ana.raetselbuben.de,reject
 HOST-SUFFIX,ana.rebornix.com,reject
 HOST-SUFFIX,ana.sdk.de,reject
 HOST-SUFFIX,ana.skypemeet.net,reject
@@ -27695,6 +27740,7 @@ HOST-SUFFIX,analytics-api.barebarics.de,reject
 HOST-SUFFIX,analytics-api.barebarics.es,reject
 HOST-SUFFIX,analytics-api.barebarics.fr,reject
 HOST-SUFFIX,analytics-api.barebarics.pl,reject
+HOST-SUFFIX,analytics-api.bauhaus.ee,reject
 HOST-SUFFIX,analytics-api.bauhaus.fi,reject
 HOST-SUFFIX,analytics-api.belbet.by,reject
 HOST-SUFFIX,analytics-api.belenka.ch,reject
@@ -27737,6 +27783,8 @@ HOST-SUFFIX,analytics-api.fsastore.com,reject
 HOST-SUFFIX,analytics-api.gear4music.be,reject
 HOST-SUFFIX,analytics-api.gear4music.com,reject
 HOST-SUFFIX,analytics-api.gear4music.de,reject
+HOST-SUFFIX,analytics-api.gear4music.fr,reject
+HOST-SUFFIX,analytics-api.gear4music.nl,reject
 HOST-SUFFIX,analytics-api.gear4music.pl,reject
 HOST-SUFFIX,analytics-api.gear4music.se,reject
 HOST-SUFFIX,analytics-api.gemcommerce.com,reject
@@ -27773,7 +27821,9 @@ HOST-SUFFIX,analytics-api.mkluzkoviny.cz,reject
 HOST-SUFFIX,analytics-api.mobile-apps.heureka.group,reject
 HOST-SUFFIX,analytics-api.musicmagpie.co.uk,reject
 HOST-SUFFIX,analytics-api.mvideo.ru,reject
+HOST-SUFFIX,analytics-api.niponino.fr,reject
 HOST-SUFFIX,analytics-api.niponino.pl,reject
+HOST-SUFFIX,analytics-api.niponino.ro,reject
 HOST-SUFFIX,analytics-api.penpencil.co,reject
 HOST-SUFFIX,analytics-api.pepperfield.at,reject
 HOST-SUFFIX,analytics-api.planeo.cz,reject
@@ -27812,6 +27862,7 @@ HOST-SUFFIX,analytics-api.statvoo.com,reject
 HOST-SUFFIX,analytics-api.thortful.com,reject
 HOST-SUFFIX,analytics-api.tolk.ai,reject
 HOST-SUFFIX,analytics-api.tombola.co.uk,reject
+HOST-SUFFIX,analytics-api.tombola.es,reject
 HOST-SUFFIX,analytics-api.tombola.it,reject
 HOST-SUFFIX,analytics-api.tools.adjust.dev,reject
 HOST-SUFFIX,analytics-api.travelcircus.de,reject
@@ -30264,7 +30315,6 @@ HOST-SUFFIX,analytics.cybermarket.it,reject
 HOST-SUFFIX,analytics.cyberport-it-services.de,reject
 HOST-SUFFIX,analytics.cybersecnatlab.it,reject
 HOST-SUFFIX,analytics.cyclelab.eu,reject
-HOST-SUFFIX,analytics.cycleworld.com,reject
 HOST-SUFFIX,analytics.cyech24.de,reject
 HOST-SUFFIX,analytics.cynova.dev,reject
 HOST-SUFFIX,analytics.cz89100315www.mobile.de,reject
@@ -30444,7 +30494,6 @@ HOST-SUFFIX,analytics.devontechnologies.com,reject
 HOST-SUFFIX,analytics.devowl.io,reject
 HOST-SUFFIX,analytics.devrev.ai,reject
 HOST-SUFFIX,analytics.devshivan.com,reject
-HOST-SUFFIX,analytics.devstdio.com,reject
 HOST-SUFFIX,analytics.dewezet.de,reject
 HOST-SUFFIX,analytics.dewiride.com,reject
 HOST-SUFFIX,analytics.dezinfo.com.ua,reject
@@ -32075,6 +32124,7 @@ HOST-SUFFIX,analytics.ichkaufinburgdorf.de,reject
 HOST-SUFFIX,analytics.ichoosr.com,reject
 HOST-SUFFIX,analytics.iconfigurators.app,reject
 HOST-SUFFIX,analytics.iconicompany.com,reject
+HOST-SUFFIX,analytics.ics-int.com,reject
 HOST-SUFFIX,analytics.ics.muni.cz,reject
 HOST-SUFFIX,analytics.ict4you.be,reject
 HOST-SUFFIX,analytics.icv-controlling.com,reject
@@ -32189,6 +32239,7 @@ HOST-SUFFIX,analytics.inamovieclub.com,reject
 HOST-SUFFIX,analytics.inappm.com,reject
 HOST-SUFFIX,analytics.inaproc.id,reject
 HOST-SUFFIX,analytics.inc-conso.fr,reject
+HOST-SUFFIX,analytics.incentivatesolutions.com,reject
 HOST-SUFFIX,analytics.incest.watch,reject
 HOST-SUFFIX,analytics.incredibox.com,reject
 HOST-SUFFIX,analytics.incremio.com,reject
@@ -32353,6 +32404,7 @@ HOST-SUFFIX,analytics.italoagenzie.it,reject
 HOST-SUFFIX,analytics.italobusiness.it,reject
 HOST-SUFFIX,analytics.italoimpresa.it,reject
 HOST-SUFFIX,analytics.italotreno.com,reject
+HOST-SUFFIX,analytics.italotreno.it,reject
 HOST-SUFFIX,analytics.itbcode.com,reject
 HOST-SUFFIX,analytics.itbox.ua,reject
 HOST-SUFFIX,analytics.itds.ch,reject
@@ -32680,6 +32732,7 @@ HOST-SUFFIX,analytics.knmp.nl,reject
 HOST-SUFFIX,analytics.knoth-renner.com,reject
 HOST-SUFFIX,analytics.knowdrugs.app,reject
 HOST-SUFFIX,analytics.knsu.de,reject
+HOST-SUFFIX,analytics.knytl.it,reject
 HOST-SUFFIX,analytics.kochmonster.de,reject
 HOST-SUFFIX,analytics.kode.co.kr,reject
 HOST-SUFFIX,analytics.kodesaas.com,reject
@@ -33641,6 +33694,7 @@ HOST-SUFFIX,analytics.moseic.com,reject
 HOST-SUFFIX,analytics.mosmatic.com,reject
 HOST-SUFFIX,analytics.motherhood.se,reject
 HOST-SUFFIX,analytics.motion-app.com,reject
+HOST-SUFFIX,analytics.motion.com,reject
 HOST-SUFFIX,analytics.motion.dev,reject
 HOST-SUFFIX,analytics.motofocus.pl,reject
 HOST-SUFFIX,analytics.motonet.fi,reject
@@ -34009,6 +34063,7 @@ HOST-SUFFIX,analytics.nicorette.se,reject
 HOST-SUFFIX,analytics.nicorette.sk,reject
 HOST-SUFFIX,analytics.niederoesterreich.at,reject
 HOST-SUFFIX,analytics.niesmann-bischoff.com,reject
+HOST-SUFFIX,analytics.niesmann-bischoff.de,reject
 HOST-SUFFIX,analytics.niggemann.com,reject
 HOST-SUFFIX,analytics.night-watchers.com,reject
 HOST-SUFFIX,analytics.nightdev.io,reject
@@ -34397,6 +34452,7 @@ HOST-SUFFIX,analytics.oyorooms.com,reject
 HOST-SUFFIX,analytics.oyorooms.com.edgekey.net,reject
 HOST-SUFFIX,analytics.ozeanriesen.de,reject
 HOST-SUFFIX,analytics.p-magenta.jp,reject
+HOST-SUFFIX,analytics.p.wagering.tabtouch.com.au,reject
 HOST-SUFFIX,analytics.p.wagering.tabtouch.mobi,reject
 HOST-SUFFIX,analytics.paagees.com,reject
 HOST-SUFFIX,analytics.pac.wiki,reject
@@ -34633,6 +34689,7 @@ HOST-SUFFIX,analytics.pixelgoblin.link,reject
 HOST-SUFFIX,analytics.pixelhosting.nl,reject
 HOST-SUFFIX,analytics.pixeljobs.cc,reject
 HOST-SUFFIX,analytics.pixelproof.io,reject
+HOST-SUFFIX,analytics.pixels.ai,reject
 HOST-SUFFIX,analytics.pixelstech.net,reject
 HOST-SUFFIX,analytics.pixelsvet.sk,reject
 HOST-SUFFIX,analytics.pixground.com,reject
@@ -34658,7 +34715,6 @@ HOST-SUFFIX,analytics.planintel.ie,reject
 HOST-SUFFIX,analytics.planna.ai,reject
 HOST-SUFFIX,analytics.planna.co,reject
 HOST-SUFFIX,analytics.plantsvovk.com.ua,reject
-HOST-SUFFIX,analytics.plasmic.app,reject
 HOST-SUFFIX,analytics.platform.deutschecloud.app,reject
 HOST-SUFFIX,analytics.platform.phalco.de,reject
 HOST-SUFFIX,analytics.platinumbear.ai,reject
@@ -34765,7 +34821,17 @@ HOST-SUFFIX,analytics.potentialhedge.com,reject
 HOST-SUFFIX,analytics.powerbox.one,reject
 HOST-SUFFIX,analytics.powerdms.com,reject
 HOST-SUFFIX,analytics.powerminds.io,reject
+HOST-SUFFIX,analytics.pprd.jdsports.at,reject
+HOST-SUFFIX,analytics.pprd.jdsports.be,reject
 HOST-SUFFIX,analytics.pprd.jdsports.co.uk,reject
+HOST-SUFFIX,analytics.pprd.jdsports.de,reject
+HOST-SUFFIX,analytics.pprd.jdsports.dk,reject
+HOST-SUFFIX,analytics.pprd.jdsports.es,reject
+HOST-SUFFIX,analytics.pprd.jdsports.fi,reject
+HOST-SUFFIX,analytics.pprd.jdsports.fr,reject
+HOST-SUFFIX,analytics.pprd.jdsports.nl,reject
+HOST-SUFFIX,analytics.pprd.jdsports.pt,reject
+HOST-SUFFIX,analytics.pprd.jdsports.se,reject
 HOST-SUFFIX,analytics.pradellaimoveis.com.br,reject
 HOST-SUFFIX,analytics.prado.co,reject
 HOST-SUFFIX,analytics.praetor.im,reject
@@ -36221,6 +36287,7 @@ HOST-SUFFIX,analytics.tealerlab.com,reject
 HOST-SUFFIX,analytics.team.de,reject
 HOST-SUFFIX,analytics.team23.de,reject
 HOST-SUFFIX,analytics.teamgesundheit.de,reject
+HOST-SUFFIX,analytics.teamncsy.com,reject
 HOST-SUFFIX,analytics.teamsystems.de,reject
 HOST-SUFFIX,analytics.teamyachad.com,reject
 HOST-SUFFIX,analytics.teapuesto.pe,reject
@@ -37450,6 +37517,7 @@ HOST-SUFFIX,analytics.zeroflucs.americanwagering.com,reject
 HOST-SUFFIX,analytics.zeroosai.com,reject
 HOST-SUFFIX,analytics.zerops.io,reject
 HOST-SUFFIX,analytics.zeros.im,reject
+HOST-SUFFIX,analytics.zeroswitch.app,reject
 HOST-SUFFIX,analytics.zerto.com,reject
 HOST-SUFFIX,analytics.zervice.io,reject
 HOST-SUFFIX,analytics.zetacast.de,reject
@@ -37833,6 +37901,8 @@ HOST-SUFFIX,anclafianzovera.com,reject
 HOST-SUFFIX,ancld.changelly.com,reject
 HOST-SUFFIX,ancongaleusparting.cyou,reject
 HOST-SUFFIX,ancora-penhavanca.net,reject
+HOST-SUFFIX,ancorapenhavanca-pt.com,reject
+HOST-SUFFIX,ancorapenhavanca-pt.site,reject
 HOST-SUFFIX,ancree.fr,reject
 HOST-SUFFIX,ancsrty.com,reject
 HOST-SUFFIX,ancykwplparfu.website,reject
@@ -38303,6 +38373,7 @@ HOST-SUFFIX,anonads.net,reject
 HOST-SUFFIX,anonboot.com,reject
 HOST-SUFFIX,anondns.net,reject
 HOST-SUFFIX,anonm.io,reject
+HOST-SUFFIX,anons24.ru,reject
 HOST-SUFFIX,anontimes.com,reject
 HOST-SUFFIX,anonym.aok.de,reject
 HOST-SUFFIX,anonym.data.funkedigital.de,reject
@@ -38534,6 +38605,7 @@ HOST-SUFFIX,anuncios.likeweb.mx,reject
 HOST-SUFFIX,anunciospatrocinados.com,reject
 HOST-SUFFIX,anuraclo.com,reject
 HOST-SUFFIX,anuransareg.click,reject
+HOST-SUFFIX,anuricavora.shop,reject
 HOST-SUFFIX,anuricridable.com,reject
 HOST-SUFFIX,anurygrovetensate.cyou,reject
 HOST-SUFFIX,anvietlong.com,reject
@@ -39192,7 +39264,6 @@ HOST-SUFFIX,api.cloudowls.ai,reject
 HOST-SUFFIX,api.collect.data.intl.miui.com,reject
 HOST-SUFFIX,api.comm.miui.com,reject
 HOST-SUFFIX,api.competition.intl.miui.com,reject
-HOST-SUFFIX,api.conexovirtua.com,reject
 HOST-SUFFIX,api.content.intl.miui.com,reject
 HOST-SUFFIX,api.contentpass.net,reject
 HOST-SUFFIX,api.coralogix.com,reject
@@ -39422,6 +39493,7 @@ HOST-SUFFIX,api.sms.intl.miui.com,reject
 HOST-SUFFIX,api.spiel-das.de,reject
 HOST-SUFFIX,api.statsig.com,reject
 HOST-SUFFIX,api.statsigcdn.com,reject
+HOST-SUFFIX,api.stratifyanalytics.com,reject
 HOST-SUFFIX,api.subiz.com.vn,reject
 HOST-SUFFIX,api.subiz.xyz,reject
 HOST-SUFFIX,api.supernovafoods.com.br,reject
@@ -39555,6 +39627,7 @@ HOST-SUFFIX,apihost-whatsapp.com,reject
 HOST-SUFFIX,apihub-whatsapp.com,reject
 HOST-SUFFIX,apiip.net,reject
 HOST-SUFFIX,apikey.map.qq.com,reject
+HOST-SUFFIX,apil.ink,reject
 HOST-SUFFIX,apilab-whatsapp.com,reject
 HOST-SUFFIX,apilinagglespuddy.cfd,reject
 HOST-SUFFIX,apilink-whatsapp.com,reject
@@ -39643,6 +39716,7 @@ HOST-SUFFIX,apktablets.com,reject
 HOST-SUFFIX,apktigerasia88.xyz,reject
 HOST-SUFFIX,apkusa.com,reject
 HOST-SUFFIX,apkvegashoki88.us,reject
+HOST-SUFFIX,apkxkrkoqtsmt.website,reject
 HOST-SUFFIX,apkyeimuizlax.space,reject
 HOST-SUFFIX,apl.headlines.pw,reject
 HOST-SUFFIX,aplamzelte.com,reject
@@ -39650,10 +39724,12 @@ HOST-SUFFIX,aplasiabahaist.cyou,reject
 HOST-SUFFIX,aplentymykiss.com,reject
 HOST-SUFFIX,aplikacii.com,reject
 HOST-SUFFIX,aplikasikerja.com,reject
+HOST-SUFFIX,aplink.red,reject
 HOST-SUFFIX,apliz-support.fr,reject
 HOST-SUFFIX,aplizz.net,reject
 HOST-SUFFIX,apll.org,reject
 HOST-SUFFIX,apln.co,reject
+HOST-SUFFIX,aplnk.red,reject
 HOST-SUFFIX,aplo-evnt.com,reject
 HOST-SUFFIX,aplpmvfnyoxji.space,reject
 HOST-SUFFIX,aplu.io,reject
@@ -39922,79 +39998,3 @@ HOST-SUFFIX,app-stats.zefiroapp.com,reject
 HOST-SUFFIX,app-stock.com,reject
 HOST-SUFFIX,app-teams.com,reject
 HOST-SUFFIX,app-teams.hl.cn,reject
-HOST-SUFFIX,app-telemetry-prod-001.azurewebsites.net,reject
-HOST-SUFFIX,app-test.comparethemarket.com.au,reject
-HOST-SUFFIX,app-test.playtally.com,reject
-HOST-SUFFIX,app-test.utlob.com,reject
-HOST-SUFFIX,app-tracker.klikindogrosir.com,reject
-HOST-SUFFIX,app-tracking.hlogo.de,reject
-HOST-SUFFIX,app-turvatimi-fi.com,reject
-HOST-SUFFIX,app-ventoy.com,reject
-HOST-SUFFIX,app-visor.com,reject
-HOST-SUFFIX,app-weu-prd-matomo-001.azurewebsites.net,reject
-HOST-SUFFIX,app-whatsapp-hl.com,reject
-HOST-SUFFIX,app.12thman.com,reject
-HOST-SUFFIX,app.12thmanfoundation.com,reject
-HOST-SUFFIX,app.3987.com,reject
-HOST-SUFFIX,app.53seconds.53.com,reject
-HOST-SUFFIX,app.aaas-science.org,reject
-HOST-SUFFIX,app.accelerate.zoominfo.com,reject
-HOST-SUFFIX,app.acekuwait.com,reject
-HOST-SUFFIX,app.acspubs.org,reject
-HOST-SUFFIX,app.activetrail.com,reject
-HOST-SUFFIX,app.advertisingsolutions.att-mail.com,reject
-HOST-SUFFIX,app.agribusiness.53.com,reject
-HOST-SUFFIX,app.analyzza.com,reject
-HOST-SUFFIX,app.aotearoartplab.nz,reject
-HOST-SUFFIX,app.appsflyer.com,reject
-HOST-SUFFIX,app.appstatesports.com,reject
-HOST-SUFFIX,app.arizonawildcats.com,reject
-HOST-SUFFIX,app.arkansasrazorbacks.com,reject
-HOST-SUFFIX,app.arts.kent.edu,reject
-HOST-SUFFIX,app.arts.uci.edu,reject
-HOST-SUFFIX,app.auburntigers.com,reject
-HOST-SUFFIX,app.augustaentertainmentcomplex.com,reject
-HOST-SUFFIX,app.aussiecryptoindex.com,reject
-HOST-SUFFIX,app.avada.io,reject
-HOST-SUFFIX,app.bandimere.com,reject
-HOST-SUFFIX,app.banqi.com.br,reject
-HOST-SUFFIX,app.baresundwahres.de,reject
-HOST-SUFFIX,app.baylorbears.com,reject
-HOST-SUFFIX,app.bbmannpah.com,reject
-HOST-SUFFIX,app.bceagles.com,reject
-HOST-SUFFIX,app.bekfood.de,reject
-HOST-SUFFIX,app.belbet.by,reject
-HOST-SUFFIX,app.belmontbruins.com,reject
-HOST-SUFFIX,app.bentonow.com,reject
-HOST-SUFFIX,app.bgsufalcons.com,reject
-HOST-SUFFIX,app.biliapi.net,reject
-HOST-SUFFIX,app.bloombergconnects.org,reject
-HOST-SUFFIX,app.bluehens.com,reject
-HOST-SUFFIX,app.bncontacto.fi.cr,reject
-HOST-SUFFIX,app.boarddecisions.com,reject
-HOST-SUFFIX,app.bonnettsenergycentre.com,reject
-HOST-SUFFIX,app.bovedainc.com,reject
-HOST-SUFFIX,app.broadwayspokane.com,reject
-HOST-SUFFIX,app.bucky.uwbadgers.com,reject
-HOST-SUFFIX,app.bugreplay.com,reject
-HOST-SUFFIX,app.bushnell.org,reject
-HOST-SUFFIX,app.bxapi.de,reject
-HOST-SUFFIX,app.byutickets.com,reject
-HOST-SUFFIX,app.caden.io,reject
-HOST-SUFFIX,app.calbears.com,reject
-HOST-SUFFIX,app.cambolink21.com,reject
-HOST-SUFFIX,app.campaign.morganstanley.com,reject
-HOST-SUFFIX,app.campaign.trendmicro.com,reject
-HOST-SUFFIX,app.capitalmarkets.53.com,reject
-HOST-SUFFIX,app.capospin1.cz,reject
-HOST-SUFFIX,app.cartstack.com.br,reject
-HOST-SUFFIX,app.casino-ivibet.cz,reject
-HOST-SUFFIX,app.casinoportugalbonus.com,reject
-HOST-SUFFIX,app.cbulancers.com,reject
-HOST-SUFFIX,app.cdnproxy1.top,reject
-HOST-SUFFIX,app.ceb.executiveboard.com,reject
-HOST-SUFFIX,app.centreinthesquare.com,reject
-HOST-SUFFIX,app.charlotte49ers.com,reject
-HOST-SUFFIX,app.chartwayarena.com,reject
-HOST-SUFFIX,app.cincinnatiarts.org,reject
-HOST-SUFFIX,app.cision.com,reject

@@ -1,6 +1,6 @@
 # 可选扩展
 
-本批次 [rules-202612252203-665b44bf4f3f](https://github.com/Ghostdehole/routing-rules/releases/tag/rules-202612252203-665b44bf4f3f) 收录 151 组。此分支由主线构建生成，修改规则请前往 [main](https://github.com/Ghostdehole/routing-rules/tree/main)。
+本批次 [rules-202612262203-83e2a374bb70](https://github.com/Ghostdehole/routing-rules/releases/tag/rules-202612262203-83e2a374bb70) 收录 151 组。此分支由主线构建生成，修改规则请前往 [main](https://github.com/Ghostdehole/routing-rules/tree/main)。
 
 [订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [覆盖报告](coverage.md) · [校验清单](SHA256SUMS) · [授权说明](NOTICES.txt) · [feeds](https://github.com/Ghostdehole/routing-rules/tree/feeds)
 
@@ -12,20 +12,20 @@
 
 ## 按客户端订阅
 
-[下载可搜索的离线目录](https://github.com/Ghostdehole/routing-rules/releases/download/rules-202612252203-665b44bf4f3f/subscriptions.html) · [全部客户端索引](subscriptions.json) · 选择客户端查看每组直链和实际精度。多个客户端共用同一文件时只存放一份。
+[下载可搜索的离线目录](https://github.com/Ghostdehole/routing-rules/releases/download/rules-202612262203-83e2a374bb70/subscriptions.html) · [全部客户端索引](subscriptions.json) · 选择客户端查看每组直链和实际精度。多个客户端共用同一文件时只存放一份。
 
 | 客户端 | 可用分组 | 原生完整组 | 部分匹配组 | 清单 |
 | --- | ---: | ---: | ---: | --- |
-| [Clash 经典格式](subscriptions/clash.md) | 151 | 148 | 3 | [JSON](subscriptions/clash.json) |
-| [Egern](subscriptions/egern.md) | 151 | 148 | 3 | [JSON](subscriptions/egern.json) |
-| [Loon](subscriptions/loon.md) | 151 | 148 | 3 | [JSON](subscriptions/loon.json) |
-| [Mihomo / Clash Verge Rev](subscriptions/mihomo.md) | 151 | 148 | 3 | [JSON](subscriptions/mihomo.json) |
-| [Quantumult X](subscriptions/quantumult-x.md) | 151 | 148 | 3 | [JSON](subscriptions/quantumult-x.json) |
-| [Shadowrocket](subscriptions/shadowrocket.md) | 151 | 148 | 3 | [JSON](subscriptions/shadowrocket.json) |
-| [sing-box / PassWall2 / GUI.for.SingBox](subscriptions/sing-box.md) | 151 | 148 | 3 | [JSON](subscriptions/sing-box.json) |
-| [Stash](subscriptions/stash.md) | 151 | 148 | 3 | [JSON](subscriptions/stash.json) |
-| [Surge](subscriptions/surge.md) | 151 | 148 | 3 | [JSON](subscriptions/surge.json) |
-| [Xray / V2Ray](subscriptions/xray.md) | 151 | 148 | 3 | [JSON](subscriptions/xray.json) |
+| [Clash 经典格式](subscriptions/clash.md) | 151 | 147 | 4 | [JSON](subscriptions/clash.json) |
+| [Egern](subscriptions/egern.md) | 151 | 147 | 4 | [JSON](subscriptions/egern.json) |
+| [Loon](subscriptions/loon.md) | 151 | 147 | 4 | [JSON](subscriptions/loon.json) |
+| [Mihomo / Clash Verge Rev](subscriptions/mihomo.md) | 151 | 147 | 4 | [JSON](subscriptions/mihomo.json) |
+| [Quantumult X](subscriptions/quantumult-x.md) | 151 | 147 | 4 | [JSON](subscriptions/quantumult-x.json) |
+| [Shadowrocket](subscriptions/shadowrocket.md) | 151 | 147 | 4 | [JSON](subscriptions/shadowrocket.json) |
+| [sing-box / PassWall2 / GUI.for.SingBox](subscriptions/sing-box.md) | 151 | 147 | 4 | [JSON](subscriptions/sing-box.json) |
+| [Stash](subscriptions/stash.md) | 151 | 147 | 4 | [JSON](subscriptions/stash.json) |
+| [Surge](subscriptions/surge.md) | 151 | 147 | 4 | [JSON](subscriptions/surge.json) |
+| [Xray / V2Ray](subscriptions/xray.md) | 151 | 147 | 4 | [JSON](subscriptions/xray.json) |
 
 扩展包可直接订阅各格式分片。分片只包含匹配条件，使用广告包请同时处理广告例外。
 
@@ -39,7 +39,7 @@
 | [licenses](licenses/) | 33 |
 | [Mihomo 二进制](mrs/) | 184 |
 | [quantumult-x](quantumult-x/) | 182 |
-| [shared](shared/) | 152 |
+| [shared](shared/) | 184 |
 | [sing-box 原生 SRS 与源文件](sing-box/) | 368 |
 | [subscriptions](subscriptions/) | 20 |
 | [v2ray-routing](v2ray-routing/) | 182 |
