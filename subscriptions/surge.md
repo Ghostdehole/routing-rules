@@ -1198,7 +1198,7 @@
 | vokino · PfVokino | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfVokino.list) | 同左 | 0 |
 | bbc · PfBbc | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfBbc.list) | 同左 | 0 |
 | Discord · PfDiscord | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfDiscord.list) | 同左 | 0 |
-| Netflix · PfNetflix | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/surge/PfNetflix.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/classical/PfNetflix.list) | 2 |
+| Netflix · PfNetflix | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/surge/PfNetflix.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/classical/PfNetflix.list) | 0 |
 | nurofen · PfNurofen | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfNurofen.list) | 同左 | 0 |
 | Spotify · PfSpotify | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfSpotify.list) | 同左 | 0 |
 | cbs · PfCbs | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfCbs.list) | 同左 | 0 |
@@ -1341,7 +1341,7 @@
 | akamai · PfAkamai | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfAkamai.list) | 同左 | 0 |
 | google-registry-tld · PfGoogleRegistryTld | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/PfGoogleRegistryTld.list) | 同左 | 0 |
 | 国内域名兜底 · PfDomainsCn | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/surge/PfDomainsCn.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/classical/PfDomainsCn.list) | 0 |
-| 海外域名兜底 · PfDomainsWorld | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/surge/PfDomainsWorld.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/classical/PfDomainsWorld.list) | 6 |
+| 海外域名兜底 · PfDomainsWorld | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/surge/PfDomainsWorld.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/classical/PfDomainsWorld.list) | 4 |
 | education-direct | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/education-direct.list) | 同左 | 0 |
 | cn-supplement | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/cn-supplement.list) | 同左 | 0 |
 | ads | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/ads.list) | 同左 | 0 |
@@ -1399,7 +1399,7 @@
 | 中国香港 · hong-kong | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/hong-kong.list) | 同左 | 0 |
 | 中国澳门 · macao | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/macao.list) | 同左 | 0 |
 | 中国台湾 · taiwan | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/taiwan.list) | 同左 | 0 |
-| 非大陆域名与归属地址 · non-mainland | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/surge/non-mainland.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/classical/non-mainland.list) | 6 |
+| 非大陆域名与归属地址 · non-mainland | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/surge/non-mainland.list) | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/shared/classical/non-mainland.list) | 4 |
 | 本地网络与组网 · local-net | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/local-net.list) | 同左 | 0 |
 | rtc-cn | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/rtc-cn.list) | 同左 | 0 |
 | rtc-world | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/classical/rtc-world.list) | 同左 | 0 |

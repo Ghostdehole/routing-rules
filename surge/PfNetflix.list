@@ -47,5 +47,9 @@ IP-CIDR6,2a03:5640:4000::/34
 IP-CIDR6,2a03:5640:8000::/33
 DOMAIN-WILDCARD,*.apiproxy-device-prod-nlb-?*.amazonaws.com
 DOMAIN-WILDCARD,*.apiproxy-website-nlb-prod-?*.amazonaws.com
+DOMAIN-WILDCARD,*.dualstack.apiproxy-?*.amazonaws.com
+DOMAIN-WILDCARD,*.dualstack.ichnaea-web-?*.amazonaws.com
 DOMAIN-WILDCARD,apiproxy-device-prod-nlb-?*.amazonaws.com
 DOMAIN-WILDCARD,apiproxy-website-nlb-prod-?*.amazonaws.com
+DOMAIN-WILDCARD,dualstack.apiproxy-?*.amazonaws.com
+DOMAIN-WILDCARD,dualstack.ichnaea-web-?*.amazonaws.com
