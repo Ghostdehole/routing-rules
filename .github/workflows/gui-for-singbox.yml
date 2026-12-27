@@ -5,6 +5,8 @@ on:
     paths: ['clients/gui-for-singbox/**', '.github/workflows/gui-for-singbox.yml', 'AGENTS.md',
             'policies/bilibili-ads.json', 'policies/public-services.json', 'policies/route-dns-cases.json',
             'policies/regional.json', 'policies/regional-protection.json',
+            'policies/essential-endpoints.json', 'policies/collection-services.json',
+            'routing_rules/security/guard_evidence.py','routing_rules/clients/guarded.py',
             'routing_rules/policy/regional.py', 'routing_rules/checks/regional*.py',
             'routing_rules/checks/public_services.py']
   workflow_dispatch:

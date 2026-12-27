@@ -21,6 +21,49 @@ GUIDES={'docs.github.com':'world','docs.gitlab.com':'world','docs.docker.com':'w
         'docs.bugsnag.com':'world','support.signal.org':'world',
         'www.meiqia.com':'cn',
         'help.dropbox.com':'world','doc.rust-lang.org':'world','support.mozilla.org':'world'}
+# A review of one vendor's document does not approve its whole documentation
+# site as a future source of arbitrary hosts. Bind region, publisher, exact
+# document query (where required), and narrowly approved service endpoints.
+SERVICE_SCOPES={
+    'hhu-business-school': ('cn', 'gs.hhu.edu.cn', '',
+        frozenset({'hhbs.hhu.edu.cn'})),
+    'bucea-news': ('cn', 'chxy.bucea.edu.cn', '',
+        frozenset({'xww.bucea.edu.cn'})),
+    'suzhou-talent': ('cn', 'www.suzhou.gov.cn', '',
+        frozenset({'sst.suzhou.gov.cn'})),
+    'qwen-code-download': ('cn', 'qwenlm.github.io', '',
+        frozenset({'qwen-code-assets.oss-cn-hangzhou.aliyuncs.com'})),
+    'mi-app-releases': ('cn', 'dev.mi.com', 'pId=1134',
+        frozenset({'api.developer.xiaomi.com'})),
+    'mi-notifications': ('cn', 'dev.mi.com', 'pId=1559',
+        frozenset({'api.xmpush.xiaomi.com'})),
+    'mi-privacy': ('cn', 'ir.mi.com', '',
+        frozenset({'privacy.miui.com'})),
+    'wps-updates': ('cn', 'open.wps.cn', '',
+        frozenset({'update.wps.cn'})),
+    'huawei-gaming': ('cn', 'developer.huawei.com', '',
+        frozenset({'grs.dbankcloud.cn', 'grs.dbankcloud.com', 'dnkeeper.platform.dbankcloud.cn'})),
+    'appgallery-token': ('cn', 'developer.huawei.com', '',
+        frozenset({'connect-drcn.dbankcloud.cn'})),
+    'appgallery-regional': ('world', 'developer.huawei.com', '',
+        frozenset({'connect-dra.dbankcloud.cn', 'connect-dre.dbankcloud.cn', 'connect-drru.dbankcloud.cn', 'connect-dre.hispace.hicloud.com'})),
+    'tencent-push-cn': ('cn', 'cloud.tencent.com', '',
+        frozenset({'tpns.tencent.com'})),
+    'tencent-push-sgp': ('world', 'cloud.tencent.com', '',
+        frozenset({'tpns.sgp.tencent.com'})),
+    'bt-download': ('cn', 'docs.bt.cn', '',
+        frozenset({'download.bt.cn'})),
+    'rongcloud-navigation': ('cn', 'docs.rongcloud.cn', '',
+        frozenset({'nav.cn.ronghub.com'})),
+    'yandex-competition': ('world', 'admin.contest.yandex.ru', '',
+        frozenset({'yandex.st'})),
+    'amplitude-reference': ('world', 'amplitude.com', '',
+        frozenset({'amplitude.com'})),
+    'mi-push-global': ('world', 'dev.mi.com', 'pId=1696',
+        frozenset({'sgp-api.xmpush.global.xiaomi.com'})),
+    'mi-cloud-login': ('cn', 'www.mi.com', '',
+        frozenset({'i.xiaomi.com'})),
+}
 # Co-occurrence on a vendor page is not a reason to exempt SDKs, collection,
 # experiments or entire cloud storage services. Check every import path.
 NEVER_GUARD=frozenset("""
@@ -29,8 +72,7 @@ NEVER_GUARD=frozenset("""
     vstlog.17usoft.com sdk.51.la browser.sentry-cdn.com js.monitor.azure.com
     galileotelemetry.tencent.com report.calendar.tencent.com report.meeting.tencent.com
     rum.meeting.tencent.com rum.hlx.page default.exp-tas.com rink.hockeyapp.net
-    datarouter.ol.epicgames.com notify.bugsnag.com sessions.bugsnag.com build.bugsnag.com
-    api.amplitude.com api2.amplitude.com api.eu.amplitude.com
+    datarouter.ol.epicgames.com
     storage.googleapis.com s3.amazonaws.com doh.dns.apple.com
 """.split())
 
@@ -39,8 +81,42 @@ def load(rel):
     return json.loads((ROOT/rel).read_bytes())
 
 
+def endpoint_region(entry):
+    ref=urlsplit(entry['url'])
+    targets=entry['hosts']
+    if (ref.scheme!='https' or not ref.hostname or ref.netloc!=ref.hostname or ref.fragment
+            or not isinstance(targets,list) or not 1<=len(targets)<=100
+            or not all(isinstance(h,str) and exact_host(h) for h in targets)
+            or len(set(targets))!=len(targets)):
+        raise ValueError('Invalid service evidence')
+    scope=SERVICE_SCOPES.get(entry['group'])
+    if scope:
+        region,source,query,hosts=scope
+        if ((ref.hostname,ref.query,set(targets))!=(source,query,hosts)
+                or (query and ref.path!='/xiaomihyperos/documentation/detail')):
+            raise ValueError('Service evidence outside its reviewed scope')
+        return region
+    if ref.query or (ref.hostname not in GUIDES and targets!=[ref.hostname]):
+        raise ValueError('Unreviewed source of exceptions')
+    return GUIDES.get(ref.hostname,'world')
+
+
+@cache
+def collectors():
+    blocked=set()
+    for parent,entry in load('policies/collection-services.json').items():
+        names=entry['suffixes']
+        if (not valid(parent) or not isinstance(names,list) or not names
+                or len(set(names))!=len(names) or not entry['reference'].startswith('https://')
+                or any(not valid(h) or not h.endswith('.'+parent) for h in names)):
+            raise ValueError('Invalid collector evidence')
+        blocked.update(names)
+    return frozenset(blocked)
+
+
 def exact_host(host):
     return (valid(host) and not UNSUITABLE.search(host) and host not in BILI_ROLES and host not in NEVER_GUARD
+            and not any('.'.join(host.split('.')[i:]) in collectors() for i in range(host.count('.')))
             and not host.endswith(('.example','.test','.local','.invalid','.localhost','.localdomain')))
 
 
@@ -111,16 +187,14 @@ def inventory():
         raise ValueError('Unknown evidence scope')
     identifiers=set()
     for e in endpoint['evidence']:
-        ref=urlsplit(e['url'])
-        if (not re.fullmatch('[a-z0-9-]+',e['group']) or e['group'] in identifiers
-                or not isinstance(e['hosts'],list) or not 1<=len(e['hosts'])<=100
-                or len(set(e['hosts']))!=len(e['hosts'])
-                or ref.scheme!='https' or not ref.hostname or ref.netloc!=ref.hostname or ref.query or ref.fragment
-                or (ref.hostname not in GUIDES and e['hosts']!=[ref.hostname])):
+        if not re.fullmatch('[a-z0-9-]+',e['group']) or e['group'] in identifiers:
             raise ValueError('Unreviewed source of exceptions')
         identifiers.add(e['group'])
+        region=endpoint_region(e)
         for h in e['hosts']:
-            add(GUIDES.get(ref.hostname,'world'),h,'policies/essential-endpoints.json#'+e['group'])
+            add(region,h,'policies/essential-endpoints.json#'+e['group'])
+    if SERVICE_SCOPES.keys()-identifiers:
+        raise ValueError('Missing reviewed service evidence')
     for path in ('government/services.json','government/industry.json'):
         for row in load(path)['services']:
             if len(set(row['sources']))>=2:

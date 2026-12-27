@@ -1,6 +1,34 @@
 # 广告误拦排查与资料来源
 
-2026 年 12 月 17 日核查。下列 300 个链接已按网址去重，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+2026 年 12 月 27 日核查。下列 319 个链接已按网址去重，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+
+## 服务入口的广告误拦修正
+
+下表只用于核验 [24 个完整主机名](../policies/essential-endpoints.json)。例外只排除广告命中，不改出站和 DNS，亦不覆盖独立的威胁、仿冒或用户主动选择的设备过滤。单个主机不会放行整个品牌、云存储或共享 CDN。
+
+支持逻辑取反的客户端仍按完整主机名保护。仅支持正向列表的格式需要去掉相交的拦截后缀，无法重建全部未知子域。发布时在 `ad-exceptions.json` 记录这项损失，保留原有子规则，并从 [已知采集入口](../policies/collection-services.json) 恢复被父后缀覆盖的腾讯推送日志、Amplitude 采集及回放子域。只在原父域已经拦截时执行。依据包括已有 GeoSite 的 `category-ads-all`、[Amplitude 的 ads 和 telemetry 双标记](https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/amplitude)和[回放 SDK 文档](https://github.com/amplitude/Amplitude-TypeScript/blob/e3d6c6d7a511284a13d29334f630eb10f26d217e/packages/session-replay-browser/README.md#L266)。
+
+| 公开资料 | 本次核验范围 |
+| --- | --- |
+| [河海大学研究生院](https://gs.hhu.edu.cn/2026/0227/c3624a323181/page.htm) | 商学院官网 |
+| [北京建筑大学](https://chxy.bucea.edu.cn/xwgg/xyxw/e5de4a55e50845dc93924ac7e07d5edc.htm) | 校内新闻 |
+| [苏州市人民政府](https://www.suzhou.gov.cn/szsrmzf/zwgg/202512/c357e36dc6b446df947c384292513a5c.shtml) | 人才申报和注册 |
+| [Qwen Code](https://qwenlm.github.io/qwen-code-docs/zh/users/overview/) | 安装资源，仅限专用存储桶 |
+| [小米应用发布](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1134) | 开发者发布与版本查询 |
+| [小米推送](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1559) | 推送服务端接口，独立设备过滤仍由用户选择 |
+| [小米集团年度报告](https://ir.mi.com/static-files/8ca09a6f-2cbc-45fd-a359-3b0f8fdc869a) | 隐私说明入口，见第 134 页 |
+| [WPS 开放平台](https://open.wps.cn/documents/app-integration-dev/guide/isv-app/debug) | 软件更新 |
+| [华为游戏多媒体引擎](https://developer.huawei.com/consumer/cn/doc/games-guides/games-gamemme-faq-0000002304632344) | 接入必需的路由及解析服务，排除统计端点 |
+| [华为 AppGallery Connect 认证](https://developer.huawei.com/consumer/cn/doc/APPGallery-connect-References/clouddb-obtaintoken-rest-0000001446607602/) | 令牌接口 |
+| [华为 AppGallery Connect 地区网关](https://developer.huawei.com/consumer/en/doc/appgallery-connect-Guides/agc-common-faq-0000001063210244/) | 海外集群的主备网关，保留原有出口选择 |
+| [腾讯移动推送广州集群](https://cloud.tencent.com/document/product/548/107695) | 消息推送接入 |
+| [腾讯移动推送新加坡集群](https://cloud.tencent.com/document/product/548/36652) | 消息推送接入 |
+| [宝塔面板官方文档](https://docs.bt.cn/user-guide/config/panel-settings) | 面板下载节点 |
+| [融云小程序 IMLib](https://docs.rongcloud.cn/miniprogram-imlib/request-domain) | 旧版接入导航 |
+| [Yandex Contest](https://admin.contest.yandex.ru/docs/en/contest/restrict-access) | 竞赛资源入口 |
+| [Amplitude SDK 文档](https://amplitude.com/docs/sdks) | 仅限裸域，另保留采集和会话回放子域 |
+| [小米国际消息推送](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1696) | 官方国际推送服务端入口 |
+| [小米云服务](https://www.mi.com/c/experience/3.html) | 查找设备和云笔记登录入口 |
 
 ## 新增误拦复核与搜索回归
 

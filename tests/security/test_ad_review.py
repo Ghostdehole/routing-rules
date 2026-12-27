@@ -3,11 +3,54 @@ import unittest
 from routing_rules.clients.guarded import subtract
 from routing_rules.core.sources import ROOT
 from routing_rules.security.guard_evidence import inventory,exact_host,reviewed_assets,load
+from routing_rules.security.guard_evidence import endpoint_region,SERVICE_SCOPES,collectors
 from routing_rules.security.ad_review import delta,predicates
 from routing_rules.security.ad_guards import regions,AD_PROFILES
 
 
 class Review(unittest.TestCase):
+    def test_scoped_service_evidence_cannot_expand(self):
+        sources=load('policies/essential-endpoints.json')['evidence']
+        rows={x['group']:x for x in sources if x['group'] in SERVICE_SCOPES}
+        self.assertEqual(rows.keys(),SERVICE_SCOPES.keys())
+        for group,row in rows.items():
+            with self.subTest(group=group):
+                region=endpoint_region(row)
+                self.assertTrue(set(row['hosts'])<=regions()[region])
+                for bad in ({'hosts':['different.example.org']},
+                            {'hosts':row['hosts']+['other.example.org']},
+                            {'url':row['url']+'?unreviewed=1'},
+                            {'url':'https://example.org/guide'}):
+                    with self.assertRaises(ValueError):
+                        endpoint_region({**row,**bad})
+        self.assertIn('tpns.tencent.com',regions()['cn'])
+        self.assertIn('tpns.sgp.tencent.com',regions()['world'])
+        self.assertNotIn('oss-cn-hangzhou.aliyuncs.com',inventory())
+        self.assertNotIn('other.tpns.tencent.com',inventory())
+
+    def test_service_exceptions_retain_narrow_collection_branches(self):
+        parents={'amplitude.com','tpns.tencent.com','tpns.sgp.tencent.com'}
+        raw={('domain_suffix',h) for h in parents}
+        guards=set(inventory())
+        safe,removed=subtract(raw,guards,{('domain_suffix','bad.tpns.tencent.com')})
+        self.assertEqual(removed,raw)
+        hit=predicates(safe)
+        for name in parents|{'docs.amplitude.com','app.amplitude.com'}:
+            self.assertFalse(hit(name))
+        for name in ('log.tpns.tencent.com','stat.tpns.sgp.tencent.com','guid.tpns.sgp.tencent.com',
+                     'api.amplitude.com','api-sr.eu.amplitude.com','api-secure.amplitude.com',
+                     'sr-client-cfg.amplitude.com','bad.tpns.tencent.com'):
+            self.assertTrue(hit(name),name)
+            self.assertTrue(hit('sub.'+name))
+        for name in collectors():
+            self.assertFalse(exact_host(name))
+            self.assertFalse(exact_host('nested.'+name))
+            self.assertNotIn(name,guards)
+        self.assertTrue(all(predicates(raw)(name) for _,name in safe))
+        self.assertEqual(subtract(set(),guards),(set(),set()))
+        with self.assertRaises(ValueError):
+            subtract(raw,guards,{('domain_suffix','tpns.tencent.com')})
+
     def test_approved_sources_can_be_traced(self):
         links=re.findall(r'^\| \[.*?\]\((https://[^)]+)\) \|',
                          (ROOT/'docs/allowlist-sources.md').read_text(encoding='utf8'),re.M)

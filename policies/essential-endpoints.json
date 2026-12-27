@@ -1,8 +1,103 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-12-17",
+  "reviewed_on": "2026-12-27",
   "scope": "exact-service-endpoints-only",
   "evidence": [
+    {
+      "group": "hhu-business-school",
+      "url": "https://gs.hhu.edu.cn/2026/0227/c3624a323181/page.htm",
+      "hosts": ["hhbs.hhu.edu.cn"]
+    },
+    {
+      "group": "bucea-news",
+      "url": "https://chxy.bucea.edu.cn/xwgg/xyxw/e5de4a55e50845dc93924ac7e07d5edc.htm",
+      "hosts": ["xww.bucea.edu.cn"]
+    },
+    {
+      "group": "suzhou-talent",
+      "url": "https://www.suzhou.gov.cn/szsrmzf/zwgg/202512/c357e36dc6b446df947c384292513a5c.shtml",
+      "hosts": ["sst.suzhou.gov.cn"]
+    },
+    {
+      "group": "qwen-code-download",
+      "url": "https://qwenlm.github.io/qwen-code-docs/zh/users/overview/",
+      "hosts": ["qwen-code-assets.oss-cn-hangzhou.aliyuncs.com"]
+    },
+    {
+      "group": "mi-app-releases",
+      "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1134",
+      "hosts": ["api.developer.xiaomi.com"]
+    },
+    {
+      "group": "mi-notifications",
+      "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1559",
+      "hosts": ["api.xmpush.xiaomi.com"]
+    },
+    {
+      "group": "mi-privacy",
+      "url": "https://ir.mi.com/static-files/8ca09a6f-2cbc-45fd-a359-3b0f8fdc869a",
+      "hosts": ["privacy.miui.com"]
+    },
+    {
+      "group": "wps-updates",
+      "url": "https://open.wps.cn/documents/app-integration-dev/guide/isv-app/debug",
+      "hosts": ["update.wps.cn"]
+    },
+    {
+      "group": "huawei-gaming",
+      "url": "https://developer.huawei.com/consumer/cn/doc/games-guides/games-gamemme-faq-0000002304632344",
+      "hosts": ["grs.dbankcloud.cn", "grs.dbankcloud.com", "dnkeeper.platform.dbankcloud.cn"]
+    },
+    {
+      "group": "appgallery-token",
+      "url": "https://developer.huawei.com/consumer/cn/doc/APPGallery-connect-References/clouddb-obtaintoken-rest-0000001446607602/",
+      "hosts": ["connect-drcn.dbankcloud.cn"]
+    },
+    {
+      "group": "appgallery-regional",
+      "url": "https://developer.huawei.com/consumer/en/doc/appgallery-connect-Guides/agc-common-faq-0000001063210244/",
+      "hosts": ["connect-dra.dbankcloud.cn", "connect-dre.dbankcloud.cn", "connect-drru.dbankcloud.cn", "connect-dre.hispace.hicloud.com"]
+    },
+    {
+      "group": "tencent-push-cn",
+      "url": "https://cloud.tencent.com/document/product/548/107695",
+      "hosts": ["tpns.tencent.com"]
+    },
+    {
+      "group": "tencent-push-sgp",
+      "url": "https://cloud.tencent.com/document/product/548/36652",
+      "hosts": ["tpns.sgp.tencent.com"]
+    },
+    {
+      "group": "bt-download",
+      "url": "https://docs.bt.cn/user-guide/config/panel-settings",
+      "hosts": ["download.bt.cn"]
+    },
+    {
+      "group": "rongcloud-navigation",
+      "url": "https://docs.rongcloud.cn/miniprogram-imlib/request-domain",
+      "hosts": ["nav.cn.ronghub.com"]
+    },
+    {
+      "group": "yandex-competition",
+      "url": "https://admin.contest.yandex.ru/docs/en/contest/restrict-access",
+      "hosts": ["yandex.st"]
+    },
+    {
+      "group": "amplitude-reference",
+      "url": "https://amplitude.com/docs/sdks",
+      "hosts": ["amplitude.com"]
+    },
+    {
+      "group": "mi-push-global",
+      "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1696",
+      "hosts": ["sgp-api.xmpush.global.xiaomi.com"]
+    },
+    {
+      "group": "mi-cloud-login",
+      "url": "https://www.mi.com/c/experience/3.html",
+      "hosts": ["i.xiaomi.com"]
+    },
     {
       "group": "meiqia-support",
       "url": "https://www.meiqia.com/help/article/ticket-reply/",
