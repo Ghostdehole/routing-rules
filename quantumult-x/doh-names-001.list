@@ -1785,7 +1785,6 @@ HOST-SUFFIX,dns2.afastserver.com,reject
 HOST-SUFFIX,dns2.anuar.me,reject
 HOST-SUFFIX,dns2.bortus.io,reject
 HOST-SUFFIX,dns2.cbio.top,reject
-HOST-SUFFIX,dns2.cybrespace.net,reject
 HOST-SUFFIX,dns2.digitale-gesellschaft.ch,reject
 HOST-SUFFIX,dns2.fawz.de,reject
 HOST-SUFFIX,dns2.feear.se,reject
@@ -2050,6 +2049,7 @@ HOST-SUFFIX,doh.xcom.pro,reject
 HOST-SUFFIX,doh.xfinity.com,reject
 HOST-SUFFIX,doh.xorlet.ru,reject
 HOST-SUFFIX,doh.xyz,reject
+HOST-SUFFIX,doh.yspv.ru,reject
 HOST-SUFFIX,doh.ywhost.com,reject
 HOST-SUFFIX,doh.zhongbr.uk,reject
 HOST-SUFFIX,doh.zknt.org,reject
@@ -2178,7 +2178,6 @@ HOST-SUFFIX,filter.myaddr.io,reject
 HOST-SUFFIX,filya.vpn.i81.ru,reject
 HOST-SUFFIX,fin1.avalika.pro,reject
 HOST-SUFFIX,flat.loisy.it,reject
-HOST-SUFFIX,fnt01.dnscry.pt,reject
 HOST-SUFFIX,fr.dalockd.net,reject
 HOST-SUFFIX,fr1.dnswarden.com,reject
 HOST-SUFFIX,fr37c1.ovh,reject
@@ -2580,7 +2579,6 @@ HOST-SUFFIX,mijoregner.de,reject
 HOST-SUFFIX,mikatos.de,reject
 HOST-SUFFIX,mikewaddick.com,reject
 HOST-SUFFIX,mikrobill.dns-cloud.net,reject
-HOST-SUFFIX,mil01.dnscry.pt,reject
 HOST-SUFFIX,mimir.magicaobscura.de,reject
 HOST-SUFFIX,minilla.store,reject
 HOST-SUFFIX,mnsvless.ikwb.com,reject
