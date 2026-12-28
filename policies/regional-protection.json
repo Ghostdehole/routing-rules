@@ -1,6 +1,10 @@
 {
   "schema": 1,
   "basis": "rules-202612252203-5840c99e87ce",
+  "balanced_telemetry": [
+    "collect.my.moomoo.com",
+    "collect.sg.moomoo.com"
+  ],
   "heavy_strict": [
     "active.starbucks.com.cn",
     "cdnperf-rum.quantil.com",

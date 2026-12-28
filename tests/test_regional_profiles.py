@@ -76,6 +76,62 @@ class RegionalProfiles(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 run(**change)
 
+    def test_balanced_requires_scoped_terms_in_pro_and_the_selected_pack(self):
+        host = "collect.my.moomoo.com"
+        child = regional.CHILD + host
+        reviewed = checks.load_protection()
+        self.assertEqual(set(reviewed["balanced_telemetry"]), {host, "collect.sg.moomoo.com"})
+        matcher = Matcher(None, [])
+        groups = {k: {"shards": [{"id": k + "-002"}]} for k in ("global-pro", "balanced-combined")}
+        source, pack = "global-pro-002", "balanced-combined-002"
+
+        def put(key, terms):
+            matcher.cache[key, "names"] = DomainSet(terms)
+
+        def active():
+            with patch.object(checks, "require_guards", return_value=[{"id": "ad-guard-world"}]):
+                return checks.telemetry_hits(matcher, groups, reviewed)
+
+        put("ad-guard-world", [])
+        for key in (source, pack):
+            put(key, [("domain_suffix", host)])
+        self.assertEqual(active(), {host: pack, child: pack})
+        put("ad-guard-world", [("domain", host)])
+        self.assertEqual(active(), {child: pack})
+        put("ad-guard-world", [])
+        for key in (source, pack):
+            put(key, [("domain", host)])
+        self.assertEqual(active(), {host: pack})
+        put(source, [])
+        with self.assertRaisesRegex(ValueError, "combined"):
+            active()
+        put(pack, [])
+        self.assertEqual(active(), {})
+        put(source, [("domain_suffix", host)])
+        with self.assertRaisesRegex(ValueError, "Lost"):
+            active()
+        put(pack, [("domain_suffix", "moomoo.com")])
+        with self.assertRaisesRegex(ValueError, "broader"):
+            active()
+
+    def test_balanced_telemetry_cannot_suppress_other_profiles_or_brands(self):
+        host, pack = "collect.sg.moomoo.com", "balanced-combined-002"
+
+        def run(profile="preset", name=host, owner=pack, action="reject", dns=None):
+            matcher = Mock()
+            matcher.evaluate.side_effect = [(owner, action), dns or (owner, "reject")]
+            return checks.replay(matcher, {}, profile, {name: "proxy"}, {}, {host: pack})
+
+        for profile in checks.BALANCED_PROFILES:
+            self.assertEqual(run(profile)["reject"], 1)
+        for invalid in ({"profile": "baseline"}, {"profile": "strict"}, {"profile": "heavy-strict"},
+                        {"owner": "balanced-combined-001"}, {"owner": "phishing-active-001"},
+                        {"name": "moomoo.com"}, {"name": "login.sg.moomoo.com"},
+                        {"dns": (pack, "remote")}, {"owner": "PfFutu", "action": "proxy",
+                                                    "dns": ("PfFutu", "remote")}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                run(**invalid)
+
     def test_active_ad_predicates_win_until_their_source_withdraws(self):
         m = Matcher(None, [])
         host, threat = "ad.example", "threat.example"

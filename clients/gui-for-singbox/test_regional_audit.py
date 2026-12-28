@@ -6,12 +6,27 @@ from unittest.mock import call, patch
 from domain_replay import first_hits, matches
 from first_hit import decode_domains, exercise_regions, mock_direct, proxy_samples
 from loopback import HOST, LOCAL, REMOTE
-from regional_audit import audit, compact_profile, compare, overlap_hosts
+from regional_audit import audit, compact_profile, compare, overlap_hosts, telemetry_hits
 from routing_rules.policy.regional import CHILD
 from test_reviewed_desktop import data, names, profile
 
 
 class RegionalCollisionTests(unittest.TestCase):
+    def test_only_a_live_approved_ad_shard_can_mask_a_regional_binding(self):
+        host = "collect.site.test"
+        protection = {"balanced_telemetry": [host]}
+        key = "balanced-combined-002"
+        decoded = {"ad-guard-cn": data(), "ad-guard-world": data(), key: data(host)}
+        self.assertEqual(telemetry_hits(decoded, protection), {host: key, CHILD + host: key})
+        decoded["ad-guard-cn"] = data(exact=[host])
+        self.assertEqual(telemetry_hits(decoded, protection), {CHILD + host: key})
+        decoded[key] = data("site.test")
+        with self.assertRaisesRegex(ValueError, "broader"):
+            telemetry_hits(decoded, protection)
+        decoded[key] = data()
+        decoded["global-pro-plus-002"] = data(host)
+        self.assertEqual(telemetry_hits(decoded, protection), {})
+
     def test_strict_suffix_never_claims_the_apex_or_a_similar_label(self):
         sets = {"reviewed-cn": data(".brand.test"), "PfBrand": data("brand.test"),
                 "reviewed-world-specific": data(), "balanced-combined-001": data(),
@@ -96,7 +111,7 @@ class RegionalLoopbackTests(unittest.TestCase):
                 ["reviewed-cn", "names", "direct", ""]]
         automatic = first_hits(normal, sets)
         with patch("regional_audit.regional.load_policy", return_value=spec), \
-                patch("regional_audit.load_protection", return_value={"protected": []}):
+                patch("regional_audit.load_protection", return_value={"protected": [], "balanced_telemetry": []}):
             report, samples = audit(normal, sets, {"PfBrand": "brand"}, plan, {}, automatic, first_hits(manual, sets))
         self.assertEqual((report["selectors"], report["selector_paths"]), (1, 3))
         self.assertEqual(samples, {("PfBrand", name) for name in (brand, local, child)})
@@ -110,6 +125,21 @@ class RegionalLoopbackTests(unittest.TestCase):
             call(ports, child, "a", port=443), call(ports, local, "b", port=443),
             call(ports, brand, "PfBrand", port=443), call(ports, child, "PfBrand", port=443),
             call(ports, local, "PfBrand", port=443), call(ports, brand, "PfBrand", port=443)])
+
+        sets["balanced-combined-001"] = data(exact=[child])
+        proof = {"protected": [], "balanced_telemetry": [child]}
+        with patch("regional_audit.regional.load_policy", return_value=spec), \
+                patch("regional_audit.load_protection", return_value=proof):
+            def validate(selected, control=manual):
+                return audit(normal, sets, {"PfBrand": "brand"}, plan, {}, first_hits(normal, sets),
+                             selected, manual_config=control)
+            checked, safe = validate(first_hits(manual, sets))
+            self.assertEqual((checked["filtered_telemetry"], checked["manual"]), (1, 3))  # Includes the suffix boundary probe.
+            self.assertNotIn(("PfBrand", child), safe)
+            with self.assertRaisesRegex(ValueError, "bypassed"):
+                validate(lambda h: ("PfBrand", "proxy"))
+            with self.assertRaisesRegex(ValueError, "Regional routing"):
+                validate(first_hits(manual, sets), normal)
 
     @patch("first_hit.probe")
     @patch("first_hit.lookup")

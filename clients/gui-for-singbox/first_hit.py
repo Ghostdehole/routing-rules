@@ -9,8 +9,8 @@ from pathlib import Path
 import socket
 
 from loopback import HOST, LOCAL, REMOTE, lookup, probe, running
-from domain_replay import (EARLY, bilibili, check_manual, first_hits, matches, suffixes, verify_domestic,
-                           verify_regional_sets, verify_services_matrix)
+from domain_replay import (EARLY, ad_shard, bilibili, binding_only, check_manual, first_hits, matches,
+                           phishing_shard, suffixes, verify_domestic, verify_regional_sets, verify_services_matrix)
 from routing_rules.core.regex_compat import python_regex
 
 
@@ -144,15 +144,6 @@ def service_owners(config, labels, decoded, blocked, cases):
     return checked
 
 
-def binding_only(config):
-    """A second in-memory control; the protected profile is never modified."""
-    check = config.copy()
-    for section in ("route", "dns"):
-        rules = [r for r in config[section]["rules"] if "rrfilter." not in json.dumps(r)]
-        check[section] = dict(config[section], rules=rules)
-    return check
-
-
 def mock_direct(config, ports):
     """Send every direct match to the second loopback responder, never the destination."""
     for item in config["outbounds"]:
@@ -239,7 +230,8 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
         # check_manual has already proved equality of every registered binary.
         manual["route"]["rule_set"] = config["route"]["rule_set"]
         manual_verdict = first_hits(manual, decoded)
-        regional, regional_samples = audit(config, decoded, labels, plan, COVERED, verdict, manual_verdict)
+        regional, regional_samples = audit(config, decoded, labels, plan, COVERED, verdict, manual_verdict,
+                                           manual_config=manual)
         # Manual choices can intentionally change exits. Check automatic defaults
         # independently of the manual and per-platform witnesses below.
         population = compare_defaults(config, decoded, plan, COVERED)
@@ -262,14 +254,14 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
     assert not hidden, f"No unique first-match example for {hidden}"
     assert len(set(baseline.values())) == len(baseline)
 
-    def joined(prefix):
-        groups = [raw for key, raw in decoded.items() if key.startswith(prefix)]
+    def joined(include):
+        groups = [raw for key, raw in decoded.items() if include(key)]
         return {f: set().union(*(d[f] for d in groups)) for f in ("d", "s", "r")}
 
-    phishing = joined("phishing-active-")
+    phishing = joined(phishing_shard)
     assert not phishing["s"] and not phishing["r"], "Phishing must use exact hosts"
-    ads = joined(("balanced-combined-", "global-pro-", "cn-app-lite-"))
-    guards = joined("ad-guard-")
+    ads = joined(ad_shard)
+    guards = joined(lambda key: key in {"ad-guard-cn", "ad-guard-world"})
     assert guards["s"] or guards["d"]
     assert ads["s"] or ads["d"]
 
@@ -295,7 +287,7 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
     for key in suppressed:
         hit = verdict(baseline[key])
         if (not blocked(baseline[key]) or hit[1] != "reject"
-                or not hit[0].startswith(("phishing-active-", "balanced-combined-", "global-pro-", "cn-app-lite-"))):
+                or not (phishing_shard(hit[0]) or ad_shard(hit[0]))):
             raise ValueError(f"Unexplained selector shadowing at {key}: {hit}")
         if unguarded(baseline[key]) != (key, "proxy"):
             raise ValueError(f"Protection is masking an unreachable selector: {key}")

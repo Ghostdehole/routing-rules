@@ -6,7 +6,7 @@ additional services. The routing and DNS directions must still agree.
 from collections import Counter
 from functools import lru_cache
 from itertools import chain, count
-from domain_replay import compile_programs
+from domain_replay import ad_shard, compile_programs, phishing_shard
 from pattern_examples import witnesses
 
 
@@ -15,8 +15,8 @@ def reference(plan, keys, covered):
     actions = {"direct": "direct", "reject": "reject", "default": "proxy", "hy2": "proxy"}
     options = {"dns-public-cn": "direct", "dns-public-world": "proxy"}
     guards = {"ad-guard-cn", "ad-guard-world"}
-    phishing = sorted(k for k in keys if k.startswith("phishing-active-"))
-    ads = sorted(k for k in keys if k.startswith(("balanced-combined-", "global-pro-", "cn-app-lite-")))
+    phishing = sorted(k for k in keys if phishing_shard(k))
+    ads = sorted(k for k in keys if ad_shard(k))
     if not guards <= keys or "ads-cn-extra" not in keys or not ads:
         raise ValueError("Incomplete desktop advertising preset")
     seen, rows = set(), []

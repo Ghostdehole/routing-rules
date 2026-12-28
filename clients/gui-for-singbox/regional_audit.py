@@ -1,9 +1,10 @@
 """Compare the compact policy with the generated desktop's additional brands offline."""
 from collections import Counter
 
-from domain_replay import first_hits, matches
+from domain_replay import binding_only, first_hits, matches
 from routing_rules.policy import regional
-from routing_rules.checks.regional_profiles import load_protection
+from routing_rules.checks.regional_profiles import balanced_hosts, load_protection
+from routing_rules.checks.public_services import shard
 
 
 def overlap_hosts(decoded, brands, domestic):
@@ -61,7 +62,25 @@ def compare(hosts, actual, reference):
         raise ValueError(f"Review {len(differences)} desktop / compact differences: {differences[:12]}")
 
 
-def audit(config, decoded, labels, plan, folded, verdict, manual):
+def telemetry_hits(decoded, protection):
+    # Use the independently decoded binaries, never infer the expected
+    # rejection from the template being verified. No other pack qualifies.
+    hits = {}
+    for host in balanced_hosts(protection):
+        if any(matches(host, decoded[k]) for k in ("ad-guard-cn", "ad-guard-world")):
+            continue
+        for key, data in decoded.items():
+            if not (shard(key, "balanced-combined") or shard(key, "global-pro")):
+                continue
+            if matches(host, data):
+                if (host in hits or
+                        (host not in data["d"] and host.removeprefix(regional.CHILD) not in data["s"])):
+                    raise ValueError("Review duplicate or broader telemetry filter at " + host)
+                hits[host] = key
+    return hits
+
+
+def audit(config, decoded, labels, plan, folded, verdict, manual, *, manual_config=None):
     spec = regional.load_policy()
     targets = regional.witnesses(spec)
     overrides = {}
@@ -73,15 +92,32 @@ def audit(config, decoded, labels, plan, folded, verdict, manual):
             overrides[regional.CHILD + host] = key
 
     compact = first_hits(compact_profile(config, plan, folded), decoded)
+    protection = load_protection()
+    filtered = telemetry_hits(decoded, protection)
+    if filtered:
+        if manual_config is None or not filtered.keys() <= targets.keys():
+            raise ValueError("Missing regional control for live advertising protection")
+        plain = first_hits(binding_only(config), decoded)
+        selected = first_hits(binding_only(manual_config), decoded)
     # A single selector may win normally, sit behind the mainland rule, and
     # cover an overseas child of that rule. Exercise every observed path.
     samples = {}
+    actions = Counter()
     for host, goal in targets.items():
         original, chosen = verdict(host), manual(host)
-        if original[1] != goal or chosen != (overrides[host], "proxy"):
+        actions[original[1]] += 1
+        if host in filtered:
+            expected = (filtered[host], "reject")
+            if original != expected or chosen != expected or compact(host) != expected:
+                raise ValueError("Regional or manual rule bypassed telemetry protection at " + host)
+            # Still prove the original binding, without sending a blocked name
+            # through the successful TCP exit probes.
+            original, chosen = plain(host), selected(host)
+        if original[0] == "Final" or original[1] != goal or chosen != (overrides[host], "proxy"):
             raise ValueError(f"Regional routing at {host}: auto {original}, manual {chosen}, "
                              f"expected {goal} / {overrides[host]}")
-        samples.setdefault((chosen[0], original[0]), host)
+        if host not in filtered:
+            samples.setdefault((chosen[0], original[0]), host)
 
     # Recompute on each release. New collisions need a review even with an unchanged ledger.
     brands = set(labels) - {row[0] for row in plan} - {"PfTaboola"}
@@ -96,7 +132,7 @@ def audit(config, decoded, labels, plan, folded, verdict, manual):
             raise ValueError("Exact Visa CN exception expanded to unrelated descendants")
     # A brand selection may never reopen a currently blocked advertising/telemetry endpoint.
     blocked = 0
-    for host in load_protection()["protected"]:
+    for host in protection["protected"]:
         protected = compact(host)
         if protected[1] == "reject":
             if verdict(host) != protected or manual(host) != protected:
@@ -104,7 +140,8 @@ def audit(config, decoded, labels, plan, folded, verdict, manual):
             blocked += 1
 
     result = {"decisions": len(spec["decisions"]), "boundaries": len(spec["boundaries"]),
-              "automatic": dict(Counter(targets.values())), "manual": len(overrides),
+              "automatic": dict(actions), "manual": len(overrides) - len(filtered),
+              "filtered_telemetry": len(filtered),
               "overlap_hosts": len(candidates), "protected": blocked,
               "selectors": len({key for key, _ in samples}), "selector_paths": len(samples)}
     print("Regional first hits (route + DNS):", result, flush=True)

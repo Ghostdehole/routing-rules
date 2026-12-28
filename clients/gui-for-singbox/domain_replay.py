@@ -27,6 +27,18 @@ def matches(host, data, terms=None):
             or any(rx.search(host) for rx in data["r"]))
 
 
+AD_SHARD = r"(?:balanced-combined|global-pro|cn-app-lite)-[0-9]{3}"
+
+
+def ad_shard(key):
+    # In particular global-pro-plus is not the fallback global-pro.
+    return re.fullmatch(AD_SHARD, key) is not None
+
+
+def phishing_shard(key):
+    return re.fullmatch(r"phishing-active-[0-9]{3}", key) is not None
+
+
 def logical_parts(row):
     """Accept only the two generated AND forms. A rule_set array by itself is OR."""
     parts = row.get("rules")
@@ -44,7 +56,7 @@ def logical_parts(row):
                        and len(set(ids)) == len(ids) for ids in (left, right))):
         raise ValueError("Invalid or duplicated logical rule-set references")
     if second.get("invert") is True:
-        ads = r"rrfilter\.(?:balanced-combined|global-pro|cn-app-lite)-\d{3}"
+        ads = r"rrfilter\." + AD_SHARD
         shard = re.fullmatch(ads + r"(\.[0-9a-f]{16})?", left[0])
         version = shard[1] if shard and shard[1] else ""
         if (not shard or set(second) != {"invert", "rule_set"}
@@ -229,6 +241,15 @@ def compile_programs(config, decoded):
             rows.append((included, required, excluded, direction))
         programs[section] = rows
     return programs, final
+
+
+def binding_only(config):
+    """A second in-memory control; the protected profile is never modified."""
+    check = config.copy()
+    for section in ("route", "dns"):
+        rules = [r for r in config[section]["rules"] if "rrfilter." not in json.dumps(r)]
+        check[section] = dict(config[section], rules=rules)
+    return check
 
 
 def first_hits(config, decoded):

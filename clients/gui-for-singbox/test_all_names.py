@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from all_names import child_name, compare_defaults, index_names
+from all_names import child_name, compare_defaults, index_names, reference
 from first_hit import decode_domains
 from test_reviewed_desktop import data, names
 
@@ -43,6 +43,16 @@ def example():
 
 
 class LibraryReplay(unittest.TestCase):
+    def test_pro_prefix_is_not_a_license_to_activate_pro_plus(self):
+        _, decoded, plan = example()
+        keys = set(decoded) - {"balanced-combined-001"}
+        extras = {"global-pro-plus-001", "global-pro-001-other", "phishing-active-001-old"}
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            reference(plan, keys | extras, {})
+        active = {row[0] for row in reference(plan, keys | extras | {"global-pro-001"}, {})}
+        self.assertFalse(active & extras)
+        self.assertTrue({"global-pro-001", "phishing-active-001"} <= active)
+
     def test_distinct_owners_with_same_direction_and_exact_guard(self):
         config, decoded, plan = example()
         result = compare_defaults(config, decoded, plan, {})
