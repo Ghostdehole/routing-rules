@@ -108,6 +108,9 @@ SERVICE_SCOPES={
     'amplitude-help': ('world',
         'https://amplitude.com/msa',
         frozenset({'amplitude.zendesk.com', 'gethelp.amplitude.com'})),
+    'zoho-analytics-workspaces': ('world',
+        'https://www.zoho.com/analytics/help/zohoanalytics-ip-address.html',
+        frozenset({'analytics.zoho.com', 'analytics.zoho.eu', 'analytics.zoho.in'})),
     'ibm-planning-workspace': ('world',
         'https://www.ibm.com/docs/en/planning-analytics/2.1.0?topic=cloud-planning-analytics-workspace',
         frozenset({'www.planning-analytics.cloud.ibm.com'})),
@@ -173,7 +176,7 @@ def endpoint_region(entry):
     targets=entry['hosts']
     if (ref.scheme!='https' or not ref.hostname or ref.netloc!=ref.hostname or ref.fragment
             or not isinstance(targets,list) or not 1<=len(targets)<=100
-            or not all(isinstance(h,str) and exact_host(h) and not reserved(h) for h in targets)
+            or not all(isinstance(h,str) and _eligible_host(h,entry['group']) and not reserved(h) for h in targets)
             or len(set(targets))!=len(targets)):
         raise ValueError('Invalid service evidence')
     scope=SERVICE_SCOPES.get(entry['group'])
@@ -201,7 +204,15 @@ def collectors():
 
 
 def exact_host(host):
-    return (valid(host) and not UNSUITABLE.search(host) and host not in BILI_ROLES and host not in NEVER_GUARD
+    return _eligible_host(host, None)
+
+
+def _eligible_host(host,service_group):
+    # Analytics is a product name here. Only endpoint_region can approve
+    # the pinned group, its complete host set and its single vendor document.
+    product=(service_group=='zoho-analytics-workspaces' and host in SERVICE_SCOPES[service_group][2])
+    return (valid(host) and (product or not UNSUITABLE.search(host))
+            and host not in BILI_ROLES and host not in NEVER_GUARD
             and not any('.'.join(host.split('.')[i:]) in collectors() for i in range(host.count('.')))
             and not host.endswith(('.example','.test','.local','.invalid','.localhost','.localdomain')))
 
@@ -249,8 +260,8 @@ def inventory():
     locations={}
     sources=defaultdict(set)
 
-    def add(region,h,ref):
-        if not exact_host(h) or reserved(h) or region not in REGIONS:
+    def add(region,h,ref,*,service_group=None):
+        if not _eligible_host(h,service_group) or reserved(h) or region not in REGIONS:
             raise ValueError('Invalid service witness '+str(h))
         # CN/world group labels are for review, never used to select an exit.
         locations.setdefault(h,region)
@@ -278,7 +289,7 @@ def inventory():
         identifiers.add(e['group'])
         region=endpoint_region(e)
         for h in e['hosts']:
-            add(region,h,'policies/essential-endpoints.json#'+e['group'])
+            add(region,h,'policies/essential-endpoints.json#'+e['group'],service_group=e['group'])
     if SERVICE_SCOPES.keys()-identifiers:
         raise ValueError('Missing reviewed service evidence')
     for path in ('government/services.json','government/industry.json'):

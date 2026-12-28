@@ -277,6 +277,11 @@
       "hosts": ["amplitude.zendesk.com", "gethelp.amplitude.com"]
     },
     {
+      "group": "zoho-analytics-workspaces",
+      "url": "https://www.zoho.com/analytics/help/zohoanalytics-ip-address.html",
+      "hosts": ["analytics.zoho.com", "analytics.zoho.eu", "analytics.zoho.in"]
+    },
+    {
       "group": "ibm-planning-workspace",
       "url": "https://www.ibm.com/docs/en/planning-analytics/2.1.0?topic=cloud-planning-analytics-workspace",
       "hosts": ["www.planning-analytics.cloud.ibm.com"]

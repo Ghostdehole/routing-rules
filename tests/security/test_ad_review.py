@@ -46,6 +46,57 @@ class Review(unittest.TestCase):
         self.assertNotIn('oss-cn-hangzhou.aliyuncs.com',inventory())
         self.assertNotIn('other.tpns.tencent.com',inventory())
 
+    def test_zoho_analytics_requires_the_reviewed_workspace_document(self):
+        group = 'zoho-analytics-workspaces'
+        url = 'https://www.zoho.com/analytics/help/zohoanalytics-ip-address.html'
+        hosts = {'analytics.zoho.com', 'analytics.zoho.eu', 'analytics.zoho.in'}
+        self.assertEqual(SERVICE_SCOPES[group], ('world', url, frozenset(hosts)))
+        row, = (r for r in load('policies/essential-endpoints.json')['evidence'] if r['group'] == group)
+        self.assertEqual((row['url'], set(row['hosts'])), (url, hosts))
+        self.assertEqual(endpoint_region(row), 'world')
+        for change in ({'group': 'zoho-copy'}, {'hosts': sorted(hosts)[:-1]},
+                       {'hosts': sorted(hosts) + ['analytics.zoho.eu']},
+                       {'url': url + '?extra=1'}, {'url': url + '#copy'},
+                       {'url': url.replace('www.zoho.com/', 'www.zoho.com.example.org/')},
+                       {'url': url.replace('zohoanalytics-ip-address.html', 'index.html')}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                endpoint_region({**row, **change})
+        for host in sorted(hosts):
+            parent = host.partition('.')[2]
+            collector = 'pagesense-hb-collect.' + parent
+            with self.subTest(host=host):
+                self.assertFalse(exact_host(host))
+                self.assertEqual(inventory()[host]['evidence'], ['policies/essential-endpoints.json#' + group])
+                for link in ('https://' + host + '/', 'https://docs.github.com/', url):
+                    with self.assertRaises(ValueError):
+                        endpoint_region({'group': 'self-link', 'url': link, 'hosts': [host]})
+                # A broad synthetic ad hit must still reject the parent, sibling and child.
+                # The same helper checks route, DNS, Mini, Medium, phishing and positive lists.
+                self.check_guard(host, group, collector)
+                for other in (parent, 'sub.' + host, 'not' + host, collector,
+                              'analytics.zoho.jp', host + '.example.org', 'analytics.' + host):
+                    self.assertNotIn(other, inventory())
+                    with self.assertRaises(ValueError):
+                        endpoint_region({**row, 'hosts': sorted((hosts - {host}) | {other})})
+        for name in ('analytics.other.com', 'analytics.zoho.net', 'nested.analytics.zoho.eu',
+                     'analytics.zoho.com.example.org', 'analytics.tiktok.com'):
+            self.assertFalse(exact_host(name), name)
+
+    def test_zoho_document_does_not_override_collector_or_exclusion_lists(self):
+        from unittest.mock import patch
+        from routing_rules.security import guard_evidence as evidence
+
+        row, = (r for r in load('policies/essential-endpoints.json')['evidence']
+                if r['group'] == 'zoho-analytics-workspaces')
+        host = 'analytics.zoho.eu'
+        for blocked in ('collectors', 'reserved_telemetry'):
+            with self.subTest(blocked=blocked), patch.object(evidence, blocked, return_value={host}):
+                with self.assertRaises(ValueError):
+                    endpoint_region(row)
+        with patch.object(evidence, 'NEVER_GUARD', evidence.NEVER_GUARD | {host}):
+            with self.assertRaises(ValueError):
+                endpoint_region(row)
+
     def test_service_hosts_are_exact_and_keep_security_decisions(self):
         for host, group, sibling in (
             ('us14.admin.mailchimp.com', 'mailchimp-us14-admin', 'us15.admin.mailchimp.com'),

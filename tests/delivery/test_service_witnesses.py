@@ -44,6 +44,27 @@ class PublicServiceChecks(TestCase):
                             with self.assertRaisesRegex(ValueError, "expected PfAdobe"):
                                 replay(matcher, {}, profile, [case])
 
+    def test_zoho_workspaces_are_proxy_endpoints_without_filter_overrides(self):
+        url = "https://www.zoho.com/analytics/help/zohoanalytics-ip-address.html"
+        for host in ("analytics.zoho.com", "analytics.zoho.eu", "analytics.zoho.in"):
+            with self.subTest(host=host):
+                case = self.cases[host]
+                self.assertEqual(case, {"host": host, "expect": "proxy", "scope": "endpoint", "evidence": url})
+                for change in ({"evidence": url + "?region=eu"}, {"evidence": url + "#copy"},
+                               {"strict_filter": "global-pro"}, {"overlay": "apple-metrics"}):
+                    with self.assertRaises(ValueError):
+                        validate({**case, **change})
+                for profile in ("baseline", "strict", "preset", "balanced", "balanced-cn",
+                                "balanced-strict", "heavy-strict", "desktop"):
+                    owner = "PfZoho" if profile == "desktop" else "PfDomainsWorld"
+                    matcher = Mock()
+                    matcher.evaluate.side_effect = [(owner, "proxy"), (owner, "remote")]
+                    self.assertEqual(replay(matcher, {}, profile, [case]), {"proxy": 1})
+                    with self.assertRaises(ValueError):
+                        accept(case, profile, owner, "direct")
+                    with self.assertRaisesRegex(ValueError, "unexpectedly blocked"):
+                        accept(case, profile, "balanced-combined-001", "reject")
+
     def test_approved_services_and_pinned_document_queries(self):
         from routing_rules.security.guard_evidence import inventory
         groups = {
