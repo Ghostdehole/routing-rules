@@ -1,7 +1,7 @@
 """Compare the compact policy with the generated desktop's additional brands offline."""
 from collections import Counter
 
-from domain_replay import binding_only, first_hits, matches
+from domain_replay import binding_only, first_hits, matches, suffixes
 from routing_rules.policy import regional
 from routing_rules.checks.regional_profiles import balanced_hosts, load_protection
 from routing_rules.checks.public_services import shard
@@ -67,15 +67,20 @@ def telemetry_hits(decoded, protection):
     # rejection from the template being verified. No other pack qualifies.
     hits = {}
     for host in balanced_hosts(protection):
-        if any(matches(host, decoded[k]) for k in ("ad-guard-cn", "ad-guard-world")):
+        terms = suffixes(host)
+        if any(matches(host, decoded[k], terms) for k in ("ad-guard-cn", "ad-guard-world")):
             continue
+        root = host.removeprefix(regional.CHILD)
+        unreviewed = terms - {root}
         for key, data in decoded.items():
             if not (shard(key, "balanced-combined") or shard(key, "global-pro")):
                 continue
-            if matches(host, data):
-                if (host in hits or
-                        (host not in data["d"] and host.removeprefix(regional.CHILD) not in data["s"])):
-                    raise ValueError("Review duplicate or broader telemetry filter at " + host)
+            # The same shard can contain both the reviewed host and a wider parent.
+            if not data["s"].isdisjoint(unreviewed) or any(rx.search(host) for rx in data["r"]):
+                raise ValueError(f"Review broader telemetry filter at {host} in {key}")
+            if host in data["d"] or root in data["s"]:
+                if host in hits:
+                    raise ValueError(f"Review duplicate telemetry filter at {host} in {hits[host]} and {key}")
                 hits[host] = key
     return hits
 

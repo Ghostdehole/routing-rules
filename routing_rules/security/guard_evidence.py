@@ -156,12 +156,24 @@ def load(rel):
     return json.loads((ROOT/rel).read_bytes())
 
 
+@cache
+def reserved_telemetry():
+    # Keep these subjects in the review queue. A self-link cannot convert
+    # a telemetry endpoint into a service exception or a blanket denial.
+    return frozenset({'eventgw.twilio.com', *load('policies/regional-protection.json')['balanced_telemetry']})
+
+
+def reserved(host):
+    labels=host.split('.')
+    return any('.'.join(labels[i:]) in reserved_telemetry() for i in range(len(labels)-1))
+
+
 def endpoint_region(entry):
     ref=urlsplit(entry['url'])
     targets=entry['hosts']
     if (ref.scheme!='https' or not ref.hostname or ref.netloc!=ref.hostname or ref.fragment
             or not isinstance(targets,list) or not 1<=len(targets)<=100
-            or not all(isinstance(h,str) and exact_host(h) for h in targets)
+            or not all(isinstance(h,str) and exact_host(h) and not reserved(h) for h in targets)
             or len(set(targets))!=len(targets)):
         raise ValueError('Invalid service evidence')
     scope=SERVICE_SCOPES.get(entry['group'])
@@ -238,7 +250,7 @@ def inventory():
     sources=defaultdict(set)
 
     def add(region,h,ref):
-        if not exact_host(h) or region not in REGIONS:
+        if not exact_host(h) or reserved(h) or region not in REGIONS:
             raise ValueError('Invalid service witness '+str(h))
         # CN/world group labels are for review, never used to select an exit.
         locations.setdefault(h,region)

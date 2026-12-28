@@ -11,10 +11,11 @@ from routing_rules.security.ad_guards import guards, AD_PROFILES, ad_suffixes
 def predicates(rows):
     exact,suffix=set(),set()
     for k,v in rows:
-        if k=='domain': exact.add(v)
-        elif k=='domain_suffix': suffix.add(v)
+        if k=='domain': exact.add(v.lower())
+        elif k=='domain_suffix': suffix.add(v.lower())
         else: raise ValueError('Only hostname matchers in PRO review')
     def matches(host):
+        host=host.lower()
         if host in exact:
             return ('domain',host)
         for candidate in parents(host):
@@ -53,6 +54,7 @@ def compare(core,root,groups):
             for field in ('domain','domain_suffix'):
                 for h in row.get(field,[]):
                     checked+=1
+                    h=h.lower()
                     if h not in known and exact_host(h) and pro(h):
                         hits[h].add(g['id'])
     if checked<100000:

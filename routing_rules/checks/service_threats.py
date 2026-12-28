@@ -24,7 +24,9 @@ def service_names(core):
                 values = rule.get(field, [])
                 if not isinstance(values, list) or not all(isinstance(h, str) and h for h in values):
                     raise ValueError("Malformed service names in " + group["id"])
-                names.update(values)
+                # The source DAT retains case. The matcher folds DNS names;
+                # count source occurrences verbatim, but only one lookup per name.
+                names.update(h.lower() for h in values)
                 terms += len(values)
     return names, terms
 

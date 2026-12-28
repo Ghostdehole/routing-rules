@@ -3,9 +3,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from routing_rules.checks.ad_projection import verify_pro_branches
+from routing_rules.checks.ad_projection import check_loss_report, verify_pro_branches
 from routing_rules.clients.feeds import compact, write
-from routing_rules.clients.guarded import pro_branches, subtract
+from routing_rules.clients.guarded import loss_rows, pro_branches, subtract
 from routing_rules.security.ad_review import predicates
 
 
@@ -44,6 +44,41 @@ class GuardedSiblings(TestCase):
             # The unguarded input and all other profiles retain their old behavior.
             self.assertEqual(subtract(raw,set(),branches=branches)[0],raw)
             self.assertNotIn(('domain_suffix','abrtp1.marketo.com'),subtract(raw,hosts)[0])
+
+    def test_loss_report_tracks_only_restored_terms_by_kind(self):
+        raw={('domain_suffix','example.org'),('domain','www.example.org'),
+             ('domain','a.example.org'),('domain_suffix','b.example.org')}
+        source={(kind,name+'.example.org') for kind in ('domain','domain_suffix')
+                for name in ('a','b','both','www')}
+        source.update({('domain','one.example.org'),('domain_suffix','ads.www.example.org')})
+        safe,removed=subtract(raw,{'www.example.org'},branches={'example.org':source})
+        # A prior literal or suffix must not hide the other matcher of the same name.
+        rows=list(loss_rows('part',raw,safe,removed))
+        self.assertEqual(rows,[
+            dict(shard='part',kind='domain',value='www.example.org',includes_children=False,
+                 apex_retained=False,preserved_children=[]),
+            dict(shard='part',kind='domain_suffix',value='example.org',includes_children=True,
+                 apex_retained=True,preserved_children=['a.example.org','ads.www.example.org',
+                                                        'both.example.org'],
+                 preserved_exact_children=['b.example.org','both.example.org','one.example.org'])])
+        changes={'part':(removed,safe-raw,{'example.org'})}
+        check_loss_report(dict(removed=rows,suffix_losses=1),changes)
+        widened=dict(rows[1],preserved_children=rows[1]['preserved_children']+['one.example.org'],
+                     preserved_exact_children=['b.example.org','both.example.org'])
+        with self.assertRaisesRegex(ValueError,'Advertising exception report'):
+            check_loss_report(dict(removed=[rows[0],widened],suffix_losses=1),changes)
+        hit=predicates(safe)
+        self.assertTrue(hit('one.example.org'))
+        self.assertIsNone(hit('child.one.example.org'))
+        self.assertIsNone(hit('www.example.org'))
+
+    def test_suffix_only_report_keeps_legacy_shape(self):
+        raw={('domain_suffix','example.org')}
+        branches={'example.org':{('domain_suffix','ads.example.org')}}
+        safe,removed=subtract(raw,{'www.example.org'},branches=branches)
+        self.assertEqual(list(loss_rows('part',raw,safe,removed)),[
+            dict(shard='part',kind='domain_suffix',value='example.org',includes_children=True,
+                 apex_retained=True,preserved_children=['ads.example.org'])])
 
     def test_declared_collector_and_threat_branches_survive(self):
         raw={('domain_suffix','bugsnag.com')}

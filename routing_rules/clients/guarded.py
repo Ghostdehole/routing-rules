@@ -66,6 +66,21 @@ def subtract(rows,hosts,threats=(),*,branches=None):
     return safe,removed
 
 
+def loss_rows(shard,rows,safe,removed):
+    """Record only restored terms, keeping literals distinct from suffixes."""
+    added=safe-rows
+    for kind,name in sorted(removed):
+        suffix=kind=='domain_suffix'
+        children=[(k,v) for k,v in added if suffix and v.endswith('.'+name)]
+        row={'shard':shard,'kind':kind,'value':name,'includes_children':suffix,
+             'apex_retained':('domain',name) in safe,
+             'preserved_children':sorted(v for k,v in children if k=='domain_suffix')}
+        exact=sorted(v for k,v in children if k=='domain')
+        if exact:
+            row['preserved_exact_children']=exact
+        yield row
+
+
 def protected_deny_lists(root,groups):
     """Return positive, safe file references. Never rewrite the signed raw data."""
     from routing_rules.extensions.build import compile_part
@@ -97,10 +112,7 @@ def protected_deny_lists(root,groups):
             if curated_rows(read(root/files['sing-box']))!=safe or subtract(safe,hosts)[1]:
                 raise ValueError('Ad exceptions lost on export')
             replacements[p['id']]=files
-            edits.extend({'shard':p['id'],'kind':k,'value':v,'includes_children':k=='domain_suffix',
-                          'apex_retained':('domain',v) in safe,
-                          'preserved_children':sorted(q for t,q in safe-rows if q.endswith('.'+v))}
-                         for k,v in sorted(removed))
+            edits.extend(loss_rows(p['id'],rows,safe,removed))
         report[name]={'removed':edits,'suffix_losses':sum(t['includes_children'] for t in edits)}
     write(root/'ad-exceptions.json',compact({'scope':'advertising only','hosts':len(hosts),
           'strategy':'positive lists omit overlapping suffixes; raw logical profiles use exact NOT',

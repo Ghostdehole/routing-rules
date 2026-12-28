@@ -27,6 +27,54 @@ class RegionalCollisionTests(unittest.TestCase):
         decoded["global-pro-plus-002"] = data(host)
         self.assertEqual(telemetry_hits(decoded, protection), {})
 
+    def test_telemetry_suffix_must_not_hide_a_parent_blocking_siblings(self):
+        host, sibling = "collect.my.brand.test", "download.my.brand.test"
+        protection = {"balanced_telemetry": [host]}
+        key = "balanced-combined-001"
+        decoded = {"ad-guard-cn": data(), "ad-guard-world": data(), key: data(host),
+                   "PfBrand": data("brand.test"), "reviewed-cn": data(),
+                   "reviewed-world-specific": data()}
+        for manual in (False, True):
+            with self.subTest(manual=manual):
+                config = profile(manual)
+                decoded[key] = data(host)
+                before = first_hits(config, decoded)
+                self.assertEqual(before(host), (key, "reject"))
+                self.assertEqual(before(sibling), ("PfBrand", "proxy"))
+                decoded[key] = data(host, "my.brand.test")
+                after = first_hits(config, decoded)
+                self.assertEqual(after(host), (key, "reject"))
+                self.assertEqual(after(sibling), (key, "reject"))
+                with self.assertRaisesRegex(ValueError, "broader"):
+                    telemetry_hits(decoded, protection)
+
+    def test_telemetry_checks_every_matching_term_and_shard(self):
+        host = "collect.my.brand.test"
+        protection = {"balanced_telemetry": [host]}
+        guards = {"ad-guard-cn": data(), "ad-guard-world": data()}
+        for group in ("balanced-combined", "global-pro"):
+            key, other = group + "-001", group + "-002"
+            exact = data("other.my.brand.test", exact=[host, "my.brand.test"])
+            self.assertEqual(telemetry_hits({**guards, key: exact}, protection), {host: key})
+            approved = data(host, exact=[host])
+            self.assertEqual(telemetry_hits({**guards, key: approved}, protection),
+                             {host: key, CHILD + host: key})
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                telemetry_hits({**guards, key: approved, other: data(exact=[host])}, protection)
+            with self.assertRaisesRegex(ValueError, "broader"):
+                telemetry_hits({**guards, key: data("." + host)}, protection)
+            for parent in ("my.brand.test", ".my.brand.test", "brand.test"):
+                for shards in ({key: data(parent, exact=[host, CHILD + host])},
+                               {key: approved, other: data(parent)},
+                               {other: data(parent), key: approved}):
+                    with self.subTest(group=group, parent=parent, shards=list(shards)):
+                        with self.assertRaisesRegex(ValueError, "broader"):
+                            telemetry_hits({**guards, **shards}, protection)
+            pattern = data(host)
+            pattern["r"].add(re.compile(r"\.my\.brand\.test$"))
+            with self.assertRaisesRegex(ValueError, "broader"):
+                telemetry_hits({**guards, key: pattern}, protection)
+
     def test_strict_suffix_never_claims_the_apex_or_a_similar_label(self):
         sets = {"reviewed-cn": data(".brand.test"), "PfBrand": data("brand.test"),
                 "reviewed-world-specific": data(), "balanced-combined-001": data(),

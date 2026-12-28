@@ -1,5 +1,15 @@
 # 固定策略与动态数据
 
+## 怎样确认旧版拦截是否仍然生效
+
+查看扩展任务的「本批移出或收窄的域名范围」表，再下载同次运行的 `filter-coverage-changes`。保留 7 天，不进入 Release 或设备。表中分层统计基础广告、PRO、秋风、TIF Mini、三合一和活跃仿冒，同一名称可能出现在多层。若旧后缀仍由同一层的父域覆盖，则不算退出。若仅保留原名，原来的子域范围已经收窄，仍计入。
+
+`changes.json` 中的 layers 按匹配类型列出移出的记录。witnesses 按名称保存本批基础、严格、日常增强三种方案的首次命中组和方向，已校验 DNS。每个退出后缀另测一个长度合规的合成子域。listed 表示本批威胁名单归属。仍被当批 Mini 或活跃仿冒覆盖、增强方案却未拒绝的样本会阻止发布。仅 Medium 收录不改变日常方案。检查不会恢复已过期的条目，也不会请求待审网站。
+
+旧版仅从已核验的发布标签和清单读取。已有两批快照时可以完全离线复核，最后一个参数指向旧批扩展根目录。
+
+    python3 -B -m routing_rules.checks.filter_changes new/core new/extensions old/extensions/index.json old/dist/ads.json changes.json --local-prior old/extensions
+
 ## 全量核验
 
 1. 先固定同一份发布回执里的核心包、客户端标签和扩展标签。GitHub Raw 返回临时错误时，允许用 GitHub Contents API 读取原标签的同一路径。摘要、格式、内容长度或批次不符时停止。后备接口也失败时保留已发布的版本。

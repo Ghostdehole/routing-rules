@@ -30,6 +30,7 @@ jobs:
           mkdir -p .cache/core
           tar xzf "$RUNNER_TEMP/feeds.tar.gz" -C .cache/core
           mv .cache/core/previous-extensions.json .cache/prior.json
+          mv .cache/core/previous-release .cache/prior-core
           [[ "$PREVIOUS_EXTENSIONS_SHA" =~ ^[0-9a-f]{64}$ ]]
           echo "$PREVIOUS_EXTENSIONS_SHA  .cache/prior.json" | sha256sum --check
       - name: Resolve reviewed snapshots, compile and verify portable packages
@@ -41,6 +42,24 @@ jobs:
           python3 -m routing_rules.extensions.cli build --core .cache/core --out .cache/edition \
             --revision "$GITHUB_SHA" --refresh --previous .cache/prior.json
           head -n 34 .cache/edition/direct/coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Replay all lost ad and threat predicates against the candidate
+        env:
+          GITHUB_API_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/filter-changes"
+          python3 -B -m routing_rules.checks.filter_changes .cache/core .cache/edition/direct \
+            .cache/prior.json .cache/prior-core/ads.json "$RUNNER_TEMP/filter-changes/changes.json" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          cp .cache/edition/direct/NOTICES.txt "$RUNNER_TEMP/filter-changes/extensions-NOTICES.txt"
+          cp .cache/core/dist/NOTICES.txt "$RUNNER_TEMP/filter-changes/"
+          cp -R licenses "$RUNNER_TEMP/filter-changes/licenses"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: filter-coverage-changes
+          path: ${{ runner.temp }}/filter-changes/
+          if-no-files-found: error
+          retention-days: 7
       - name: PRO false positives · verify guarded subscriptions and decode native files
         run: |
           set -euo pipefail

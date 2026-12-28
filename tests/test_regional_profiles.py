@@ -114,6 +114,38 @@ class RegionalProfiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "broader"):
             active()
 
+    def test_balanced_scoped_term_cannot_mask_other_matches(self):
+        host, parent = "collect.my.moomoo.com", "my.moomoo.com"
+        child = regional.CHILD + host
+        reviewed = checks.load_protection()
+        layers = ("global-pro", "balanced-combined")
+        groups = {k: {"shards": [{"id": k + suffix} for suffix in ("-001", "-002")]} for k in layers}
+        matcher = Matcher(None, [])
+        scoped = [("domain_suffix", host)]
+
+        def active(layer, extra, separate=False):
+            for key in layers:
+                matcher.cache[key + "-001", "names"] = DomainSet(scoped)
+                matcher.cache[key + "-002", "names"] = DomainSet([])
+            suffix = "-002" if separate else "-001"
+            matcher.cache[layer + suffix, "names"] = DomainSet([extra] if separate else [*scoped, extra])
+            with patch.object(checks, "require_guards", return_value=[]):
+                return checks.telemetry_hits(matcher, groups, reviewed)
+
+        for layer in layers:
+            for extra in (("domain", parent), ("domain_suffix", "login." + parent),
+                          ("domain_regex", r"^login\.my\.moomoo\.com$")):
+                with self.subTest(layer=layer, unrelated=extra):
+                    self.assertEqual(active(layer, extra), {host: "balanced-combined-001",
+                                                            child: "balanced-combined-001"})
+            for extra in (("domain_suffix", parent), ("domain_suffix", "." + parent),
+                          ("domain_suffix", "." + host), ("domain_keyword", parent),
+                          ("domain_regex", r"\.my\.moomoo\.com$")):
+                for separate in (False, True):
+                    with self.subTest(layer=layer, term=extra, separate=separate):
+                        with self.assertRaisesRegex(ValueError, "broader.*" + layer):
+                            active(layer, extra, separate)
+
     def test_balanced_telemetry_cannot_suppress_other_profiles_or_brands(self):
         host, pack = "collect.sg.moomoo.com", "balanced-combined-002"
 

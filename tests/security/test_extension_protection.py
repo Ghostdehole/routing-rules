@@ -21,6 +21,20 @@ SPECS={s['id']:s for s in LOCK['blocklists']}
 
 
 class AdReport(unittest.TestCase):
+    def test_exact_child_cannot_be_replayed_as_a_suffix(self):
+        name='one.example.org'
+        changes={'part':({('domain_suffix','example.org')},{('domain',name)},set())}
+        record=dict(shard='part',kind='domain_suffix',value='example.org',includes_children=True,
+                    apex_retained=False,preserved_children=[],preserved_exact_children=[name])
+        check_loss_report({'removed':[record],'suffix_losses':1},changes)
+        for invalid in (dict(record,preserved_exact_children=[]),
+                        dict(record,preserved_exact_children=[],preserved_children=[name]),
+                        dict(record,preserved_children=[name])):
+            with self.assertRaisesRegex(ValueError,'exception report'):
+                check_loss_report({'removed':[invalid],'suffix_losses':1},changes)
+        changes['part'][1].add(('domain_suffix',name))
+        check_loss_report({'removed':[dict(record,preserved_children=[name])],'suffix_losses':1},changes)
+
     def test_report_follows_actual_predicates_including_unchanged_shards(self):
         changes={'stable':(set(),set(),set()),
                  'guarded':({('domain_suffix','example.org')},

@@ -36,6 +36,18 @@ class ServiceThreatTests(unittest.TestCase):
         self.assertEqual(hits, names - {"preview.example"})
         self.assertEqual(outside, {"x.review.example", "stats.example"})
 
+    def test_service_comparison_matches_dns_case_without_losing_occurrences(self):
+        group = {"program": "routing", "outbound": "proxy", "id": "service",
+                 "files": {"sing-box": "test.json"}}
+        core = SimpleNamespace(clients=Path("."), groups=[group])
+        doc = {"rules": [{"domain": ["PAY.Example", "x.REVIEW.example"],
+                           "domain_suffix": ["pay.example"]}]}
+        with patch("routing_rules.checks.service_threats.read", return_value=doc):
+            names, terms = service_names(core)
+        self.assertEqual((names, terms), ({"pay.example", "x.review.example"}, 3))
+        rows = {("domain_suffix", "Review.Example"), ("domain", "Pay.Example")}
+        self.assertEqual(compare("threat-mini", rows, names, self.proof), (names, names))
+
     def test_only_count_actual_service_hosts_and_verify_mini_exclusion(self):
         rows = {("domain", "guard.example"), ("domain", "review.example")}
         self.proof["security_overlap"]["threat-mini"].insert(0, "guard.example")

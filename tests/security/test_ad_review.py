@@ -9,6 +9,23 @@ from routing_rules.security.ad_guards import regions,AD_PROFILES
 
 
 class Review(unittest.TestCase):
+    def test_telemetry_self_links_cannot_bypass_optional_filters(self):
+        def as_service(host):
+            return endpoint_region({'group':'self-link','hosts':[host],'url':'https://'+host+'/'})
+        for name in ('collect.my.moomoo.com','collect.sg.moomoo.com','eventgw.twilio.com'):
+            for host in (name,'child.'+name):
+                with self.subTest(host=host), self.assertRaisesRegex(ValueError,'Invalid service evidence'):
+                    as_service(host)
+        for host in ('login.my.moomoo.com','recollect.sg.moomoo.com','sdkgw.us1.twilio.com'):
+            self.assertEqual(as_service(host),'world')
+
+    def test_review_uses_dns_case_without_widening_an_exact_block(self):
+        match=predicates({('domain','Pay.Example'),('domain_suffix','AD.Example')})
+        self.assertEqual(match('PAY.EXAMPLE'),('domain','pay.example'))
+        self.assertIsNone(match('x.PAY.EXAMPLE'))
+        self.assertEqual(match('x.AD.example'),('domain_suffix','ad.example'))
+        self.assertIsNone(match('notad.EXAMPLE'))
+
     def test_scoped_service_evidence_cannot_expand(self):
         sources=load('policies/essential-endpoints.json')['evidence']
         rows={x['group']:x for x in sources if x['group'] in SERVICE_SCOPES}

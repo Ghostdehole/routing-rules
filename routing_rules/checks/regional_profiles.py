@@ -60,8 +60,14 @@ def telemetry_hits(matcher, groups, protection):
             for part in groups[layer]["shards"]:
                 dataset = matcher.dataset(part["id"], "names")
                 if dataset.matches(host, labels):
-                    if root not in dataset.suffix and host not in dataset.exact:
-                        raise ValueError("Review broader advertising coverage at " + host)
+                    # An approved term must not hide a second match in the same
+                    # shard. Leading-dot suffixes only match below their apex.
+                    if ((root not in dataset.suffix and host not in dataset.exact)
+                            or not dataset.suffix.isdisjoint(labels - {root})
+                            or not dataset.children.isdisjoint(labels - {host})
+                            or any(term in host for term in dataset.keywords)
+                            or any(rx.search(host) for rx in dataset.patterns)):
+                        raise ValueError(f"Review broader advertising coverage at {host} in {part['id']}")
                     winners.append(part["id"])
             if layer == "global-pro":
                 pro = bool(winners)

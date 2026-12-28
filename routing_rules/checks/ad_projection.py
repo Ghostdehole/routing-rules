@@ -1,8 +1,11 @@
 """Independently check positive-only client files against the full logical ad policy."""
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from routing_rules.clients.feeds import compact, curated_rows, read, write
+from routing_rules.checks.provider_files import check_payload
+from routing_rules.clients.feeds import FORMATS, compact, curated_rows, read, write
+from routing_rules.clients.feeds_egern import FIELDS
 from routing_rules.clients.native import run
 from routing_rules.clients.subscriptions import CLIENTS, resolve, verify_text
 from routing_rules.clients.guarded import subtract
@@ -13,6 +16,38 @@ from routing_rules.security.ad_guards import AD_PROFILES, guards
 from routing_rules.security.ad_review import entries, predicates
 from routing_rules.security.guard_evidence import collectors
 from routing_rules.core.advertising import parents
+
+
+def verify_guarded_text(root, files, exported):
+    """Check every positive text format against this shard's protected matchers."""
+    prefixes = {'domain': 'full:', 'domain_suffix': 'domain:'}
+    if not exported or any(k not in prefixes for k, _ in exported):
+        raise ValueError('Empty or unsupported guarded shard: ' + files['sing-box'])
+    verify_text(files, root, exported, 'reject')
+    check_payload(root / files['classical-yaml'], {FORMATS[k][0]+','+v for k,v in exported})
+
+    # Each Egern field must occur exactly once and consume its own names.
+    fields = {}
+    for kind, name in exported:
+        fields.setdefault(FIELDS[kind]+':', set()).add(name)
+    pending = set()
+    for line in (root / files['egern']).read_text(encoding='utf-8').splitlines():
+        if not pending and line in fields:
+            pending = fields.pop(line)
+        elif pending and line.startswith('  - "') and (value := json.loads(line[4:])) in pending:
+            pending.remove(value)
+        else:
+            raise ValueError('Unexpected guarded Egern entry: ' + files['egern'])
+    if pending or fields:
+        raise ValueError('Incomplete guarded Egern file: ' + files['egern'])
+
+    # Compare the entire canonical fragment so duplicate keys, extra rules or
+    # an embedded outbound cannot be hidden by flattening the domain array.
+    rule = {'type': 'field', 'outboundTag': 'SELECT_OUTBOUND',
+            'domain': [prefixes[k]+v for k,v in sorted(exported)]}
+    expected = compact({'routing': {'rules': [rule]}}) + '\n'
+    if (root / files['v2ray-routing']).read_bytes() != expected.encode('utf-8'):
+        raise ValueError('Guarded Xray fragment mismatch: ' + files['v2ray-routing'])
 
 
 def verify_collector_coverage(raw,exported):
@@ -64,11 +99,15 @@ def check_loss_report(profile, shards):
     expected=set()
     for shard,(missing,added,kept_apex) in shards.items():
         for kind,host in missing:
-            children=tuple(sorted(v for _,v in added if v.endswith('.'+host)))
-            expected.add((shard,kind,host,kind=='domain_suffix',host in kept_apex,children))
+            def children(predicate):
+                return tuple(sorted(v for k,v in added if kind=='domain_suffix'
+                                    and k==predicate and v.endswith('.'+host)))
+            expected.add((shard,kind,host,kind=='domain_suffix',host in kept_apex,
+                          children('domain_suffix'),children('domain')))
     rows=profile['removed']
     recorded={(r['shard'],r['kind'],r['value'],r['includes_children'],
-               r['apex_retained'],tuple(r['preserved_children'])) for r in rows}
+               r['apex_retained'],tuple(r['preserved_children']),
+               tuple(r.get('preserved_exact_children',()))) for r in rows}
     if (len(rows)!=len(expected) or recorded!=expected or
             profile['suffix_losses']!=sum(row[3] for row in expected)):
         raise ValueError('Advertising exception report does not match the exported shards')
@@ -118,7 +157,7 @@ def verify(root):
                 match=predicates(exported)
                 if any(match(h) for h in hosts):
                     raise ValueError('Protected client host denied '+id_)
-                verify_text(files,root,exported,'reject')
+                verify_guarded_text(root,files,exported)
                 part={'id':id_,'files':{n:file_info(root,files[n]) for n in ('srs','sing-box')},
                       'count':len(exported)}
                 for engine in ('sing-box','sing-box-compat'):
