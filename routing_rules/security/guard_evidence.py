@@ -77,7 +77,10 @@ SERVICE_SCOPES={
         frozenset({'amplitude.com'})),
     'mi-push-global': ('world',
         'https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1696',
-        frozenset({'sgp-api.xmpush.global.xiaomi.com'})),
+        frozenset({'fr-api.xmpush.global.xiaomi.com',
+                   'idmb-api.xmpush.global.xiaomi.com',
+                   'ru-api.xmpush.global.xiaomi.com',
+                   'sgp-api.xmpush.global.xiaomi.com'})),
     'mi-cloud-login': ('cn',
         'https://www.mi.com/c/experience/3.html',
         frozenset({'i.xiaomi.com'})),
@@ -93,6 +96,33 @@ SERVICE_SCOPES={
     'adobe-sign-na2': ('world',
         'https://helpx.adobe.com/si/sign/web/system-level-resources/system-requirements.html',
         frozenset({'secure.na2.adobesign.com'})),
+    'acrobat-ai-access': ('world',
+        'https://www.adobe.com/devnet-docs/acrobatetk/tools/AdminGuide/endpoints.html',
+        frozenset({'dc-genai-access-provisioning-api.adobe.io'})),
+    'marketo-salesforce': ('world',
+        'https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/crm-sync/salesforce-sync/log-in-using-oauth-2-0',
+        frozenset({'app.marketo.com'})),
+    'twilio-video-signaling': ('world',
+        'https://www.twilio.com/docs/video/ip-addresses',
+        frozenset({'sdkgw.us1.twilio.com'})),
+    'amplitude-help': ('world',
+        'https://amplitude.com/msa',
+        frozenset({'amplitude.zendesk.com', 'gethelp.amplitude.com'})),
+    'ibm-planning-workspace': ('world',
+        'https://www.ibm.com/docs/en/planning-analytics/2.1.0?topic=cloud-planning-analytics-workspace',
+        frozenset({'www.planning-analytics.cloud.ibm.com'})),
+    'toutiao-auth': ('cn',
+        'https://open.douyin.com/platform/resource/docs/develop/permission/toutiao-or-xigua/OAuth2.0/',
+        frozenset({'open.snssdk.com'})),
+    'sogou-input': ('cn',
+        'https://apps.apple.com/cn/app/id917670924',
+        frozenset({'shouji.sogou.com'})),
+    'honor-content': ('cn',
+        'https://developer.honor.com/doc/guides/101382',
+        frozenset({'honorsearch-drcn.hiboard.hihonorcloud.com'})),
+    'momo-live-guide': ('cn',
+        'https://www.immomo.com/help?action=detail&column_id=111510918902&id=111842447514',
+        frozenset({'live-api.immomo.com'})),
     'mailchimp-us14-admin': ('world',
         'https://mailchimp.com/developer/marketing/api/lists/get',
         frozenset({'us14.admin.mailchimp.com'})),
@@ -281,8 +311,9 @@ def inventory():
                 continue
             region='cn' if row.get('policy')=='direct' or row['family']=='mainland' else 'world'
             add(region,row['probe'],path+'#'+row['id'])
+    if len(locations) > len(REGIONS) * GUARD_LIMIT:
+        raise ValueError('Ad guard capacity exceeded')
     for region in REGIONS:
-        size=list(locations.values()).count(region)
-        if not 100<=size<=GUARD_LIMIT:
-            raise ValueError(f'Unexpected protected endpoint count for {region}: {size}, limit {GUARD_LIMIT}')
+        if list(locations.values()).count(region) < 100:
+            raise ValueError(f'Unexpected protected endpoint loss for {region}')
     return {h:{'region':locations[h],'evidence':sorted(sources[h])} for h in sorted(locations)}

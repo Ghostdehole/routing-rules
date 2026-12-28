@@ -8,7 +8,7 @@
 
 [查阅本次白名单的业务证据、维护项目、论坛和排查方法](allowlist-sources.md)。资料目录与自动更新使用的上游清单分开维护。
 
-国内和海外业务入口分别列在 [ad-guards.json](../policies/ad-guards.json)，由维护者按用途选择，未对用户设备做访问记录采集。地区用于维护清单，不能据此选择出站。每个主机必须精确匹配。例外不包含其下级域名、通配符、IP 段或整个共享 CDN。之前的同程静态资源和教育、微信保护继续独立生效。
+国内和海外业务入口分别列在 [ad-guards.json](../policies/ad-guards.json)，由维护者按用途选择，未对用户设备做访问记录采集。地区用于维护清单，不能据此选择出站。每片可容纳 2,048 个主机。存放时优先按记录地区分片，满片后把超出的部分按名称排序放入另一片。两片共用，总量超过 4,096 时拒绝发布，不截断条目。威胁名单只会取消例外，不能腾出名额绕过上限。每个主机必须精确匹配。例外不包含其下级域名、通配符、IP 段或整个共享 CDN。之前的同程静态资源和教育、微信保护继续独立生效。
 
 启用组合、PRO、PRO++ 或秋风时，配套的两份二进制条件只从这些广告判断中排除指定主机，之后继续匹配原有平台、用户节点和 DNS。构建先扣除 TIF Mini 仍会命中的主机，活跃仿冒、显式拦截、严格防绕过和加密 DNS 控制独立判断。主广告包和国内加强包在构建时查冲突，新的父后缀冲突会中止发布。
 
@@ -37,7 +37,9 @@
 
 腾讯会议与 VooV 只采用已核实的企业登录子区，Apple 推送、应用验证和 Windows 更新下载也各自限定子区。Apple 商店图片、拼多多商品图片、电子发烧友图片和 BugSnag 网页只按主机匹配。不会扩大到 `mzstatic.com`、`pinduoduo.com` 或 `bugsnag.com` 全域。BugSnag 的 [三种上报端点](https://docs.bugsnag.com/security/responsible-disclosure/) 不在例外内，同域不同网址路径无法用 DNS 区分。
 
-Adobe 的[创意云资源库](https://helpx.adobe.com/business/enterprise/manage-services/configure-services/network-endpoints.html)和[电子签名](https://helpx.adobe.com/si/sign/web/system-level-resources/system-requirements.html)曾在增强组合中命中广告名单。精确例外仅覆盖 `assets.adobe.com` 与 `secure.na2.adobesign.com`，随后继续匹配平台出站及其 DNS。默认回放应走代理和远程 DNS。不得放开整个 `adobe.com`、`adobesign.com` 或其他数据中心。威胁和仿冒命中仍可拒绝这两个主机。
+[服务端点证据表](allowlist-sources.md)说明哪些完整主机名可以跳过广告规则。Creative Cloud 文件、Acrobat Sign NA2、Acrobat AI 授权和 Marketo 回调应继续走 `PfAdobe`。桌面和路由预设同时检查首条命中、出站方向与 DNS。Twilio 视频的 `sdkgw.us1.twilio.com` 用于信令，不影响事件上报主机 `eventgw.twilio.com` 的拦截。
+
+小米国际推送只采纳官方列明的四个服务端 API。沿用平台分流，登记时使用的地理标签不会决定出口。头条授权、搜狗输入法、荣耀内容提交和陌陌公会页面也仅按完整主机名处理。未据此放开广告投放、公共解析或共享静态域名。独立威胁与仿冒规则仍能拒绝同名主机。严格预设另有设备过滤选项，小米、荣耀和头条这五项只允许被对应的 native-xiaomi、native-huawei 或 native-tiktok-extended 拦截，普通广告分片误伤会让检查失败。
 
 Mailchimp 只为 `us14.admin.mailchimp.com` 设置精确广告例外。[服务状态](https://status.mailchimp.com/)列出 US14 管理后台，[受众列表文档](https://mailchimp.com/developer/marketing/api/lists/get)给出对应的后台地址格式。[AdGuard 的兼容性记录](https://github.com/AdguardTeam/AdguardFilters/blob/1e2386d43409556bd10786b25ad3869b4cc7c074/BaseFilter/sections/allowlist.txt#L3981)仅作旁证。其他数据中心和下级主机不继承该例外。TIF Mini 命中该主机或覆盖它的后缀时，构建会剔除这条例外。独立威胁与活跃仿冒仍按原策略拦截。仅支持正向列表的格式无法保留全部隐含子域，差异见 `ad-exceptions.json`。
 

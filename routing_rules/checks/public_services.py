@@ -18,10 +18,21 @@ DNS = {"direct": "adg", "proxy": "remote", "reject": "reject"}
 MESH = {"tailscale.com", "controlplane.tailscale.com", "login.tailscale.com"}
 OVERLAYS = {**{host: "mesh-tailscale" for host in MESH},
             "metrics.icloud.com": "apple-metrics", "stun.l.google.com": "foreign-stun"}
+ADOBE_ENDPOINTS = {"assets.adobe.com", "secure.na2.adobesign.com",
+                   "dc-genai-access-provisioning-api.adobe.io", "app.marketo.com"}
 # A change to this table requires independent review. An optional denial is
 # permitted only at the named layer. Never tolerate a different block reason.
 STRICT = {"sunlogin.oray.com": "dynamic-hosts", "doh.dns.apple.com": "bypass-strict",
           "diagassets.apple.com": "native-apple", "metrics.icloud.com": "native-apple"}
+# Older published matrices predate these witnesses. If present, they must name
+# the precise opt-in filter. Their absence in a new source matrix fails CI tests.
+NATIVE_ENDPOINTS = {
+    "fr-api.xmpush.global.xiaomi.com": "native-xiaomi",
+    "ru-api.xmpush.global.xiaomi.com": "native-xiaomi",
+    "idmb-api.xmpush.global.xiaomi.com": "native-xiaomi",
+    "honorsearch-drcn.hiboard.hihonorcloud.com": "native-huawei",
+    "open.snssdk.com": "native-tiktok-extended",
+}
 PROTECTED = {
     "direct": {"www.10086.cn", "www.10010.com", "www.189.cn", "www.10099.com.cn",
                "bj.122.gov.cn", "www.122.gov.cn", "etax.chinatax.gov.cn", "www.etax.chinatax.gov.cn",
@@ -33,6 +44,16 @@ PROTECTED = {
 }
 
 
+def fixed_document(host, link):
+    """Permit only exact vendor document IDs, with no additional query parameters."""
+    from routing_rules.security.guard_evidence import SERVICE_SCOPES
+    for key in ("mi-push-global", "ibm-planning-workspace", "momo-live-guide"):
+        _, url, hosts = SERVICE_SCOPES[key]
+        if host in hosts and link == url:
+            return True
+    return False
+
+
 def validate(case):
     required = {"host", "expect", "evidence", "scope"}
     if not required <= case.keys() <= required | {"overlay", "strict_filter"}:
@@ -42,7 +63,8 @@ def validate(case):
         raise ValueError(f"Invalid public service {host}")
     url = urlsplit(link)
     if (url.scheme != "https" or not url.hostname or url.netloc != url.hostname
-            or url.query or any(c.isspace() for c in link)):
+            or ("?" in link and not (scope == "endpoint" and fixed_document(host, link)))
+            or any(c.isspace() for c in link)):
         raise ValueError(f"Invalid evidence at {host}")
     if scope in ("endpoint", "origin"):
         if url.fragment or (scope == "origin" and link != "https://" + host + "/"):
@@ -51,7 +73,8 @@ def validate(case):
           or scope in {"gov.cn", "edu.cn", "com.cn", "com.hk", "co.uk", "github.io", "firebaseapp.com"}
           or (scope != host and not host.endswith("." + scope))):
         raise ValueError(f"Evidence suffix mismatch at {host}")
-    if case.get("overlay") != OVERLAYS.get(host) or case.get("strict_filter") != STRICT.get(host):
+    if (case.get("overlay") != OVERLAYS.get(host)
+            or case.get("strict_filter") != STRICT.get(host, NATIVE_ENDPOINTS.get(host))):
         raise ValueError(f"Unreviewed exception at {host}")
 
 
@@ -71,6 +94,8 @@ def load_cases():
                 raise ValueError(f"Missing protected service {host} ({direction})")
     if not set(OVERLAYS).union(STRICT) <= hosts.keys():
         raise ValueError("Missing overlay witnesses")
+    if hosts.keys() & NATIVE_ENDPOINTS.keys() and not NATIVE_ENDPOINTS.keys() <= hosts.keys():
+        raise ValueError("Incomplete device filter witnesses")
     return cases
 
 
@@ -100,7 +125,7 @@ def accept(case, profile, owner, direction):
         raise ValueError(f"{profile} {host} matched {owner}={direction}, expected {expected}")
     # Check the selector only when the shipped matrix includes these endpoints.
     # A fallback proxy would bypass the user's Adobe selection.
-    if host in ("assets.adobe.com", "secure.na2.adobesign.com") and owner != "PfAdobe":
+    if host in ADOBE_ENDPOINTS and owner != "PfAdobe":
         raise ValueError(f"{profile} {host} first matched {owner}, expected PfAdobe")
 
 

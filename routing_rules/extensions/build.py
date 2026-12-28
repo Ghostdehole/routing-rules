@@ -14,7 +14,7 @@ from routing_rules.extensions.catalog import COMBINED, COMBO, EXCLUSIVE, PRESETS
 from routing_rules.extensions.inputs import ROOT, LOCK, SOURCES, acquire
 from routing_rules.extensions.protection import block_sets, Protect
 from routing_rules.policy.slots import indexed
-from routing_rules.security.ad_guards import AD_PROFILES, TAG_PREFIX, eligible, regions
+from routing_rules.security.ad_guards import AD_PROFILES, TAG_PREFIX, eligible, pack_guards, regions
 
 MIB = 1<<20
 LIMIT = 3*MIB
@@ -115,7 +115,7 @@ def make_packs(core,inputs,root,portable):
     with ThreadPoolExecutor(WORKERS) as pool:
         for name,data,info in rows():
             if name=='threat-mini':
-                safe=eligible(data,regions())
+                safe=eligible(data,pack_guards(regions()))
             args = [(root,portable,f'{name}-{i:03d}',part,info['policy'])
                     for i,part in enumerate(chunks(data),1)]
             parts = list(pool.map(compile_part,args))

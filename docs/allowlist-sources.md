@@ -1,10 +1,10 @@
 # 广告误拦排查与资料来源
 
-2026 年 12 月 28 日核查。下列表格首列列出 330 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+2026 年 12 月 28 日核查。下列表格首列列出 339 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
 
 ## 服务入口的广告误拦修正
 
-下表用于核验这轮修正的 [36 个完整主机名](../policies/essential-endpoints.json)。例外只排除广告命中，不改出站和 DNS，亦不覆盖独立的威胁、仿冒或用户主动选择的设备过滤。单个主机不会放行整个品牌、云存储或共享 CDN。
+下表用于核验两轮复核的 [51 个完整主机名](../policies/essential-endpoints.json)。例外只排除广告命中，不改出站和 DNS，亦不覆盖独立的威胁、仿冒或用户主动选择的设备过滤。单个主机不会放行整个品牌、云存储或共享 CDN。
 
 支持逻辑取反的客户端仍按完整主机名保护。仅支持正向列表的格式需要去掉相交的拦截后缀，无法重建全部未知子域。发布时在 `ad-exceptions.json` 记录这项损失，保留原有子规则，并从 [已知采集入口](../policies/collection-services.json) 恢复被父后缀覆盖的腾讯推送日志、Amplitude 采集及回放子域。只在原父域已经拦截时执行。依据包括已有 GeoSite 的 `category-ads-all`、[Amplitude 的 ads 和 telemetry 双标记](https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/amplitude)和[回放 SDK 文档](https://github.com/amplitude/Amplitude-TypeScript/blob/e3d6c6d7a511284a13d29334f630eb10f26d217e/packages/session-replay-browser/README.md#L266)。
 
@@ -27,13 +27,22 @@
 | [融云小程序 IMLib](https://docs.rongcloud.cn/miniprogram-imlib/request-domain) | 旧版接入导航 |
 | [Yandex Contest](https://admin.contest.yandex.ru/docs/en/contest/restrict-access) | 竞赛资源入口 |
 | [Amplitude SDK 文档](https://amplitude.com/docs/sdks) | 仅限裸域，另保留采集和会话回放子域 |
-| [小米国际消息推送](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1696) | 官方国际推送服务端入口 |
+| [小米国际消息推送](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1696) | 仅采纳文档列出的 fr、idmb、ru 和 sgp 四个 API 主机。各地区的注册、反馈及其他子域分别审查。 |
 | [小米云服务](https://www.mi.com/c/experience/3.html) | 查找设备和云笔记登录入口 |
 | [BugSnag 官方组织](https://github.com/bugsnag) | 仅限[设置说明](https://github.com/bugsnag/bugsnag-go/blob/a0d9fa9945ee1cc6d61da94e4249c79bd5871d5b/configuration.go#L19)中的裸域 `bugsnag.com` |
 | [BugSnag 官方数据访问工具](https://github.com/bugsnag/bugsnag-api-ruby) | 仅增加 `api.bugsnag.com` 数据查询入口 |
 | [Mailchimp 服务状态](https://status.mailchimp.com/) | 官方列出 US14 Admin，与下面的后台地址格式交叉核对。 |
 | [Adobe 服务网络要求](https://helpx.adobe.com/business/enterprise/manage-services/configure-services/network-endpoints.html) | Creative Cloud 资源库只采纳 `assets.adobe.com`。 |
 | [Acrobat Sign 系统要求](https://helpx.adobe.com/si/sign/web/system-level-resources/system-requirements.html) | 仅采纳 NA2 网页签名入口 `secure.na2.adobesign.com`，不扩展到整个数据中心或其子域。 |
+| [Acrobat 服务端点](https://www.adobe.com/devnet-docs/acrobatetk/tools/AdminGuide/endpoints.html) | `dc-genai-access-provisioning-api.adobe.io` 用于Acrobat 生成式 AI 授权与用量服务。 |
+| [Marketo 授权回调](https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/crm-sync/salesforce-sync/log-in-using-oauth-2-0) | `app.marketo.com` 用于Marketo 与 Salesforce 授权回调。 |
+| [Twilio 视频网络要求](https://www.twilio.com/docs/video/ip-addresses) | `sdkgw.us1.twilio.com` 用于Twilio Video 所需 WSS 信令，保留事件上报过滤。 |
+| [Amplitude 支持服务](https://amplitude.com/msa) | `amplitude.zendesk.com` 用于Amplitude 支持政策、`gethelp.amplitude.com` 用于Amplitude 帮助中心。 |
+| [IBM 工作区登录](https://www.ibm.com/docs/en/planning-analytics/2.1.0?topic=cloud-planning-analytics-workspace) | `www.planning-analytics.cloud.ibm.com` 用于IBM Planning Analytics 工作区登录入口。 |
+| [头条账号授权](https://open.douyin.com/platform/resource/docs/develop/permission/toutiao-or-xigua/OAuth2.0/) | `open.snssdk.com` 用于头条 OAuth 账号授权。 |
+| [搜狗输入法开发者信息](https://apps.apple.com/cn/app/id917670924) | `shouji.sogou.com` 用于搜狗手机输入法官网和隐私政策。 |
+| [荣耀搜索内容接口](https://developer.honor.com/doc/guides/101382) | `honorsearch-drcn.hiboard.hihonorcloud.com` 用于荣耀搜索内容提供方批量提交接口。 |
+| [陌陌公会帮助](https://www.immomo.com/help?action=detail&column_id=111510918902&id=111842447514) | `live-api.immomo.com` 用于陌陌直播公会入驻指引。 |
 | [Mailchimp 受众列表 API](https://mailchimp.com/developer/marketing/api/lists/get) | `web_id` 说明给出 `{dc}.admin.mailchimp.com` 的成员管理路径。只采纳 `us14.admin.mailchimp.com`。 |
 | [AdGuard 兼容性例外](https://github.com/AdguardTeam/AdguardFilters/blob/1e2386d43409556bd10786b25ad3869b4cc7c074/BaseFilter/sections/allowlist.txt#L3981) | 独立维护者对管理后台的兼容性记录。未采用其父域例外，也未将其视为 HaGeZi 的安全结论。 |
 | [Honeybadger 官方组织](https://github.com/honeybadger-io) | 裸域和 www |

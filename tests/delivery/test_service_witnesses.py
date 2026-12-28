@@ -9,10 +9,11 @@ class PublicServiceChecks(TestCase):
     def setUpClass(cls):
         cls.cases = {row["host"]: row for row in load_cases()}
 
-    def test_adobe_assets_and_sign_follow_the_platform_after_ad_guards(self):
+    def test_adobe_services_follow_the_platform_after_ad_guards(self):
         from routing_rules.security.guard_evidence import inventory
 
-        for host in ("assets.adobe.com", "secure.na2.adobesign.com"):
+        for host in ("assets.adobe.com", "secure.na2.adobesign.com",
+                     "dc-genai-access-provisioning-api.adobe.io", "app.marketo.com"):
             with self.subTest(host=host):
                 case = self.cases[host]
                 self.assertEqual((case["expect"], case["scope"]), ("proxy", "endpoint"))
@@ -28,6 +29,38 @@ class PublicServiceChecks(TestCase):
                             matcher.evaluate.side_effect = [(owner, "proxy"), (owner, "remote")]
                             with self.assertRaisesRegex(ValueError, "expected PfAdobe"):
                                 replay(matcher, {}, profile, [case])
+
+    def test_approved_services_and_pinned_document_queries(self):
+        from routing_rules.security.guard_evidence import inventory
+        groups = {
+            "proxy": ("sdkgw.us1.twilio.com", "amplitude.zendesk.com", "gethelp.amplitude.com",
+                      "www.planning-analytics.cloud.ibm.com"),
+            "direct": ("open.snssdk.com", "shouji.sogou.com", "live-api.immomo.com",
+                       "honorsearch-drcn.hiboard.hihonorcloud.com", "ru-api.xmpush.global.xiaomi.com",
+                       "idmb-api.xmpush.global.xiaomi.com", "fr-api.xmpush.global.xiaomi.com"),
+        }
+        for direction, names in groups.items():
+            for host in names:
+                case = self.cases[host]
+                self.assertIn(host, inventory())
+                self.assertEqual((case["expect"], case["scope"]), (direction, "endpoint"))
+                if "?" in case["evidence"]:
+                    with self.assertRaises(ValueError):
+                        validate({**case, "evidence": case["evidence"] + "&extra=1"})
+                    with self.assertRaises(ValueError):
+                        validate({**case, "host": "other.example.com"})
+
+    def test_device_filters_are_not_a_general_bypass_for_ads(self):
+        from routing_rules.checks.public_services import NATIVE_ENDPOINTS
+        for host, group in NATIVE_ENDPOINTS.items():
+            case = self.cases[host]
+            accept(case, "heavy-strict", group + "-001", "reject")
+            with self.assertRaises(ValueError):
+                validate({**case, "strict_filter": "balanced-combined"})
+            for profile, owner in (("preset", group), ("desktop", group), ("heavy-strict", "global-pro"),
+                                   ("heavy-strict", "balanced-combined"), ("heavy-strict", "native-other")):
+                with self.assertRaisesRegex(ValueError, "unexpectedly blocked"):
+                    accept(case, profile, owner + "-001", "reject")
 
     def test_no_private_metadata_or_unscoped_claims(self):
         base = self.cases["www.bilibili.com"]

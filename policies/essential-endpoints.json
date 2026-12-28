@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-12-27",
+  "reviewed_on": "2026-12-28",
   "scope": "exact-service-endpoints-only",
   "evidence": [
     {
@@ -91,7 +91,7 @@
     {
       "group": "mi-push-global",
       "url": "https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1696",
-      "hosts": ["sgp-api.xmpush.global.xiaomi.com"]
+      "hosts": ["fr-api.xmpush.global.xiaomi.com", "idmb-api.xmpush.global.xiaomi.com", "ru-api.xmpush.global.xiaomi.com", "sgp-api.xmpush.global.xiaomi.com"]
     },
     {
       "group": "mi-cloud-login",
@@ -255,6 +255,51 @@
       "group": "adobe-sign-na2",
       "url": "https://helpx.adobe.com/si/sign/web/system-level-resources/system-requirements.html",
       "hosts": ["secure.na2.adobesign.com"]
+    },
+    {
+      "group": "acrobat-ai-access",
+      "url": "https://www.adobe.com/devnet-docs/acrobatetk/tools/AdminGuide/endpoints.html",
+      "hosts": ["dc-genai-access-provisioning-api.adobe.io"]
+    },
+    {
+      "group": "marketo-salesforce",
+      "url": "https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/crm-sync/salesforce-sync/log-in-using-oauth-2-0",
+      "hosts": ["app.marketo.com"]
+    },
+    {
+      "group": "twilio-video-signaling",
+      "url": "https://www.twilio.com/docs/video/ip-addresses",
+      "hosts": ["sdkgw.us1.twilio.com"]
+    },
+    {
+      "group": "amplitude-help",
+      "url": "https://amplitude.com/msa",
+      "hosts": ["amplitude.zendesk.com", "gethelp.amplitude.com"]
+    },
+    {
+      "group": "ibm-planning-workspace",
+      "url": "https://www.ibm.com/docs/en/planning-analytics/2.1.0?topic=cloud-planning-analytics-workspace",
+      "hosts": ["www.planning-analytics.cloud.ibm.com"]
+    },
+    {
+      "group": "toutiao-auth",
+      "url": "https://open.douyin.com/platform/resource/docs/develop/permission/toutiao-or-xigua/OAuth2.0/",
+      "hosts": ["open.snssdk.com"]
+    },
+    {
+      "group": "sogou-input",
+      "url": "https://apps.apple.com/cn/app/id917670924",
+      "hosts": ["shouji.sogou.com"]
+    },
+    {
+      "group": "honor-content",
+      "url": "https://developer.honor.com/doc/guides/101382",
+      "hosts": ["honorsearch-drcn.hiboard.hihonorcloud.com"]
+    },
+    {
+      "group": "momo-live-guide",
+      "url": "https://www.immomo.com/help?action=detail&column_id=111510918902&id=111842447514",
+      "hosts": ["live-api.immomo.com"]
     },
     {
       "group": "mailchimp-us14-admin",

@@ -113,6 +113,27 @@ def regions():
     return {k:frozenset(h for h,e in hosts.items() if e['region']==k) for k in REGIONS}
 
 
+def pack_guards(groups):
+    """Keep the two installed, action-free exclusion files within their individual limits.
+
+    Prefer original locations. When one fills, move only its excess to free space in
+    the other, before subtracting TIF. Never use the resulting slot as a route or DNS hint.
+    """
+    if set(groups) != set(REGIONS):
+        raise ValueError('Missing ad guard region')
+    slots = {k:set(groups[k]) for k in REGIONS}
+    if slots['cn'] & slots['world']:
+        raise ValueError('Duplicate ad guard host')
+    if sum(map(len, slots.values())) > GUARD_LIMIT * len(REGIONS):
+        raise ValueError('Ad guard capacity exceeded')
+    for key,other in (('cn','world'), ('world','cn')):
+        if len(slots[key]) > GUARD_LIMIT:
+            overflow = sorted(slots[key])[GUARD_LIMIT:]
+            slots[key].difference_update(overflow)
+            slots[other].update(overflow)
+    return slots
+
+
 def bili_rows(doc=None):
     if doc is None:
         doc=json.loads((ROOT/'policies/bilibili-ads.json').read_bytes())

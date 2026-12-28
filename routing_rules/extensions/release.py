@@ -19,7 +19,7 @@ from routing_rules.delivery.receipt import pinned_index, published
 from routing_rules.delivery.router_package import PASSWALL, verify_combined
 from routing_rules.policy.slots import SLOTS
 from routing_rules.security.web_controls import selector_ids
-from routing_rules.security.ad_guards import AD_PROFILES, TAG_PREFIX, guards, regions, eligible, require_guards
+from routing_rules.security.ad_guards import AD_PROFILES, TAG_PREFIX, guards, regions, eligible, pack_guards, require_guards
 
 # Full provenance stays available in the pinned tree and source archive.
 DIRECT_REPORTS=('coverage.md','coverage.json','diff.json','NOTICES.txt')
@@ -138,7 +138,7 @@ def verify_package(out):
     threat=set()
     for p in index['groups']['threat-mini']['shards']:
         threat.update(curated_rows(read(root/p['files']['sing-box']['path'])))
-    qualified=eligible(threat,regions())
+    qualified=eligible(threat,pack_guards(regions()))
     for a in guards(index['groups']):
         if any(ref!=file_info(root,ref['path']) for ref in a['files'].values()):
             raise ValueError('Corrupt ad guard')

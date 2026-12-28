@@ -34,6 +34,19 @@ class Review(unittest.TestCase):
             ('us14.admin.mailchimp.com', 'mailchimp-us14-admin', 'us15.admin.mailchimp.com'),
             ('assets.adobe.com', 'adobe-cloud-assets', 'tracker.adobe.com'),
             ('secure.na2.adobesign.com', 'adobe-sign-na2', 'tracker.na2.adobesign.com'),
+            ('dc-genai-access-provisioning-api.adobe.io', 'acrobat-ai-access', 'acds-events.adobe.io'),
+            ('app.marketo.com', 'marketo-salesforce', 'tracker.marketo.com'),
+            ('sdkgw.us1.twilio.com', 'twilio-video-signaling', 'log.us1.twilio.com'),
+            ('amplitude.zendesk.com', 'amplitude-help', 'other.zendesk.com'),
+            ('gethelp.amplitude.com', 'amplitude-help', 'api2.amplitude.com'),
+            ('www.planning-analytics.cloud.ibm.com', 'ibm-planning-workspace', 'other.planning-analytics.cloud.ibm.com'),
+            ('fr-api.xmpush.global.xiaomi.com', 'mi-push-global', 'register.xmpush.global.xiaomi.com'),
+            ('idmb-api.xmpush.global.xiaomi.com', 'mi-push-global', 'register.xmpush.global.xiaomi.com'),
+            ('ru-api.xmpush.global.xiaomi.com', 'mi-push-global', 'register.xmpush.global.xiaomi.com'),
+            ('open.snssdk.com', 'toutiao-auth', 'log.snssdk.com'),
+            ('shouji.sogou.com', 'sogou-input', 'ads.sogou.com'),
+            ('honorsearch-drcn.hiboard.hihonorcloud.com', 'honor-content', 'other.hiboard.hihonorcloud.com'),
+            ('live-api.immomo.com', 'momo-live-guide', 'log.immomo.com'),
         ):
             with self.subTest(host=host):
                 self.check_guard(host, group, sibling)
@@ -45,19 +58,25 @@ class Review(unittest.TestCase):
 
         parent=host.partition('.')[2]
         child='test.'+host
-        self.assertIn(host,regions()['world'])
+        region=inventory()[host]['region']
+        self.assertIn(host,regions()[region])
         self.assertFalse(suffix_match(host))
         self.assertIn('policies/essential-endpoints.json#'+evidence_group,inventory()[host]['evidence'])
         # A synthetic parent-wide ad hit exercises both sides of the exact exception.
         matcher=Matcher(None,[])
-        guard='ad-guard-world'
-        matcher.cache[guard,'names']=DomainSet(('domain',h) for h in regions()['world'])
+        guard='ad-guard-'+region
+        matcher.cache[guard,'names']=DomainSet(('domain',h) for h in regions()[region])
         ads='balanced-combined-001'
         matcher.cache[ads,'names']=DomainSet([('domain_suffix',parent)])
         ad=dict(id=ads,part='names',outbound='reject',dns='reject',exclude_ad_hosts={guard:'guard.srs'})
         for dns,action in ((False,'proxy'),(True,'remote')):
             self.assertEqual(matcher.evaluate({'order':[ad]},host,dns=dns),('Final',action))
-            for other in (parent,child,sibling,'not'+host):
+            # The Amplitude product homepage has its own separate approval.
+            if parent == 'amplitude.com':
+                self.assertEqual(matcher.evaluate({'order':[ad]},parent,dns=dns),('Final',action))
+            else:
+                self.assertEqual(matcher.evaluate({'order':[ad]},parent,dns=dns),(ads,'reject'))
+            for other in (child,sibling,'not'+host):
                 self.assertEqual(matcher.evaluate({'order':[ad]},other,dns=dns),(ads,'reject'),other)
             for group in ('phishing-active','threat-mini','threat-medium'):
                 self.assertNotIn(group,AD_PROFILES)
@@ -67,7 +86,7 @@ class Review(unittest.TestCase):
                 deny=dict(id=key,part='names',outbound='reject',dns='reject')
                 self.assertEqual(matcher.evaluate({'order':[deny,ad]},host,dns=dns),(key,'reject'))
         for threat in (('domain',host),('domain_suffix',host),('domain_suffix',parent)):
-            self.assertNotIn(host,eligible({threat},regions())['world'])
+            self.assertNotIn(host,eligible({threat},regions())[region])
         # Positive-only clients must restore a TIF child absorbed by the PRO suffix.
         raw={('domain_suffix',host),('domain',sibling)}
         safe,removed=subtract(raw,set(inventory()),{('domain_suffix',child)})

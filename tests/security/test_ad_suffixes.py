@@ -21,8 +21,33 @@ class Suffixes(TestCase):
         from routing_rules.extensions.reports import guard_capacity
         inventory={i:{'region':'cn'} for i in range(2044)}
         inventory[2044]={'region':'world'}
-        self.assertIn('国内 2,044/2,048（余 4）',guard_capacity(inventory))
-        self.assertIn('海外 1/2,048（余 2,047）',guard_capacity(inventory))
+        self.assertIn('国内 2,044 个，cn 片 2,044/2,048',guard_capacity(inventory))
+        self.assertIn('海外 1 个，world 片 1/2,048',guard_capacity(inventory))
+        self.assertIn('跨片存放 0 个，共余 2,051 个位置',guard_capacity(inventory))
+
+    def test_packed_guards_never_lose_hosts_or_override_threats(self):
+        from routing_rules.security.ad_guards import GUARD_LIMIT, pack_guards, eligible
+        from routing_rules.extensions.reports import guard_capacity
+        for src,dst in [('cn','world'), ('world','cn')]:
+            large={f'entry{i:04}.example.org' for i in range(GUARD_LIMIT)}
+            small={f'other{i:04}.example.org' for i in range(GUARD_LIMIT-1)}
+            groups={src:large, dst:small}
+            self.assertEqual(pack_guards(groups),groups)
+            large.add('z.moved.example.org')
+            packed=pack_guards(groups)
+            self.assertNotIn('z.moved.example.org',small)
+            self.assertEqual(packed[dst],small|{'z.moved.example.org'})
+            self.assertEqual(len(packed[src]),GUARD_LIMIT)
+            self.assertEqual(set.union(*packed.values()),large|small)
+            self.assertEqual(packed,pack_guards({dst:sorted(small),src:sorted(large,reverse=True)}))
+            safe=eligible([('domain_suffix','moved.example.org')],packed)
+            self.assertEqual(safe[dst],small)
+            report=guard_capacity({h:{'region':k} for k,v in groups.items() for h in v})
+            self.assertIn('跨片存放 1 个，共余 0 个位置',report)
+            with self.assertRaisesRegex(ValueError,'capacity'):
+                pack_guards({src:large,dst:small|{'one.too.many'}})
+            with self.assertRaisesRegex(ValueError,'Duplicate'):
+                pack_guards({src:large,dst:{'z.moved.example.org'}})
 
     def test_extension_report_renders_the_same_approved_suffixes(self):
         from routing_rules.extensions.reports import format_report, previous

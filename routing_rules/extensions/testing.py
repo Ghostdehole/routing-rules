@@ -291,7 +291,8 @@ def coverage(core,root,groups):
     for label,p in profiles(core,groups):
         extended=label not in ('baseline','strict')
         if label=='balanced-cn':
-            from routing_rules.security.ad_guards import BILI_ROLES, guards, regions
+            from routing_rules.security.ad_guards import BILI_ROLES, guards, pack_guards, regions
+            guard_slots=pack_guards(regions())
             for h in BILI_ROLES:
                 assert_pair(matcher,p,{'host':h},'reject')
             for h in ('www.bilibili.com','api.bilibili.com','live.bilibili.com',
@@ -301,7 +302,7 @@ def coverage(core,root,groups):
             tested=0
             for guard in guards(groups):
                 for kind,h in curated_rows(read(root/guard['files']['sing-box']['path'])):
-                    if kind!='domain' or h not in regions()[guard['id'].removeprefix('ad-guard-')]:
+                    if kind!='domain' or h not in guard_slots[guard['id'].removeprefix('ad-guard-')]:
                         raise ValueError('Unexpected guard matcher')
                     for dns in (True,False):
                         if matcher.evaluate(p,host=h,dns=dns)!=matcher.evaluate(baseline,host=h,dns=dns):

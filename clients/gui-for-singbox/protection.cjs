@@ -15,7 +15,7 @@ function protection(slotCounts) {
   const slots = plain(slotCounts || [9, 1, 6, 1]);
   const library = slots.flatMap((items, n) => items.map((id, i) =>
     [id, names[n] + (items.length > 1 ? " · " + (i + 1) : "")])).concat([
-    [guards[0], "广告例外 · 国内"], [guards[1], "广告例外 · 海外"]
+    [guards[0], "广告例外 · 分片 1"], [guards[1], "广告例外 · 分片 2"]
   ]);
   const tag = id => "rrfilter." + id;
   const url = (id, edition = "extensions") => root + edition + "/sing-box/" + id + ".srs";
