@@ -567,7 +567,6 @@ HOST-SUFFIX,open.e.kuaishou.cn,reject
 HOST-SUFFIX,open.e.kuaishou.com,reject
 HOST-SUFFIX,open.kuaishouzt.com,reject
 HOST-SUFFIX,open.kwaizt.com,reject
-HOST-SUFFIX,open.snssdk.com,reject
 HOST-SUFFIX,openadapi.fancydsp.com,reject
 HOST-SUFFIX,oth.eve.mdt.qq.com,reject
 HOST-SUFFIX,oth.str.mdt.qq.com,reject
@@ -682,7 +681,6 @@ HOST-SUFFIX,service.vmos.cn,reject
 HOST-SUFFIX,sf16-static.i18n-pglstatp.com,reject
 HOST-SUFFIX,shihuo-new.log.shihuocdn.cn,reject
 HOST-SUFFIX,shihuo.log.shihuocdn.cn,reject
-HOST-SUFFIX,shouji.sogou.com,reject
 HOST-SUFFIX,sigmob.com,reject
 HOST-SUFFIX,sl.hpplay.cn,reject
 HOST-SUFFIX,slb-p2p.vcloud.ks-live.com,reject

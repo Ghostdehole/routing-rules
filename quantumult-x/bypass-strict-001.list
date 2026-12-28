@@ -3079,6 +3079,7 @@ HOST-SUFFIX,cors.x2u.in,reject
 HOST-SUFFIX,corsproxy.io,reject
 HOST-SUFFIX,cosmo.info.north-kazakhstan.su.cdn.cloudflare.net,reject
 HOST-SUFFIX,cosmohacker.space,reject
+HOST-SUFFIX,counttimes.online,reject
 HOST-SUFFIX,couplesow.com,reject
 HOST-SUFFIX,coverproxy.com,reject
 HOST-SUFFIX,covertproxy.com,reject
@@ -5322,7 +5323,6 @@ HOST-SUFFIX,doh.xcom.pro,reject
 HOST-SUFFIX,doh.xfinity.com,reject
 HOST-SUFFIX,doh.xorlet.ru,reject
 HOST-SUFFIX,doh.xyz,reject
-HOST-SUFFIX,doh.yspv.ru,reject
 HOST-SUFFIX,doh.ywhost.com,reject
 HOST-SUFFIX,doh.zhongbr.uk,reject
 HOST-SUFFIX,doh.zknt.org,reject
@@ -9291,7 +9291,6 @@ HOST-SUFFIX,mathhomeworkplus.arpangautam.com.np,reject
 HOST-SUFFIX,mathhomeworkplus.chickenkiller.com,reject
 HOST-SUFFIX,mathisawesome.lol,reject
 HOST-SUFFIX,mathisl.ife.bostoncareercounselor.com,reject
-HOST-SUFFIX,mathisli.fe.bostoncareercounselor.com,reject
 HOST-SUFFIX,mathislif.e.bostoncareercounselor.com,reject
 HOST-SUFFIX,mathislife.bostoncareercounselor.com,reject
 HOST-SUFFIX,mathlearning.tech,reject
@@ -12584,7 +12583,6 @@ HOST-SUFFIX,thakkali.teej.xyz,reject
 HOST-SUFFIX,thankvpn.com,reject
 HOST-SUFFIX,thanos.pleumkungz.com,reject
 HOST-SUFFIX,thanostheoldgrapeguy.lbry.ru,reject
-HOST-SUFFIX,thatswhattheywantyoutothink.bostoncareercounselor.com,reject
 HOST-SUFFIX,the-cloak.com,reject
 HOST-SUFFIX,the-social-proxy.com,reject
 HOST-SUFFIX,the.simplecharity.com,reject
@@ -12747,7 +12745,6 @@ HOST-SUFFIX,toliyvpnline.online,reject
 HOST-SUFFIX,tomasvpn.pro,reject
 HOST-SUFFIX,tommattinglyda.site,reject
 HOST-SUFFIX,tonvpn.com,reject
-HOST-SUFFIX,toocoolforschool.donhoo.com,reject
 HOST-SUFFIX,toolara.net,reject
 HOST-SUFFIX,toolcio.com,reject
 HOST-SUFFIX,tools.development.sanluix.org,reject

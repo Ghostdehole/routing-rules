@@ -1361,6 +1361,7 @@ HOST-SUFFIX,port25.biz,reject
 HOST-SUFFIX,portchecktool.com,reject
 HOST-SUFFIX,portfwd.com,reject
 HOST-SUFFIX,portmap.host,reject
+HOST-SUFFIX,portrelay.com,reject
 HOST-SUFFIX,possessed.us,reject
 HOST-SUFFIX,prettyweak.com,reject
 HOST-SUFFIX,priamaakcia.sk,reject
@@ -1711,6 +1712,7 @@ HOST-SUFFIX,whyboner.com,reject
 HOST-SUFFIX,whyi.org,reject
 HOST-SUFFIX,wicp.net,reject
 HOST-SUFFIX,wicp.vip,reject
+HOST-SUFFIX,wificam.org,reject
 HOST-SUFFIX,wifizone.org,reject
 HOST-SUFFIX,wikaba.com,reject
 HOST-SUFFIX,wiki.gd,reject
