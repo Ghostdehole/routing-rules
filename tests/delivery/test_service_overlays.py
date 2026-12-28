@@ -8,6 +8,7 @@ import unittest
 from routing_rules.checks.route_dns_consistency import CHECKS, directions
 from routing_rules.extensions.catalog import SERVICES
 from routing_rules.extensions.policy import ORDER, client_templates, overlay
+from routing_rules.extensions.release import stage_positive_ads
 from routing_rules.mainland.policy import DomainSet
 from routing_rules.policy.replay import Matcher
 from routing_rules.policy.routing import render
@@ -74,6 +75,12 @@ class RegionalOverlays(unittest.TestCase):
             files = {k: dict(path=p, bytes=10, sha256=sha256(p.encode()).hexdigest()) for k,p in paths.items()}
             guards.append(dict(id=name, part='names', count=1, files=files))
         groups['balanced-combined'].update(ad_guard_for=sorted(AD_PROFILES), ad_guards=guards)
+        for key in AD_PROFILES:
+            name = key+'-001'
+            classical = {'path':'classical/'+name+'.list'}
+            groups[key].update(shards=[dict(
+                id=name, part='names', files={'mrs':{'path':'mrs/'+name+'.domain.mrs'}},
+                archive={'classical':classical,'mihomo':classical,'egern':{'path':'egern/'+name+'.yaml'}})])
         with TemporaryDirectory() as temp:
             root = Path(temp)
             client_templates(root, groups)
@@ -87,6 +94,35 @@ class RegionalOverlays(unittest.TestCase):
                 self.assertEqual(slots[key], before)
                 self.assertEqual(lines[2:], [f'RULE-SET,classical/{key}-001.list,{action}'])
                 self.assertEqual(plan['snippets'][key], lines[2:])
+            self.check_positive_examples(root, groups, plan)
+
+    def check_positive_examples(self, root, groups, plan):
+        direct = root/'feed'
+        for key in AD_PROFILES:
+            name = key+'-001'
+            safe = 'shared/classical/'+name+'.list'
+            lines = (root/f'examples/{key}.conf').read_text(encoding='utf8').splitlines()
+            self.assertEqual([s for s in lines if not s.startswith('#')], [f'RULE-SET,{safe},REJECT'])
+            self.assertEqual(plan['snippets'][key], [lines[-1]])
+            self.assertEqual(plan['positive_ad_files'][name]['mihomo'], safe)
+            self.assertEqual(plan['positive_ad_files'][name]['egern'], 'shared/egern/'+name+'.yaml')
+            for path in set(plan['positive_ad_files'][name].values()):
+                (direct/path).parent.mkdir(parents=True, exist_ok=True)
+                (direct/path).write_bytes(b'protected')
+        (direct/'ad-exceptions.json').write_bytes(b'{}')
+        example = root/'examples/global-pro.conf'
+        content = example.read_bytes()
+        example.write_bytes(content.replace(b'shared/', b''))
+        with self.assertRaisesRegex(ValueError, 'Ad example'):
+            stage_positive_ads(direct, root, groups)
+        example.write_bytes(content)
+        checks = stage_positive_ads(direct, root, groups)
+        self.assertEqual(len(checks), 2*len(AD_PROFILES)+1)
+        for path,checksum in checks.items():
+            self.assertEqual(sha256((root/path).read_bytes()).hexdigest(), checksum)
+            self.assertEqual((root/path).read_bytes(), (direct/path).read_bytes())
+        with self.assertRaisesRegex(ValueError, 'duplicate'):
+            stage_positive_ads(direct, root, groups)
 
     def test_aliexpress_retains_regional_route(self):
         global_shop = next(g for g in SCENES['groups'] if g['id']=='shopping-global')

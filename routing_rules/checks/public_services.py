@@ -98,6 +98,10 @@ def accept(case, profile, owner, direction):
         raise ValueError(f"{profile} {host} unexpectedly blocked by {owner}. Review evidence, do not auto-allow")
     if direction not in ("proxy", "direct") or (expected != "observe" and direction != expected):
         raise ValueError(f"{profile} {host} matched {owner}={direction}, expected {expected}")
+    # Check the selector only when the shipped matrix includes these endpoints.
+    # A fallback proxy would bypass the user's Adobe selection.
+    if host in ("assets.adobe.com", "secure.na2.adobesign.com") and owner != "PfAdobe":
+        raise ValueError(f"{profile} {host} first matched {owner}, expected PfAdobe")
 
 
 def first_hit(matcher, program, profile, host):

@@ -17,10 +17,17 @@ class PublicServiceChecks(TestCase):
                 case = self.cases[host]
                 self.assertEqual((case["expect"], case["scope"]), ("proxy", "endpoint"))
                 self.assertIn(host, inventory())
-                for profile in ("preset", "desktop", "heavy-strict"):
+                for profile in ("baseline", "strict", "preset", "balanced", "balanced-cn",
+                                "balanced-strict", "heavy-strict", "desktop"):
                     accept(case, profile, "PfAdobe", "proxy")
                     with self.assertRaisesRegex(ValueError, "unexpectedly blocked"):
                         accept(case, profile, "balanced-combined-001", "reject")
+                    for owner in ("Final", "PfGoogle"):
+                        with self.subTest(profile=profile, owner=owner):
+                            matcher = Mock()
+                            matcher.evaluate.side_effect = [(owner, "proxy"), (owner, "remote")]
+                            with self.assertRaisesRegex(ValueError, "expected PfAdobe"):
+                                replay(matcher, {}, profile, [case])
 
     def test_no_private_metadata_or_unscoped_claims(self):
         base = self.cases["www.bilibili.com"]

@@ -140,7 +140,7 @@ def refs(groups):
 
 def client_templates(dest,groups):
     # Consumers must choose their own proxy group. These snippets do not enable anything.
-    snippets,providers = {},{}
+    snippets,providers,positive = {},{},{}
     predicates = require_guards(groups)
     for a in predicates:
         providers[a['id']]={'type':'file','behavior':'domain','format':'mrs',
@@ -152,9 +152,15 @@ def client_templates(dest,groups):
             name = p['id']
             providers[name] = {'type':'file','behavior':'domain' if p['part']=='names' else 'ipcidr',
                                'format':'mrs','path':'./'+p['files']['mrs']['path']}
-            pack.append('RULE-SET,'+p['archive']['classical']['path']+','+action)
+            paths = {fmt: item['path'] for fmt, item in p['archive'].items()}
+            if key in AD_PROFILES:
+                # Match the same positive projection as the rolling subscriptions.
+                # Keep the raw MRS providers for the exact AND/NOT policy below.
+                paths = positive[name] = {fmt: 'shared/'+path for fmt,path in paths.items()}
+            pack.append('RULE-SET,'+paths['classical']+','+action)
         snippets[key]=pack
-        caution=('# Raw positive matches only. Use the guarded Mihomo/renderer example for exact ad exceptions.\n'
+        caution=('# Uses the protected positive lists. See ad-exceptions.json for suffix losses.\n'
+                 '# Use the guarded Mihomo/renderer example for exact ad exceptions.\n'
                  '# Keep PfLocalDirect before ads for file, js, pic3, pic4 and pic5 under 40017.cn.\n'
                  '# Use exact names. Preserve independent threat checks and expiry times.\n'
                  if key in AD_PROFILES else '')
@@ -170,7 +176,7 @@ def client_templates(dest,groups):
         rules=['AND,((RULE-SET,'+p['id']+'),'+exclusions+'),REJECT' for p in groups[k]['shards']]
         write(dest/'examples'/(k+'.mihomo.yaml'),compact({'rules':rules})+'\n')
     write(dest/'selections.json',compact({'schema':1,'enabled':False,'presets':PRESETS,
-           'exclusive':EXCLUSIVE,'snippets':snippets,'order':slot_map(groups),
+           'exclusive':EXCLUSIVE,'snippets':snippets,'positive_ad_files':positive,'order':slot_map(groups),
            'aliases':ALIASES,'platform_before_region':REGIONS})+'\n')
 
 

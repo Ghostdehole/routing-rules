@@ -19,7 +19,7 @@ from routing_rules.delivery.receipt import pinned_index, published
 from routing_rules.delivery.router_package import PASSWALL, verify_combined
 from routing_rules.policy.slots import SLOTS
 from routing_rules.security.web_controls import selector_ids
-from routing_rules.security.ad_guards import TAG_PREFIX, guards, regions, eligible, require_guards
+from routing_rules.security.ad_guards import AD_PROFILES, TAG_PREFIX, guards, regions, eligible, require_guards
 
 # Full provenance stays available in the pinned tree and source archive.
 DIRECT_REPORTS=('coverage.md','coverage.json','diff.json','NOTICES.txt')
@@ -180,6 +180,37 @@ def check_archive(path):
     return records
 
 
+def stage_positive_ads(root, portable, groups):
+    """Reuse the audited feed bytes. Never derive another deny list in the archive."""
+    selection = read(portable/'selections.json')
+    expected = {}
+    for key in sorted(AD_PROFILES):
+        rules = []
+        for shard in groups[key]['shards']:
+            paths = {fmt: 'shared/'+info['path'] for fmt,info in shard['archive'].items()}
+            expected[shard['id']] = paths
+            rules.append('RULE-SET,'+paths['classical']+',REJECT')
+        lines = (portable/'examples'/(key+'.conf')).read_text(encoding='utf-8').splitlines()
+        if (not rules or selection['snippets'][key] != rules or
+                [line for line in lines if line and not line.startswith('#')] != rules):
+            raise ValueError('Ad example does not use protected lists: '+key)
+    if selection.get('positive_ad_files') != expected:
+        raise ValueError('Ad projection index mismatch')
+    checks = {}
+    paths = {path for row in expected.values() for path in row.values()}
+    for path in sorted(paths | {'ad-exceptions.json'}):
+        if path != 'ad-exceptions.json' and not re.fullmatch(
+                r'shared/(classical|classical-yaml|quantumult-x|egern|v2ray-routing|mihomo)/[a-z0-9-]+\.(list|yaml|json)', path):
+            raise ValueError('Unexpected ad archive path: '+path)
+        src, dst = root/path, portable/path
+        if src.is_symlink() or not src.is_file() or not src.stat().st_size or dst.exists() or dst.is_symlink():
+            raise ValueError('Missing or duplicate protected list: '+path)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        checks[path] = digest(src)
+    return checks
+
+
 def finish(core,out):
     root,bulk=out/'direct',out/'data'
     index=read(root/'packs.json')
@@ -187,17 +218,20 @@ def finish(core,out):
     for name in DIRECT_REPORTS:
         shutil.copyfile(root/name,bulk/name)
     pack(out/'source',bulk/'source.tar.gz')
+    from routing_rules.clients.subscriptions import catalog as subscriptions
+    subscriptions(root,index['core']['canonical_tag'],index['groups'],portable=out/'portable')
+    positive = stage_positive_ads(root,out/'portable',index['groups'])
     pack(out/'portable',bulk/'clients.tar.gz')
     source=check_archive(bulk/'source.tar.gz')
     portable=check_archive(bulk/'clients.tar.gz')
+    if any(portable.get(name)!=checksum for name,checksum in positive.items()):
+        raise ValueError('Archived positive list differs from its subscription')
     if not all('inputs/'+x+'/LICENSE' in source for x in LOCK['origins']):
         raise ValueError('Missing licenses')
     for g in index['groups'].values():
         for p in g['shards']:
             if any(portable.get(v['path'])!=v['sha256'] for v in p['archive'].values()):
                 raise ValueError('Missing archive text')
-    from routing_rules.clients.subscriptions import catalog as subscriptions
-    subscriptions(root,index['core']['canonical_tag'],index['groups'],portable=out/'portable')
     from routing_rules.delivery.navigation import landing
     landing(root,index['core']['canonical_tag'],index['groups'],extensions=True)
     index.update({'checksums_sha256':seal(root),'archives_sha256':{n:digest(bulk/n) for n in ARCHIVES}})

@@ -99,12 +99,19 @@ def fetch(url, limit):
             time.sleep(2 ** n)
 
 
-def check_publication(meta, receipt, manifest, published_by):
-    """Never accredit an earlier or subsequent release to the workflow that woke us."""
+def check_publication(meta, receipt, manifest=None, published_by=None):
+    """Bind every replay to its release commit, and follow-ups to the triggering run."""
+    target = meta.get("target_commitish")
+    refs = receipt.get("refs")
+    if (not isinstance(target, str) or not re.fullmatch(r"[0-9a-f]{40}", target)
+            or not isinstance(refs, dict) or refs.get("commit") != target):
+        raise ValueError("Invalid or mismatched release commit")
+    if published_by is None:
+        return
     commit, run = published_by
-    if (not re.fullmatch(r"[0-9a-f]{40}", commit) or not re.fullmatch(r"[1-9][0-9]*", run)
-            or meta.get("target_commitish") != commit or receipt["refs"].get("commit") != commit
-            or manifest["build"].get("commit") != commit or manifest["build"].get("run") != run):
+    build = manifest.get("build") if isinstance(manifest, dict) else None
+    if (commit != target or not isinstance(run, str) or not re.fullmatch(r"[1-9][0-9]*", run)
+            or not isinstance(build, dict) or build.get("commit") != commit or build.get("run") != run):
         raise ValueError("The public release does not belong to the triggering refresh")
 
 
@@ -138,8 +145,9 @@ def release(directory, release_meta=None, published_by=None):
     for name, data in raw.items():
         if name != "release.json" and digest(data) != manifest["sha256"][name]:
             raise ValueError(f"Mixed releases for {name}")
+    build_manifest = json.loads(raw["manifest.json"]) if published_by is not None else None
+    check_publication(meta, manifest, build_manifest, published_by)
     if published_by is not None:
-        check_publication(meta, manifest, json.loads(raw["manifest.json"]), published_by)
         print("Verified upstream refresh:", *published_by, tag, flush=True)
     bundle = json.loads(raw["router-manifest.json"])
     assert manifest["refs"]["canonical"] == bundle["canonical_tag"] == tag

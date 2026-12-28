@@ -9,12 +9,23 @@ from verify import check_publication, check_reviewed_order
 
 
 class PublicationTests(unittest.TestCase):
+    def test_compatibility_replay_requires_a_full_matching_release_commit(self):
+        sha = "a" * 40
+        check_publication({"target_commitish": sha}, {"refs": {"commit": sha}})
+        for target, ref in ((sha, "b" * 40), (sha, None), (None, None), ("main", "main"),
+                            (sha[:39], sha[:39]), (sha.upper(), sha.upper()), ("g" * 40, "g" * 40)):
+            with self.subTest(target=target, ref=ref), self.assertRaisesRegex(ValueError, "release commit"):
+                check_publication({"target_commitish": target}, {"refs": {"commit": ref}})
+        with self.assertRaisesRegex(ValueError, "release commit"):
+            check_publication({"target_commitish": sha}, {})
+
     def test_follow_up_requires_both_the_commit_and_run(self):
         sha, run = "a" * 40, "12345"
         for target, ref, commit, source, expected in (
             (sha, sha, sha, run, (sha, run)),
             ("b" * 40, sha, sha, run, None),
             (sha, "b" * 40, sha, run, None),
+            ("b" * 40, "b" * 40, "b" * 40, run, None),
             (sha, sha, "b" * 40, run, None),
             (sha, sha, sha, "12346", None),
             (sha, sha, sha, None, None),

@@ -19,7 +19,8 @@ python3 -m routing_rules.extensions.cli render \
 1. 独立威胁和用户明确选择的安全控制单独判断。广告例外不能跳过这些检查，不能新增直连或代理动作。
 2. 保留核心 `PfLocalDirect` 在广告前对同程五个精确主机的动作，分别为 `file.40017.cn`、`js.40017.cn`、`pic3.40017.cn`、`pic4.40017.cn`、`pic5.40017.cn`。不要放行整个 `40017.cn`。若独立威胁与这些主机冲突，先停用新组合并复核。
 3. `balanced-combined`、`global-pro`、`global-pro-plus`、`cn-app-lite` 按“命中分片，且未命中国内精确例外，且未命中海外精确例外”拒绝。其余请求继续原有分流。路由和 DNS 使用相同条件。组合包在生成例外前已剔除 TIF Mini 命中的主机。
-4. Mihomo 使用 `mrs-providers.yaml` 中对应的提供器和 `examples/<组名>.mihomo.yaml` 中的 AND 规则。两份例外依次为 `ad-guard-cn` 和 `ad-guard-world`。文件位置见 `groups.balanced-combined.ad_guards`，顺序、作用域或摘要不符时停止导入。只有正向条件的 `.conf` 只展示分片，不能直接代替上述组合。
+4. Mihomo 使用 `mrs-providers.yaml` 中对应的提供器和 `examples/<组名>.mihomo.yaml` 中的 AND 规则。两份例外依次为 `ad-guard-cn` 和 `ad-guard-world`。文件位置见 `groups.balanced-combined.ad_guards`，顺序、作用域或摘要不符时停止导入。
+5. 只支持正向匹配时，使用 `.conf` 或 `selections.json` 中指向 `shared/` 的广告分片。其他文本格式按 `positive_ad_files` 查找。文件与本批订阅逐字节一致。原始文件用于核对，勿同时导入。正向规则无法从后缀中只扣除一个主机，可能少拦部分未单列的子域，逐片差异见包内 `ad-exceptions.json`。
 
 ## 多租户服务的复核范围
 
