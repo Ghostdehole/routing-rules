@@ -201,6 +201,14 @@ function foldStock(p) {
   }
 }
 const normalize = code => code.replaceAll("\r\n", "\n").trimEnd();
+// protection.toString() embeds the library's display names. Rebuild the
+// exact prior pair on the trusted template only, never rewrite user code.
+function matchesTemplate(template, expected) {
+  const current = normalize(expected);
+  return template === current || template === current.replace(
+    '[guards[0], "广告例外 · 分片 1"], [guards[1], "广告例外 · 分片 2"]',
+    '[guards[0], "广告例外 · 国内"], [guards[1], "广告例外 · 海外"]');
+}
 const profileSource = seed => normalize(source).replace("const protectionSeed = null;",
   "const protectionSeed = " + JSON.stringify(seed ? shield.validate(seed) : null) + ";");
 function snapshot(code) {
@@ -213,7 +221,7 @@ function snapshot(code) {
 }
 function readSeed(code) {
   const { data, template } = snapshot(code);
-  ensure(template === normalize(source), "副本脚本与检查工具不是同一份模板。");
+  ensure(matchesTemplate(template, source), "副本脚本与检查工具不是同一份模板。");
   return data;
 }
 function indexSeed(input) {
@@ -499,7 +507,7 @@ function earlierEdition(template) {
   if (removed.size === Object.keys(daily).length) delete groups["新增平台"];
   const catalog = compact.catalog.filter(([id]) => !removed.has(id));
   const old = expand({ ...compact, plan, catalog }, groups);
-  if (template === normalize(old.source)) return old;
+  if (matchesTemplate(template, old.source)) return old;
   if (!beforeReview) return null;
   // Authenticate prior layouts against the original variable fields.
   // A digest of the surrounding program alone cannot authorize edited data.
@@ -518,7 +526,7 @@ function earlierEdition(template) {
 function migration(code) {
   const previous = sha256(code) === legacyDigest;
   const { data, template } = previous ? { data: null, template: code } : snapshot(code);
-  if (template === normalize(source)) return { model: full, previous, data };
+  if (matchesTemplate(template, source)) return { model: full, previous, data };
   if (!previous && !reviewed.has(sha256(template))) {
     const model = earlierEdition(template);
     ensure(model, "无法识别原有全量副本，请核对模板版本或自定义更改。");

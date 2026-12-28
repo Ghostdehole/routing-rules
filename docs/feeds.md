@@ -29,11 +29,11 @@
 - **GUI.for.SingBox** 可按[全量原生导入指南](../clients/gui-for-singbox/README.md)生成 1,160 个独立选择器，每组可选原有组、直连、拦截及本机节点。顶栏规则库与核心均使用 1,240 个稳定的远程二进制地址，各自更新缓存。
 - **sing-box** 只接入单组时，选择远程规则集，格式选 `binary`，粘贴目录 `files.srs` 的完整地址，再将规则集绑定到所需出站。源码对应 `files.sing-box`。本库使用 sing-box 1.14.9 编译，并使用 1.14.7 检查兼容性。[官方规则集文档](https://sing-box.sagernet.org/configuration/rule-set/)
 - **Mihomo** 在 `rule-providers` 中用 `type: http`、`behavior: classical`、`format: text` 和 `interval: 86400`。URL 使用 `files.mihomo`，路由中用 `RULE-SET,提供者名称,策略组`。[官方提供者文档](https://wiki.metacubex.one/en/config/rule-providers/)
-- **Surge** 在 `[Rule]` 中填写 `RULE-SET,订阅地址,策略组`，URL 使用 `files.classical`。需要仅对已有目标 IP 进行匹配时，可在对应规则上添加 `no-resolve`。[官方规则集手册](https://manual.nssurge.com/rules/ruleset.html)
+- **Surge** 在 [Surge 订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/subscriptions/surge.json) 按组读取 `files`。将每个相对路径接到同批 feeds 根地址，再在 `[Rule]` 中填写 `RULE-SET,订阅地址,策略组`。部分组使用专用通配规则，仅取目录中的 `files.classical` 会漏项。需要仅对已有目标 IP 进行匹配时，可在对应规则上添加 `no-resolve`。[官方规则集手册](https://manual.nssurge.com/rules/ruleset.html)
 - **Quantumult X** 在 `[filter_remote]` 中使用 `files.quantumult-x`，附上 `tag=服务名, force-policy=已有策略组, update-interval=86400, enabled=true`。组内的标准占位出站为 `proxy`、`direct` 或 `reject`。子服务要继承平台自选节点时，把两者指向同一客户端策略组。[官方配置样例](https://github.com/crossutility/Quantumult-X/blob/master/sample.conf)
 - **AdGuard Home** 可在「过滤器 → DNS 封锁清单 → 添加自定义清单」订阅独立广告域名文件。后缀和仅限单个主机的规则分别保留。经确认的 IP 阻止条目仅用于支持 IP 的路由客户端。[广告域名过滤器](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/adguard/ads.txt) · [官方过滤语法](https://adguard-dns.io/kb/general/dns-filtering-syntax/)
 
-部分平台使用域名正则。Mihomo 可接收能在其文本格式中无歧义表达的正则。Surge 和 Quantumult X 目录仅列出整个组都能转换的订阅。组缺少所需格式时，可使用该组的 sing-box SRS。目录中的 `program=advertising` 表示专用过滤组。订阅教育、视频或游戏下载本身不会启用通用广告拦截。
+部分平台使用域名正则。Mihomo 可接收能在其文本格式中无歧义表达的正则。Surge 和 Quantumult X 请核对各自订阅索引的 `omitted`。大于零表示仍有无法在该格式完整表达的条件。需要完整匹配时，可改用支持该条件的客户端和该组的 sing-box SRS。目录中的 `program=advertising` 表示专用过滤组。订阅教育、视频或游戏下载本身不会启用通用广告拦截。
 
 发布索引的 `coverage` 列出每种格式实际可订阅的组数。对于仍有缺项的平台，可查到具体表达式、受影响格式和完整替代文件。历史对照列出原先缺少的 22 个组，方便区分恢复的服务和仍有缺项的服务。[本期逐项差异](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/format-coverage.json) · [原始差异及转换依据](quantumult-compatibility.md)
 

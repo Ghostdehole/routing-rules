@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const yaml = require("yaml");
-const { asNative, audit, indexSeed, prepare, resources, mergeLibrary } = require("./native.cjs");
+const { asNative, audit, indexSeed, prepare, resources, mergeLibrary, upgrade: upgradeProfile } = require("./native.cjs");
 const { protection } = require("./protection.cjs");
 const sha = s => createHash("sha256").update(s).digest("hex");
 const read = (dir, file) => yaml.parse(fs.readFileSync(path.join(dir, file + ".yaml"), "utf8"));
@@ -75,6 +75,26 @@ function run(root) {
     const dest = path.join(root, name);
     return [dest, prepare(dir, dest, "2", { upgrade: true, index })];
   };
+  // The previous full template embedded the two regional display names.
+  // Only the exact pair is compatible. Never rename a user's library entries.
+  const legacy = structuredClone(old);
+  const partialName = old.script.code.replace("广告例外 · 分片 1", "广告例外 · 国内");
+  legacy.script.code = partialName.replace("广告例外 · 分片 2", "广告例外 · 海外");
+  assert.notEqual(partialName, old.script.code);
+  assert.notEqual(legacy.script.code, partialName);
+  const kept = structuredClone(prior);
+  kept.find(r => r.name === "广告例外 · 分片 1").name = "广告例外 · 国内";
+  kept.find(r => r.name === "广告例外 · 分片 2").name = "custom guard";
+  write(source, "profiles", [original, legacy]);
+  write(source, "rulesets", kept);
+  assert.equal(audit(source).registered, prior.length);
+  const [migrated] = upgrade(source, "legacy-guards", seven);
+  assert.deepEqual(read(migrated, "profiles"), [original, old]);
+  assert.deepEqual(read(migrated, "rulesets"), kept);
+  assert.equal(audit(migrated).registered, prior.length);
+  for (const code of [partialName, legacy.script.code + "\nthrow Error('must never run')"])
+    assert.throws(() => upgradeProfile({ ...legacy, script: { ...legacy.script, code } }), /无法识别原有全量副本/);
+
   const retired = find(prior, 7);
   retired.updateTime = 1730000000000; // A completed binary download only changes this field.
   write(source, "profiles", [original, old]);

@@ -14,7 +14,7 @@ from routing_rules.core.regex_compat import python_regex
 from routing_rules.core.inputs import ASN, fetch
 from routing_rules.core.sources import CACHE, DIST, ROOT, sha
 from routing_rules.core.supplement import supplement
-from routing_rules.core.advertising import build_ads
+from routing_rules.core.advertising import build_ads, build_reviewed_ads
 from routing_rules.core.platform_ips import provider_services, coverage
 from routing_rules.checks.country_check import verify_countries, verify_supplement
 from routing_rules.education.education_assets import UNIVERSITY_REPORTS, merge_direct_rules
@@ -152,15 +152,15 @@ def main():
     university_rules, university_stats = build_universities(ROOT, DIST)
     education = merge_direct_rules(education + university_rules)
     rule['rules'] = merge_direct_rules(rule['rules'] + education)
-    ads,ad_stats=build_ads(site,education)
     if args.previous_ads:
-        from routing_rules.core.admission import restrict
         if not args.previous:
             raise ValueError('Missing previous ad manifest')
-        ads,ad_stats,pending=restrict(ads,ad_stats,args.previous_ads.read_bytes(),
+        ads,ad_stats,pending=build_reviewed_ads(site,education,args.previous_ads.read_bytes(),
                 load(args.previous)['assets']['ads.json'],load(ROOT/'policies/ads.json')['reviewed_additions'])
         (CACHE/'ad-review.json').write_bytes(pending)
         print('Ad candidates held for independent review:',ad_stats['admission']['pending'])
+    else:
+        ads,ad_stats=build_ads(site,education)
     if not 10000<=ad_stats['confirmed_suffixes']<=180000: raise ValueError('Ad intersection unexpectedly sized')
     dump(DIST/'ads.json',ads)
     dump(DIST/'education-direct.json',{'version':3,'rules':education})

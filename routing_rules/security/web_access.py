@@ -63,18 +63,25 @@ def check_blockers(group, entries, hosts):
             raise ValueError(f'{group} conflicts with a reviewed web host at {value}. Review before release.')
 
 
-def filter_ads(rows, group):
-    # Never drop the parent of a reviewed host. A block on a common ancestor
-    # is intentionally preserved until a precise route exception is reviewed.
-    from routing_rules.security.ad_guards import BILI_ROLES, ad_suffixes, regions, suffix_match
-    if group not in ('ads','ads-cn-extra'):
-        raise ValueError('Unexpected advertising target '+group)
+def ad_candidates(rows):
+    """Normalize candidate predicates. Never publish without checking the selected set."""
+    from routing_rules.security.ad_guards import BILI_ROLES, regions, suffix_match
     hosts = ad_hosts().union(*regions().values())
     # An upstream suffix for a reviewed Bilibili host must not block its
     # children. A broader ancestor still requires a separate review.
-    result = {('domain' if k=='domain_suffix' and h in BILI_ROLES else k,h)
-              for k,h in rows if (k!='domain' or h not in hosts)
-              and not (k in ('domain','domain_suffix') and suffix_match(h))}
+    return {('domain' if k=='domain_suffix' and h in BILI_ROLES else k,h)
+            for k,h in rows if (k!='domain' or h not in hosts)
+            and not (k in ('domain','domain_suffix') and suffix_match(h))}
+
+
+def filter_ads(rows, group):
+    # Never drop a parent to resolve a conflict. Any selected suffix that
+    # blocks a reviewed host still stops the release, even after admission.
+    from routing_rules.security.ad_guards import BILI_ROLES, ad_suffixes, regions
+    if group not in ('ads','ads-cn-extra'):
+        raise ValueError('Unexpected advertising target '+group)
+    hosts = ad_hosts().union(*regions().values())
+    result = ad_candidates(rows)
     check_blockers(group,result,hosts | ad_suffixes())
     check_blockers(group,(row for row in result if row[0]=='domain_suffix'),BILI_ROLES)
     return result

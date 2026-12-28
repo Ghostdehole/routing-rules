@@ -31,11 +31,24 @@ class PublicationTests(unittest.TestCase):
             (sha, sha, sha, None, None),
         ):
             args = ({"target_commitish": target}, {"refs": {"commit": ref}},
-                    {"build": {"commit": commit, "run": source}}, (sha, run))
+                    {"build": {"commit": commit, "run": source, "attempt": "1"}}, (sha, run, "1"))
             if expected:
                 check_publication(*args)
             else:
                 with self.subTest(args=args), self.assertRaises(ValueError):
+                    check_publication(*args)
+
+    def test_attempts_bind_followup_but_permit_a_reused_successful_build(self):
+        sha = "a" * 40
+        for built, trigger in (("1", "1"), ("2", "3"), ("2", "1"), ("0", "3"),
+                               (None, "2"), ("1", None), ("1", "0"), ("01", "1"), (True, "1")):
+            args = ({"target_commitish": sha}, {"refs": {"commit": sha}},
+                    {"build": {"commit": sha, "run": "91", "attempt": built}}, (sha, "91", trigger))
+            if (built, trigger) in (("1", "1"), ("2", "3")):
+                self.assertEqual(check_publication(*args), {"run": "91", "commit": sha,
+                                 "build_attempt": built, "trigger_attempt": trigger})
+            else:
+                with self.subTest(built=built, trigger=trigger), self.assertRaises(ValueError):
                     check_publication(*args)
 
 

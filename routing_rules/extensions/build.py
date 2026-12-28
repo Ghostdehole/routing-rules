@@ -192,33 +192,47 @@ def notices(dest,core,revision):
           'Core data version: '+read(core.clients/'index.json')['feed_tag']+'\n')
 
 
-def source_disclosure(root,core,revision):
-    notices(root,core,revision)
+def disclosure_files():
+    """Local build inputs, including the exact public records used by guard_evidence."""
     for rel in ('government/services.json','government/industry.json','government/cities.json',
-                'universities/evidence.json','universities/public-directories.json'):
-        dest=root/'build'/rel
-        dest.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(ROOT/rel,dest)
-    for name in ('routing_rules','policies','sources','templates'):
-        for p in sorted((ROOT/name).rglob('*')):
-            if p.is_file() and p.suffix in ('.py','.json','.js','.cjs','.md','.txt','.sh','.in') and not p.is_symlink():
-                out = root/'build'/p.relative_to(ROOT)
-                out.parent.mkdir(exist_ok=True,parents=True)
-                shutil.copyfile(p,out)
+                'universities/evidence.json','universities/public-directories.json',
+                'universities/campus-references.json','universities/roster.json',
+                'universities/roster-source.json','README.md','NOTICES.txt',
+                'docs/extensions.md','docs/extension-protection.md','docs/allowlist-sources.md',
+                'docs/security.md','docs/sources.md','docs/search-ads.md'):
+        path = ROOT/rel
+        if path.is_symlink() or not path.is_file() or not path.stat().st_size:
+            raise ValueError('Missing or invalid source disclosure: '+rel)
+        yield rel,path
+    for name in ('routing_rules','policies','sources','templates','licenses'):
+        for path in files(ROOT/name):
+            if name!='licenses' and path.suffix not in ('.py','.json','.js','.cjs','.md','.txt','.sh','.in'):
+                continue
+            if path.is_symlink():
+                raise ValueError('Unexpected source link: '+str(path))
+            yield path.relative_to(ROOT).as_posix(),path
+
+
+def disclosed_core(core,inputs):
     # Only include exact selected core inputs, not the 1,200+ group core or an installable router bundle.
     from routing_rules.extensions.catalog import DECLARATIONS,game_keys
     from routing_rules.extensions.protection import IMPORTANT
-    keys = set(IMPORTANT)|set(game_keys(core,root/'inputs'))
+    keys = set(IMPORTANT)|set(game_keys(core,inputs))
     keys.update(x for s in DECLARATIONS for x in s.get('core',[])+s.get('core_ip',[]))
     for key in sorted(keys):
         path = core.by_id[key]['files']['sing-box']
-        write(root/'core'/path,(core.clients/path).read_text(encoding='utf-8'))
+        yield path,core.clients/path
+
+
+def source_disclosure(root,core,revision):
+    notices(root,core,revision)
+    for prefix,entries in (('build',disclosure_files()),('core',disclosed_core(core,root/'inputs'))):
+        for rel,path in entries:
+            dest=root/prefix/rel
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(path,dest)
     shutil.copyfile(core.dist/'NOTICES.txt',root/'CORE-NOTICES.txt')
     shutil.copyfile(core.clients/'index.json',root/'CORE-INDEX.json')
-    for path in ['README.md','NOTICES.txt','docs/extensions.md','docs/extension-protection.md']:
-        if (ROOT/path).is_file():
-            write(root/'build'/path,(ROOT/path).read_text(encoding='utf-8'))
-    shutil.copytree(ROOT/'licenses',root/'build/licenses')
 
 
 def stage(core,out,cache,revision,offline=False,refresh=False):

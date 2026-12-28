@@ -7,7 +7,34 @@ from routing_rules.checks.provider_files import read_binary
 from routing_rules.checks.srs_membership import verify_tree
 from routing_rules.clients.feeds import digest, read
 from routing_rules.clients.native import WORKERS, split_matchers
-from routing_rules.security.ad_guards import AD_PROFILES, parts
+from routing_rules.security.ad_guards import AD_PROFILES, parts, require_guards
+
+
+def router_capacity(groups):
+    """Mirror MT3600BE v1.6.14 filters.lua on the sealed, native SRS files."""
+    def size(shard):
+        n = shard['files']['srs']['bytes']
+        if type(n) is not int or not 3 < n <= 3 << 20:
+            raise ValueError('Router SRS size outside limits: ' + shard['id'])
+        return n
+
+    def group_bytes(key):
+        group = groups[key]
+        shards = group['shards']
+        if not 1 <= len(shards) <= 32:
+            raise ValueError(f'Router requires 1–32 shards for {key}, got {len(shards)}')
+        total = sum(map(size, shards))
+        if total != group['srs_bytes']:
+            raise ValueError('Router SRS total mismatch: ' + key)
+        return total
+
+    # The router stages both sides of the expiry switch plus both guards.
+    # Phishing has an independent download budget even when enabled alongside ads.
+    filters = sum(map(size, require_guards(groups)))
+    filters += sum(group_bytes(k) for k in ('balanced-combined', 'global-pro', 'cn-app-lite'))
+    for profile, total in (('filters', filters), ('phishing', group_bytes('phishing-active'))):
+        if total > 12 << 20:
+            raise ValueError(f'Router {profile} exceeds 12 MiB: {total} bytes')
 
 
 def paired_providers(root, groups):
@@ -63,7 +90,12 @@ def paired_providers(root, groups):
 
 
 def verify(root):
-    providers = paired_providers(root, read(root / 'index.json')['groups'])
+    index = root / 'index.json'
+    if index.stat().st_size > 1 << 20:
+        raise ValueError('Router extension index exceeds 1 MiB')
+    groups = read(index)['groups']
+    router_capacity(groups)
+    providers = paired_providers(root, groups)
     with TemporaryDirectory() as tmp, ThreadPoolExecutor(min(3, WORKERS)) as pool:
         def check(item):
             name, path = item

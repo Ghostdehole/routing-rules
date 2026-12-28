@@ -2,7 +2,9 @@
 import hashlib
 import json
 import unittest
+from unittest.mock import patch
 from routing_rules.core.admission import approved, restrict, boundary
+from routing_rules.core import advertising
 
 
 def doc(suffixes,exact=()):
@@ -21,6 +23,35 @@ def record():
 
 
 class AdAdmission(unittest.TestCase):
+    def test_review_pending_does_not_admit_or_block_delivery(self):
+        login = 'app.marketo.com'
+        child = 'tracker.' + login
+        prior = json.dumps(doc([child, 'ads.example.org'])).encode()
+        receipt = {'size':len(prior), 'sha256':hashlib.sha256(prior).hexdigest()}
+        proposal = doc([login, 'ads.example.org'])
+        with patch.object(advertising, '_proposal', return_value=(proposal, {})):
+            selected,stats,pending=advertising.build_reviewed_ads({},[],prior,receipt,[])
+            self.assertEqual(boundary(selected), (set(), {child, 'ads.example.org'}))
+            self.assertEqual(stats['admission']['pending'], 1)
+            self.assertEqual(json.loads(pending), [['domain_suffix', login]])
+            with self.assertRaisesRegex(ValueError, 'conflicts with'):
+                advertising.build_ads({},[])
+            with self.assertRaisesRegex(ValueError, 'conflicts with'):
+                advertising.build_reviewed_ads({},[],prior,receipt,
+                    [dict(record(),kind='domain_suffix',value=login)])
+            with self.assertRaisesRegex(ValueError, 'failed verification'):
+                advertising.build_reviewed_ads({},[],prior+b' ',receipt,[])
+
+    def test_present_or_reintroduced_blocker_still_stops_release(self):
+        bad = 'app.marketo.com'
+        for prior in (doc([bad]), doc([], [bad]), doc(['marketo.com'])):
+            old = json.dumps(prior).encode()
+            receipt = {'size':len(old), 'sha256':hashlib.sha256(old).hexdigest()}
+            with self.subTest(prior=prior), patch.object(advertising, '_proposal',
+                    return_value=(doc(['marketo.com']), {})):
+                with self.assertRaisesRegex(ValueError, 'conflicts with|restored a protected'):
+                    advertising.build_reviewed_ads({},[],old,receipt,[])
+
     def test_small_addition_goes_to_review(self):
         selected,counts,raw=compare(doc(['a.test','new.test']),doc(['a.test','gone.test']))
         self.assertEqual(boundary(selected),(set(),{'a.test'}))

@@ -7,9 +7,10 @@ import shutil
 import tarfile
 from pathlib import Path
 
-from routing_rules.extensions.build import ARCHIVES, LIMIT, archive as pack, file_info, seal, directions, attribution
+from routing_rules.extensions.build import (ARCHIVES, LIMIT, archive as pack, file_info, seal,
+                                            directions, attribution, disclosure_files, disclosed_core)
 from routing_rules.extensions.catalog import EXCLUSIVE, PRESETS, SERVICES
-from routing_rules.extensions.inputs import LOCK, sha
+from routing_rules.extensions.inputs import LOCK, check_files, sha
 from routing_rules.extensions.policy import validate_bound, slot_map, ALIASES, REGIONS
 from routing_rules.extensions import validity
 from routing_rules.clients.feeds import REPO, compact, digest, read, verified_release, write
@@ -180,6 +181,36 @@ def check_archive(path):
     return records
 
 
+def check_source_disclosure(records, root, core):
+    """A self-consistent archive must also match the reviewed checkout and source receipt."""
+    expected = {'NOTICES.txt':digest(root/'NOTICES.txt'),
+                'CORE-NOTICES.txt':digest(core.dist/'NOTICES.txt'),
+                'CORE-INDEX.json':digest(core.clients/'index.json'),
+                'sources.json':digest(root/'upstream.json')}
+    for rel,path in disclosure_files():
+        expected['build/'+rel] = digest(path)
+        if rel.startswith('licenses/'):
+            expected[rel] = expected['build/'+rel]
+    for rel,path in disclosed_core(core,root.parent/'source/inputs'):
+        expected['core/'+rel] = digest(path)
+    files = read(root/'upstream.json')['files']
+    required = {origin+'/'+name for origin,name in check_files()}
+    required.update(origin+'/'+name for origin in LOCK['origins'] for name in ('LICENSE','README.md'))
+    if files.keys()!=required:
+        raise ValueError('Incomplete or unexpected source disclosure receipt')
+    for name,entry in files.items():
+        expected['inputs/'+name] = entry['sha256']
+    for origin,spec in LOCK['origins'].items():
+        for member in ('inputs/'+origin+'/LICENSE',spec['file'],'build/'+spec['file']):
+            if expected.get(member)!=spec['license_sha256']:
+                raise ValueError('Inconsistent source license: '+member)
+    for name,checksum in expected.items():
+        if records.get(name)!=checksum:
+            raise ValueError('Missing or changed source disclosure: '+name)
+    if records.keys()!=expected.keys():
+        raise ValueError('Unexpected source disclosure member')
+
+
 def stage_positive_ads(root, portable, groups):
     """Reuse the audited feed bytes. Never derive another deny list in the archive."""
     selection = read(portable/'selections.json')
@@ -226,8 +257,7 @@ def finish(core,out):
     portable=check_archive(bulk/'clients.tar.gz')
     if any(portable.get(name)!=checksum for name,checksum in positive.items()):
         raise ValueError('Archived positive list differs from its subscription')
-    if not all('inputs/'+x+'/LICENSE' in source for x in LOCK['origins']):
-        raise ValueError('Missing licenses')
+    check_source_disclosure(source,root,core)
     for g in index['groups'].values():
         for p in g['shards']:
             if any(portable.get(v['path'])!=v['sha256'] for v in p['archive'].values()):

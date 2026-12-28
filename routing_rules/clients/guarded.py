@@ -3,10 +3,27 @@ from routing_rules.clients.feeds import read, curated_rows, compact, write
 from routing_rules.security.ad_guards import AD_PROFILES, require_guards
 from routing_rules.security.ad_review import entries
 from routing_rules.security.security_match import verified_data
+from routing_rules.core.advertising import parents as domain_parents
 from routing_rules.core.sources import ROOT
 
 
-def subtract(rows,hosts,threats=()):
+def pro_branches(root,groups,hosts):
+    """Index raw PRO children only below Plus suffixes cut by this edition's guards."""
+    guarded={p for h in hosts for p in domain_parents(h)}
+    index={v:set() for k,v in entries(root,groups['global-pro-plus'])
+           if k=='domain_suffix' and v in guarded}
+    if index:
+        # Read PRO once across all shards. Keep exact names and suffixes distinct.
+        tails=tuple('.'+p for p in index)
+        for kind,name in entries(root,groups['global-pro']):
+            if name.endswith(tails):
+                for parent in domain_parents(name):
+                    if parent!=name and parent in index:
+                        index[parent].add((kind,name))
+    return index
+
+
+def subtract(rows,hosts,threats=(),*,branches=None):
     """Subtract only predicates that actually match a protected host.
 
     Without a boolean NOT a suffix minus a single label is not a suffix.
@@ -14,7 +31,7 @@ def subtract(rows,hosts,threats=()):
     """
     if any(kind not in ('domain','domain_suffix') for kind,_ in rows):
         raise ValueError('Unreviewed guard projection')
-    parents={'.'.join(h.split('.')[i:]) for h in hosts for i in range(len(h.split('.')))}
+    parents={p for h in hosts for p in domain_parents(h)}
     removed={(k,v) for k,v in rows if v in (hosts if k=='domain' else parents)}
     # When a parent must be omitted, explicitly retain its known ingestion
     # branches. The subset assertion prevents any new blocked destination.
@@ -35,6 +52,13 @@ def subtract(rows,hosts,threats=()):
         # Preserve the apex as an exact predicate when subtracting its subtree.
         if name not in hosts:
             safe.add(('domain',name))
+        # A broader Plus suffix can hide individual PRO entries. Restore only
+        # strict descendants of this shard's original denial, never a guard.
+        for scope,child in (branches or {}).get(name,()):
+            if scope not in ('domain','domain_suffix') or not child.endswith('.'+name):
+                raise ValueError('PRO child escapes its blocked Plus parent')
+            if child not in (hosts if scope=='domain' else parents):
+                safe.add((scope,child))
         for child in read(ROOT/'policies/collection-services.json').get(name,{}).get('suffixes',[]):
             if not child.endswith('.'+name) or child in parents:
                 raise ValueError('Collection branch escapes its blocked parent or covers a guard')
@@ -59,10 +83,11 @@ def protected_deny_lists(root,groups):
         group=groups[name]
         if group['policy']!='reject' or group['family']!='filter':
             raise ValueError('Unexpected ad guard target')
+        branches=pro_branches(root,groups,hosts) if name=='global-pro-plus' else None
         edits=[]
         for p in group['shards']:
             rows=curated_rows(read(root/p['files']['sing-box']['path']))
-            safe,removed=subtract(rows,hosts,threats if name=='balanced-combined' else ())
+            safe,removed=subtract(rows,hosts,threats if name=='balanced-combined' else (),branches=branches)
             # Keep rolling subscriptions under shared/ even when this shard
             # has no overlap today. Raw paths serve native logical rules.
             if not safe:

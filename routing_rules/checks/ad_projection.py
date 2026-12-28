@@ -31,6 +31,34 @@ def verify_apex_coverage(raw,exported,hosts):
             raise ValueError('Guarded subscription changed the parent decision: '+name)
 
 
+def verify_pro_branches(source,hosts,changes):
+    """Reconcile Plus additions against PRO, independently of the export index."""
+    guarded={p for h in hosts for p in parents(h)}
+    owners={}
+    pending=set()
+    for shard,(cuts,added,kept) in changes.items():
+        for parent in cuts:
+            owners.setdefault(parent,[]).append((shard,kept))
+        pending.update((shard,term) for term in added)
+    if owners:
+        for kind,name in source:
+            if kind not in ('domain','domain_suffix'):
+                raise ValueError('Unexpected PRO matcher')
+            if name in (hosts if kind=='domain' else guarded):
+                continue
+            # Walk label boundaries, not arbitrary string endings. A PRO
+            # literal cannot authorize a suffix in the portable Plus file.
+            for parent in parents(name):
+                if parent==name:
+                    continue
+                for shard,kept in owners.get(parent,()):
+                    if (kind,name) not in kept:
+                        raise ValueError('Guarded Plus lost PRO branch: '+name)
+                    pending.discard((shard,(kind,name)))
+    if pending:
+        raise ValueError('Unverified PRO branch in guarded Plus: '+str(min(pending)))
+
+
 def check_loss_report(profile, shards):
     """Check the published loss report against differences in the actual files."""
     expected=set()
@@ -64,6 +92,7 @@ def verify(root):
         for name in sorted(AD_PROFILES):
             expected={n:[] for n in CLIENTS}
             differences={}
+            recovery={}
             count=0
             for shard in groups[name]['shards']:
                 id_=shard['id']
@@ -73,27 +102,36 @@ def verify(root):
                 safe,removed=subtract(raw,hosts,threats if combo else ())
                 files={k:'shared/'+path for k,path in files.items()}
                 exported=curated_rows(read(root/files['sing-box']))
-                if exported!=safe:
+                # Only Plus may add terms to the ordinary guarded projection.
+                # Reconcile every such term with the raw PRO shards below.
+                if exported!=safe and (name!='global-pro-plus' or not safe.issubset(exported)):
                     raise ValueError('Client guard projection drift '+id_)
+                if name=='global-pro-plus':
+                    cuts={h for kind,h in removed if kind=='domain_suffix'}
+                    tails=tuple('.'+h for h in cuts)
+                    kept={term for term in exported if term[1].endswith(tails)}
+                    recovery[id_]=(cuts,exported-safe,kept)
                 missing=raw-exported
                 differences[id_]=(missing,exported-raw,{v for _,v in missing if ('domain',v) in exported})
                 verify_collector_coverage(raw,exported)
                 verify_apex_coverage(raw,exported,hosts)
-                match=predicates(safe)
+                match=predicates(exported)
                 if any(match(h) for h in hosts):
                     raise ValueError('Protected client host denied '+id_)
-                verify_text(files,root,safe,'reject')
+                verify_text(files,root,exported,'reject')
                 part={'id':id_,'files':{n:file_info(root,files[n]) for n in ('srs','sing-box')},
-                      'count':len(safe)}
+                      'count':len(exported)}
                 for engine in ('sing-box','sing-box-compat'):
                     decode(root,part,engine,tmp)
                 providers[id_]={'type':'file','behavior':'domain','format':'mrs','path':'./'+files['mrs']}
                 count+=sum(k=='domain_suffix' for k,v in removed)
                 high+=bool(removed)
                 if combo:
-                    combined_suffixes.update(h for kind,h in safe if kind=='domain_suffix')
+                    combined_suffixes.update(h for kind,h in exported if kind=='domain_suffix')
                 for client,(_,fmt) in CLIENTS.items():
                     expected[client].extend(resolve(files,fmt))
+            if recovery:
+                verify_pro_branches(entries(root,groups['global-pro']),hosts,recovery)
             check_loss_report(changes['profiles'][name],differences)
             for client,rows in clients.items():
                 item=rows[name]

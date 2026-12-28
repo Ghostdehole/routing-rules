@@ -108,14 +108,21 @@ def check_publication(meta, receipt, manifest=None, published_by=None):
         raise ValueError("Invalid or mismatched release commit")
     if published_by is None:
         return
-    commit, run = published_by
+    commit, run, attempt = published_by
     build = manifest.get("build") if isinstance(manifest, dict) else None
     if (commit != target or not isinstance(run, str) or not re.fullmatch(r"[1-9][0-9]*", run)
             or not isinstance(build, dict) or build.get("commit") != commit or build.get("run") != run):
         raise ValueError("The public release does not belong to the triggering refresh")
+    # Re-running a failed publish job can reuse a successful build from the
+    # same run. Record both attempts; never accept a future or missing build.
+    built = build.get("attempt")
+    if (not all(isinstance(v, str) and re.fullmatch(r"[1-9][0-9]*", v) for v in (built, attempt))
+            or int(built) > int(attempt)):
+        raise ValueError("Missing or inconsistent upstream build attempt")
+    return {"commit": commit, "run": run, "build_attempt": built, "trigger_attempt": attempt}
 
 
-def release(directory, release_meta=None, published_by=None):
+def release(directory, release_meta=None, published_by=None, *, provenance=None):
     def read(name, url, limit):
         if name == "latest.json" and release_meta is not None:
             path = release_meta
@@ -146,9 +153,12 @@ def release(directory, release_meta=None, published_by=None):
         if name != "release.json" and digest(data) != manifest["sha256"][name]:
             raise ValueError(f"Mixed releases for {name}")
     build_manifest = json.loads(raw["manifest.json"]) if published_by is not None else None
-    check_publication(meta, manifest, build_manifest, published_by)
+    verified = check_publication(meta, manifest, build_manifest, published_by)
     if published_by is not None:
-        print("Verified upstream refresh:", *published_by, tag, flush=True)
+        if provenance is not None:
+            provenance.update(verified)
+        print("Verified upstream refresh:", *published_by[:2], tag,
+              "build attempt", verified["build_attempt"], "trigger attempt", verified["trigger_attempt"], flush=True)
     bundle = json.loads(raw["router-manifest.json"])
     assert manifest["refs"]["canonical"] == bundle["canonical_tag"] == tag
     assert digest(raw["router.tar.gz"]) == bundle["router"]["sha256"]
@@ -519,7 +529,7 @@ def main():
     inputs.add_argument("--from-dir", type=Path, help="Offline fixture with latest.json, five assets, index.json and SHA256SUMS")
     inputs.add_argument("--release-meta", type=Path, help="Use the latest release response fetched by a separate CI step")
     parser.add_argument("--vue", type=Path, help="Also run the isolated Vue view via Playwright Core")
-    parser.add_argument("--published-by", nargs=2, metavar=("COMMIT", "RUN_ID"),
+    parser.add_argument("--published-by", nargs=3, metavar=("COMMIT", "RUN_ID", "ATTEMPT"),
                         help="Require the published receipt and core manifest from this exact Actions run")
     parser.add_argument("--gui-source", type=Path, help="Directory with pinned 1.29.0 frontend sources for native checks")
     parser.add_argument("--include-1-14-10", action="store_true", help="Check the desktop 1.14.10 core too")
@@ -538,7 +548,9 @@ def main():
                             and args.upgrade_current and args.upgrade_compact and args.upgrade_before_extra
                             and args.upgrade_before_review):
         parser.error("--bundle requires the native, 95/1160/1161 migration and three-core checks")
-    platforms, catalog, bundle, package, sums, refs = release(args.from_dir, args.release_meta, args.published_by)
+    provenance = {}
+    platforms, catalog, bundle, package, sums, refs = release(
+        args.from_dir, args.release_meta, args.published_by, provenance=provenance)
     aligned = edition.release_alignment(sums)
     if args.require_reviewed and not aligned:
         raise ValueError("Awaiting the first complete regional rules release")
@@ -639,6 +651,7 @@ def main():
             active = sum(s["tag"].startswith("rrfilter.") for s in raw_native["route"]["rule_set"])
             edition.export(template, args.bundle, {
                 "release": refs["canonical"], "feeds": refs["feed"], "extensions": refs["extensions"],
+                "refresh": provenance or None,
                 "platforms": len(native_labels), "daily_additions": additions, "regional_alignment": aligned,
                 "template_sha256": json.loads((base / "template-digests.json").read_bytes()),
                 "library_srs": core_sets + len(sidecar_files), "core_srs": core_sets, "active_protection_srs": active,

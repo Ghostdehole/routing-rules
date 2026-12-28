@@ -44,14 +44,10 @@ PROTECTED = {
 }
 
 
-def fixed_document(host, link):
-    """Permit only exact vendor document IDs, with no additional query parameters."""
+def fixed_document(host):
+    """Bind the service witness to the same reviewed vendor document as its guard."""
     from routing_rules.security.guard_evidence import SERVICE_SCOPES
-    for key in ("mi-push-global", "ibm-planning-workspace", "momo-live-guide"):
-        _, url, hosts = SERVICE_SCOPES[key]
-        if host in hosts and link == url:
-            return True
-    return False
+    return next((url for _, url, hosts in SERVICE_SCOPES.values() if host in hosts), None)
 
 
 def validate(case):
@@ -62,8 +58,10 @@ def validate(case):
     if not HOST.fullmatch(host) or case["expect"] not in ("proxy", "direct", "observe"):
         raise ValueError(f"Invalid public service {host}")
     url = urlsplit(link)
+    document = fixed_document(host)
     if (url.scheme != "https" or not url.hostname or url.netloc != url.hostname
-            or ("?" in link and not (scope == "endpoint" and fixed_document(host, link)))
+            or (document is not None and (scope != "endpoint" or link != document))
+            or ("?" in link and not document)
             or any(c.isspace() for c in link)):
         raise ValueError(f"Invalid evidence at {host}")
     if scope in ("endpoint", "origin"):

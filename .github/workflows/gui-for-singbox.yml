@@ -141,6 +141,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/node_modules
           PUBLISH_SHA: ${{ github.event.workflow_run.head_sha }}
           PUBLISH_RUN: ${{ github.event.workflow_run.id }}
+          PUBLISH_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
           set -euo pipefail
           BROWSER_PATH="$(command -v google-chrome)"
@@ -149,7 +150,7 @@ jobs:
           required=()
           if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
             test "$(git rev-parse HEAD)" = "$PUBLISH_SHA"
-            required+=(--require-reviewed --published-by "$PUBLISH_SHA" "$PUBLISH_RUN")
+            required+=(--require-reviewed --published-by "$PUBLISH_SHA" "$PUBLISH_RUN" "$PUBLISH_ATTEMPT")
           fi
           python3 -B clients/gui-for-singbox/verify.py "${required[@]}" \
             --release-meta "$RUNNER_TEMP/desktop-release.json" --vue "$RUNNER_TEMP/vue.js" \

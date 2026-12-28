@@ -9,6 +9,20 @@ class PublicServiceChecks(TestCase):
     def setUpClass(cls):
         cls.cases = {row["host"]: row for row in load_cases()}
 
+    def test_guarded_witness_evidence_cannot_be_substituted(self):
+        from routing_rules.security.guard_evidence import SERVICE_SCOPES
+        protected = {host: url for _, url, names in SERVICE_SCOPES.values()
+                     for host in names if host in self.cases}
+        self.assertGreaterEqual(len(protected), 15)
+        for host, link in protected.items():
+            case = self.cases[host]
+            with self.subTest(host=host):
+                self.assertEqual((case["scope"], case["evidence"]), ("endpoint", link))
+                with self.assertRaises(ValueError):
+                    validate({**case, "evidence": "https://unrelated.example/docs"})
+                with self.assertRaises(ValueError):
+                    validate({**case, "scope": "origin", "evidence": "https://" + host + "/"})
+
     def test_adobe_services_follow_the_platform_after_ad_guards(self):
         from routing_rules.security.guard_evidence import inventory
 

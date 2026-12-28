@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from routing_rules.core.geo import domains
 from routing_rules.core.sources import CACHE, ROOT
 from routing_rules.security.ad_guards import BILI_ROLES
-from routing_rules.security.web_access import filter_ads
+from routing_rules.security.web_access import ad_candidates, filter_ads
 
 # HOST is used both alone and inside ABP filters. Bound just the DNS name,
 # and keep case folding ASCII-only even when the caller uses re.I.
@@ -36,7 +36,7 @@ def parse_light(lines):
         # URL/path rules, modifiers and other browser/filter syntax are not widened.
     return blocked, allowed
 
-def build_ads(site,education):
+def _proposal(site,education):
     entries={(k,v.lower()) for k,v in domains(site['category-ads-all']) if re.fullmatch(HOST,v,re.I)}
     geo={v for k,v in entries if k==2}
     exact={v for k,v in entries if k==3}
@@ -66,8 +66,8 @@ def build_ads(site,education):
     excluded_exact=suffixes|protected
     exact -= ancestor_exemptions
     exact={h for h in exact if any(p in light for p in parents(h)) and not any(p in excluded_exact for p in parents(h))}
-    reviewed = filter_ads({('domain_suffix',v) for v in suffixes} |
-                          {('domain',v) for v in exact}, 'ads')
+    reviewed = ad_candidates({('domain_suffix',v) for v in suffixes} |
+                             {('domain',v) for v in exact})
     exact = {v for k,v in reviewed if k=='domain'}
     suffixes = {v for k,v in reviewed if k=='domain_suffix'}
     rules=[{'domain_suffix':sorted(suffixes)}]
@@ -86,3 +86,28 @@ def build_ads(site,education):
            'confirmed_exact_hosts':len(exact),'provider_ipv4_hosts':sum(':' not in x for x in dedicated),
            'provider_ipv6_hosts':sum(':' in x for x in dedicated),'protected_suffixes':len(protected)}
     return {'version':3,'rules':rules},stats
+
+
+def check_admission(selected):
+    """Validate exactly the predicates that will be compiled, including restored children."""
+    from routing_rules.core.admission import boundary
+    hosts,suffixes=boundary(selected)
+    rows={('domain',h) for h in hosts} | {('domain_suffix',s) for s in suffixes}
+    if filter_ads(rows,'ads')!=rows:
+        raise ValueError('Ad admission restored a protected predicate')
+
+
+def build_ads(site,education):
+    selected,stats=_proposal(site,education)
+    check_admission(selected)
+    return selected,stats
+
+
+def build_reviewed_ads(site,education,old_bytes,record,approvals):
+    # New candidates are already quarantined by restrict(). They must not
+    # prevent fixes from reaching users, or bypass checks on a future approval.
+    from routing_rules.core.admission import restrict
+    proposal,stats=_proposal(site,education)
+    selected,stats,pending=restrict(proposal,stats,old_bytes,record,approvals)
+    check_admission(selected)
+    return selected,stats,pending
