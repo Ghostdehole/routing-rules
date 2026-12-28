@@ -1441,7 +1441,6 @@ HOST-SUFFIX,cebol.me,reject
 HOST-SUFFIX,ceklink.vip,reject
 HOST-SUFFIX,celfam.us,reject
 HOST-SUFFIX,centi.ai,reject
-HOST-SUFFIX,centratag.com,reject
 HOST-SUFFIX,cepat.link,reject
 HOST-SUFFIX,cepet.in,reject
 HOST-SUFFIX,certifyde.app,reject
@@ -2568,6 +2567,7 @@ HOST-SUFFIX,fttpj.com,reject
 HOST-SUFFIX,fu.ag,reject
 HOST-SUFFIX,fuaip.com,reject
 HOST-SUFFIX,fukt.link,reject
+HOST-SUFFIX,full-measure.org,reject
 HOST-SUFFIX,fumacrom.com,reject
 HOST-SUFFIX,fund.school,reject
 HOST-SUFFIX,fundgop.co,reject
@@ -2928,6 +2928,7 @@ HOST-SUFFIX,goshrink.com,reject
 HOST-SUFFIX,gosite.org,reject
 HOST-SUFFIX,gosm.link,reject
 HOST-SUFFIX,gosmart.fit,reject
+HOST-SUFFIX,gosnip.app,reject
 HOST-SUFFIX,gosniply.com,reject
 HOST-SUFFIX,got.cr,reject
 HOST-SUFFIX,got.to,reject
@@ -3097,7 +3098,6 @@ HOST-SUFFIX,hip.ybs.ch,reject
 HOST-SUFFIX,hiroqr.com,reject
 HOST-SUFFIX,hisc.app,reject
 HOST-SUFFIX,histori.ca,reject
-HOST-SUFFIX,hisweb.site,reject
 HOST-SUFFIX,hit.kg,reject
 HOST-SUFFIX,hiturl.at,reject
 HOST-SUFFIX,hive.arf.dev,reject
@@ -4344,6 +4344,7 @@ HOST-SUFFIX,linkthis.link,reject
 HOST-SUFFIX,linkto.eu,reject
 HOST-SUFFIX,linktop.site,reject
 HOST-SUFFIX,linktr.ee,reject
+HOST-SUFFIX,linktrack.app,reject
 HOST-SUFFIX,linktrack.ihsansoloads.com,reject
 HOST-SUFFIX,linktransform.com,reject
 HOST-SUFFIX,linktrap.co,reject
@@ -5088,7 +5089,6 @@ HOST-SUFFIX,na5.nl,reject
 HOST-SUFFIX,naa.gg,reject
 HOST-SUFFIX,naik-terus.com,reject
 HOST-SUFFIX,nal.la,reject
-HOST-SUFFIX,nalo.life,reject
 HOST-SUFFIX,name.ly,reject
 HOST-SUFFIX,nanourl.org,reject
 HOST-SUFFIX,napmkt.com,reject
@@ -5400,7 +5400,6 @@ HOST-SUFFIX,openmylink.io,reject
 HOST-SUFFIX,opent2.com,reject
 HOST-SUFFIX,opf.sh,reject
 HOST-SUFFIX,opkale.me,reject
-HOST-SUFFIX,opli.xyz,reject
 HOST-SUFFIX,oplink.club,reject
 HOST-SUFFIX,opn.my,reject
 HOST-SUFFIX,opr.as,reject
@@ -5678,6 +5677,7 @@ HOST-SUFFIX,polrproject.org,reject
 HOST-SUFFIX,popden.link,reject
 HOST-SUFFIX,popfeed.co,reject
 HOST-SUFFIX,popm.ch,reject
+HOST-SUFFIX,poprl.com,reject
 HOST-SUFFIX,pops.bio,reject
 HOST-SUFFIX,por.nz,reject
 HOST-SUFFIX,posh.mk,reject
@@ -5922,7 +5922,6 @@ HOST-SUFFIX,qrlinker.net,reject
 HOST-SUFFIX,qrlinkgenerator.com,reject
 HOST-SUFFIX,qrlinkhub.com,reject
 HOST-SUFFIX,qrlinkolustur.com,reject
-HOST-SUFFIX,qrlinky.app,reject
 HOST-SUFFIX,qrlit.com,reject
 HOST-SUFFIX,qrlnk.co.uk,reject
 HOST-SUFFIX,qrly.io,reject
@@ -6183,7 +6182,6 @@ HOST-SUFFIX,ritea.id,reject
 HOST-SUFFIX,ritmarket.com,reject
 HOST-SUFFIX,rivablu.net,reject
 HOST-SUFFIX,riz.cz,reject
-HOST-SUFFIX,rizchi.com,reject
 HOST-SUFFIX,rizy.ir,reject
 HOST-SUFFIX,rj99.site,reject
 HOST-SUFFIX,rjpl.link,reject
@@ -6243,7 +6241,6 @@ HOST-SUFFIX,rtvote.com,reject
 HOST-SUFFIX,rtxt.co,reject
 HOST-SUFFIX,rumahide.my.id,reject
 HOST-SUFFIX,rumahlink.com,reject
-HOST-SUFFIX,runi.surf,reject
 HOST-SUFFIX,runty.link,reject
 HOST-SUFFIX,rupilinks.com,reject
 HOST-SUFFIX,ruplink.com,reject
@@ -6587,7 +6584,6 @@ HOST-SUFFIX,short-ly.co,reject
 HOST-SUFFIX,short-url.co,reject
 HOST-SUFFIX,short-url.link,reject
 HOST-SUFFIX,short-url.org,reject
-HOST-SUFFIX,short-url.upr.ac.id,reject
 HOST-SUFFIX,short.andreg.com.br,reject
 HOST-SUFFIX,short.bid,reject
 HOST-SUFFIX,short.cc,reject
@@ -6744,7 +6740,6 @@ HOST-SUFFIX,shortlinkgenerator.com,reject
 HOST-SUFFIX,shortlinkpanel.com,reject
 HOST-SUFFIX,shortlinks.co.uk,reject
 HOST-SUFFIX,shortlinks.com.br,reject
-HOST-SUFFIX,shortlinksakti.xyz,reject
 HOST-SUFFIX,shortlinkurl.id,reject
 HOST-SUFFIX,shortlinkz.net,reject
 HOST-SUFFIX,shortlk.co,reject
@@ -8581,7 +8576,6 @@ HOST-SUFFIX,veja.me,reject
 HOST-SUFFIX,velink.me,reject
 HOST-SUFFIX,vena.sh,reject
 HOST-SUFFIX,venkateswaragases.com,reject
-HOST-SUFFIX,venocards.com,reject
 HOST-SUFFIX,ventia.app,reject
 HOST-SUFFIX,vercel.link,reject
 HOST-SUFFIX,verd.in,reject

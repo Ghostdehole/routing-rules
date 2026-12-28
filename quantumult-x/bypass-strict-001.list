@@ -667,7 +667,6 @@ HOST-SUFFIX,8.89-bar.ir,reject
 HOST-SUFFIX,80.theartieschaffer.com,reject
 HOST-SUFFIX,800vpns.com,reject
 HOST-SUFFIX,81.brudnowski.eu,reject
-HOST-SUFFIX,815moniquelane.cfd,reject
 HOST-SUFFIX,81i5s2ct.com,reject
 HOST-SUFFIX,81xyz.brudnowski.eu,reject
 HOST-SUFFIX,82e9c19bff95aa1cacf70dda2c7d1a09e3236717.com,reject
@@ -4872,7 +4871,6 @@ HOST-SUFFIX,dns.us-phoenix-1.oraclecloud.com,reject
 HOST-SUFFIX,dns.usualposts.xyz,reject
 HOST-SUFFIX,dns.vaguthu.mv,reject
 HOST-SUFFIX,dns.vaioswolke.xyz,reject
-HOST-SUFFIX,dns.valbatos.pro.vn,reject
 HOST-SUFFIX,dns.valconnect.ru,reject
 HOST-SUFFIX,dns.vancrafter.click,reject
 HOST-SUFFIX,dns.vault81.de,reject
@@ -5276,6 +5274,7 @@ HOST-SUFFIX,doh.nexen.cloud,reject
 HOST-SUFFIX,doh.nic.lv,reject
 HOST-SUFFIX,doh.niyawe.de,reject
 HOST-SUFFIX,doh.ntu.ssooss.win,reject
+HOST-SUFFIX,doh.nudns.com,reject
 HOST-SUFFIX,doh.nukys.ca,reject
 HOST-SUFFIX,doh.oco-lae.my.id,reject
 HOST-SUFFIX,doh.opzmdns.pp.ua,reject
@@ -5615,7 +5614,6 @@ HOST-SUFFIX,e-ix.org,reject
 HOST-SUFFIX,e.cpfrx.info,reject
 HOST-SUFFIX,e0f.cx,reject
 HOST-SUFFIX,e105l6mnx3.execute-api.eu-west-3.amazonaws.com,reject
-HOST-SUFFIX,e23a.mooo.com,reject
 HOST-SUFFIX,e3ac1a31c1e0af5dfb466a96185dcb6857ae9751.com,reject
 HOST-SUFFIX,e5e8c12377d6919126cc1ba7be0c410e.top,reject
 HOST-SUFFIX,e9a69782e0a4bf88513c1447548cb33e44737c0c.com,reject
@@ -5921,7 +5919,6 @@ HOST-SUFFIX,endis.is.goat.spacejamhd.com,reject
 HOST-SUFFIX,endis.niggersbigballs.xyz,reject
 HOST-SUFFIX,endis.org,reject
 HOST-SUFFIX,endis.org.cdn.cloudflare.net,reject
-HOST-SUFFIX,endis.rest,reject
 HOST-SUFFIX,endis.ydns.eu,reject
 HOST-SUFFIX,energent.ai,reject
 HOST-SUFFIX,energys.ir,reject
@@ -6809,10 +6806,7 @@ HOST-SUFFIX,generator.ajh.boats.cdn.cloudflare.net,reject
 HOST-SUFFIX,genmirror.com,reject
 HOST-SUFFIX,genscorp.es,reject
 HOST-SUFFIX,geo.keepsolidcdn.com,reject
-HOST-SUFFIX,geo.metryislife.bostoncareercounselor.com,reject
 HOST-SUFFIX,geoguessr.lol,reject
-HOST-SUFFIX,geom.etryislife.bostoncareercounselor.com,reject
-HOST-SUFFIX,geometry.islife.bostoncareercounselor.com,reject
 HOST-SUFFIX,geometrycalculatorhelprvhs.college,reject
 HOST-SUFFIX,geometryislife.bostoncareercounselor.com,reject
 HOST-SUFFIX,geonix.com,reject
@@ -7733,6 +7727,7 @@ HOST-SUFFIX,hshdhdjdjdjdkdkgffrkddjdjjsjjdjdshddhehhrdhhdhshsjajsjjahshshsh.lbry
 HOST-SUFFIX,hshh.org,reject
 HOST-SUFFIX,hsselite.com,reject
 HOST-SUFFIX,hsu.plus,reject
+HOST-SUFFIX,hsy.t767.cn,reject
 HOST-SUFFIX,hsyun.cloud,reject
 HOST-SUFFIX,hsyun.io,reject
 HOST-SUFFIX,ht-123.xyz,reject
@@ -7771,6 +7766,7 @@ HOST-SUFFIX,httpdns.platform.dbankcloud.cn,reject
 HOST-SUFFIX,httpdns.platform.dbankcloud.com,reject
 HOST-SUFFIX,httpdns.pro,reject
 HOST-SUFFIX,httpdns.push.oppomobile.com,reject
+HOST-SUFFIX,httpdns.seabank.co.id,reject
 HOST-SUFFIX,httpdns.volcengineapi.com,reject
 HOST-SUFFIX,httpdns.yunxindns.com,reject
 HOST-SUFFIX,httpdns.zhihu.com,reject
@@ -8922,7 +8918,6 @@ HOST-SUFFIX,lecturestay.com,reject
 HOST-SUFFIX,ledns.eu,reject
 HOST-SUFFIX,leecurrylawfirm.com,reject
 HOST-SUFFIX,leekemx.com,reject
-HOST-SUFFIX,leevpn.help,reject
 HOST-SUFFIX,leeway.uz,reject
 HOST-SUFFIX,lefkologicvpn.com,reject
 HOST-SUFFIX,lefly.cloud,reject
@@ -9468,6 +9463,7 @@ HOST-SUFFIX,mochiser1.com,reject
 HOST-SUFFIX,mochiss3.xyz,reject
 HOST-SUFFIX,mockblock.com,reject
 HOST-SUFFIX,moct.cloud,reject
+HOST-SUFFIX,moderninspo.icu,reject
 HOST-SUFFIX,modvix.org,reject
 HOST-SUFFIX,moeu01.com,reject
 HOST-SUFFIX,moeu01.top,reject
@@ -9881,6 +9877,7 @@ HOST-SUFFIX,nexravom.hair,reject
 HOST-SUFFIX,next.atomix.in,reject
 HOST-SUFFIX,next.miao.ninja,reject
 HOST-SUFFIX,nextcloud.d-alahmad.de,reject
+HOST-SUFFIX,nextlink.shop,reject
 HOST-SUFFIX,nexusproxy.h4ck.me,reject
 HOST-SUFFIX,nexusproxy.shop,reject
 HOST-SUFFIX,nexvora.xyz,reject
@@ -10636,8 +10633,6 @@ HOST-SUFFIX,planetconfig.com,reject
 HOST-SUFFIX,planetfree-vpn.com,reject
 HOST-SUFFIX,planetvpn-cdn.xyz,reject
 HOST-SUFFIX,planetvpn-free.net,reject
-HOST-SUFFIX,planetvpn-rus.com,reject
-HOST-SUFFIX,planetvpn-rus.net,reject
 HOST-SUFFIX,planetvpn.app,reject
 HOST-SUFFIX,planetvpn.cloud,reject
 HOST-SUFFIX,planetvpn.club,reject
@@ -11060,6 +11055,7 @@ HOST-SUFFIX,proxytrue.xyz,reject
 HOST-SUFFIX,proxyts.com,reject
 HOST-SUFFIX,proxyunblocker.net,reject
 HOST-SUFFIX,proxyvpn.eu,reject
+HOST-SUFFIX,proxyvpn.top,reject
 HOST-SUFFIX,proxyvpnserver.com,reject
 HOST-SUFFIX,proxyway.com,reject
 HOST-SUFFIX,proxyweb.com.es,reject
@@ -11078,7 +11074,6 @@ HOST-SUFFIX,prvd.shop,reject
 HOST-SUFFIX,prvd.world,reject
 HOST-SUFFIX,prxtg.top,reject
 HOST-SUFFIX,ps1.modr.club,reject
-HOST-SUFFIX,psecurly-by-void.bostoncareercounselor.com,reject
 HOST-SUFFIX,psifa.com,reject
 HOST-SUFFIX,psiphon.ca,reject
 HOST-SUFFIX,psiphon3.com,reject
@@ -11098,6 +11093,7 @@ HOST-SUFFIX,pubgmobileonline.com,reject
 HOST-SUFFIX,public-dns.yusaku.uk,reject
 HOST-SUFFIX,public-is-wonderful.publicvm.com,reject
 HOST-SUFFIX,public-rdns.com,reject
+HOST-SUFFIX,public.deepdns.net,reject
 HOST-SUFFIX,publicdnsserver.com,reject
 HOST-SUFFIX,pubproxy.com,reject
 HOST-SUFFIX,puhr.top,reject
@@ -11237,7 +11233,6 @@ HOST-SUFFIX,quench.complex.abrdns.com,reject
 HOST-SUFFIX,quentaviro.xyz,reject
 HOST-SUFFIX,query.hdns.io,reject
 HOST-SUFFIX,query.mobyds.com,reject
-HOST-SUFFIX,quesosrammerhaha.l5.ca,reject
 HOST-SUFFIX,quic.lol,reject
 HOST-SUFFIX,quickbypass.com,reject
 HOST-SUFFIX,quickcache.click,reject
@@ -11334,6 +11329,7 @@ HOST-SUFFIX,rasp.matthias-iwer.de,reject
 HOST-SUFFIX,raspy-recipe-71c0.workers.dev,reject
 HOST-SUFFIX,rateavon.je,reject
 HOST-SUFFIX,ratecuts.us,reject
+HOST-SUFFIX,ravoapp.com,reject
 HOST-SUFFIX,rayneau.fr,reject
 HOST-SUFFIX,rayobyte.com,reject
 HOST-SUFFIX,rayvpn.help,reject
@@ -11708,7 +11704,6 @@ HOST-SUFFIX,schoolwebproxy.com,reject
 HOST-SUFFIX,schoolwork.broomleigh.org,reject
 HOST-SUFFIX,schooxy.com,reject
 HOST-SUFFIX,schulhelfer-mathe-deutsch.de,reject
-HOST-SUFFIX,scien.ceislife.bostoncareercounselor.com,reject
 HOST-SUFFIX,scienc.eislife.bostoncareercounselor.com,reject
 HOST-SUFFIX,science.islife.bostoncareercounselor.com,reject
 HOST-SUFFIX,science.mathforkids.buzz.cdn.cloudflare.net,reject
@@ -11919,7 +11914,6 @@ HOST-SUFFIX,shanhuyun.info,reject
 HOST-SUFFIX,shanyangvpn.com,reject
 HOST-SUFFIX,shareaha1.com,reject
 HOST-SUFFIX,sharejav.com,reject
-HOST-SUFFIX,sharevpn.org,reject
 HOST-SUFFIX,shark-china.com,reject
 HOST-SUFFIX,shark-in-chinaz.com,reject
 HOST-SUFFIX,shark-pan.f5.si,reject
@@ -12319,6 +12313,7 @@ HOST-SUFFIX,studi.info.north-kazakhstan.su.cdn.cloudflare.net,reject
 HOST-SUFFIX,studioexpresstt.com,reject
 HOST-SUFFIX,study.englishpapers.online,reject
 HOST-SUFFIX,study.wiki-edu.xyz.cdn.cloudflare.net,reject
+HOST-SUFFIX,studystuff.bostoncareercounselor.com,reject
 HOST-SUFFIX,studysurf.com,reject
 HOST-SUFFIX,stufy.englishpapers.online,reject
 HOST-SUFFIX,stun.su,reject
@@ -12870,6 +12865,7 @@ HOST-SUFFIX,trueproxy.com,reject
 HOST-SUFFIX,truffled.aukak.workers.dev,reject
 HOST-SUFFIX,truffled.lol,reject
 HOST-SUFFIX,truffled.lol.cdn.cloudflare.net,reject
+HOST-SUFFIX,truffled.lualol.com,reject
 HOST-SUFFIX,truffled.pages.dev,reject
 HOST-SUFFIX,trumpvpn.online,reject
 HOST-SUFFIX,trunklease.com,reject
@@ -13467,6 +13463,7 @@ HOST-SUFFIX,vitalik.space,reject
 HOST-SUFFIX,viuapi.com,reject
 HOST-SUFFIX,vivaspeer.org,reject
 HOST-SUFFIX,vivid-bison.com,reject
+HOST-SUFFIX,vividbloomco.com,reject
 HOST-SUFFIX,vkrysk.space,reject
 HOST-SUFFIX,vladpro.ru,reject
 HOST-SUFFIX,vles.space,reject
@@ -13834,8 +13831,6 @@ HOST-SUFFIX,vpnrcmd.com,reject
 HOST-SUFFIX,vpnreactor.com,reject
 HOST-SUFFIX,vpnreactor.net,reject
 HOST-SUFFIX,vpnrice.com,reject
-HOST-SUFFIX,vpnru.help,reject
-HOST-SUFFIX,vpnrussia.help,reject
 HOST-SUFFIX,vpnrussia.ru,reject
 HOST-SUFFIX,vpns.best,reject
 HOST-SUFFIX,vpns.help,reject
@@ -13909,7 +13904,6 @@ HOST-SUFFIX,vps-11cf82ff.vps.ovh.ca,reject
 HOST-SUFFIX,vps-1a.rokian.net,reject
 HOST-SUFFIX,vps-1b.rokian.net,reject
 HOST-SUFFIX,vps-1f675aa1.vps.ovh.us,reject
-HOST-SUFFIX,vps-3183c6bd.vps.ovh.ca,reject
 HOST-SUFFIX,vps-33e5a7f3.vps.ovh.us,reject
 HOST-SUFFIX,vps-d38e82a1.vps.ovh.us,reject
 HOST-SUFFIX,vps-ovh.pb2004.pl,reject
@@ -14024,7 +14018,6 @@ HOST-SUFFIX,weariron.com,reject
 HOST-SUFFIX,wearproxy.com,reject
 HOST-SUFFIX,weather-doc.com,reject
 HOST-SUFFIX,weathercloudapp.com,reject
-HOST-SUFFIX,web-letsvpn.org,reject
 HOST-SUFFIX,web-proxy.site,reject
 HOST-SUFFIX,web.artweb.website.cdn.cloudflare.net,reject
 HOST-SUFFIX,web.my-miner.info,reject
@@ -14135,7 +14128,6 @@ HOST-SUFFIX,wikimediadns.org,reject
 HOST-SUFFIX,wikipedia-s.easterndns.com,reject
 HOST-SUFFIX,wikivpn.org,reject
 HOST-SUFFIX,wiksa.com,reject
-HOST-SUFFIX,wildcard.thetravelingtourguide.com,reject
 HOST-SUFFIX,wildflower-bistro.com,reject
 HOST-SUFFIX,william.tienda.cdn.cloudflare.net,reject
 HOST-SUFFIX,willow.sorrelbay.xyz,reject
@@ -14263,7 +14255,6 @@ HOST-SUFFIX,www-www.fb3h0y.top,reject
 HOST-SUFFIX,www-yt.nikooo.ir,reject
 HOST-SUFFIX,www-yy.in6.to,reject
 HOST-SUFFIX,wwww-mmmm-1424.easterndns.com,reject
-HOST-SUFFIX,wwww.o.bostoncareercounselor.com,reject
 HOST-SUFFIX,wxxs290.com,reject
 HOST-SUFFIX,wycloudjs.com,reject
 HOST-SUFFIX,wyrhub.xyz,reject
@@ -14785,7 +14776,6 @@ HOST-SUFFIX,zenfario.ru,reject
 HOST-SUFFIX,zenithgravity.com,reject
 HOST-SUFFIX,zenkk0cd.info,reject
 HOST-SUFFIX,zenmate.com,reject
-HOST-SUFFIX,zenmatevpn.help,reject
 HOST-SUFFIX,zenovus.space,reject
 HOST-SUFFIX,zenrows.com,reject
 HOST-SUFFIX,zenshield.com,reject

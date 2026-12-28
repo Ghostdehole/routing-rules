@@ -1647,7 +1647,6 @@ HOST-SUFFIX,dns.us-phoenix-1.oraclecloud.com,reject
 HOST-SUFFIX,dns.usualposts.xyz,reject
 HOST-SUFFIX,dns.vaguthu.mv,reject
 HOST-SUFFIX,dns.vaioswolke.xyz,reject
-HOST-SUFFIX,dns.valbatos.pro.vn,reject
 HOST-SUFFIX,dns.valconnect.ru,reject
 HOST-SUFFIX,dns.vancrafter.click,reject
 HOST-SUFFIX,dns.vault81.de,reject
@@ -1993,6 +1992,7 @@ HOST-SUFFIX,doh.nic.lv,reject
 HOST-SUFFIX,doh.niyawe.de,reject
 HOST-SUFFIX,doh.northeu.pi-dns.com,reject
 HOST-SUFFIX,doh.ntu.ssooss.win,reject
+HOST-SUFFIX,doh.nudns.com,reject
 HOST-SUFFIX,doh.nukys.ca,reject
 HOST-SUFFIX,doh.oco-lae.my.id,reject
 HOST-SUFFIX,doh.onedns.net,reject
@@ -2116,7 +2116,6 @@ HOST-SUFFIX,dus03.dnscry.pt,reject
 HOST-SUFFIX,duyyen.tk,reject
 HOST-SUFFIX,dvgarm.com,reject
 HOST-SUFFIX,dyne.org,reject
-HOST-SUFFIX,e23a.mooo.com,reject
 HOST-SUFFIX,ea-dns.rubyfish.cn,reject
 HOST-SUFFIX,easyhandshake.com,reject
 HOST-SUFFIX,ebpmc.diskstation.me,reject
@@ -2513,7 +2512,6 @@ HOST-SUFFIX,link.altapo.ru,reject
 HOST-SUFFIX,lion.dns.qwer.pw,reject
 HOST-SUFFIX,lion.yazilimatolye.com,reject
 HOST-SUFFIX,lis01.dnscry.pt,reject
-HOST-SUFFIX,lis02.dnscry.pt,reject
 HOST-SUFFIX,lite.xdp.es,reject
 HOST-SUFFIX,llk01.dnscry.pt,reject
 HOST-SUFFIX,loadlow.me,reject
@@ -2830,6 +2828,7 @@ HOST-SUFFIX,psociety.de,reject
 HOST-SUFFIX,pub.am.dns24.online,reject
 HOST-SUFFIX,pub.hsuan.ink,reject
 HOST-SUFFIX,public-dns.yusaku.uk,reject
+HOST-SUFFIX,public.deepdns.net,reject
 HOST-SUFFIX,publicdnsserver.com,reject
 HOST-SUFFIX,puredns.org,reject
 HOST-SUFFIX,purpose.shamanlanding.org,reject
@@ -3121,7 +3120,6 @@ HOST-SUFFIX,triton.musor-tko.ru,reject
 HOST-SUFFIX,trovs.ru,reject
 HOST-SUFFIX,truta.org,reject
 HOST-SUFFIX,ts-dns.homeip.net,reject
-HOST-SUFFIX,tsm01.dnscry.pt,reject
 HOST-SUFFIX,tsr01.dnscry.pt,reject
 HOST-SUFFIX,ttag.dns.nomu.pw,reject
 HOST-SUFFIX,tujenasnaszato.xyz,reject

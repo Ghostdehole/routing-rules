@@ -146,4 +146,4 @@ share one evidence family.
 
 Optional extension source revision 7d12ce54b2c114beb9b8f6ceb79ee63352a96277
 Modified by Ghostdehole/routing-rules: reviewed subset, normalization, safety exclusions, deduplication, sharding and client translation. No additional independent vote. The corresponding source, headers, build code and input licenses are distributed in source.tar.gz of the same extensions tag. The reviewed selector mapping is in index.json. Core-derived records retain the original credits.
-Core data version: feeds-202612262203-d33d5c13b086-bf493031b53d7e85
+Core data version: feeds-202612272203-af7d9ca66b06-10b48deb630d72ce
