@@ -75,6 +75,21 @@ jobs:
         run: |
           set -euo pipefail
           gh api repos/Ghostdehole/routing-rules/releases/latest > "$RUNNER_TEMP/desktop-release.json"
+          # On push we run the new generator against the previously shipped SRS.
+          # Pair that compatibility replay with its own service expectations.
+          # Both the candidate gate and workflow_run use the new cases unchanged.
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            shipped="$(jq -er '.target_commitish | select(test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/desktop-release.json")"
+            if [[ "$shipped" != "$GITHUB_SHA" ]]; then
+              gh api -H "Accept: application/vnd.github.raw+json" \
+                "repos/Ghostdehole/routing-rules/contents/policies/public-services.json?ref=$shipped" \
+                > "$RUNNER_TEMP/shipped-services.json"
+              jq -e '.schema == 1 and .scope == "offline-service-regression-only" and (.cases | type == "array")' \
+                "$RUNNER_TEMP/shipped-services.json" >/dev/null
+              cp "$RUNNER_TEMP/shipped-services.json" policies/public-services.json
+              echo "Desktop compatibility replay · public services pinned to $shipped" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
       - name: Check the script and install pinned sing-box 1.14.7, 1.14.9 and 1.14.10
         run: |
           set -euo pipefail

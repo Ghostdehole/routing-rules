@@ -247,6 +247,16 @@
       "hosts": ["bugsnag.com"]
     },
     {
+      "group": "adobe-cloud-assets",
+      "url": "https://helpx.adobe.com/business/enterprise/manage-services/configure-services/network-endpoints.html",
+      "hosts": ["assets.adobe.com"]
+    },
+    {
+      "group": "adobe-sign-na2",
+      "url": "https://helpx.adobe.com/si/sign/web/system-level-resources/system-requirements.html",
+      "hosts": ["secure.na2.adobesign.com"]
+    },
+    {
       "group": "mailchimp-us14-admin",
       "url": "https://mailchimp.com/developer/marketing/api/lists/get",
       "hosts": ["us14.admin.mailchimp.com"]

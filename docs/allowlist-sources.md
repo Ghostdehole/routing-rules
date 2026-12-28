@@ -1,6 +1,6 @@
 # 广告误拦排查与资料来源
 
-2026 年 12 月 27 日核查。下列表格首列列出 328 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+2026 年 12 月 28 日核查。下列表格首列列出 330 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
 
 ## 服务入口的广告误拦修正
 
@@ -32,6 +32,8 @@
 | [BugSnag 官方组织](https://github.com/bugsnag) | 仅限[设置说明](https://github.com/bugsnag/bugsnag-go/blob/a0d9fa9945ee1cc6d61da94e4249c79bd5871d5b/configuration.go#L19)中的裸域 `bugsnag.com` |
 | [BugSnag 官方数据访问工具](https://github.com/bugsnag/bugsnag-api-ruby) | 仅增加 `api.bugsnag.com` 数据查询入口 |
 | [Mailchimp 服务状态](https://status.mailchimp.com/) | 官方列出 US14 Admin，与下面的后台地址格式交叉核对。 |
+| [Adobe 服务网络要求](https://helpx.adobe.com/business/enterprise/manage-services/configure-services/network-endpoints.html) | Creative Cloud 资源库只采纳 `assets.adobe.com`。 |
+| [Acrobat Sign 系统要求](https://helpx.adobe.com/si/sign/web/system-level-resources/system-requirements.html) | 仅采纳 NA2 网页签名入口 `secure.na2.adobesign.com`，不扩展到整个数据中心或其子域。 |
 | [Mailchimp 受众列表 API](https://mailchimp.com/developer/marketing/api/lists/get) | `web_id` 说明给出 `{dc}.admin.mailchimp.com` 的成员管理路径。只采纳 `us14.admin.mailchimp.com`。 |
 | [AdGuard 兼容性例外](https://github.com/AdguardTeam/AdguardFilters/blob/1e2386d43409556bd10786b25ad3869b4cc7c074/BaseFilter/sections/allowlist.txt#L3981) | 独立维护者对管理后台的兼容性记录。未采用其父域例外，也未将其视为 HaGeZi 的安全结论。 |
 | [Honeybadger 官方组织](https://github.com/honeybadger-io) | 裸域和 www |

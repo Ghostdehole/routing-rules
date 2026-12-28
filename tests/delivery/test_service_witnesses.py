@@ -9,6 +9,19 @@ class PublicServiceChecks(TestCase):
     def setUpClass(cls):
         cls.cases = {row["host"]: row for row in load_cases()}
 
+    def test_adobe_assets_and_sign_follow_the_platform_after_ad_guards(self):
+        from routing_rules.security.guard_evidence import inventory
+
+        for host in ("assets.adobe.com", "secure.na2.adobesign.com"):
+            with self.subTest(host=host):
+                case = self.cases[host]
+                self.assertEqual((case["expect"], case["scope"]), ("proxy", "endpoint"))
+                self.assertIn(host, inventory())
+                for profile in ("preset", "desktop", "heavy-strict"):
+                    accept(case, profile, "PfAdobe", "proxy")
+                    with self.assertRaisesRegex(ValueError, "unexpectedly blocked"):
+                        accept(case, profile, "balanced-combined-001", "reject")
+
     def test_no_private_metadata_or_unscoped_claims(self):
         base = self.cases["www.bilibili.com"]
         for update in ({"origin_device": "redacted"}, {"evidence": "https://example.org/?token=example"},

@@ -37,6 +37,8 @@
 
 腾讯会议与 VooV 只采用已核实的企业登录子区，Apple 推送、应用验证和 Windows 更新下载也各自限定子区。Apple 商店图片、拼多多商品图片、电子发烧友图片和 BugSnag 网页只按主机匹配。不会扩大到 `mzstatic.com`、`pinduoduo.com` 或 `bugsnag.com` 全域。BugSnag 的 [三种上报端点](https://docs.bugsnag.com/security/responsible-disclosure/) 不在例外内，同域不同网址路径无法用 DNS 区分。
 
+Adobe 的[创意云资源库](https://helpx.adobe.com/business/enterprise/manage-services/configure-services/network-endpoints.html)和[电子签名](https://helpx.adobe.com/si/sign/web/system-level-resources/system-requirements.html)曾在增强组合中命中广告名单。精确例外仅覆盖 `assets.adobe.com` 与 `secure.na2.adobesign.com`，随后继续匹配平台出站及其 DNS。默认回放应走代理和远程 DNS。不得放开整个 `adobe.com`、`adobesign.com` 或其他数据中心。威胁和仿冒命中仍可拒绝这两个主机。
+
 Mailchimp 只为 `us14.admin.mailchimp.com` 设置精确广告例外。[服务状态](https://status.mailchimp.com/)列出 US14 管理后台，[受众列表文档](https://mailchimp.com/developer/marketing/api/lists/get)给出对应的后台地址格式。[AdGuard 的兼容性记录](https://github.com/AdguardTeam/AdguardFilters/blob/1e2386d43409556bd10786b25ad3869b4cc7c074/BaseFilter/sections/allowlist.txt#L3981)仅作旁证。其他数据中心和下级主机不继承该例外。TIF Mini 命中该主机或覆盖它的后缀时，构建会剔除这条例外。独立威胁与活跃仿冒仍按原策略拦截。仅支持正向列表的格式无法保留全部隐含子域，差异见 `ad-exceptions.json`。
 
 高校只复用[校园导航证据](../universities/campus-references.json)中逐校查验过的公开官网、图书馆、教务和学习平台主机。认证和 VPN 仍须另有直接证据。没有按院校名猜测域名或放行整个 `edu.cn`。发布时用 `ad-review.json` 的 `guarded` 统计精确条件总量，用 `corrected` 查看各过滤包实际相交的主机，二者有重叠，不能相加。

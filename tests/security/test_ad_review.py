@@ -29,18 +29,25 @@ class Review(unittest.TestCase):
         self.assertNotIn('oss-cn-hangzhou.aliyuncs.com',inventory())
         self.assertNotIn('other.tpns.tencent.com',inventory())
 
-    def test_mailchimp_us14_is_exact_and_keeps_security_decisions(self):
+    def test_service_hosts_are_exact_and_keep_security_decisions(self):
+        for host, group, sibling in (
+            ('us14.admin.mailchimp.com', 'mailchimp-us14-admin', 'us15.admin.mailchimp.com'),
+            ('assets.adobe.com', 'adobe-cloud-assets', 'tracker.adobe.com'),
+            ('secure.na2.adobesign.com', 'adobe-sign-na2', 'tracker.na2.adobesign.com'),
+        ):
+            with self.subTest(host=host):
+                self.check_guard(host, group, sibling)
+
+    def check_guard(self, host, evidence_group, sibling):
         from routing_rules.mainland.policy import DomainSet
         from routing_rules.policy.replay import Matcher
         from routing_rules.security.ad_guards import eligible, suffix_match
 
-        host='us14.admin.mailchimp.com'
-        parent='admin.mailchimp.com'
-        sibling='us15.'+parent
+        parent=host.partition('.')[2]
         child='test.'+host
         self.assertIn(host,regions()['world'])
         self.assertFalse(suffix_match(host))
-        self.assertIn('policies/essential-endpoints.json#mailchimp-us14-admin',inventory()[host]['evidence'])
+        self.assertIn('policies/essential-endpoints.json#'+evidence_group,inventory()[host]['evidence'])
         # A synthetic parent-wide ad hit exercises both sides of the exact exception.
         matcher=Matcher(None,[])
         guard='ad-guard-world'
