@@ -1,6 +1,6 @@
 # Diff Report · 发布差异
 
-从 rules-202612262203-d33d5c13b086 到 rules-202612272203-af7d9ca66b06
+从 rules-202612272203-af7d9ca66b06 到 rules-202612272203-0fae5fd88676
 
 | 核心文件 | 旧组数 | 新组数 | 丢失 ID | 原有选择内容变更 |
 |---|---:|---:|---:|---:|
@@ -9,13 +9,13 @@
 
 新增启用项为 无。
 GeoIP 地址并集一致的分组有 262 个，变动 0 个。中美 IPv4 及 IPv6 交叠分别为 0、0 段。
-GeoSite 语义变动 2 组。
+GeoSite 语义变动 0 组。
 
 | 直链集合 | 新增 | 删除 | SRS 字节一致 |
 |---|---:|---:|---|
-| ads | 0 | 26 | False |
+| ads | 0 | 29 | False |
 | education-direct | 0 | 0 | True |
-| cn-supplement | 3 | 0 | False |
+| cn-supplement | 0 | 0 | True |
 
 大陆 IP 补集先取 APNIC 与 BGP 的交集并扣除已有 CN，再按地址排除 CN-WITHOUT-BGP。
 
