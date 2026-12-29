@@ -40,7 +40,7 @@
     {"id":"academic-arxiv","family":"academic","probe":"arxiv.org","suffix":["arxiv.org"],"source":"https://info.arxiv.org/help/api/"},
     {"id":"academic-jstor","family":"academic","probe":"www.jstor.org","suffix":["jstor.org"],"source":"https://www.jstor.org/"},
     {"id":"apple-private-relay","family":"apple","probe":"mask.icloud.com","dlc":["icloudprivaterelay"],"source":"https://developer.apple.com/support/prepare-your-network-for-icloud-private-relay/"},
-    {"id":"apple-intelligence","family":"apple","probe":"apple-relay.apple.com","exact":["apple-relay.apple.com","apple-relay.cloudflare.com","apple-relay.fastly-edge.com","apple-relay.mask.apple-dns.net"],"source":"https://github.com/v2fly/domain-list-community/blob/master/data/apple-intelligence"},
+    {"id":"apple-intelligence","family":"apple","probe":"apple-relay.apple.com","exact":["apple-relay.apple.com","apple-relay.cloudflare.com","apple-relay.fastly-edge.com","apple-relay.mask.apple-dns.net","cp4.cloudflare.com"],"source":"https://support.apple.com/en-us/101555"},
     {"id":"apple-update","family":"apple","probe":"gdmf.apple.com","dlc":["apple-update"],"source":"https://support.apple.com/en-us/101555"},
     {"id":"speedtest","family":"infrastructure","probe":"www.speedtest.net","dlc":["ookla-speedtest"],"exact":["fast.com"],"source":"https://www.speedtest.net/"},
     {"id":"cdn-static","family":"infrastructure","probe":"cdn.jsdelivr.net","dlc":["jsdelivr"],"exact":["unpkg.com","cdnjs.cloudflare.com","fonts.gstatic.com","fonts.googleapis.com","cdn.skypack.dev","esm.sh"],"source":"https://www.jsdelivr.com/"},

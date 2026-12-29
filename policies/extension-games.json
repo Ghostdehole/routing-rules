@@ -48,6 +48,6 @@
     {"id":"games-steam-china","family":"games","segment":"platform-cn","probe":"store.steamchina.com","policy":"direct","suffix":["steamchina.com","wmsjsteam.com","dota2.com.cn","csgo.com.cn"],"exact":["gstore.val.manlaxy.com"],"evidence":["steam"],"source":"https://github.com/v2fly/domain-list-community/blob/master/data/steam"},
     {"id":"games-wanmei-cn","family":"games","segment":"platform-cn","probe":"www.wanmei.com","policy":"direct","suffix":["wanmei.com","pwrd.com","wmsj.cn","wmupd.com","pwesports.cn"],"evidence":["wanmei"],"source":"https://github.com/v2fly/domain-list-community/blob/master/data/wanmei"},
     {"id":"games-taptap-cn","family":"games","segment":"platform-cn","probe":"www.taptap.cn","policy":"direct","suffix":["taptap.cn","taptap.com","tapimg.com","tapimg.net","tapapks.com"],"evidence":["taptap"],"source":"https://www.taptap.cn/download"},
-    {"id":"games-taptap-global","family":"games","segment":"platform","probe":"www.taptap.io","policy":"proxy","suffix":["taptap.io"],"evidence":["taptap"],"source":"https://github.com/v2fly/domain-list-community/blob/master/data/taptap"}
+    {"id":"games-taptap-global","family":"games","segment":"platform","probe":"www.taptap.io","policy":"proxy","suffix":["taptap.io"],"exact":["open.tapapis.com"],"evidence":["taptap"],"source":"https://developer.taptap.cn/docs/en/sdk/taptap-login/taptap-oauth/"}
   ]
 }

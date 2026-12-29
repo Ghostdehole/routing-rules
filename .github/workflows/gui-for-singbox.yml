@@ -4,6 +4,8 @@ on:
     branches: [main, 'verify/**']
     paths: ['clients/gui-for-singbox/**', '.github/workflows/gui-for-singbox.yml', 'AGENTS.md',
             'policies/bilibili-ads.json', 'policies/public-services.json', 'policies/route-dns-cases.json',
+            'policies/app-endpoints.json', 'routing_rules/policy/app_endpoints.py',
+            'routing_rules/policy/github_actions.py', 'policies/mainland-services.json',
             'policies/regional.json', 'policies/regional-protection.json',
             'policies/essential-endpoints.json', 'policies/collection-services.json',
             'routing_rules/security/guard_evidence.py','routing_rules/clients/guarded.py',

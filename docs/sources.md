@@ -13,6 +13,8 @@
 
 ## 网络与平台
 
+[应用服务核验表](application-evidence.md)列出模型服务、运营商、登录与更新端点的公开出处。可对照[完整主机与出站](../policies/app-endpoints.json)、[国内服务](../policies/mainland-services.json)以及[只用于回放的样本](../policies/public-services.json)。收录样本不会自动改变路由或授予广告例外。
+
 | 来源 | 实际用途与边界 |
 | --- | --- |
 | [Loyalsoldier/v2ray-rules-dat](https://github.com/Loyalsoldier/v2ray-rules-dat) | 直接输入。按正式发布校验并原样保留 `geosite.dat`，只在下游转换各客户端需要的格式。 |
@@ -24,7 +26,7 @@
 | [Misaka chnroutes2](https://github.com/misakaio/chnroutes2) | 仅生成可选的大陆 IPv4 交集。两个授权说明和修改范围见[交集记录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/cn-bgp-provenance.json)。 |
 | [SagerNet/sing-geosite](https://github.com/SagerNet/sing-geosite) · [SagerNet/sing-geoip](https://github.com/SagerNet/sing-geoip) | 记录官方二进制索引，核对文件和对象摘要。保留[核验记录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/sagernet-provenance.json)。平台 SRS 由本仓库按统一来源生成或复用。 |
 | [IANA IPv4](https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xml) · [IANA IPv6](https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xml) | 记录特殊用途地址的协议语义，不推断地理归属。[原始数据记录](https://github.com/Ghostdehole/routing-rules/releases/latest/download/iana-provenance.json) |
-| [ipverse/as-ip-blocks](https://github.com/ipverse/as-ip-blocks) · [GitHub Meta](https://api.github.com/meta) · [GitLab.com 文档](https://docs.gitlab.com/user/gitlab_com/) | 自治系统前缀辅助核验平台归属。GitHub 官方 Web、API 和 Git 范围与 AS36459 交叉核对。GitLab 官方资料保留[来向和去向](https://github.com/Ghostdehole/routing-rules/releases/latest/download/gitlab-provenance.json)，不能把出站地址当作用户访问地址。 |
+| [ipverse/as-ip-blocks](https://github.com/ipverse/as-ip-blocks) · [GitHub Meta](https://api.github.com/meta) · [GitLab.com 文档](https://docs.gitlab.com/user/gitlab_com/) | 自治系统前缀辅助核验平台归属。GitHub 官方 Web、API 和 Git 范围与 AS36459 交叉核对。另用同批 `github-meta.json` 的 `domains.actions` 核对 [Actions 存储主机](github-actions-storage.md)。`PfGithub` 与可选的 `dev-github` 仅补入已审核的完整主机，不扩大 Azure 后缀或地址段。GitLab 官方资料保留[来向和去向](https://github.com/Ghostdehole/routing-rules/releases/latest/download/gitlab-provenance.json)，不能把出站地址当作用户访问地址。 |
 | [Google 服务地址](https://www.gstatic.com/ipranges/goog.json) · [Google Cloud](https://www.gstatic.com/ipranges/cloud.json) · [Telegram 官方 CIDR](https://core.telegram.org/resources/cidr.txt) | Google 服务组扣除云租户范围。Telegram 使用官方公布的专用前缀。 |
 | [AWS](https://ip-ranges.amazonaws.com/ip-ranges.json) · [Fastly](https://api.fastly.com/public-ip-list) · [Cloudflare](https://www.cloudflare.com/ips/) [IPv4](https://www.cloudflare.com/ips-v4) / [IPv6](https://www.cloudflare.com/ips-v6) | 区分 CDN、服务商和共享基础设施。不能把共享边缘地址当作某个网站的独占地址。 |
 

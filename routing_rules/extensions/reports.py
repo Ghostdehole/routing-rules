@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 
 from routing_rules.extensions.build import LIMIT
+from routing_rules.policy.github_actions import approved_growth
 from routing_rules.extensions.catalog import COMBINED, COMBO, stable
 from routing_rules.extensions.inputs import ROOT
 from routing_rules.extensions.overlap import read_sets, summarize
@@ -33,7 +34,8 @@ def previous(groups,old):
     for k,g in groups.items():
         prior=before.get(k)
         if prior:
-            stable(k,g['count'],prior['count'])
+            growth = approved_growth(prior, g) if k == 'dev-github' else 0
+            stable(k,g['count'],prior['count'] + growth)
             campus=(k.startswith('academic-') and prior['choices']==['default','hy2']
                     and g['choices']==['default','hy2','direct'])
             if (g['choices']!=prior['choices'] and not campus) or g['part']!=prior['part']:

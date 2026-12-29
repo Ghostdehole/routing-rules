@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "scope": "route-and-dns-only",
+  "reviewed": "2026-12-29",
+  "services": [
+    {
+      "key": "model-studio-international",
+      "default": "PfAlibabaIntl",
+      "selector": "PfAliyunIntl",
+      "exact": ["cn-hongkong.dashscope.aliyuncs.com", "dashscope-intl.aliyuncs.com", "dashscope-us.aliyuncs.com", "trial.ap-southeast-1.maas.aliyuncs.com", "trial.cn-hongkong.maas.aliyuncs.com"],
+      "source": "https://help.aliyun.com/zh/model-studio/regions"
+    },
+    {
+      "key": "coding-international",
+      "default": "PfAlibabaIntl",
+      "selector": "PfAliyunIntl",
+      "exact": ["coding-intl.dashscope.aliyuncs.com", "token-plan.ap-southeast-1.maas.aliyuncs.com"],
+      "source": "https://www.alibabacloud.com/help/en/model-studio/base-url"
+    },
+    {
+      "key": "cmhk-prepaid",
+      "default": "PfOverseasRegion",
+      "selector": "PfChinamobileIntl",
+      "exact": ["omniapi.hk.chinamobile.com"],
+      "source": "https://omniapi.hk.chinamobile.com/upload/images/omni-channel-service-console/preferential/2023-10-17/ORIGINAL_20231017124707_C6gWM5RD_0x0.pdf"
+    },
+    {
+      "key": "cmhk-portal",
+      "default": "PfOverseasRegion",
+      "selector": "PfChinamobileIntl",
+      "exact": ["www.hk.chinamobile.com"],
+      "source": "https://www.hk.chinamobile.com/upload/onlineshop/2025-12-10/Prepaid-Top-Up-Tutorial-SC.pdf"
+    },
+    {
+      "key": "cmhk-policy",
+      "default": "PfOverseasRegion",
+      "selector": "PfChinamobileIntl",
+      "exact": ["protocol.verification.hk.chinamobile.com"],
+      "source": "https://protocol.verification.hk.chinamobile.com/resources/html/traditional/privacy.html"
+    },
+    {
+      "key": "cmi-portal",
+      "default": "PfOverseasRegion",
+      "selector": "PfChinamobileIntl",
+      "exact": ["www.cmi.chinamobile.com"],
+      "source": "https://www.cmi.chinamobile.com/pdf/CMIs_headquarters.pdf"
+    },
+    {
+      "key": "taptap-international",
+      "default": "PfOverseasRegion",
+      "exact": ["open.tapapis.com"],
+      "source": "https://developer.taptap.cn/docs/en/sdk/taptap-login/taptap-oauth/"
+    },
+    {
+      "key": "apple-private-compute",
+      "default": "PfApple",
+      "selector": "PfAppleIntelligence",
+      "exact": ["cp4.cloudflare.com"],
+      "source": "https://support.apple.com/en-us/101555"
+    },
+    {
+      "key": "microsoft-online",
+      "default": "PfMicrosoft",
+      "exact": ["clientconfig.microsoftonline-p.net", "login.windows-ppe.net", "partnerservices.getmicrosoftkey.com"],
+      "source": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges"
+    },
+    {
+      "key": "outlook-discovery",
+      "default": "PfMicrosoft",
+      "exact": ["prod-global-autodetect.acompli.net"],
+      "source": "https://learn.microsoft.com/en-us/microsoft-365/enterprise/network-requests-in-office-2016-for-mac"
+    },
+    {
+      "key": "azure-rights",
+      "default": "PfAzure",
+      "exact": ["api.aadrm.de"],
+      "source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-security-endpoints"
+    },
+    {
+      "key": "minecraft-education",
+      "default": "PfXbox",
+      "selector": "PfMojang",
+      "exact": ["login.minecrafteduservices.com"],
+      "source": "https://edusupport.minecraft.net/hc/en-us/articles/360047118992-FAQ-IT-Admin-Guide"
+    },
+    {
+      "key": "git-windows-updates",
+      "default": "PfOverseasRegion",
+      "exact": ["gitforwindows.org"],
+      "source": "https://github.com/git-for-windows/build-extra/blob/3fb69e9a24b8399075d9cd5086cdbf9e6b0c8a44/git-extra/git-update-git-for-windows"
+    },
+    {
+      "key": "ntfy-official",
+      "default": "PfOverseasRegion",
+      "exact": ["ntfy.sh"],
+      "source": "https://docs.ntfy.sh/integrations/"
+    }
+  ]
+}

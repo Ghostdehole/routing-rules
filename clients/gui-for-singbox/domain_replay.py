@@ -171,6 +171,60 @@ def verify_regional_sets(decoded):
     return {k: len(v) for k, v in expected.items()}
 
 
+def app_owners(cases, observed):
+    """Bind the full desktop replay to the service matrix shipped with its SRS."""
+    from routing_rules.policy import app_endpoints
+
+    exact = app_endpoints.exact_hosts()
+    required = dict.fromkeys(sorted(exact), "proxy")
+    domestic = ("chatbox.run", "download-cdn.chatbox.run")
+    required.update(dict.fromkeys(domestic, "direct"))
+    # The previous release already had ntfy.sh as an origin. Its presence
+    # alone must not activate the new checks against the older binaries.
+    published = {c["host"]: c["expect"] for c in cases
+                 if (c["host"], c.get("scope")) != ("ntfy.sh", "origin")}
+    if not published.keys() & required.keys():
+        return {}
+    for host, direction in required.items():
+        if published.get(host) != direction:
+            raise ValueError(f"Missing app witness or wrong direction for {host}, expected {direction}")
+
+    owners = {host: row.get("selector", row["default"]) for host, row in app_endpoints.witnesses()}
+    if owners.keys() != exact:
+        raise ValueError("App owner witnesses differ from the reviewed exact hosts")
+    app_endpoints.check_owners(observed.__getitem__, desktop=True)
+    for host in domestic:
+        actual = observed[host]
+        if actual != ("PfDomesticRegion", "direct"):
+            raise ValueError(f"Desktop {host} first matched {actual}, expected PfDomesticRegion + direct")
+    return owners
+
+
+def verify_storage(verdict, manual_verdict, decoded):
+    """Check the exact storage cohort in a full post-migration template."""
+    from routing_rules.policy.github_actions import HOSTS, LEGACY, WITNESSES, validate_projection
+
+    if manual_verdict is None:
+        return
+    names = decoded["PfGithub"]["d"]
+    # The previous batch has only the first twenty Azure accounts. Do not
+    # impose a new service assignment on the compatibility replay.
+    witnesses = WITNESSES.intersection(c["host"] for c in load_cases())
+    if not witnesses and not names.intersection(HOSTS - LEGACY):
+        return
+    if witnesses != WITNESSES:
+        raise ValueError("Incomplete public Actions storage tests")
+    if not HOSTS <= names:
+        raise ValueError("Partial GitHub Actions account inventory")
+    data = decoded["PfGithub"]
+    validate_projection({("domain", h) for h in names}
+                        | {("domain_suffix", h) for h in data["s"]}
+                        | {("domain_regex", rx) for rx in data["r"]})
+    for host in sorted(HOSTS):
+        if verdict(host) != ("PfGithub", "proxy") or manual_verdict(host)[0] != "PfGithub":
+            raise ValueError("GitHub storage bypassed its independent selector: " + host)
+
+
 def verify_services_matrix(verdict, manual_verdict=None):
     from routing_rules.checks.public_services import ADOBE_ENDPOINTS
     from routing_rules.security.guard_evidence import SERVICE_SCOPES
@@ -179,9 +233,11 @@ def verify_services_matrix(verdict, manual_verdict=None):
     cases = load_cases()
     directions = Counter()
     selector_hits = Counter()
+    observed = {}
     for case in cases:
         host = case["host"]
         owner, direction = verdict(host)
+        observed[host] = (owner, direction)
         accept(case, "desktop", owner, direction)
         # Only the aligned full profile has a paired manual fixture. Replay
         # exact witnesses from the shipped matrix, never a whole brand suffix.
@@ -194,6 +250,12 @@ def verify_services_matrix(verdict, manual_verdict=None):
                 raise ValueError(f"Manual {host} first matched {selected}, expected {owner}")
             selector_hits[owner] += 1
         directions[direction] += 1
+    if manual_verdict is not None:
+        for host, expected in app_owners(cases, observed).items():
+            selected, _ = manual_verdict(host)
+            if selected != expected:
+                raise ValueError(f"Manual {host} first matched {selected}, expected {expected}")
+            selector_hits[expected] += 1
     print(f"Public services: {len(cases)} native SRS first hits on both planes, {dict(directions)}", flush=True)
     return {"hosts": len(cases), "directions": dict(directions), "selector_hits": dict(selector_hits)}
 

@@ -20,6 +20,11 @@ OVERLAYS = {**{host: "mesh-tailscale" for host in MESH},
             "metrics.icloud.com": "apple-metrics", "stun.l.google.com": "foreign-stun"}
 ADOBE_ENDPOINTS = {"assets.adobe.com", "secure.na2.adobesign.com",
                    "dc-genai-access-provisioning-api.adobe.io", "app.marketo.com"}
+CHATBOX = ("chatbox.run", "download-cdn.chatbox.run")
+SERVICE_PROFILES = {"balanced", "balanced-cn", "balanced-strict", "heavy-strict"}
+# Only these two hosts move from a core selector to a selected service pack.
+APP_PACKS = {"cp4.cloudflare.com": ("apple-intelligence", "PfAppleIntelligence"),
+             "open.tapapis.com": ("games-taptap-global", "PfOverseasRegion")}
 # A change to this table requires independent review. An optional denial is
 # permitted only at the named layer. Never tolerate a different block reason.
 STRICT = {"sunlogin.oray.com": "dynamic-hosts", "doh.dns.apple.com": "bypass-strict",
@@ -108,7 +113,7 @@ def accept(case, profile, owner, direction):
         if owner != "rtc-world-reject" or direction != "reject":
             raise ValueError(f"{profile} {host} lost strict STUN protection")
         return
-    if overlay == "mesh-tailscale" and profile in ("balanced", "balanced-cn", "balanced-strict", "heavy-strict"):
+    if overlay == "mesh-tailscale" and profile in SERVICE_PROFILES:
         if not shard(owner, "mesh-tailscale") or direction != "direct":
             raise ValueError(f"{profile} {host} lost the selected mesh route")
         return
@@ -125,6 +130,8 @@ def accept(case, profile, owner, direction):
     # A fallback proxy would bypass the user's Adobe selection.
     if host in ADOBE_ENDPOINTS and owner != "PfAdobe":
         raise ValueError(f"{profile} {host} first matched {owner}, expected PfAdobe")
+    if host in (*CHATBOX, "www.gzcbn.com") and (owner, direction) != ("PfDomesticRegion", "direct"):
+        raise ValueError(f"{profile} {host} first matched {owner}, expected PfDomesticRegion + direct")
 
 
 def first_hit(matcher, program, profile, host):
@@ -133,6 +140,46 @@ def first_hit(matcher, program, profile, host):
     if owner != key or route not in DNS or dns != DNS[route]:
         raise ValueError(f"{profile} {host} route {key}/{route} disagrees with DNS {owner}/{dns}")
     return key, route
+
+
+def check_chatbox(matcher, program, profile):
+    for host in CHATBOX:
+        accept({"host": host, "expect": "direct"}, profile, *first_hit(matcher, program, profile, host))
+
+
+def check_app_cases(cases):
+    """Require the new witnesses only for current builds. Desktop can load older matrices."""
+    from routing_rules.policy import app_endpoints
+
+    witnesses = dict(app_endpoints.witnesses())
+    if witnesses.keys() != app_endpoints.exact_hosts():
+        raise ValueError("Incomplete app owner witnesses")
+    published = {case["host"]: case for case in cases}
+    for host in (*witnesses, *CHATBOX):
+        case = published.get(host, {})
+        expected = "direct" if host in CHATBOX else "proxy"
+        if (case.get("scope") != "endpoint" or case.get("expect") != expected
+                or (host in witnesses and case.get("evidence") != witnesses[host]["source"])):
+            raise ValueError(f"Missing or inconsistent public app endpoint {host}")
+
+
+def check_app_profile(matcher, program, profile, groups):
+    """Check complete programs independently of the desktop's pinned public inventory."""
+    from routing_rules.policy import app_endpoints
+
+    def verdict(host):
+        owner, route = first_hit(matcher, program, profile, host)
+        if profile in SERVICE_PROFILES and host in APP_PACKS:
+            pack, canonical = APP_PACKS[host]
+            if not shard(owner, pack) or not any(
+                    part["id"] == owner and part["part"] == "names"
+                    for part in groups.get(pack, {}).get("shards", ())):
+                raise ValueError(f"{profile} {host} first matched {owner}, expected a registered {pack} shard")
+            owner = canonical
+        return owner, route
+
+    app_endpoints.check_owners(verdict)
+    check_chatbox(matcher, program, profile)
 
 
 def replay(matcher, program, profile, cases):
@@ -144,12 +191,35 @@ def replay(matcher, program, profile, cases):
     return counts
 
 
+def check_storage(matcher, program, profile, groups):
+    from routing_rules.policy.github_actions import HOSTS
+
+    owner = "PfGithub"
+    if profile in SERVICE_PROFILES:
+        parts = groups["dev-github"]["shards"]
+        if len(parts) != 1 or parts[0]["id"] != "dev-github-001" or parts[0]["part"] != "names":
+            raise ValueError("Review the changed GitHub extension layout")
+        owner = parts[0]["id"]
+    for host in sorted(HOSTS):
+        actual = first_hit(matcher, program, profile, host)
+        if actual != (owner, "proxy"):
+            raise ValueError(f"{profile} storage {host} first matched {actual}, expected {owner} + proxy")
+
+
 def audit(core, root, groups):
     from routing_rules.checks import regional_profiles
+    from routing_rules.checks.route_dns_consistency import directions
     from routing_rules.extensions.testing import matcher_for, profiles
     from routing_rules.extensions.policy import render_program
+    from routing_rules.policy.routing import render
 
     cases = load_cases()
+    check_app_cases(cases)
+    from routing_rules.policy.github_actions import WITNESSES
+    if WITNESSES != {c['host'] for c in cases if c['host'] in WITNESSES
+                     and c['expect'] == 'proxy' and c['scope'] == 'endpoint'
+                     and c['evidence'] == 'https://api.github.com/meta'}:
+        raise ValueError('Incomplete GitHub Meta service witnesses')
     matcher = matcher_for(core, root, groups)
     preset = render_program(core, groups, {"phishing-active": "reject"}, ["balanced"],
                             slots={"ads-cn-extra": "reject"})
@@ -161,7 +231,10 @@ def audit(core, root, groups):
     print(f"其中 {sum(c['expect'] == 'observe' for c in cases)} 项不固定地域，仍检查误拦与路由/DNS 一致性。")
     print("\n|方案|直连|代理|已审查的拒绝|\n|---|---:|---:|---:|")
     for name, program in programs.items():
+        directions(render(program), program)
         counts = replay(matcher, program, name, cases)
+        check_app_profile(matcher, program, name, groups)
+        check_storage(matcher, program, name, groups)
         print(f"|{name}|{counts['direct']}|{counts['proxy']}|{counts['reject']}|")
     regional_profiles.audit(core, groups, matcher, programs)
 

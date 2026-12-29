@@ -74,6 +74,18 @@
       "url": "https://zfile.edgeless.top/", "reviewed_on": "2026-12-17",
       "sources": ["https://zfile.edgeless.top/", "https://wiki.edgeless.top/v2/global/log.html", "https://github.com/EdgelessPE"]
     },
+    {
+      "id": "chatbox-cn", "category": "software", "url": "https://chatbox.run/", "reviewed_on": "2026-12-29",
+      "sources": ["https://chatbox.run/", "https://chatboxai.app/zh/guide/getting-started/choose-provider"]
+    },
+    {
+      "id": "chatbox-cn-download", "category": "software", "url": "https://download-cdn.chatbox.run/", "reviewed_on": "2026-12-29",
+      "sources": ["https://chatbox.run/changelog", "https://chatboxai.app/zh/guide/getting-started/choose-provider"]
+    },
+    {
+      "id": "cbn-guizhou", "category": "telecommunications", "url": "https://www.gzcbn.com/", "reviewed_on": "2026-12-29",
+      "sources": ["https://www.gzcbn.com/gywm2", "https://www.gzcbn.com/newsinfo/6884092.html"]
+    },
     {"id": "china-mobile", "category": "telecommunications", "url": "https://www.10086.cn/"},
     {"id": "china-unicom", "category": "telecommunications", "url": "https://www.10010.com/"},
     {"id": "unionpay-mainland", "category": "payment", "url": "https://cn.unionpay.com/"},

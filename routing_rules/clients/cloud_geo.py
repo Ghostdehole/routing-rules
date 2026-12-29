@@ -25,6 +25,9 @@ ANCHORS = frozenset({
     'geoip-cn', 'geoip-private', 'geoip-google', 'geoip-telegram',
     'geosite-cn', 'geosite-geolocation-!cn', 'geosite-category-ai-!cn',
     'geosite-category-games', 'geosite-category-games@cn', 'geosite-x',
+    # Preserve explicit custom references even when PfGithub renders literals.
+    # This file remains a faithful translation of DAT, not an enabled rule.
+    'geosite-github',
 })
 KEY = re.compile(r'geo(?:site|ip)-[a-z0-9!_-]+(?:@[a-z0-9!_-]+)?')
 LIMIT = 4 * 1024 * 1024

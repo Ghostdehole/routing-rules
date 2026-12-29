@@ -5,6 +5,7 @@ import re
 from functools import lru_cache
 
 from routing_rules.core.advertising import parents
+from routing_rules.policy import github_actions
 from routing_rules.clients.feeds import curated_rows, read
 from routing_rules.extensions.inputs import ROOT, LOCK
 
@@ -83,8 +84,12 @@ class Core:
 
 def dlc_lines(inputs,key):
     data = (inputs/'dlc/data'/key).read_text(encoding='utf-8-sig')
-    rows = [s.split('#',1)[0].strip().lower().split() for s in data.splitlines()]
+    rows = [s.split('#', 1)[0].split() for s in data.splitlines()]
     rows = [r for r in rows if r]
+    if key == 'github':
+        # Case-folding a regexp first could turn a non-digit into a digit.
+        rows = github_actions.normalize(rows)
+    rows = [[term.lower() for term in row] for row in rows]
     stable(key,len(rows),LOCK['community'][key]['count'])
     return rows
 
@@ -137,6 +142,9 @@ def service_terms(core,inputs,s):
         data.update((kind,v) for kind,v in core.rows(key) if kind in ('ipv4','ipv6'))
     for key in s.get('dlc',[]):
         data.update(parse_community(dlc_lines(inputs,key),policy,counts))
+    if s['id'] == 'dev-github':
+        github_actions.validate_projection(core.rows('PfGithub'))
+        data.update(('domain', host) for host in github_actions.HOSTS - github_actions.LEGACY)
     for kind,source in [('domain','exact'),('domain_suffix','suffix')]:
         for host in s.get(source,[]):
             if not valid_domain(host):
@@ -155,6 +163,8 @@ def service_terms(core,inputs,s):
     if policy=='proxy' and any(v.endswith('.cn') for k,v in data):
         raise ValueError('Unreviewed .cn in international selector '+s['id'])
     result = minimized(data)
+    if s['id'] == 'dev-github':
+        github_actions.validate_projection(result)
     if not result or (policy=='direct' and any(k.startswith('ipv') for k,_ in result)):
         raise ValueError('Empty service or unverified direct CIDR')
     info = {'family':s['family'],'policy':policy,'probe':s['probe'],'source':s['source'],

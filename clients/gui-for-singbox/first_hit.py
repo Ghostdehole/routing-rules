@@ -10,7 +10,7 @@ import socket
 
 from loopback import HOST, LOCAL, REMOTE, lookup, probe, running
 from domain_replay import (EARLY, ad_shard, bilibili, binding_only, check_manual, first_hits, matches,
-                           phishing_shard, suffixes, verify_domestic, verify_regional_sets, verify_services_matrix)
+                           phishing_shard, suffixes, verify_domestic, verify_regional_sets, verify_services_matrix, verify_storage)
 from routing_rules.core.regex_compat import python_regex
 
 
@@ -241,6 +241,7 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
             report["regional"] = regional
     domestic = verify_domestic(verdict, decoded)
     services = verify_services_matrix(verdict, manual_verdict)
+    verify_storage(verdict, manual_verdict, decoded)
     if report is not None:
         report.update(domestic=domestic, services=services)
     order = [row["rule_set"][0].split(".")[1] for row in config["route"]["rules"]

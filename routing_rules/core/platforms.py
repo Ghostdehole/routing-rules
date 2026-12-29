@@ -5,6 +5,7 @@ import json
 import re
 
 from routing_rules.policy.adapter import HERE, ReleaseCatalog
+from routing_rules.policy import app_endpoints, github_actions
 from routing_rules.core.category_order import collection, mainland_only, order_children
 from routing_rules.core.sources import ROOT, DIST
 from routing_rules.mainland.registry import service_hosts
@@ -335,6 +336,13 @@ for i,r in enumerate(rows):
     r['rank'] = i + 1
     if not r['domains'] or any('\n' in entry for entry in r['domains']):
         raise ValueError(r)
+app_endpoints.bind(rows)
+# Expand the explicit account inventory only after computing platform order.
+github_actions.check_meta(json.loads((HERE / 'github-meta.json').read_bytes()))
+github, = [r for r in rows if r['id'] == 'PfGithub']
+if github['domains'] != ['geosite:github'] or github['outbound'] != 'default':
+    raise ValueError('Missing active GitHub platform')
+github['domains'] = github_actions.project(fingerprint('github'), render)
 active = [r for r in rows if r['outbound'] != 'inherit']
 choices = [r for r in rows if r['outbound'] == 'inherit']
 dump('policy.json',active)

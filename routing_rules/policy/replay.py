@@ -140,9 +140,46 @@ def check_regional_selections(matcher, groups, scenes, base, selections):
                     raise ValueError(f'Regional policy obscures selected {key} at {host}')
 
 
+def check_app_selections(matcher, groups, scenes, base):
+    """Replay each independent choice and all choices together, including promoted services."""
+    from routing_rules.checks.public_services import check_chatbox, first_hit
+    from routing_rules.checks.route_dns_consistency import directions
+    from routing_rules.policy import app_endpoints
+
+    selectors = {host: row.get('selector', row['default']) for host, row in app_endpoints.witnesses()}
+
+    def selected(keys):
+        program = policy(groups, scenes, base['transports'], overrides=dict.fromkeys(keys, 'hy2'))
+        # Matcher normalizes both default and hy2 to proxy. Check the selected
+        # binding and its actual rendered route and DNS projection separately.
+        for key in keys:
+            bindings = [(r['outbound'], r['dns']) for r in program['order']
+                        if (r['id'], r['part']) == (key, 'names')]
+            if bindings != [('hy2', 'remote')]:
+                raise ValueError('App override lost its hy2 route or remote DNS: ' + key)
+        directions(render(program), program)
+        check_chatbox(matcher, program, 'hy2/' + ','.join(keys))
+        return program
+
+    keys = sorted(set(selectors.values()))
+    individual = {key: selected([key]) for key in keys}
+    together = selected(keys)
+
+    # The desktop and a manually selected core both prefer the child over its parent.
+    def verdict(host):
+        key = selectors[host]
+        return first_hit(matcher, individual[key], 'hy2/' + key, host)
+
+    app_endpoints.check_owners(verdict, desktop=True)
+    app_endpoints.check_owners(lambda host: first_hit(matcher, together, 'hy2/all', host), desktop=True)
+
+
 def check_samples(clients, groups, scenes, transports):
+    from routing_rules.checks.public_services import check_app_profile
+
     matcher = Matcher(clients, groups)
     programs = replay_programs(clients, groups, scenes, transports)
+    check_app_selections(matcher, groups, scenes, programs['default'])
     report, failures = [], []
     def probe(mode, expected, category='platform', **query):
         winner, result = matcher.evaluate(programs[mode],**query)
@@ -164,6 +201,7 @@ def check_samples(clients, groups, scenes, transports):
         probe('default',{'proxy':'remote','direct':'adg','reject':'reject'}[out],'dns',host=host,dns=True)
     for name, program in programs.items():
         from routing_rules.security.ad_guards import BILI_ROLES
+        check_app_profile(matcher, program, name, {})
         options = program['options']
         for h in BILI_ROLES:
             # Disabling the extra layer must preserve any independent base rejection.

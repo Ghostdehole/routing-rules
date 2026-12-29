@@ -8,6 +8,10 @@
 
 用同批公开样本核对全量模板的自动和手选配置。两套配置的路由与 DNS 都应先命中对应平台。Zoho Analytics 美、欧、印三个报表入口应命中 `PfZoho`，Creative Cloud 资源库、Acrobat Sign NA2、Acrobat AI 授权与 Marketo 回调应命中 `PfAdobe`。即使出口方向相同，先命中通用代理或最终兜底也会绕过平台选择。`desktop.json` 中的 `replay.services.selector_hits` 按平台统计两套配置都通过的完整主机数。精简版不做这项检查，旧版只回放该批已有样本。
 
+对照[应用服务核验表](../../docs/application-evidence.md)和[应用绑定](../../policies/app-endpoints.json)，逐项检查完整主机。默认模板在有子选择器时交给子选择器，沿用该组原来的默认值。手选后检查同一个 ID 是否先命中，不能只看流量最终是不是走代理。只在该批样本中核对新增项，避免将下一批规则套到上一批远程文件。不要把 Chatbox 下载站的直连扩展到 API 或整个后缀。
+
+对[GitHub Actions 存储](../../docs/github-actions-storage.md)，在新版 `PfGithub` 中核对 140 个完整主机。自动和手选两种模板都应先命中 GitHub，别用 `windows.net`、共享存储后缀或原始编号正则替代。单独检查 GitHub Copilot 和遥测原有优先级。早期发布只包含 20 项，兼容回放使用当批清单。
+
 每日目录可能按域名数量重排。核对已有服务时按 ID 对应到本批模板，按模板顺序检查首条命中。不要按下载清单的行号重排选择器或路由。若发布检查报告优先级冲突，先核实涉及的两个 SRS 和子服务，保留上一次通过验证的模板。
 
 - 使用同一提交的完整模板，包含 [protection.cjs](protection.cjs) 和[防护批次快照](protection-seed.json)。仓库内的快照与[顶栏清单](rulesets.yaml)是静态示例。发布包内的快照、顶栏清单与 `desktop.json` 应来自同一批次。按安装时使用的 [extensions 索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) 核对实际分片和有效期，运营商域名、节点、订阅 URL 绝不用于请求。只运行完整模板自带的生成器，禁止执行用户配置中来源不明的脚本。

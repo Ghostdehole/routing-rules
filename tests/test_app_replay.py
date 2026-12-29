@@ -1,0 +1,157 @@
+"""Exercise compiled policy order and DNS offline, without upstream downloads."""
+from pathlib import Path
+from unittest import TestCase
+from unittest.mock import patch
+
+from routing_rules.checks import public_services as services
+from routing_rules.extensions.policy import anchor
+from routing_rules.mainland.policy import DomainSet
+from routing_rules.policy import app_endpoints as apps
+from routing_rules.policy.replay import Matcher, check_app_selections
+from routing_rules.policy.routing import STRICT_OPTIONS, policy, render
+from routing_rules.policy.slots import insert, rule
+from tests.delivery.test_delivery import fixture
+
+
+PACKS = {"cp4.cloudflare.com": "apple-intelligence", "open.tapapis.com": "games-taptap-global"}
+LOCAL = ("chatbox.run", "download-cdn.chatbox.run")
+
+
+class AppReplay(TestCase):
+    def setUp(self):
+        self.groups, self.scenes, self.transports = fixture()
+        children = {row["selector"] for _, row in apps.witnesses() if "selector" in row}
+        early = {"PfAliyunIntl", "PfAlibabaIntl", "PfChinamobileIntl", "PfOverseasRegion", "PfBilibiliIntl"}
+        keys = ["PfBilibiliIntl", *sorted(apps.BASE, key=lambda key: key not in children)]
+        for key in keys:
+            row = next((g for g in self.groups if g["id"] == key), None)
+            if row is None:
+                row = dict(id=key, has_names=True, files={"srs": key + ".srs"})
+                self.groups.append(row)
+            row.update(outbound="inherit" if key in children else "default",
+                       position="before_world" if key in early else "before_proxyfront")
+        self.matcher = Matcher(Path(), self.groups)
+        for group in self.groups:
+            self.matcher.cache[group["id"], "names"] = DomainSet(())
+        for host, row in apps.witnesses():
+            for key in {row["default"], row.get("selector", row["default"])}:
+                self.matcher.dataset(key, "names").exact.add(host)
+        self.matcher.dataset("PfDomesticRegion", "names").exact.update(LOCAL)
+        self.base = policy(self.groups, self.scenes, self.transports)
+        self.packs = {}
+        for host, key in PACKS.items():
+            part = {"id": key + "-001", "part": "names"}
+            self.packs[key] = {"part": "names", "policy": "proxy", "shards": [part]}
+            self.matcher.cache[part["id"], "names"] = DomainSet([("domain", host)])
+
+    def extended(self, base):
+        additions = []
+        for key, group in self.packs.items():
+            name = group["shards"][0]["id"]
+            row = rule(name, "names", name + ".srs", "default", base)
+            additions.append(((anchor(key, group), "names"), row))
+        return insert(base, additions)
+
+    def selected(self):
+        check_app_selections(self.matcher, self.groups, self.scenes, self.base)
+
+    def test_seven_profiles_and_manual_selections(self):
+        services.check_app_cases(services.load_cases())
+        for profile in ("baseline", "strict", "preset", "balanced", "balanced-cn", "balanced-strict", "heavy-strict"):
+            with self.subTest(profile=profile):
+                options = dict(STRICT_OPTIONS) if profile.endswith("strict") else {}
+                options["extra_ads"] = profile in ("preset", "balanced-cn")
+                program = policy(self.groups, self.scenes, self.transports, options)
+                if profile.startswith(("balanced", "heavy")):
+                    program = self.extended(program)
+                services.check_app_profile(self.matcher, program, profile, self.packs)
+        self.selected()
+
+    def test_old_desktop_origin_is_replayable_but_not_a_complete_candidate(self):
+        old = [{"host": "ntfy.sh", "scope": "origin", "expect": "proxy", "evidence": "https://ntfy.sh/"}]
+        self.matcher.dataset("PfOverseasRegion", "names").exact.remove("ntfy.sh")
+        self.assertEqual(services.replay(self.matcher, self.base, "desktop", old), {"proxy": 1})
+        with self.assertRaisesRegex(ValueError, "public app endpoint"):
+            services.check_app_cases(old)
+        cases = services.load_cases()
+        for host in apps.exact_hosts() | set(LOCAL):
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, host):
+                services.check_app_cases([c for c in cases if c["host"] != host])
+        for change in (old[0], {"expect": "observe"}, {"evidence": "https://example.org/source"}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "ntfy.sh"):
+                services.check_app_cases([{**c, **change} if c["host"] == "ntfy.sh" else c for c in cases])
+        partial = [(host, row) for host, row in apps.witnesses() if host != "ntfy.sh"]
+        with patch.object(apps, "witnesses", return_value=partial), self.assertRaisesRegex(ValueError, "witnesses"):
+            services.check_app_cases(cases)
+
+    def test_same_action_wrong_owner_and_missing_shards(self):
+        with self.assertRaisesRegex(ValueError, "registered"):
+            services.check_app_profile(self.matcher, self.base, "balanced", self.packs)
+        extended = self.extended(self.base)
+        with self.assertRaisesRegex(ValueError, "first matched"):
+            services.check_app_profile(self.matcher, extended, "preset", self.packs)
+        for host, key in PACKS.items():
+            for part in ({"id": key + "-002", "part": "names"}, {"id": key + "-001", "part": "ranges"}):
+                packs = {**self.packs, key: {"shards": [part]}}
+                with self.subTest(part=part), self.assertRaisesRegex(ValueError, host):
+                    services.check_app_profile(self.matcher, extended, "heavy-strict", packs)
+        self.matcher.dataset("apple-intelligence-001", "names").exact.add("ntfy.sh")
+        with self.assertRaisesRegex(ValueError, "ntfy.sh"):
+            services.check_app_profile(self.matcher, extended, "balanced", self.packs)
+
+    def test_wrong_domestic_owner_and_manual_spill(self):
+        for host in LOCAL:
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, "PfDomesticRegion"):
+                services.accept({"host": host, "expect": "direct"}, "baseline", "PfDomainsCn", "direct")
+        self.matcher.dataset("PfAliyunIntl", "names").exact.add(LOCAL[1])
+        with self.assertRaisesRegex(ValueError, LOCAL[1]):
+            self.selected()
+
+    def test_proxy_parent_cannot_replace_selected_child(self):
+        self.matcher.dataset("PfAliyunIntl", "names").exact.remove("trial.cn-hongkong.maas.aliyuncs.com")
+        with self.assertRaisesRegex(ValueError, "PfAliyunIntl"):
+            self.selected()
+
+    def test_default_route_and_dns_must_agree_on_the_owning_selector(self):
+        original = self.matcher.evaluate
+
+        def split(program, host, dns=False):
+            if dns and host == "login.minecrafteduservices.com":
+                return "PfDomainsWorld", "remote"
+            return original(program, host=host, dns=dns)
+
+        with patch.object(self.matcher, "evaluate", split), self.assertRaisesRegex(ValueError, "disagrees"):
+            services.check_app_profile(self.matcher, self.base, "baseline", self.packs)
+
+    def test_only_simultaneous_selection_exposes_cross_service_shadow(self):
+        self.matcher.dataset("PfAliyunIntl", "names").exact.add("login.minecrafteduservices.com")
+        with self.assertRaisesRegex(ValueError, "PfMojang"):
+            self.selected()
+
+    def test_normalized_proxy_cannot_hide_default_route_or_local_dns(self):
+        for field, wrong in (("outbound", "default"), ("dns", "adg")):
+            def changed(*args, **kwargs):
+                program = policy(*args, **kwargs)
+                for row in program["order"]:
+                    if row["outbound"] == "hy2" and row["part"] == "names":
+                        row[field] = wrong
+                return program
+
+            with self.subTest(field=field), patch("routing_rules.policy.replay.policy", changed):
+                with self.assertRaisesRegex(ValueError, "App override"):
+                    self.selected()
+
+    def test_rendered_hy2_and_dns_must_agree_with_source(self):
+        for plane, field, before, after in (("route", "outbound", "hy2", "proxy"),
+                                             ("dns", "server", "remote", "adg")):
+            def changed(program):
+                config = render(program)
+                tags = {r["id"] + "-names" for r in program["order"] if r["outbound"] == "hy2"}
+                row = next(r for r in config[plane]["rules"]
+                           if r.get(field) == before and tags.intersection(r.get("rule_set", ())))
+                row[field] = after
+                return config
+
+            with self.subTest(plane=plane), patch("routing_rules.policy.replay.render", changed):
+                with self.assertRaises(ValueError):
+                    self.selected()

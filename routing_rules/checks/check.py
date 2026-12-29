@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 from routing_rules.policy.adapter import ReleaseCatalog
+from routing_rules.policy import app_endpoints, github_actions
 from routing_rules.core.geo import cidrs
 from routing_rules.core.regex_compat import python_regex
 from routing_rules.core.sources import DIST, ROOT
@@ -74,6 +75,19 @@ for kind, name in overseas_terms():
         selected = choose(host)
         if not any(r['id'] == selected and r['outbound'] in ('default', 'hy2') for r in rows):
             raise ValueError(f'Overseas service fell through to {selected}: {host}')
+
+# Check the canonical parent, individual overrides and the full set of selected
+# children. A remote DNS response alone would not prove the correct exit won.
+app_choices = {r['id']:r for r in choices if r['id'] in app_endpoints.BASE}
+all_selected = sorted(rows+list(app_choices.values()), key=lambda r:r['rank'])
+for host, definition in app_endpoints.witnesses():
+    parent = definition['default']
+    child = definition.get('selector', parent)
+    enabled = rows if child == parent else sorted(rows+[app_choices[child]], key=lambda r:r['rank'])
+    if choose(host) != parent or choose(host,enabled) != child or choose(host,all_selected) != child:
+        raise ValueError('Check app owner in the active policy or catalog: '+host)
+    if choose(host+'.example.invalid', all_selected) != 'Default':
+        raise ValueError('App domain boundary changed: '+host)
 
 for host in service_hosts():
     if choose(host) != 'PfDomesticRegion':
@@ -216,6 +230,9 @@ def assert_disjoint(group, nets):
     if any(next(intersection(a[v],b[v]),None) is not None for v in (4,6)): raise ValueError('Unexpected shared IP in '+group)
 assert_disjoint('google-service',[ipaddress.ip_network(v) for p in data('google-cloud.json')['prefixes'] for k,v in p.items() if k in ('ipv4Prefix','ipv6Prefix')])
 gh=data('github-meta.json')
+for host in github_actions.check_meta(gh):
+    if choose(host) != 'PfGithub':
+        raise ValueError('GitHub Actions storage missed its selector: '+host)
 assert_disjoint('github-family',[ipaddress.ip_network(s) for k in ('actions','actions_macos','codespaces','pages') for s in gh[k]])
 cv=load('platform-coverage.json')['platforms']
 assert len(cv)==len(rows+choices) and {c['id'] for c in cv}=={r['id'] for r in rows+choices}

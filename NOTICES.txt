@@ -51,11 +51,20 @@ provide the source and transformation for this modified list. It intersects
 host-level advertising filters and removes exceptions. The release tag identifies
 the snapshot. Upstream: https://github.com/hagezi/dns-blocklists
 
-github-family combines GitHub's published meta API services with IPverse BGP
-observations. google-service subtracts Google Cloud customer prefixes from
-Google's published ranges. These are provider-level ranges with residual overlap
-between products. GitHub's meta API list is non-exhaustive.
-https://api.github.com/meta  https://www.gstatic.com/ipranges/goog.json
+github-family intersects GitHub Meta web, api and git ranges with IPverse
+AS36459 prefixes and excludes shared service ranges. GitHub Meta is not
+exhaustive. Its domains.actions field also corroborates the reviewed GitHub
+Actions storage hostnames for PfGithub and the optional dev-github selector.
+Only exact names are added. No Azure-wide suffix or IP range is added.
+These endpoint facts carry no additional independent vote. The V2Fly list
+retains its MIT notice in licenses/V2Fly.txt. See docs/github-actions-storage.md
+for the source revisions and the limited conversion of the upstream expression.
+https://api.github.com/meta
+https://docs.github.com/en/rest/meta/meta
+
+google-service subtracts Google Cloud customer prefixes from Google's published
+ranges. Provider-level ranges may still overlap between products.
+https://www.gstatic.com/ipranges/goog.json
 
 The university directory uses the Ministry of Education mainland institution
 roster and linked institutional sources cited in universities-coverage.json.

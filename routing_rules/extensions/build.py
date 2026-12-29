@@ -90,6 +90,8 @@ def attribution(key):
         spec=SERVICES[key]
         origins=['dlc/data/'+n for n in sorted(set(spec.get('dlc',[])+spec.get('evidence',[])))]
         refs=spec.get('core',[])+spec.get('core_ip',[])
+        if key == 'dev-github':
+            refs.append('PfGithub')
     else:
         ids=COMBO if key==COMBINED else (key,)
         origins=[s['origin']+'/'+s['file'] for s in LOCK['blocklists'] if s['id'] in ids]
@@ -199,6 +201,7 @@ def disclosure_files():
                 'universities/campus-references.json','universities/roster.json',
                 'universities/roster-source.json','README.md','NOTICES.txt',
                 'docs/extensions.md','docs/extension-protection.md','docs/allowlist-sources.md',
+                'docs/github-actions-storage.md','docs/application-evidence.md',
                 'docs/security.md','docs/sources.md','docs/search-ads.md'):
         path = ROOT/rel
         if path.is_symlink() or not path.is_file() or not path.stat().st_size:
@@ -217,7 +220,7 @@ def disclosed_core(core,inputs):
     # Only include exact selected core inputs, not the 1,200+ group core or an installable router bundle.
     from routing_rules.extensions.catalog import DECLARATIONS,game_keys
     from routing_rules.extensions.protection import IMPORTANT
-    keys = set(IMPORTANT)|set(game_keys(core,inputs))
+    keys = set(IMPORTANT)|set(game_keys(core,inputs))|{'PfGithub'}
     keys.update(x for s in DECLARATIONS for x in s.get('core',[])+s.get('core_ip',[]))
     for key in sorted(keys):
         path = core.by_id[key]['files']['sing-box']

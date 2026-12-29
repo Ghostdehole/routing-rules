@@ -44,6 +44,7 @@ class Native(unittest.TestCase):
             write(root/'policy.json',compact([{'domains':['geosite:alpha@!cn','full:a.io'],'ips':['geoip:beta']}]))
             write(root/'catalog.json',compact([{'domains':['geosite:alpha@cn'],'ips':['203.0.113.0/24']}]))
             self.assertEqual(required(root),ANCHORS|{'geosite-alpha@!cn','geosite-alpha@cn','geoip-beta'})
+            self.assertIn('geosite-github', required(root))
 
     def test_projection_is_an_or_and_detects_membership_change(self):
         raw={('domain_suffix','example.org'),('domain','foo.invalid'),('domain_regex','^a$')}

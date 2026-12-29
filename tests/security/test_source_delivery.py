@@ -22,7 +22,7 @@ class SourceDelivery(unittest.TestCase):
         work = Path(temp.name)
         source, cls.direct = work/'source', work/'direct'
         cls.archive = work/'source.tar.gz'
-        keys = set(protection.IMPORTANT) | {'fixture-game','unused'}
+        keys = set(protection.IMPORTANT) | {'fixture-game','unused','PfGithub'}
         keys.update(k for s in catalog.DECLARATIONS for k in s.get('core',[])+s.get('core_ip',[]))
         cls.core = SimpleNamespace(clients=work/'clients', dist=work/'dist', by_id={})
         write(cls.core.clients/'index.json', compact({'feed_tag':'fixture'}))
@@ -56,6 +56,9 @@ class SourceDelivery(unittest.TestCase):
     def test_archived_build_reproduces_every_host_and_its_evidence(self):
         release.check_source_disclosure(self.records, self.direct, self.core)
         self.assertIn('core/sing-box/fixture-game.json', self.records)
+        self.assertIn('core/sing-box/PfGithub.json', self.records)
+        self.assertIn('build/routing_rules/policy/github_actions.py', self.records)
+        self.assertIn('build/docs/github-actions-storage.md', self.records)
         self.assertNotIn('core/sing-box/unused.json', self.records)
         # Run only the code just packed by this test, isolated from the checkout and PYTHONPATH.
         with tempfile.TemporaryDirectory() as temp:

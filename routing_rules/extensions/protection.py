@@ -9,6 +9,8 @@ from routing_rules.core.address_space import AddressSpace as PrefixGuard
 from routing_rules.extensions.catalog import COMBINED, COMBO, game_keys, minimized, stable, valid_domain
 from routing_rules.extensions.inputs import LOCK
 from routing_rules.core.geo import tags, cidrs
+from routing_rules.policy.app_endpoints import exact_hosts
+from routing_rules.policy.github_actions import HOSTS as GITHUB_STORAGE, LEGACY as GITHUB_LEGACY
 from routing_rules.policy.protected_services import wechat, protected_hosts
 from routing_rules.policy.scenarios import NETWORK
 from routing_rules.security.web_access import ad_hosts, check_blockers, PRE_AD
@@ -35,6 +37,12 @@ INFRA = {'one.one.one.one','cloudflare-dns.com','dns.google','dns.quad9.net',
 SHARED = ('private','telegram','cloudflare','cloudfront','fastly','google','google-service',
           'github-family','facebook','netflix','twitter')
 ADDRESS = ('ipv4','ipv6')
+INDEPENDENT_THREATS = ('threat-mini','threat-medium','fraud','badware-hoster','phishing-active')
+# A threat conflict must stop the build even when no service pack includes
+# the endpoint. Keep these checks separate from ordinary filter exemptions.
+APP_THREAT_HOSTS = exact_hosts() | GITHUB_STORAGE | {"www.gzcbn.com", "chatbox.run", "download-cdn.chatbox.run"}
+APP_THREAT_SUFFIXES = frozenset(p for h in APP_THREAT_HOSTS for p in parents(h) if '.' in p)
+APP_EXTENSIONS = {'games-taptap-global':'PfOverseasRegion', 'apple-intelligence':'PfAppleIntelligence'}
 
 # Reviewed against the 2026-12-21 service inputs. A new provider, an unrelated
 # service using the same suffix, or a new threat source needs its own review.
@@ -69,6 +77,7 @@ def held(spec,kind):
 class Protect:
     def __init__(self,core,services,inputs):
         self.exact = set()
+        self.reviewed_exact = set()
         self.suffix = set()
         self.tenant_zones = {}
         self.locked_suffix = set()
@@ -80,12 +89,18 @@ class Protect:
         for p in NETWORK['policies'].values():
             self.add(('domain',v) for v in p.get('host',[]))
             self.nets.extend(ipaddress.ip_network(v) for v in p.get('ip',[]))
+        # Only the declaring group changes. Independent uses keep their original scope.
         for k in IMPORTANT:
-            self.add(core.rows(k))
+            self.add(core.rows(k),reviewed=exact_hosts(k))
         for k in game_keys(core,inputs):
-            self.add(core.rows(k),protect_children=True)
+            self.add(core.rows(k),protect_children=True,reviewed=exact_hosts(k))
         for name,(data,info) in services.items():
-            self.add(data,protect_children=info['family'] in ('games','messaging'),service=name)
+            reviewed = exact_hosts(APP_EXTENSIONS[name]) if name in APP_EXTENSIONS else ()
+            if name == 'dev-github':
+                # Preserve the original twenty entries. New ownership is not an ad exception.
+                reviewed = GITHUB_STORAGE - GITHUB_LEGACY
+            self.add(data,protect_children=info['family'] in ('games','messaging'),service=name,
+                     reviewed=reviewed)
             # A probe in another pack may be covered by a minimized suffix.
             if info.get('probe'):
                 self.tenant_anchors.update(parents(info['probe']))
@@ -96,11 +111,15 @@ class Protect:
         # Combine only after collecting all entries. Never list an exception as an ALLOW route.
         for host in self.exact|self.suffix:
             self.ancestors.update(parents(host))
+        # Only suffix filters cover an app via one of its parents.
+        self.reviewed_ancestors = {p for h in self.reviewed_exact for p in parents(h)}
 
-    def add(self,rows,protect_children=False,service=None):
+    def add(self,rows,protect_children=False,service=None,reviewed=()):
         for k,v in rows:
             if k in ADDRESS:
                 self.nets.append(ipaddress.ip_network(v))
+            elif k=='domain' and v in reviewed:
+                self.reviewed_exact.add(v)
             elif (k=='domain_suffix' or (protect_children and k=='domain')) and '.' in v:
                 self.suffix.add(v)
                 if k=='domain_suffix' and v in TENANT_ZONES.get(service,()):
@@ -130,8 +149,17 @@ class Protect:
         return 'held_service'
 
 
-def protected_indicator(spec,host,guard,stats):
-    if not guard.overlaps(host):
+def protected_indicator(spec,host,guard,stats,*,exact=False):
+    overlap = guard.overlaps(host)
+    if spec['id'] in INDEPENDENT_THREATS:
+        conflict = host in (APP_THREAT_HOSTS if exact else APP_THREAT_SUFFIXES)
+    else:
+        # Do not broaden ad exemptions or displace existing service protections.
+        conflict = (not overlap and isinstance(guard,Protect)
+                    and host in (guard.reviewed_exact if exact else guard.reviewed_ancestors))
+    if conflict:
+        raise ValueError(f"{spec['id']} covers an exact app host at {host}, review before release")
+    if not overlap:
         return False
     source = (spec['id'],spec.get('origin'),spec.get('file'),spec.get('format'))
     if source in TENANT_SOURCES:
@@ -248,7 +276,7 @@ def active_phishing(spec, lines, exceptions, guard):
             stats['source_exceptions'] += 1
         elif h in pending:
             stats['review_held'] += 1
-        elif protected_indicator(spec,h,guard,stats):
+        elif protected_indicator(spec,h,guard,stats,exact=True):
             continue
         elif ('domain',h) in rows:
             stats['duplicates'] += 1
@@ -272,7 +300,7 @@ def block_sets(inputs,guard):
                 data,stat = parse_list(r,f,guard)
         # A named business endpoint may take precedence over ads but should
         # never silently bypass an upstream threat finding on a future build.
-        if name in ('threat-mini','threat-medium','fraud','badware-hoster','phishing-active'):
+        if name in INDEPENDENT_THREATS:
             check_blockers(name,data,PRE_AD)
         if name=='popup' or name.startswith('native-'):
             check_blockers(name,data,ad_hosts())

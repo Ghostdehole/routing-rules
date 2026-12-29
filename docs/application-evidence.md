@@ -1,0 +1,78 @@
+# 应用主机的分流依据
+
+2026-12-29 复核了 21 个代理主机、2 个 Chatbox 大陆站直连主机和 1 个贵州广电直连主机。分流只匹配完整主机名，作用于路由和 DNS。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
+
+[贵州广电](https://www.gzcbn.com/gywm2)披露了在贵州经营的通信业务，[公司公告](https://www.gzcbn.com/newsinfo/6884092.html)也列出省内宽带与移动通信。仅 `www.gzcbn.com` 进入大陆完整主机表，默认命中 `PfDomesticRegion`。其他子域和集团境外业务单独判断。
+
+## 如何读分组
+
+[应用主机清单](../policies/app-endpoints.json)把 21 个主机加入已有平台。平台[排定顺序](../routing_rules/core/platforms.py)后，[绑定逻辑](../routing_rules/policy/app_endpoints.py)将 `full:` 条件写入 `default` 组和清单指定的 `selector` 组，保留两者原有顺序。一个主机写入两个组仍只计一次。
+
+- `default` 是常规策略的代理组。`selector` 是排在它前面的细分选项。启用该选项或使用全量桌面模板时，应先命中细分组。表中的“—”表示这一项沿用 `default`，没有单列细分组。
+- [核心策略](../routing_rules/policy/routing.py)已将 `PfAppleIntelligence` 提前启用，因此 `cp4.cloudflare.com` 在常规策略中也先命中它。启用相关服务扩展时，另按下文核对扩展分片。
+- 表中代理方向对应默认配置下的远程 DNS。手选时要核对首个命中组，才能确认所选平台仍然生效。仅检查最终方向为代理，会漏掉被父组或 `Final` 提前接管的情况。
+
+## 阿里云百炼
+
+| 完整主机名 | 公开资料能确认的用途 | `default` | `selector` | 依据 |
+| --- | --- | --- | --- | --- |
+| `cn-hongkong.dashscope.aliyuncs.com` | 中国香港 DashScope 接入 | `PfAlibabaIntl` | `PfAliyunIntl` | [百炼地域表](https://help.aliyun.com/zh/model-studio/regions) |
+| `dashscope-intl.aliyuncs.com` | 新加坡 DashScope 接入 | `PfAlibabaIntl` | `PfAliyunIntl` | [百炼地域表](https://help.aliyun.com/zh/model-studio/regions) |
+| `dashscope-us.aliyuncs.com` | 美国弗吉尼亚 DashScope 接入 | `PfAlibabaIntl` | `PfAliyunIntl` | [百炼地域表](https://help.aliyun.com/zh/model-studio/regions) |
+| `trial.ap-southeast-1.maas.aliyuncs.com` | 新加坡模型试用 | `PfAlibabaIntl` | `PfAliyunIntl` | [百炼地域表](https://help.aliyun.com/zh/model-studio/regions) |
+| `trial.cn-hongkong.maas.aliyuncs.com` | 中国香港模型试用 | `PfAlibabaIntl` | `PfAliyunIntl` | [百炼地域表](https://help.aliyun.com/zh/model-studio/regions) |
+| `coding-intl.dashscope.aliyuncs.com` | 新加坡 Coding Plan 编程套餐 | `PfAlibabaIntl` | `PfAliyunIntl` | [套餐接入地址](https://www.alibabacloud.com/help/en/model-studio/base-url) |
+| `token-plan.ap-southeast-1.maas.aliyuncs.com` | 新加坡 Token Plan 编程套餐 | `PfAlibabaIntl` | `PfAliyunIntl` | [套餐接入地址](https://www.alibabacloud.com/help/en/model-studio/base-url) |
+
+百炼按接入地域和产品分别列出主机。[北京 DashScope 与北京试用入口](https://help.aliyun.com/zh/model-studio/regions)仍按大陆方向回放。工作空间的公网和 [VPC 私网域名](https://help.aliyun.com/zh/model-studio/access-model-studio-through-privatelink)可共用同一个 `{RegionId}.maas.aliyuncs.com` 后缀。将整个地域、`maas.aliyuncs.com` 或 `aliyuncs.com` 切到代理，会连带匹配其他租户和私网连接。
+
+## 中国移动香港与中国移动国际
+
+| 完整主机名 | 公开资料能确认的用途 | `default` | `selector` | 依据 |
+| --- | --- | --- | --- | --- |
+| `omniapi.hk.chinamobile.com` | 中国移动香港发布的本地储值卡指南 | `PfOverseasRegion` | `PfChinamobileIntl` | [储值卡指南（PDF）](https://omniapi.hk.chinamobile.com/upload/images/omni-channel-service-console/preferential/2023-10-17/ORIGINAL_20231017124707_C6gWM5RD_0x0.pdf) |
+| `www.hk.chinamobile.com` | 中国移动香港官网及储值卡增值入口 | `PfOverseasRegion` | `PfChinamobileIntl` | [增值教学（PDF）](https://www.hk.chinamobile.com/upload/onlineshop/2025-12-10/Prepaid-Top-Up-Tutorial-SC.pdf) |
+| `protocol.verification.hk.chinamobile.com` | 中国移动香港的私隐政策声明页 | `PfOverseasRegion` | `PfChinamobileIntl` | [私隐政策](https://protocol.verification.hk.chinamobile.com/resources/html/traditional/privacy.html) |
+| `www.cmi.chinamobile.com` | 中国移动国际发布的公司总部资料 | `PfOverseasRegion` | `PfChinamobileIntl` | [总部资料（PDF）](https://www.cmi.chinamobile.com/pdf/CMIs_headquarters.pdf) |
+
+上述文档分别支持香港和国际业务归属。指南、政策页和总部资料无法证明同名主机上的每个接口都用于充值或认证，也不能用来推断地址归属。因此保留大陆业务的已有分流，不扩到整个 `chinamobile.com`。
+
+## 登录、云服务、更新和通知
+
+| 完整主机名 | 公开资料能确认的用途 | `default` | `selector` | 依据 |
+| --- | --- | --- | --- | --- |
+| `open.tapapis.com` | TapTap 海外区登录授权后的账号资料查询 | `PfOverseasRegion` | — | [TapTap OAuth 文档](https://developer.taptap.cn/docs/en/sdk/taptap-login/taptap-oauth/) |
+| `cp4.cloudflare.com` | Apple 私有云计算（Private Cloud Compute） | `PfApple` | `PfAppleIntelligence` | [Apple 网络要求](https://support.apple.com/en-us/101555) |
+| `clientconfig.microsoftonline-p.net` | Microsoft 365 全球版必需的配置端点，列在第 56 组 | `PfMicrosoft` | — | [Microsoft 365 端点表](https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges) |
+| `login.windows-ppe.net` | Outlook 移动版可选认证端点，列在第 96 组 | `PfMicrosoft` | — | [Microsoft 365 端点表](https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges) |
+| `partnerservices.getmicrosoftkey.com` | Office 移动版可选端点，列在第 114 组 | `PfMicrosoft` | — | [Microsoft 365 端点表](https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges) |
+| `prod-global-autodetect.acompli.net` | Outlook 邮箱账户检测 | `PfMicrosoft` | — | [Office 网络请求表](https://learn.microsoft.com/en-us/microsoft-365/enterprise/network-requests-in-office-2016-for-mac) |
+| `api.aadrm.de` | Edge 同步所用的德国租户 Azure 信息保护端点 | `PfAzure` | — | [Edge 端点表](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-security-endpoints) |
+| `login.minecrafteduservices.com` | Minecraft Education 登录主机 | `PfXbox` | `PfMojang` | [教育版管理指南](https://edusupport.minecraft.net/hc/en-us/articles/360047118992-FAQ-IT-Admin-Guide) |
+| `gitforwindows.org` | Git for Windows 默认更新脚本从 `/latest-tag.txt` 读取版本标签 | `PfOverseasRegion` | — | [固定版本更新脚本](https://github.com/git-for-windows/build-extra/blob/3fb69e9a24b8399075d9cd5086cdbf9e6b0c8a44/git-extra/git-update-git-for-windows) |
+| `ntfy.sh` | ntfy 官方公共通知服务 | `PfOverseasRegion` | — | [ntfy 集成说明](https://docs.ntfy.sh/integrations/) |
+
+- TapTap 按登录区域区分接口。[大陆入口](https://developer.taptap.cn/docs/sdk/taptap-login/taptap-oauth/) `open.tapapis.cn` 继续直连。海外区只匹配 `open.tapapis.com`，不包含同级日志主机。Apple 的依据也只支持表中指定的 Cloudflare 主机，不能推及其他客户。
+- 微软按产品、可选功能和租户区域列出地址。第 114 组仅说明移动版 Office 用途，不能据主机名认定为必需的激活服务。德国租户的规则不覆盖中国租户。Minecraft Education 仅补登录主机，保留发现服务及其他子域各自的匹配结果。
+- Git for Windows 的版本查询与后续发行附件下载分开判断。`gitforwindows.org` 不覆盖 GitHub 的下载主机。`ntfy.sh` 也不覆盖其子域或自托管通知服务。
+
+[TapTap 国际版](../policies/extension-games.json)和 [Apple Intelligence](../policies/extension-services.json)扩展分别收录 `open.tapapis.com` 和 `cp4.cloudflare.com`。在 `balanced`、`balanced-cn`、`balanced-strict`、`heavy-strict` 四种回放方案中，前者应先命中 `games-taptap-global` 的已登记分片，后者应先命中 `apple-intelligence` 的已登记分片。两项仍按代理方向校验。
+
+## Chatbox 大陆站
+
+[大陆服务清单](../policies/mainland-services.json)通过[精确主机登记](../routing_rules/mainland/registry.py)单独处理以下两项。二者应先命中 `PfDomesticRegion`，走直连和本地 DNS。
+
+| 完整主机名 | 用途与依据 |
+| --- | --- |
+| `chatbox.run` | [官方中文指南](https://chatboxai.app/zh/guide/getting-started/choose-provider)指向的[中国站](https://chatbox.run/)。 |
+| `download-cdn.chatbox.run` | [中国站更新日志](https://chatbox.run/changelog)列出的下载主机。与[国际站更新日志](https://chatboxai.app/zh/help-center/changelog)中的 `download.chatboxai.app` 分开处理。 |
+
+中国站和国际站的下载链接只能证明分发入口有别。[请求地址池](https://github.com/chatboxai/chatbox/blob/e552f139abf78471aded3b1dfadcffbaed42de83/src/shared/request/chatboxai_pool.ts)还包含 `api.chatbox.run`。[更新检查代码](https://github.com/chatboxai/chatbox/blob/e552f139abf78471aded3b1dfadcffbaed42de83/src/main/app-updater.ts)也会使用多个候选地址。因此不把 `chatbox.run` 写成后缀。公开样本中的五个 API 主机保留 `observe`，不固定方向。国际站、网页版和国际下载入口保留 `proxy` 预期。
+
+## 怎样复核
+
+[公开服务样本](../policies/public-services.json)只用于离线回归，不生成路由、DNS 规则或广告例外。上述 23 个主机均以 `scope: endpoint` 登记。[多方案检查](../routing_rules/checks/public_services.py)要求 21 个代理样本的证据链接与应用清单逐项一致，另检查两项 Chatbox 直连。每项都要核对路由与 DNS 的首个命中组和方向。`observe` 仍检查意外拒绝和路由与 DNS 的一致性。
+
+[手选回放](../routing_rules/policy/replay.py)分别验证单选和同时选择多个分组时的命中关系。[全量桌面回放](../clients/gui-for-singbox/domain_replay.py)按同批样本检查自动分流，并对 21 个代理主机核对手选组。旧批次中单独出现的 `ntfy.sh` 网站样本不触发整套新检查。
+
+精确分流不授予过滤豁免。遇到冲突应按[扩展保护检查](../routing_rules/extensions/protection.py)核对具体命中和原有保护范围。可对照[清单边界测试](../tests/test_app_endpoints.py)、[分流回放测试](../tests/test_app_replay.py)、[扩展冲突测试](../tests/test_app_extensions.py)和[桌面首命中测试](../clients/gui-for-singbox/test_app_endpoints.py)复核。
