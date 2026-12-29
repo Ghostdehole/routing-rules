@@ -94,6 +94,13 @@
       "default": "PfOverseasRegion",
       "exact": ["ntfy.sh"],
       "source": "https://docs.ntfy.sh/integrations/"
+    },
+    {
+      "key": "signal-verification",
+      "default": "PfDomainsWorld",
+      "selector": "PfSignal",
+      "exact": ["signalcaptchas.org"],
+      "source": "https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb3ed97a394f33645fd06c22/SignalServiceKit/Environment/TSConstants.swift"
     }
   ]
 }

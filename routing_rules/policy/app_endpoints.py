@@ -23,12 +23,14 @@ EVIDENCE_SITES = {
     "minecraft-education": "edusupport.minecraft.net",
     "git-windows-updates": "github.com",
     "ntfy-official": "docs.ntfy.sh",
+    "signal-verification": "github.com",
 }
 BASE = {
     "PfAliyunIntl": "aliyun@!cn", "PfAlibabaIntl": "alibaba@!cn",
     "PfChinamobileIntl": "chinamobile@!cn", "PfAppleIntelligence": "apple-intelligence",
     "PfMojang": "mojang", "PfXbox": "xbox", "PfApple": "apple", "PfMicrosoft": "microsoft",
     "PfAzure": "azure", "PfOverseasRegion": None,
+    "PfSignal": "signal", "PfDomainsWorld": "geolocation-!cn",
 }
 
 

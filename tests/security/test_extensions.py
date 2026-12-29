@@ -341,8 +341,9 @@ class SlotsAndBudgetTests(unittest.TestCase):
             pairs(['games-steam-download=default','games-steam-download=direct'])
 
     def test_same_service_different_egress(self):
+        # PfSignal is selectable only in full catalogs. Keep the router slots unchanged.
         self.assertEqual(set(policy.ALIASES)|set(policy.REGIONS),
-                         {s['id'] for s in SLOTS if s['id'].startswith('Pf')})
+                         {s['id'] for s in SLOTS if s['id'].startswith('Pf')} | {'PfSignal'})
         for key,alias in policy.ALIASES.items():
             with self.assertRaisesRegex(ValueError,'Conflicting choices'):
                 policy.slot_overrides({}, {}, {alias:'default'}, {key:'hy2'})

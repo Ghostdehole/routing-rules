@@ -1,12 +1,14 @@
 # 应用主机的分流依据
 
-2026-12-29 复核了 21 个代理主机、2 个 Chatbox 大陆站直连主机和 1 个贵州广电直连主机。分流只匹配完整主机名，作用于路由和 DNS。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
+2026-12-29 复核了 25 个应用主机。22 个走代理，3 个走直连，直连项包括 Chatbox 大陆站的两个主机和贵州广电官网。另计 [GitHub Actions 存储](github-actions-storage.md)新增的 120 个完整主机。
+
+分流只匹配完整主机名，作用于路由和 DNS。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
 
 [贵州广电](https://www.gzcbn.com/gywm2)披露了在贵州经营的通信业务，[公司公告](https://www.gzcbn.com/newsinfo/6884092.html)也列出省内宽带与移动通信。仅 `www.gzcbn.com` 进入大陆完整主机表，默认命中 `PfDomesticRegion`。其他子域和集团境外业务单独判断。
 
 ## 如何读分组
 
-[应用主机清单](../policies/app-endpoints.json)把 21 个主机加入已有平台。平台[排定顺序](../routing_rules/core/platforms.py)后，[绑定逻辑](../routing_rules/policy/app_endpoints.py)将 `full:` 条件写入 `default` 组和清单指定的 `selector` 组，保留两者原有顺序。一个主机写入两个组仍只计一次。
+[应用主机清单](../policies/app-endpoints.json)把 22 个代理主机加入已有平台。平台[排定顺序](../routing_rules/core/platforms.py)后，[绑定逻辑](../routing_rules/policy/app_endpoints.py)将 `full:` 条件写入 `default` 组和清单指定的 `selector` 组，保留两者原有顺序。一个主机写入两个组仍只计一次。
 
 - `default` 是常规策略的代理组。`selector` 是排在它前面的细分选项。启用该选项或使用全量桌面模板时，应先命中细分组。表中的“—”表示这一项沿用 `default`，没有单列细分组。
 - [核心策略](../routing_rules/policy/routing.py)已将 `PfAppleIntelligence` 提前启用，因此 `cp4.cloudflare.com` 在常规策略中也先命中它。启用相关服务扩展时，另按下文核对扩展分片。
@@ -51,12 +53,20 @@
 | `login.minecrafteduservices.com` | Minecraft Education 登录主机 | `PfXbox` | `PfMojang` | [教育版管理指南](https://edusupport.minecraft.net/hc/en-us/articles/360047118992-FAQ-IT-Admin-Guide) |
 | `gitforwindows.org` | Git for Windows 默认更新脚本从 `/latest-tag.txt` 读取版本标签 | `PfOverseasRegion` | — | [固定版本更新脚本](https://github.com/git-for-windows/build-extra/blob/3fb69e9a24b8399075d9cd5086cdbf9e6b0c8a44/git-extra/git-update-git-for-windows) |
 | `ntfy.sh` | ntfy 官方公共通知服务 | `PfOverseasRegion` | — | [ntfy 集成说明](https://docs.ntfy.sh/integrations/) |
+| `signalcaptchas.org` | Signal 客户端的验证码页面 | `PfDomainsWorld` | `PfSignal` | [iOS](https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb3ed97a394f33645fd06c22/SignalServiceKit/Environment/TSConstants.swift#L190-L191) · [Android](https://github.com/signalapp/Signal-Android/blob/6e825c64f55780806626e746415d22646af3f366/app/build.gradle.kts#L308-L309) · [桌面端](https://github.com/signalapp/Signal-Desktop/blob/1b0f205b9acb6282e16eaaca960da6d01c88fbf5/config/production.json#L10-L11) |
 
 - TapTap 按登录区域区分接口。[大陆入口](https://developer.taptap.cn/docs/sdk/taptap-login/taptap-oauth/) `open.tapapis.cn` 继续直连。海外区只匹配 `open.tapapis.com`，不包含同级日志主机。Apple 的依据也只支持表中指定的 Cloudflare 主机，不能推及其他客户。
 - 微软按产品、可选功能和租户区域列出地址。第 114 组仅说明移动版 Office 用途，不能据主机名认定为必需的激活服务。德国租户的规则不覆盖中国租户。Minecraft Education 仅补登录主机，保留发现服务及其他子域各自的匹配结果。
 - Git for Windows 的版本查询与后续发行附件下载分开判断。`gitforwindows.org` 不覆盖 GitHub 的下载主机。`ntfy.sh` 也不覆盖其子域或自托管通知服务。
+- Signal 三端的配置共同确认了验证码主机。三份记录来自同一项目，只计一个来源。这里只引用主机名和用途，未移植客户端代码。仅匹配 `signalcaptchas.org`，不扩展到子域，也不据此推断消息或通话依赖该主机。
 
-[TapTap 国际版](../policies/extension-games.json)和 [Apple Intelligence](../policies/extension-services.json)扩展分别收录 `open.tapapis.com` 和 `cp4.cloudflare.com`。在 `balanced`、`balanced-cn`、`balanced-strict`、`heavy-strict` 四种回放方案中，前者应先命中 `games-taptap-global` 的已登记分片，后者应先命中 `apple-intelligence` 的已登记分片。两项仍按代理方向校验。
+在 `balanced`、`balanced-cn`、`balanced-strict`、`heavy-strict` 四种回放方案中，以下三个代理主机的路由和 DNS 都应先命中对应扩展的已登记分片。
+
+| 完整主机名 | 扩展 |
+| --- | --- |
+| `open.tapapis.com` | [`games-taptap-global`](../policies/extension-games.json) |
+| `cp4.cloudflare.com` | [`apple-intelligence`](../policies/extension-services.json) |
+| `signalcaptchas.org` | [`im-signal`](../policies/extension-network.json) |
 
 ## Chatbox 大陆站
 
@@ -69,10 +79,16 @@
 
 中国站和国际站的下载链接只能证明分发入口有别。[请求地址池](https://github.com/chatboxai/chatbox/blob/e552f139abf78471aded3b1dfadcffbaed42de83/src/shared/request/chatboxai_pool.ts)还包含 `api.chatbox.run`。[更新检查代码](https://github.com/chatboxai/chatbox/blob/e552f139abf78471aded3b1dfadcffbaed42de83/src/main/app-updater.ts)也会使用多个候选地址。因此不把 `chatbox.run` 写成后缀。公开样本中的五个 API 主机保留 `observe`，不固定方向。国际站、网页版和国际下载入口保留 `proxy` 预期。
 
+## 小组增量和重复选择
+
+`games-taptap-global` 原来只有 `taptap.io` 后缀。增加精确主机 `open.tapapis.com` 后总量翻倍。为保留通用的规模保护，[扩展差异检查](../routing_rules/extensions/reports.py)会核对两版文件的 SHA-256、长度、条数、分片、默认状态和出站选项。只有这一次完整匹配的增量可以通过。后续同规模的其他翻倍仍需重新审核。[回归测试](../tests/security/test_taptap_growth.py)使用实际的客户端序列化器，并检验篡改和逆向变化。
+
+`PfSignal` 和 `im-signal` 都包含原有的 8 个后缀和新增的验证码主机。支持同时选择两者的客户端应[检查别名冲突](../tests/test_signal_alias.py)，避免一个选择掩盖另一个。原始 `geosite:signal` 只有前 8 项，仍独立处理。这个关联不增加路由器的可选策略位，也不默认启用扩展。
+
 ## 怎样复核
 
-[公开服务样本](../policies/public-services.json)只用于离线回归，不生成路由、DNS 规则或广告例外。上述 23 个主机均以 `scope: endpoint` 登记。[多方案检查](../routing_rules/checks/public_services.py)要求 21 个代理样本的证据链接与应用清单逐项一致，另检查两项 Chatbox 直连。每项都要核对路由与 DNS 的首个命中组和方向。`observe` 仍检查意外拒绝和路由与 DNS 的一致性。
+[公开服务样本](../policies/public-services.json)只用于离线回归，不生成路由、DNS 规则或广告例外。上述 25 个应用主机均以 `scope: endpoint` 登记。[多方案检查](../routing_rules/checks/public_services.py)要求 22 个代理样本的证据链接与应用清单逐项一致。Chatbox 的两项直连和贵州广电官网均应先命中 `PfDomesticRegion`。每项都要核对路由与 DNS 的首个命中组和方向。`observe` 仍检查意外拒绝和路由与 DNS 的一致性。
 
-[手选回放](../routing_rules/policy/replay.py)分别验证单选和同时选择多个分组时的命中关系。[全量桌面回放](../clients/gui-for-singbox/domain_replay.py)按同批样本检查自动分流，并对 21 个代理主机核对手选组。旧批次中单独出现的 `ntfy.sh` 网站样本不触发整套新检查。
+[手选回放](../routing_rules/policy/replay.py)分别验证单选和同时选择多个分组时的命中关系。[全量桌面回放](../clients/gui-for-singbox/domain_replay.py)按同批样本检查自动分流，并对 22 个代理主机核对手选组。旧批次中单独出现的 `ntfy.sh` 网站样本不触发整套新检查。
 
 精确分流不授予过滤豁免。遇到冲突应按[扩展保护检查](../routing_rules/extensions/protection.py)核对具体命中和原有保护范围。可对照[清单边界测试](../tests/test_app_endpoints.py)、[分流回放测试](../tests/test_app_replay.py)、[扩展冲突测试](../tests/test_app_extensions.py)和[桌面首命中测试](../clients/gui-for-singbox/test_app_endpoints.py)复核。

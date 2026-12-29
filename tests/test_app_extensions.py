@@ -9,6 +9,14 @@ from routing_rules.mainland.policy import DomainSet, suffixes
 from routing_rules.policy.app_endpoints import exact_hosts
 
 
+def signal_terms(spec):
+    # Supply the unrelated community entry separately from the new exact host.
+    with patch("routing_rules.extensions.catalog.dlc_lines", return_value=[["signal.org"]]) as dlc:
+        result = service_terms(None, None, spec)
+    dlc.assert_called_once_with(None, "signal")
+    return result
+
+
 class AppExtensionTests(TestCase):
     def projection(self, key, source):
         rows, info = service_terms(None, None, SERVICES[key])
@@ -45,11 +53,30 @@ class AppExtensionTests(TestCase):
         self.assertTrue(mainland.matches("www.taptap.cn", suffixes("www.taptap.cn")))
         self.assertFalse(mainland.matches("open.tapapis.com", suffixes("open.tapapis.com")))
 
+    def test_signal_verification_keeps_messaging_suffixes_and_only_adds_the_apex(self):
+        spec = SERVICES["im-signal"]
+        rows, info = signal_terms(spec)
+        prior, _ = signal_terms({**spec, "exact": []})
+        self.assertEqual(rows - prior, {("domain", "signalcaptchas.org")})
+        self.assertFalse(prior - rows)
+        self.assertEqual((info["family"], info["policy"]), ("messaging", "proxy"))
+        self.assertEqual(directions("im-signal", info), ["default", "hy2"])
+        signal = DomainSet(rows)
+        for host in ("signalcaptchas.org", "chat.signal.org", "www.signal.art", "www.signal.group",
+                     "www.signal.link", "www.signal.me", "www.signal.tube"):
+            with self.subTest(host=host):
+                self.assertTrue(signal.matches(host, suffixes(host)))
+        for host in ("www.signalcaptchas.org", "signalcaptchas.org.example.org", "notsignalcaptchas.org",
+                     "signalcaptcha.org", "signal-captchas.org"):
+            with self.subTest(host=host):
+                self.assertFalse(signal.matches(host, suffixes(host)))
+
 
 class ExactServiceProtection(TestCase):
     tap = "open.tapapis.com"
     apple = "cp4.cloudflare.com"
     minecraft = "login.minecrafteduservices.com"
+    signal = "signalcaptchas.org"
     specs = {s["id"]: s for s in protection.LOCK["blocklists"]}
 
     def guard(self, extra=None, *, groups=None, extensions=True):
@@ -59,6 +86,7 @@ class ExactServiceProtection(TestCase):
         if extensions:
             for key in ("games-taptap-global", "apple-intelligence"):
                 services[key] = service_terms(None, None, SERVICES[key])
+            services["im-signal"] = signal_terms(SERVICES["im-signal"])
         core = MagicMock()
         core.by_id = groups
         core.rows.side_effect = lambda k: {("domain", groups[k])} if k in groups else set()
@@ -77,7 +105,7 @@ class ExactServiceProtection(TestCase):
         return protection.active_phishing(spec, hosts, [exception], guard)
 
     def test_extensions_and_core_hosts_only_add_review_checks(self):
-        self.assertEqual(self.guard(groups={}).reviewed_exact, {self.tap, self.apple})
+        self.assertEqual(self.guard(groups={}).reviewed_exact, {self.tap, self.apple, self.signal})
         for key, host in (("PfMojang", self.minecraft), ("PfXbox", self.minecraft),
                           ("PfAppleIntelligence", self.apple)):
             with self.subTest(key=key):
@@ -85,9 +113,10 @@ class ExactServiceProtection(TestCase):
                 self.assertEqual(single.reviewed_exact, {host})
                 self.assertFalse(single.overlaps(host))
         guard = self.guard()
-        self.assertEqual(guard.reviewed_exact, {self.tap, self.apple, self.minecraft})
+        self.assertEqual(guard.reviewed_exact, {self.tap, self.apple, self.minecraft, self.signal})
         self.assertTrue(guard.overlaps("www.taptap.io"))
         self.assertTrue(guard.overlaps("apple-relay.cloudflare.com"))
+        self.assertTrue(guard.overlaps("chat.signal.org"))
         for host in guard.reviewed_exact:
             self.assertNotIn(host, guard.exact | guard.suffix)
             self.assertFalse(guard.overlaps(host))
@@ -144,7 +173,7 @@ class ExactServiceProtection(TestCase):
                         self.abp(guard, "threat-mini", parent, *other)
 
     def test_no_change_to_preexisting_filter_exemptions(self):
-        prior = {}
+        prior = {"im-signal": signal_terms({**SERVICES["im-signal"], "exact": []})}
         for key, host in (("games-taptap-global", self.tap), ("apple-intelligence", self.apple)):
             spec = dict(SERVICES[key])
             spec["exact"] = [h for h in spec["exact"] if h != host]
@@ -181,7 +210,7 @@ class ExactServiceProtection(TestCase):
         guard = self.guard()
         for key in ("global-pro", "global-pro-plus", "cn-app-lite", "popup", "native-apple",
                     "bypass-strict", "doh-names", "threat-mini", "threat-medium", "fraud", "badware-hoster"):
-            for host in (self.tap, self.apple, self.minecraft, "tapapis.com", "minecrafteduservices.com"):
+            for host in (self.tap, self.apple, self.minecraft, self.signal, "tapapis.com", "minecrafteduservices.com"):
                 with self.subTest(key=key, host=host), self.assertRaisesRegex(ValueError, "review"):
                     self.abp(guard, key, host, "other.example.org")
             # A pre-existing Apple service already protects the Cloudflare parent from ads.

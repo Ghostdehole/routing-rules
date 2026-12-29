@@ -24,6 +24,8 @@ GUARD = {'mesh-ddns','bulk-tracker-public','bulk-tracker-private'}
 ORDER = [s['id'] for s in DECLARATIONS] + sorted(
     (s['id'] for s in LOCK['blocklists']),key=AD_PROFILES.__contains__) + [COMBINED]
 ALIASES = {
+    # Full-catalog clients expose PfSignal. This adds no optional router slot.
+    'PfSignal':'im-signal',
     'PfNpmjs':'dev-npm','PfPython':'dev-pypi','PfRust':'dev-crates',
     'PfPaypal':'payments-paypal','PfStripe':'payments-stripe','PfWise':'payments-wise',
     'PfIbkr':'broker-ibkr','PfSchwab':'broker-schwab','PfOkx':'crypto-okx','PfBinance':'crypto-binance',
@@ -83,6 +85,11 @@ def choices_for(groups,selected=None,presets=()):
 
 
 def overlay(program,groups,selected,prefix='extensions/'):
+    # Full catalogs can already have a selected Signal route without a router slot.
+    signal = ALIASES['PfSignal']
+    if signal in selected and any(row['id']=='PfSignal' and row['part']=='names'
+                                  and row['outbound']!=selected[signal] for row in program['order']):
+        raise ValueError(f'Conflicting choices for PfSignal and {signal}')
     pending = []
     predicates = require_guards(groups) if AD_PROFILES.intersection(selected) else []
     # A caller can enable the domestic ad filter in the base or insert it as

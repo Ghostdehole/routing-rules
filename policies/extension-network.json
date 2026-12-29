@@ -8,7 +8,7 @@
     {"id":"im-discord-voice","family":"messaging","probe":"discord.media","policy":"proxy","suffix":["discord.media"],"exact":["media.discordapp.net","cdn.discordapp.com"],"source":"https://docs.discord.com/developers/topics/voice-connections"},
     {"id":"im-discord","family":"messaging","probe":"gateway.discord.gg","policy":"proxy","dlc":["discord"],"source":"https://docs.discord.com/developers/events/gateway"},
     {"id":"im-whatsapp","family":"messaging","probe":"web.whatsapp.com","policy":"proxy","suffix":["whatsapp.com","whatsapp.net","wa.me"],"source":"https://www.whatsapp.com/"},
-    {"id":"im-signal","family":"messaging","probe":"chat.signal.org","policy":"proxy","dlc":["signal"],"suffix":["signal.art","signal.group","signal.link","signal.me","signal.tube"],"source":"https://support.signal.org/hc/en-us/articles/360007320291-Firewall-and-Internet-settings"},
+    {"id":"im-signal","family":"messaging","probe":"chat.signal.org","policy":"proxy","dlc":["signal"],"exact":["signalcaptchas.org"],"suffix":["signal.art","signal.group","signal.link","signal.me","signal.tube"],"source":"https://support.signal.org/hc/en-us/articles/360007320291-Firewall-and-Internet-settings"},
     {"id":"im-line","family":"messaging","probe":"line.me","policy":"proxy","dlc":["line"],"source":"https://developers.line.biz/en/"},
     {"id":"mesh-tailscale","family":"mesh","probe":"controlplane.tailscale.com","policy":"direct","suffix":["tailscale.com","tailscale.io","ts.net"],"source":"https://tailscale.com/kb/1082/firewall-ports"},
     {"id":"mesh-zerotier","family":"mesh","probe":"my.zerotier.com","policy":"direct","suffix":["zerotier.com"],"source":"https://docs.zerotier.com/"},

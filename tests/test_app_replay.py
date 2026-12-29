@@ -13,7 +13,8 @@ from routing_rules.policy.slots import insert, rule
 from tests.delivery.test_delivery import fixture
 
 
-PACKS = {"cp4.cloudflare.com": "apple-intelligence", "open.tapapis.com": "games-taptap-global"}
+PACKS = {"cp4.cloudflare.com": "apple-intelligence", "open.tapapis.com": "games-taptap-global",
+         "signalcaptchas.org": "im-signal"}
 LOCAL = ("chatbox.run", "download-cdn.chatbox.run")
 
 
@@ -66,6 +67,32 @@ class AppReplay(TestCase):
                     program = self.extended(program)
                 services.check_app_profile(self.matcher, program, profile, self.packs)
         self.selected()
+
+    def test_signal_owner_and_dns_follow_the_selected_layer_only_for_the_apex(self):
+        host = "signalcaptchas.org"
+        selected = policy(self.groups, self.scenes, self.transports, overrides={"PfSignal": "hy2"})
+        extended = self.extended(self.base)
+        for program, owner, outbound in ((self.base, "PfDomainsWorld", "default"),
+                                         (selected, "PfSignal", "hy2"),
+                                         (extended, "im-signal-001", "default")):
+            with self.subTest(owner=owner):
+                self.assertEqual(services.first_hit(self.matcher, program, owner, host), (owner, "proxy"))
+                self.assertEqual([(r["outbound"], r["dns"]) for r in program["order"]
+                                  if r["id"] == owner and r["part"] == "names"], [(outbound, "remote")])
+                for other in ("www.signalcaptchas.org", "signalcaptchas.org.example.org", "notsignalcaptchas.org"):
+                    self.assertEqual(services.first_hit(self.matcher, program, owner, other), ("Final", "proxy"))
+
+    def test_signal_same_proxy_fallback_cannot_replace_registered_owner(self):
+        host = "signalcaptchas.org"
+        self.matcher.dataset("im-signal-001", "names").exact.remove(host)
+        with self.assertRaisesRegex(ValueError, "signalcaptchas.*registered im-signal"):
+            services.check_app_profile(self.matcher, self.extended(self.base), "balanced", self.packs)
+        self.matcher.dataset("PfSignal", "names").exact.remove(host)
+        with self.assertRaisesRegex(ValueError, "signalcaptchas.*PfSignal"):
+            self.selected()
+        self.matcher.dataset("PfDomainsWorld", "names").exact.remove(host)
+        with self.assertRaisesRegex(ValueError, "signalcaptchas.*PfDomainsWorld"):
+            services.check_app_profile(self.matcher, self.base, "baseline", self.packs)
 
     def test_old_desktop_origin_is_replayable_but_not_a_complete_candidate(self):
         old = [{"host": "ntfy.sh", "scope": "origin", "expect": "proxy", "evidence": "https://ntfy.sh/"}]

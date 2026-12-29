@@ -8,9 +8,11 @@
 
 用同批公开样本核对全量模板的自动和手选配置。两套配置的路由与 DNS 都应先命中对应平台。Zoho Analytics 美、欧、印三个报表入口应命中 `PfZoho`，Creative Cloud 资源库、Acrobat Sign NA2、Acrobat AI 授权与 Marketo 回调应命中 `PfAdobe`。即使出口方向相同，先命中通用代理或最终兜底也会绕过平台选择。`desktop.json` 中的 `replay.services.selector_hits` 按平台统计两套配置都通过的完整主机数。精简版不做这项检查，旧版只回放该批已有样本。
 
-对照[应用服务核验表](../../docs/application-evidence.md)和[应用绑定](../../policies/app-endpoints.json)，逐项检查完整主机。默认模板在有子选择器时交给子选择器，沿用该组原来的默认值。手选后检查同一个 ID 是否先命中，不能只看流量最终是不是走代理。只在该批样本中核对新增项，避免将下一批规则套到上一批远程文件。不要把 Chatbox 下载站的直连扩展到 API 或整个后缀。
+对照[应用服务核验表](../../docs/application-evidence.md)核对本批 25 个应用主机。按[应用绑定](../../policies/app-endpoints.json)检查 22 个代理主机。全量模板在有子选择器时交给子选择器，沿用该组原来的默认值。手选后检查同一个 ID 是否先命中。3 个国内主机 `chatbox.run`、`download-cdn.chatbox.run`、`www.gzcbn.com` 应先命中 `PfDomesticRegion` 并直连。不要把 Chatbox 下载站的直连扩展到 API 或整个后缀。只对包含这些主机的批次执行相应检查。
 
-对[GitHub Actions 存储](../../docs/github-actions-storage.md)，在新版 `PfGithub` 中核对 140 个完整主机。自动和手选两种模板都应先命中 GitHub，别用 `windows.net`、共享存储后缀或原始编号正则替代。单独检查 GitHub Copilot 和遥测原有优先级。早期发布只包含 20 项，兼容回放使用当批清单。
+特别核对 Signal 验证码主机 `signalcaptchas.org`。常规策略未启用细分组时默认命中 `PfDomainsWorld`。全量桌面的自动和手选配置都应由 `PfSignal` 先接管路由和 DNS，另行回放[消息服务扩展](../../policies/extension-network.json)时核对 `im-signal` 的已登记分片。不要把这一项扩为后缀。
+
+另行核对 [GitHub Actions 存储](../../docs/github-actions-storage.md)。新版 `PfGithub` 保留原有 20 个主机，新增 120 个，共 140 个完整主机。自动和手选两种模板都应先命中 GitHub，别用 `windows.net`、共享存储后缀或原始编号正则替代。单独检查 GitHub Copilot 和遥测原有优先级。早期发布只包含 20 项，兼容回放使用当批清单。
 
 每日目录可能按域名数量重排。核对已有服务时按 ID 对应到本批模板，按模板顺序检查首条命中。不要按下载清单的行号重排选择器或路由。若发布检查报告优先级冲突，先核实涉及的两个 SRS 和子服务，保留上一次通过验证的模板。
 

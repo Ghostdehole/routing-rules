@@ -26,6 +26,32 @@ def stats(index):
             'adg_bytes':index['adg_filter_bytes']}
 
 
+def reviewed_growth(key, prior, current):
+    """Credit only reviewed deltas. Never relax the size limit for small groups."""
+    if key == 'dev-github':
+        return approved_growth(prior, current)
+    if key != 'games-taptap-global':
+        return 0
+    # taptap.io suffix retained, plus only the exact international SDK endpoint
+    # open.tapapis.com. Pin the canonical JSON on both sides of the transition.
+    pins = ((1, 56, '6554070f95ed66a4cd36f78ee8b73719953277a6e6f54640a31d72563680d704'),
+            (2, 88, 'fd1ede817712dc130ceff2e2fad2b0aee4c9f69ab38bdab7d2e6d8bfdb0d8d45'))
+    for group, (count, size, digest) in zip((prior, current), pins):
+        parts = group.get('shards', [])
+        if (group.get('count') != count or group.get('part') != 'names'
+                or group.get('enabled') is not False or group.get('policy') != 'proxy'
+                or group.get('choices') != ['default', 'hy2'] or len(parts) != 1):
+            return 0
+        piece = parts[0]
+        file = piece.get('files', {}).get('sing-box', {})
+        if (piece.get('id') != key + '-001' or piece.get('count') != count
+                or piece.get('part') != 'names'
+                or file.get('path') != 'sing-box/' + key + '-001.json'
+                or file.get('bytes') != size or file.get('sha256') != digest):
+            return 0
+    return 1
+
+
 def previous(groups,old):
     before=old['groups'] if old else {}
     if before.keys()-groups.keys():
@@ -34,7 +60,7 @@ def previous(groups,old):
     for k,g in groups.items():
         prior=before.get(k)
         if prior:
-            growth = approved_growth(prior, g) if k == 'dev-github' else 0
+            growth = reviewed_growth(k, prior, g)
             stable(k,g['count'],prior['count'] + growth)
             campus=(k.startswith('academic-') and prior['choices']==['default','hy2']
                     and g['choices']==['default','hy2','direct'])

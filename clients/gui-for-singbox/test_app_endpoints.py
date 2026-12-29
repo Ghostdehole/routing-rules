@@ -9,22 +9,24 @@ from test_reviewed_desktop import data, names
 
 
 CHATBOX = {"chatbox.run", "download-cdn.chatbox.run"}
+SIGNAL = "signalcaptchas.org"
 TRIALS = {"trial.ap-southeast-1.maas.aliyuncs.com", "token-plan.ap-southeast-1.maas.aliyuncs.com",
           "trial.cn-hongkong.maas.aliyuncs.com"}
 
 
-def fixture(owners, *, direct=False, shadow=None, dns_only=False):
+def fixture(owners, *, direct=False, shadow=None, dns_only=False, parents=()):
     """Give each decoded set a real rule on each plane, including same-action collisions."""
     doc = {"outbounds": [dict(type="direct", tag="direct"), dict(type="socks", tag="proxy")],
            "route": dict(final="proxy", rules=[]), "dns": dict(final="Remote-DNS", rules=[])}
     decoded = {}
-    for host, key in owners.items():
+    for host, key in (*owners.items(), *parents):
         decoded.setdefault(key, data())["d"].add(host)
+    normal_order = list(decoded)
     if shadow:
         host, key = shadow
         decoded[key] = data(exact=[host])
     for section in ("route", "dns"):
-        order = list(dict.fromkeys(owners.values()))
+        order = normal_order.copy()
         if shadow and (section == "dns" or not dns_only):
             order.insert(0, shadow[1])
         for key in order:
@@ -63,6 +65,20 @@ class AppEndpointTests(unittest.TestCase):
         self.assertCountEqual((call.args[0] for call in auto.call_args_list), public)
         self.assertCountEqual((call.args[0] for call in manual.call_args_list), public - CHATBOX)
 
+    def test_signal_verification_follows_the_selector_before_the_world_fallback(self):
+        row, = (r for host, r in app_endpoints.witnesses() if host == SIGNAL)
+        self.assertEqual((row["key"], row["exact"], row["default"], row["selector"]),
+                         ("signal-verification", [SIGNAL], "PfDomainsWorld", "PfSignal"))
+        parents = [(SIGNAL, "PfDomainsWorld")]
+        auto = fixture(self.owners, parents=parents)
+        manual = fixture(self.owners, direct=True, parents=parents)
+        self.assertEqual(auto(SIGNAL), ("PfSignal", "proxy"))
+        self.assertEqual(manual(SIGNAL), ("PfSignal", "direct"))
+        self.assertEqual(self.run_matrix(auto, manual)["selector_hits"]["PfSignal"], 1)
+        for host in ("child." + SIGNAL, "not" + SIGNAL, SIGNAL + ".example.invalid"):
+            self.assertEqual(auto(host), ("Final", "proxy"))
+            self.assertEqual(manual(host), ("Final", "proxy"))
+
     def test_legacy_origin_does_not_require_new_owner_or_manual_samples(self):
         old = [{"host": "ntfy.sh", "scope": "origin", "expect": "proxy"},
                {"host": "child.chatbox.run", "expect": "proxy"},
@@ -97,6 +113,7 @@ class AppEndpointTests(unittest.TestCase):
                                ("omniapi.hk.chinamobile.com", "PfDomainsWorld"),
                                ("cp4.cloudflare.com", "PfApple"),
                                ("login.minecrafteduservices.com", "PfXbox"),
+                               (SIGNAL, "PfDomainsWorld"),
                                ("gitforwindows.org", "PfDomainsWorld"),
                                ("chatbox.run", "PfDomainsCn")):
             for dns_only in (False, True):

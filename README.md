@@ -11,7 +11,7 @@
 | [Loyalsoldier](https://github.com/Loyalsoldier/v2ray-rules-dat) · [V2Fly](https://github.com/v2fly/domain-list-community) · [Felix Yan](https://github.com/felixonmars/dnsmasq-china-list) | 提供域名库、平台标签和大陆域名候选。新增直连项还要核对[独立证据](domains/independent-evidence.json)。 |
 | [DB-IP Lite](https://db-ip.com/db/download/ip-to-country-lite) · [Loyalsoldier GeoIP](https://github.com/Loyalsoldier/geoip) · [APNIC](https://ftp.apnic.net/stats/apnic/) · [中国运营商路由](https://github.com/gaoyifan/china-operator-ip) | 区分全球地址和大陆路由。大陆 IP 补集只取分配记录与运营商实际通告的交集。 |
 | [SagerNet 域名](https://github.com/SagerNet/sing-geosite) · [SagerNet IP](https://github.com/SagerNet/sing-geoip) · [Misaka](https://github.com/misakaio/chnroutes2) · [服务商公示](docs/sources.md#网络与平台) | 核对官方 SRS、地址边界和平台归属。Misaka 的 IPv4 交集另供选用。 |
-| [应用服务官方资料与开源客户端](docs/application-evidence.md) · [完整主机与平台](policies/app-endpoints.json) | 区分同一品牌的境内外登录、更新与模型服务。只添加已核实的完整主机，单独验证共用后缀和相邻服务。 |
+| [应用服务官方资料与开源客户端](docs/application-evidence.md) · [完整主机与平台](policies/app-endpoints.json) | 复核 25 个应用主机，其中 22 个走代理、3 个国内主机直连。另补 120 个 [GitHub Actions 存储主机](docs/github-actions-storage.md)，只匹配已核实的完整名称。 |
 | [教育部及逐校资料](universities/README.md) · [国家政务服务平台](https://gjzwfw.www.gov.cn/) · [工信部通报](docs/miit.md) | 核实学校与政务服务入口。通报供风险复核，不能凭应用名称封禁整个域名。 |
 | [HaGeZi](https://github.com/hagezi/dns-blocklists) · [anti-AD](https://github.com/privacy-protection-tools/anti-AD) · [秋风](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) · [PhishDestroy](https://github.com/phishdestroy/destroylist) | HaGeZi 参与基础广告交叉验证，anti-AD 和秋风补充国内广告线索。威胁与仿冒防护可单独开启。 |
 | [AdGuard](https://github.com/AdguardTeam/AdGuardSDNSFilter) · [BadBlock · GitLab](https://gitlab.com/celenityy/BadBlock) · [公开白名单与社区反馈](docs/allowlist-sources.md) | 发现误拦，核对正常登录、支付、图片和下载。公开白名单里的域名不会自动放行。 |
@@ -25,6 +25,7 @@
 - **按需取用。** 可以只订一组 YouTube，也可以给路由器加载完整规则。换客户端时，沿用同一套服务名称与匹配顺序，按[兼容表](docs/client-formats.json)选择对应格式。
 - **看得见覆盖范围。** [逐校查询](https://github.com/Ghostdehole/routing-rules/releases/latest/download/universities-coverage.html)列出教育部名册内 3,196 所高校。官网、统一认证、教务、图书馆、VPN 和两类 IP 分别标记证据与缺口。
 - **给具体服务选出口。** 例如，百炼国际站和中国内地模型入口共享 `aliyuncs.com`。选择阿里云国际平台时，已核实的国际入口可以跟随它，域名相似的内地与专有网络服务保留原来的匹配规则。[查看应用边界和来源](docs/application-evidence.md)
+- **让验证码跟随 Signal 的出口。** `signalcaptchas.org` 默认走 `PfDomainsWorld`。手选 Signal 时先命中 `PfSignal`，启用对应消息服务扩展时核对 `im-signal`。这一项只覆盖验证码主机本身。[查看三端依据](docs/application-evidence.md#登录云服务更新和通知)
 - **能查清误拦。** [广告例外](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/ad-review.json)保留原来的直连或代理方向。仿冒防护与威胁情报独立生效。[本次变更](https://github.com/Ghostdehole/routing-rules/releases/latest/download/diff.md)可以用来排查更新前后的差异。
 
 ## 从一个服务开始

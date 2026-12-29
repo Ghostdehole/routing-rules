@@ -55,12 +55,24 @@ github-family intersects GitHub Meta web, api and git ranges with IPverse
 AS36459 prefixes and excludes shared service ranges. GitHub Meta is not
 exhaustive. Its domains.actions field also corroborates the reviewed GitHub
 Actions storage hostnames for PfGithub and the optional dev-github selector.
-Only exact names are added. No Azure-wide suffix or IP range is added.
+The two groups share 20 existing names and 120 additional exact names.
+No Azure-wide suffix or IP range is added.
 These endpoint facts carry no additional independent vote. The V2Fly list
 retains its MIT notice in licenses/V2Fly.txt. See docs/github-actions-storage.md
 for the source revisions and the limited conversion of the upstream expression.
 https://api.github.com/meta
 https://docs.github.com/en/rest/meta/meta
+
+Application endpoint references
+The 25 application hosts reviewed on 2026-12-29 comprise 22 proxy hosts
+and 3 direct hosts. GitHub Actions storage names are counted separately.
+See docs/application-evidence.md for the factual references and scope.
+Signal's iOS, Android and Desktop configurations identify signalcaptchas.org
+as a CAPTCHA host. The three clients count as one source. Only the exact
+host and its purpose are cited. No Signal client code is reproduced.
+https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb3ed97a394f33645fd06c22/SignalServiceKit/Environment/TSConstants.swift#L190-L191
+https://github.com/signalapp/Signal-Android/blob/6e825c64f55780806626e746415d22646af3f366/app/build.gradle.kts#L308-L309
+https://github.com/signalapp/Signal-Desktop/blob/1b0f205b9acb6282e16eaaca960da6d01c88fbf5/config/production.json#L10-L11
 
 google-service subtracts Google Cloud customer prefixes from Google's published
 ranges. Provider-level ranges may still overlap between products.

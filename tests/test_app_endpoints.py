@@ -33,7 +33,10 @@ REVIEWED = {
     "minecraft-education": ("edusupport.minecraft.net", "PfXbox", "PfMojang", "login.minecrafteduservices.com"),
     "git-windows-updates": ("github.com", "PfOverseasRegion", None, "gitforwindows.org"),
     "ntfy-official": ("docs.ntfy.sh", "PfOverseasRegion", None, "ntfy.sh"),
+    "signal-verification": ("github.com", "PfDomainsWorld", "PfSignal", "signalcaptchas.org"),
 }
+SIGNAL_SOURCE = ("https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb3ed97a394f33645fd06c22/"
+                 "SignalServiceKit/Environment/TSConstants.swift")
 SHARED_ZONES = [region + ".maas.aliyuncs.com" for region in
                 ("ap-northeast-1", "ap-southeast-1", "cn-hongkong", "eu-central-1", "us-east-1")]
 PUBLIC_MAAS = {host for _, _, _, hosts in REVIEWED.values()
@@ -41,6 +44,7 @@ PUBLIC_MAAS = {host for _, _, _, hosts in REVIEWED.values()
 TAGS = {
     "PfAliyunIntl": "aliyun@!cn", "PfChinamobileIntl": "chinamobile@!cn",
     "PfAppleIntelligence": "apple-intelligence", "PfMojang": "mojang",
+    "PfSignal": "signal", "PfDomainsWorld": "geolocation-!cn",
     "PfAlibabaIntl": "alibaba@!cn", "PfApple": "apple", "PfXbox": "xbox",
     "PfMicrosoft": "microsoft", "PfAzure": "azure", "PfOverseasRegion": None,
 }
@@ -87,6 +91,15 @@ class ManifestTests(TestCase):
                 self.assertEqual((row["default"], row.get("selector")), (parent, child))
                 self.assertLessEqual(set(hosts.split()), set(row["exact"]))
         self.assertFalse(any("suffix" in row for row in doc["services"]))
+
+    def test_signal_verification_is_an_exact_host_with_pinned_ios_evidence(self):
+        row = entry(manifest(), "signal-verification")
+        self.assertEqual(row["source"], SIGNAL_SOURCE)
+        self.assertEqual(row["exact"], ["signalcaptchas.org"])
+        self.invalid(row["key"], source=SIGNAL_SOURCE + "#L190-L191")
+        self.invalid(row["key"], suffix=row["exact"])
+        for host in ("*.signalcaptchas.org", "domain:signalcaptchas.org", ".signalcaptchas.org"):
+            self.invalid(row["key"], exact=[host])
 
     def test_incomplete_and_substituted_manifest_fails_in_any_order(self):
         doc = manifest()

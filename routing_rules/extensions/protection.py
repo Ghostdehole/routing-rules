@@ -42,7 +42,8 @@ INDEPENDENT_THREATS = ('threat-mini','threat-medium','fraud','badware-hoster','p
 # the endpoint. Keep these checks separate from ordinary filter exemptions.
 APP_THREAT_HOSTS = exact_hosts() | GITHUB_STORAGE | {"www.gzcbn.com", "chatbox.run", "download-cdn.chatbox.run"}
 APP_THREAT_SUFFIXES = frozenset(p for h in APP_THREAT_HOSTS for p in parents(h) if '.' in p)
-APP_EXTENSIONS = {'games-taptap-global':'PfOverseasRegion', 'apple-intelligence':'PfAppleIntelligence'}
+APP_EXTENSIONS = {'games-taptap-global':'PfOverseasRegion', 'apple-intelligence':'PfAppleIntelligence',
+                  'im-signal':'PfSignal'}
 
 # Reviewed against the 2026-12-21 service inputs. A new provider, an unrelated
 # service using the same suffix, or a new threat source needs its own review.

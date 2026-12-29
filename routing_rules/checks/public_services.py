@@ -22,9 +22,17 @@ ADOBE_ENDPOINTS = {"assets.adobe.com", "secure.na2.adobesign.com",
                    "dc-genai-access-provisioning-api.adobe.io", "app.marketo.com"}
 CHATBOX = ("chatbox.run", "download-cdn.chatbox.run")
 SERVICE_PROFILES = {"balanced", "balanced-cn", "balanced-strict", "heavy-strict"}
-# Only these two hosts move from a core selector to a selected service pack.
+# Same-direction fallbacks also lose platform selection. These already have
+# authoritative domains in the feeds and need witnesses, not duplicate rules.
+DOCUMENTED_OWNERS = {
+    "accounts.feishu.cn": ("feishu-cn", "brand-feishu-cn"),
+    "accounts.larksuite.com": ("PfLarkGlobal", "brand-lark"),
+    "translucenttb.github.io": ("PfGithub", "dev-github"),
+}
+# These hosts move from a core selector to a selected service pack.
 APP_PACKS = {"cp4.cloudflare.com": ("apple-intelligence", "PfAppleIntelligence"),
-             "open.tapapis.com": ("games-taptap-global", "PfOverseasRegion")}
+             "open.tapapis.com": ("games-taptap-global", "PfOverseasRegion"),
+             "signalcaptchas.org": ("im-signal", "PfDomainsWorld")}
 # A change to this table requires independent review. An optional denial is
 # permitted only at the named layer. Never tolerate a different block reason.
 STRICT = {"sunlogin.oray.com": "dynamic-hosts", "doh.dns.apple.com": "bypass-strict",
@@ -127,6 +135,10 @@ def accept(case, profile, owner, direction):
     if direction not in ("proxy", "direct") or (expected != "observe" and direction != expected):
         raise ValueError(f"{profile} {host} matched {owner}={direction}, expected {expected}")
     # Check the selector only when the shipped matrix includes these endpoints.
+    if host in DOCUMENTED_OWNERS:
+        core, extension = DOCUMENTED_OWNERS[host]
+        if not (shard(owner, extension) if profile in SERVICE_PROFILES else owner == core):
+            raise ValueError(f"{profile} {host} lost its service assignment to {owner}")
     # A fallback proxy would bypass the user's Adobe selection.
     if host in ADOBE_ENDPOINTS and owner != "PfAdobe":
         raise ValueError(f"{profile} {host} first matched {owner}, expected PfAdobe")
