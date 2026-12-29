@@ -679,7 +679,6 @@ HOST-SUFFIX,from-wa.com,reject
 HOST-SUFFIX,from-wi.com,reject
 HOST-SUFFIX,from-wv.com,reject
 HOST-SUFFIX,from-wy.com,reject
-HOST-SUFFIX,ftp.sh,reject
 HOST-SUFFIX,ftp1.biz,reject
 HOST-SUFFIX,ftpaccess.cc,reject
 HOST-SUFFIX,ftpserver.biz,reject
@@ -1263,6 +1262,7 @@ HOST-SUFFIX,nsupdate.info,reject
 HOST-SUFFIX,nufszone.com,reject
 HOST-SUFFIX,o-r.kr,reject
 HOST-SUFFIX,ocry.com,reject
+HOST-SUFFIX,ods.org,reject
 HOST-SUFFIX,oemdns.com,reject
 HOST-SUFFIX,office-on-the.net,reject
 HOST-SUFFIX,oganilirkab.go.id,reject
