@@ -1,3 +1,5 @@
+domain_set:
+  - "signalcaptchas.org"
 domain_suffix_set:
   - "signal.art"
   - "signal.group"

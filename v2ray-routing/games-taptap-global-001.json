@@ -1,1 +1,1 @@
-{"routing":{"rules":[{"domain":["domain:taptap.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}
+{"routing":{"rules":[{"domain":["full:open.tapapis.com","domain:taptap.io"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}
