@@ -70,6 +70,7 @@ domain_set:
   - "configuration.apple.com"
   - "configuration.apple.com.akadns.net"
   - "configuration.ls.apple.com"
+  - "cp4.cloudflare.com"
   - "crl-lb.apple.com.akadns.net"
   - "crl.apple.com"
   - "cstat.apple.com"

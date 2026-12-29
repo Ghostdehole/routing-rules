@@ -69,6 +69,7 @@ HOST,communities.apple.com,proxy
 HOST,configuration.apple.com,proxy
 HOST,configuration.apple.com.akadns.net,proxy
 HOST,configuration.ls.apple.com,proxy
+HOST,cp4.cloudflare.com,proxy
 HOST,crl-lb.apple.com.akadns.net,proxy
 HOST,crl.apple.com,proxy
 HOST,cstat.apple.com,proxy

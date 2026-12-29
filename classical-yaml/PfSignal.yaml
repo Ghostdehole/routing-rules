@@ -1,4 +1,5 @@
 payload:
+  - "DOMAIN,signalcaptchas.org"
   - "DOMAIN-SUFFIX,signal.art"
   - "DOMAIN-SUFFIX,signal.group"
   - "DOMAIN-SUFFIX,signal.link"

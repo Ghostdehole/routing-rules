@@ -1,3 +1,10 @@
+HOST,cn-hongkong.dashscope.aliyuncs.com,proxy
+HOST,coding-intl.dashscope.aliyuncs.com,proxy
+HOST,dashscope-intl.aliyuncs.com,proxy
+HOST,dashscope-us.aliyuncs.com,proxy
+HOST,token-plan.ap-southeast-1.maas.aliyuncs.com,proxy
+HOST,trial.ap-southeast-1.maas.aliyuncs.com,proxy
+HOST,trial.cn-hongkong.maas.aliyuncs.com,proxy
 HOST-SUFFIX,ap-southeast-1.aliyuncs.com,proxy
 HOST-SUFFIX,cn-hongkong.aliyuncs.com,proxy
 HOST-SUFFIX,oss-ap-northeast-1.aliyuncs.com,proxy

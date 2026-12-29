@@ -72,10 +72,12 @@ HOST,api.carrotquest.io,proxy
 HOST,api.carrottrack.app,proxy
 HOST,api.dashly.app,proxy
 HOST,api.dashlytrack.app,proxy
+HOST,api.day.app,proxy
 HOST,api.mindbox.cloud,proxy
 HOST,api.mindbox.ru,proxy
 HOST,aurora-customization-usw2.lithium.com,proxy
 HOST,b2.mail.ru,proxy
+HOST,backpack.app,proxy
 HOST,bbs.boingboing.net,proxy
 HOST,beck-online.beck.de,proxy
 HOST,beginners-adv.ozon.ru,proxy
@@ -89,6 +91,7 @@ HOST,cbsplaylistserver.aws.syncbak.com,proxy
 HOST,cbsservice.aws.syncbak.com,proxy
 HOST,cdn-spotify-experiments.conductrics.com,proxy
 HOST,cdn.js7k.com,proxy
+HOST,chatboxai.app,proxy
 HOST,cisco.evergage.com,proxy
 HOST,clck.yandex.com,proxy
 HOST,clck.yandex.net,proxy
@@ -106,12 +109,15 @@ HOST,deribit.cdn.prismic.io,proxy
 HOST,deutschewelle.h-cdn.com,proxy
 HOST,disney.my.sentry.io,proxy
 HOST,dl.begellhouse.com,proxy
+HOST,docs.picsew.app,proxy
+HOST,download.chatboxai.app,proxy
 HOST,elib.maruzen.co.jp,proxy
 HOST,f3b7q2p3.ssl.hwcdn.net,proxy
 HOST,faronics.kayako.com,proxy
 HOST,firebaselogging-pa.googleapis.com,proxy
 HOST,firebaselogging.googleapis.com,proxy
 HOST,firstsearch.oclc.org,proxy
+HOST,gethelp.amplitude.com,proxy
 HOST,github-api.arkoselabs.com,proxy
 HOST,gitlab-assets.oss-cn-hongkong.aliyuncs.com,proxy
 HOST,gog-cdn-lumen.secure2.footprint.net,proxy
@@ -201,6 +207,7 @@ HOST,rsshub.umzzz.com,proxy
 HOST,rsshub.woodland.cafe,proxy
 HOST,rsshub2.asailor.org,proxy
 HOST,rt.services.visualstudio.com,proxy
+HOST,scriptable.app,proxy
 HOST,sentry-ng.g.smailru.net,proxy
 HOST,sentry.dev-my.com,proxy
 HOST,sentry.dev-my.games,proxy
@@ -213,6 +220,7 @@ HOST,sentry.ppy.sh,proxy
 HOST,sentry.rustore.ru,proxy
 HOST,sentry.viqeo.tv,proxy
 HOST,sentry.wb.ru,proxy
+HOST,signalcaptchas.org,proxy
 HOST,srch-telemeter10.g.smailru.net,proxy
 HOST,stacks.vk-portal.net,proxy
 HOST,stats.avito.ru,proxy
@@ -236,10 +244,12 @@ HOST,ubisoft.siteintercept.qualtrics.com,proxy
 HOST,visor.sberbank.ru,proxy
 HOST,vsmarketplacebadge.apphb.com,proxy
 HOST,web-analytics.wildberries.ru,proxy
+HOST,web.chatboxai.app,proxy
 HOST,whiteline.mail.ru,proxy
 HOST,widgets.stripst.com,proxy
 HOST,wrds-www.wharton.upenn.edu,proxy
 HOST,ws.audioscrobbler.com,proxy
+HOST,www.speedtest.net,proxy
 HOST,xapi.ozon.by,proxy
 HOST,xapi.ozon.com,proxy
 HOST,xapi.ozon.com.by,proxy

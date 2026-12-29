@@ -97,6 +97,7 @@ HOST,cds.apple.com.akadns.net,direct
 HOST,cdsassets.apple.com,direct
 HOST,certs-lb.apple.com.akadns.net,direct
 HOST,certs.apple.com,direct
+HOST,chatbox.run,direct
 HOST,checkin.gstatic.com,direct
 HOST,chengyi.jmu.edu.cn,direct
 HOST,cl1-cdn.origin-apple.com.akadns.net,direct
@@ -199,6 +200,7 @@ HOST,dnl-19.geo.kaspersky.com,direct
 HOST,doubleclick-cn.net,direct
 HOST,doubleclick.net,direct
 HOST,down.edgeless.top,direct
+HOST,download-cdn.chatbox.run,direct
 HOST,download.developer.apple.com,direct
 HOST,download.microsoft.com,direct
 HOST,download.mlcc.google.com,direct
@@ -1826,6 +1828,7 @@ HOST,www.gzarts.edu.cn,direct
 HOST,www.gzasc.edu.cn,direct
 HOST,www.gzbjyz.com,direct
 HOST,www.gzbjzy.edu.cn,direct
+HOST,www.gzcbn.com,direct
 HOST,www.gzcc.edu.cn,direct
 HOST,www.gzccc.edu.cn,direct
 HOST,www.gzcfe.edu.cn,direct

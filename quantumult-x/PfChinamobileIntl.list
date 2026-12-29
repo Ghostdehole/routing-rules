@@ -1,2 +1,6 @@
+HOST,omniapi.hk.chinamobile.com,proxy
+HOST,protocol.verification.hk.chinamobile.com,proxy
+HOST,www.cmi.chinamobile.com,proxy
+HOST,www.hk.chinamobile.com,proxy
 HOST-SUFFIX,speedtest.hk.chinamobile.com,proxy
 HOST-SUFFIX,speedtestbb.hk.chinamobile.com,proxy

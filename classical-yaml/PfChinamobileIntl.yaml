@@ -1,3 +1,7 @@
 payload:
+  - "DOMAIN,omniapi.hk.chinamobile.com"
+  - "DOMAIN,protocol.verification.hk.chinamobile.com"
+  - "DOMAIN,www.cmi.chinamobile.com"
+  - "DOMAIN,www.hk.chinamobile.com"
   - "DOMAIN-SUFFIX,speedtest.hk.chinamobile.com"
   - "DOMAIN-SUFFIX,speedtestbb.hk.chinamobile.com"

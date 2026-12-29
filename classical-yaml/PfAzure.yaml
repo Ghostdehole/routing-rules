@@ -1,4 +1,5 @@
 payload:
+  - "DOMAIN,api.aadrm.de"
   - "DOMAIN,azure.microsoft.com"
   - "DOMAIN,azuremarketplace.microsoft.com"
   - "DOMAIN,dc.applicationinsights.azure.com"

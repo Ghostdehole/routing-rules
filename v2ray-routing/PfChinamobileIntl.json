@@ -1,1 +1,1 @@
-{"routing":{"rules":[{"domain":["domain:speedtest.hk.chinamobile.com","domain:speedtestbb.hk.chinamobile.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}
+{"routing":{"rules":[{"domain":["full:omniapi.hk.chinamobile.com","full:protocol.verification.hk.chinamobile.com","full:www.cmi.chinamobile.com","full:www.hk.chinamobile.com","domain:speedtest.hk.chinamobile.com","domain:speedtestbb.hk.chinamobile.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

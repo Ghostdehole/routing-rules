@@ -72,10 +72,12 @@ DOMAIN,api.carrotquest.io
 DOMAIN,api.carrottrack.app
 DOMAIN,api.dashly.app
 DOMAIN,api.dashlytrack.app
+DOMAIN,api.day.app
 DOMAIN,api.mindbox.cloud
 DOMAIN,api.mindbox.ru
 DOMAIN,aurora-customization-usw2.lithium.com
 DOMAIN,b2.mail.ru
+DOMAIN,backpack.app
 DOMAIN,bbs.boingboing.net
 DOMAIN,beck-online.beck.de
 DOMAIN,beginners-adv.ozon.ru
@@ -89,6 +91,7 @@ DOMAIN,cbsplaylistserver.aws.syncbak.com
 DOMAIN,cbsservice.aws.syncbak.com
 DOMAIN,cdn-spotify-experiments.conductrics.com
 DOMAIN,cdn.js7k.com
+DOMAIN,chatboxai.app
 DOMAIN,cisco.evergage.com
 DOMAIN,clck.yandex.com
 DOMAIN,clck.yandex.net
@@ -106,12 +109,15 @@ DOMAIN,deribit.cdn.prismic.io
 DOMAIN,deutschewelle.h-cdn.com
 DOMAIN,disney.my.sentry.io
 DOMAIN,dl.begellhouse.com
+DOMAIN,docs.picsew.app
+DOMAIN,download.chatboxai.app
 DOMAIN,elib.maruzen.co.jp
 DOMAIN,f3b7q2p3.ssl.hwcdn.net
 DOMAIN,faronics.kayako.com
 DOMAIN,firebaselogging-pa.googleapis.com
 DOMAIN,firebaselogging.googleapis.com
 DOMAIN,firstsearch.oclc.org
+DOMAIN,gethelp.amplitude.com
 DOMAIN,github-api.arkoselabs.com
 DOMAIN,gitlab-assets.oss-cn-hongkong.aliyuncs.com
 DOMAIN,gog-cdn-lumen.secure2.footprint.net
@@ -201,6 +207,7 @@ DOMAIN,rsshub.umzzz.com
 DOMAIN,rsshub.woodland.cafe
 DOMAIN,rsshub2.asailor.org
 DOMAIN,rt.services.visualstudio.com
+DOMAIN,scriptable.app
 DOMAIN,sentry-ng.g.smailru.net
 DOMAIN,sentry.dev-my.com
 DOMAIN,sentry.dev-my.games
@@ -213,6 +220,7 @@ DOMAIN,sentry.ppy.sh
 DOMAIN,sentry.rustore.ru
 DOMAIN,sentry.viqeo.tv
 DOMAIN,sentry.wb.ru
+DOMAIN,signalcaptchas.org
 DOMAIN,srch-telemeter10.g.smailru.net
 DOMAIN,stacks.vk-portal.net
 DOMAIN,stats.avito.ru
@@ -236,10 +244,12 @@ DOMAIN,ubisoft.siteintercept.qualtrics.com
 DOMAIN,visor.sberbank.ru
 DOMAIN,vsmarketplacebadge.apphb.com
 DOMAIN,web-analytics.wildberries.ru
+DOMAIN,web.chatboxai.app
 DOMAIN,whiteline.mail.ru
 DOMAIN,widgets.stripst.com
 DOMAIN,wrds-www.wharton.upenn.edu
 DOMAIN,ws.audioscrobbler.com
+DOMAIN,www.speedtest.net
 DOMAIN,xapi.ozon.by
 DOMAIN,xapi.ozon.com
 DOMAIN,xapi.ozon.com.by

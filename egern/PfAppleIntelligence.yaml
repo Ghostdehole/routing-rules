@@ -3,4 +3,5 @@ domain_set:
   - "apple-relay.cloudflare.com"
   - "apple-relay.fastly-edge.com"
   - "apple-relay.mask.apple-dns.net"
+  - "cp4.cloudflare.com"
   - "gspe1-ssl.ls.apple.com"

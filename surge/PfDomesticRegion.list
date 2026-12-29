@@ -97,6 +97,7 @@ DOMAIN,cds.apple.com.akadns.net
 DOMAIN,cdsassets.apple.com
 DOMAIN,certs-lb.apple.com.akadns.net
 DOMAIN,certs.apple.com
+DOMAIN,chatbox.run
 DOMAIN,checkin.gstatic.com
 DOMAIN,chengyi.jmu.edu.cn
 DOMAIN,cl1-cdn.origin-apple.com.akadns.net
@@ -199,6 +200,7 @@ DOMAIN,dnl-19.geo.kaspersky.com
 DOMAIN,doubleclick-cn.net
 DOMAIN,doubleclick.net
 DOMAIN,down.edgeless.top
+DOMAIN,download-cdn.chatbox.run
 DOMAIN,download.developer.apple.com
 DOMAIN,download.microsoft.com
 DOMAIN,download.mlcc.google.com
@@ -1826,6 +1828,7 @@ DOMAIN,www.gzarts.edu.cn
 DOMAIN,www.gzasc.edu.cn
 DOMAIN,www.gzbjyz.com
 DOMAIN,www.gzbjzy.edu.cn
+DOMAIN,www.gzcbn.com
 DOMAIN,www.gzcc.edu.cn
 DOMAIN,www.gzccc.edu.cn
 DOMAIN,www.gzcfe.edu.cn

@@ -1,3 +1,11 @@
+domain_set:
+  - "cn-hongkong.dashscope.aliyuncs.com"
+  - "coding-intl.dashscope.aliyuncs.com"
+  - "dashscope-intl.aliyuncs.com"
+  - "dashscope-us.aliyuncs.com"
+  - "token-plan.ap-southeast-1.maas.aliyuncs.com"
+  - "trial.ap-southeast-1.maas.aliyuncs.com"
+  - "trial.cn-hongkong.maas.aliyuncs.com"
 domain_suffix_set:
   - "ap-southeast-1.aliyuncs.com"
   - "cn-hongkong.aliyuncs.com"

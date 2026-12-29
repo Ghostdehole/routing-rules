@@ -1,4 +1,5 @@
 domain_set:
+  - "api.aadrm.de"
   - "azure.microsoft.com"
   - "azuremarketplace.microsoft.com"
   - "dc.applicationinsights.azure.com"

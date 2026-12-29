@@ -6,6 +6,7 @@ HOST,azurestackhubuat.download.prss.microsoft.com,proxy
 HOST,b.c2r.ts.cdn.office.net,proxy
 HOST,bj1.api.bing.com,proxy
 HOST,cbdstest.download.prss.microsoft.com,proxy
+HOST,clientconfig.microsoftonline-p.net,proxy
 HOST,cn.windowssearch.com,proxy
 HOST,collaborate.download.prss.microsoft.com,proxy
 HOST,collaborateppe.download.prss.microsoft.com,proxy
@@ -34,6 +35,7 @@ HOST,itacademyuat.download.prss.microsoft.com,proxy
 HOST,lex.download.prss.microsoft.com,proxy
 HOST,lexuat.download.prss.microsoft.com,proxy
 HOST,live.applicationinsights.azure.com,proxy
+HOST,login.windows-ppe.net,proxy
 HOST,mbs.download.prss.microsoft.com,proxy
 HOST,mpnbenefits.download.prss.microsoft.com,proxy
 HOST,mpnbenefitsrtl.download.prss.microsoft.com,proxy
@@ -50,6 +52,8 @@ HOST,officecdn.microsoft.com,proxy
 HOST,officemkt.download.prss.microsoft.com,proxy
 HOST,officemktuat.download.prss.microsoft.com,proxy
 HOST,osrelease.download.prss.microsoft.com,proxy
+HOST,partnerservices.getmicrosoftkey.com,proxy
+HOST,prod-global-autodetect.acompli.net,proxy
 HOST,rink.hockeyapp.net,proxy
 HOST,rsm.download.prss.microsoft.com,proxy
 HOST,rt.services.visualstudio.com,proxy
