@@ -489,6 +489,7 @@
 | manoto · PfManoto | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfManoto.json) | 同左 | 0 |
 | manus · PfManus | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfManus.json) | 同左 | 0 |
 | mapbox · PfMapbox | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfMapbox.json) | 同左 | 0 |
+| mediascope-ru · PfMediascopeRu | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfMediascopeRu.json) | 同左 | 0 |
 | medium · PfMedium | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfMedium.json) | 同左 | 0 |
 | meduza · PfMeduza | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfMeduza.json) | 同左 | 0 |
 | mobile01 · PfMobile01 | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfMobile01.json) | 同左 | 0 |
@@ -708,7 +709,6 @@
 | pugpig · PfPugpig | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfPugpig.json) | 同左 | 0 |
 | quip · PfQuip | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfQuip.json) | 同左 | 0 |
 | radiko · PfRadiko | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfRadiko.json) | 同左 | 0 |
-| regru · PfRegru | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfRegru.json) | 同左 | 0 |
 | scaleflex · PfScaleflex | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfScaleflex.json) | 同左 | 0 |
 | scenesource · PfScenesource | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfScenesource.json) | 同左 | 0 |
 | scp · PfScp | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfScp.json) | 同左 | 0 |
@@ -736,12 +736,14 @@
 | truyen-hentai · PfTruyenHentai | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfTruyenHentai.json) | 同左 | 0 |
 | twilio · PfTwilio | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfTwilio.json) | 同左 | 0 |
 | uber · PfUber | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfUber.json) | 同左 | 0 |
+| v2ex · PfV2ex | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfV2ex.json) | 同左 | 0 |
 | v2ray · PfV2ray | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfV2ray.json) | 同左 | 0 |
 | vpngate · PfVpngate | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfVpngate.json) | 同左 | 0 |
 | vrcdn · PfVrcdn | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfVrcdn.json) | 同左 | 0 |
 | vrchat · PfVrchat | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfVrchat.json) | 同左 | 0 |
 | winline · PfWinline | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfWinline.json) | 同左 | 0 |
 | wistia · PfWistia | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfWistia.json) | 同左 | 0 |
+| yadro · PfYadro | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfYadro.json) | 同左 | 0 |
 | youmind · PfYoumind | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfYoumind.json) | 同左 | 0 |
 | zaobao · PfZaobao | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfZaobao.json) | 同左 | 0 |
 | Zoom · PfZoom | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfZoom.json) | 同左 | 0 |
@@ -817,6 +819,7 @@
 | purikonejp · PfPurikonejp | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfPurikonejp.json) | 同左 | 0 |
 | qwant · PfQwant | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfQwant.json) | 同左 | 0 |
 | readthedocs · PfReadthedocs | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfReadthedocs.json) | 同左 | 0 |
+| regru · PfRegru | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfRegru.json) | 同左 | 0 |
 | reuters · PfReuters | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfReuters.json) | 同左 | 0 |
 | rust · PfRust | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfRust.json) | 同左 | 0 |
 | rutube · PfRutube | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfRutube.json) | 同左 | 0 |
@@ -1172,11 +1175,11 @@
 | sectigo · PfSectigo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfSectigo.json) | 同左 | 0 |
 | shopee · PfShopee | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfShopee.json) | 同左 | 0 |
 | speedtest · PfSpeedtest | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfSpeedtest.json) | 同左 | 0 |
-| Telegram · PfTelegram | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfTelegram.json) | 同左 | 0 |
 | amplitude · PfAmplitude | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfAmplitude.json) | 同左 | 0 |
 | bybit · PfBybit | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfBybit.json) | 同左 | 0 |
 | ft · PfFt | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfFt.json) | 同左 | 0 |
 | mindbox · PfMindbox | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfMindbox.json) | 同左 | 0 |
+| Telegram · PfTelegram | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfTelegram.json) | 同左 | 0 |
 | uu-chat · PfUuChat | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfUuChat.json) | 同左 | 0 |
 | zee · PfZee | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfZee.json) | 同左 | 0 |
 | carrotquest · PfCarrotquest | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfCarrotquest.json) | 同左 | 0 |
@@ -1187,12 +1190,12 @@
 | netcup · PfNetcup | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfNetcup.json) | 同左 | 0 |
 | Amazon Prime Video · PfPrimevideo | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfPrimevideo.json) | 同左 | 0 |
 | selectel · PfSelectel | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfSelectel.json) | 同左 | 0 |
-| X · Twitter · PfTwitter | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfTwitter.json) | 同左 | 0 |
 | Blizzard · PfBlizzard | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfBlizzard.json) | 同左 | 0 |
 | Dropbox · PfDropbox | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfDropbox.json) | 同左 | 0 |
 | gettyimages · PfGettyimages | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfGettyimages.json) | 同左 | 0 |
 | motorola · PfMotorola | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfMotorola.json) | 同左 | 0 |
 | stackexchange · PfStackexchange | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfStackexchange.json) | 同左 | 0 |
+| X · Twitter · PfTwitter | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfTwitter.json) | 同左 | 0 |
 | vatsim · PfVatsim | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfVatsim.json) | 同左 | 0 |
 | samsung · PfSamsung | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfSamsung.json) | 同左 | 0 |
 | vokino · PfVokino | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfVokino.json) | 同左 | 0 |
@@ -1263,9 +1266,9 @@
 | ieee · PfIeee | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfIeee.json) | 同左 | 0 |
 | kakao · PfKakao | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfKakao.json) | 同左 | 0 |
 | bloomberg · PfBloomberg | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfBloomberg.json) | 同左 | 0 |
-| Google Gemini · PfGoogleGemini | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfGoogleGemini.json) | 同左 | 0 |
 | Steam 全球 · PfSteam | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfSteam.json) | 同左 | 0 |
 | durex · PfDurex | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfDurex.json) | 同左 | 0 |
+| Google Gemini · PfGoogleGemini | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfGoogleGemini.json) | 同左 | 0 |
 | ozon · PfOzon | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfOzon.json) | 同左 | 0 |
 | GitHub · PfGithub | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfGithub.json) | 同左 | 0 |
 | hbo · PfHbo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfHbo.json) | 同左 | 0 |
@@ -1308,8 +1311,8 @@
 | visa · PfVisa | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfVisa.json) | 同左 | 0 |
 | Electronic Arts · PfEa | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfEa.json) | 同左 | 0 |
 | yahoo · PfYahoo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfYahoo.json) | 同左 | 0 |
-| YouTube · PfYoutube | 大流量节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfYoutube.json) | 同左 | 0 |
 | mastercard · PfMastercard | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfMastercard.json) | 同左 | 0 |
+| YouTube · PfYoutube | 大流量节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfYoutube.json) | 同左 | 0 |
 | nike · PfNike | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfNike.json) | 同左 | 0 |
 | dell · PfDell | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfDell.json) | 同左 | 0 |
 | volvo · PfVolvo | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/v2ray-routing/PfVolvo.json) | 同左 | 0 |

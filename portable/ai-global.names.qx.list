@@ -50,6 +50,7 @@ HOST,production-copilot-host-westus.webpubsub.azure.com,proxy
 HOST,production-openaicom-storage.azureedge.net,proxy
 HOST,robinfrontend-pa.googleapis.com,proxy
 HOST,servd-anthropic-website.b-cdn.net,proxy
+HOST,stitch.googleapis.com,proxy
 HOST,webchannel-alkalimakersuite-pa.clients.google.com,proxy
 HOST,webchannel-alkalimakersuite-pa.clients6.google.com,proxy
 HOST-SUFFIX,agentclientprotocol.com,proxy
@@ -229,6 +230,7 @@ HOST-SUFFIX,searchgpt.com,proxy
 HOST-SUFFIX,sider.ai,proxy
 HOST-SUFFIX,sora.com,proxy
 HOST-SUFFIX,spicywriter.com,proxy
+HOST-SUFFIX,stitch.google.com,proxy
 HOST-SUFFIX,stitch.withgoogle.com,proxy
 HOST-SUFFIX,suno.ai,proxy
 HOST-SUFFIX,suno.com,proxy

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["domain:v2ex.co","domain:v2ex.com","domain:v2ex.pro"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

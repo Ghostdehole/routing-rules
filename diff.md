@@ -1,19 +1,19 @@
 # Diff Report · 发布差异
 
-从 rules-202612272203-af7d9ca66b06 到 rules-202612272203-0fae5fd88676
+从 rules-202612272203-0fae5fd88676 到 rules-202612290344-793bd214f2b6
 
 | 核心文件 | 旧组数 | 新组数 | 丢失 ID | 原有选择内容变更 |
 |---|---:|---:|---:|---:|
 | policy.json | 95 | 95 | 0 | 0 |
-| catalog.json | 1238 | 1238 | 0 | 0 |
+| catalog.json | 1238 | 1241 | 0 | 0 |
 
 新增启用项为 无。
 GeoIP 地址并集一致的分组有 262 个，变动 0 个。中美 IPv4 及 IPv6 交叠分别为 0、0 段。
-GeoSite 语义变动 0 组。
+GeoSite 语义变动 28 组。
 
 | 直链集合 | 新增 | 删除 | SRS 字节一致 |
 |---|---:|---:|---|
-| ads | 0 | 29 | False |
+| ads | 1 | 39 | False |
 | education-direct | 0 | 0 | True |
 | cn-supplement | 0 | 0 | True |
 
