@@ -13,8 +13,10 @@ from routing_rules.policy.slots import insert, rule
 from tests.delivery.test_delivery import fixture
 
 
+COPILOT_UPSTREAM = {"copilot-proxy.githubusercontent.com", "production-copilot-host-westus.webpubsub.azure.com"}
+COPILOT = COPILOT_UPSTREAM | apps.exact_hosts("PfGithubCopilot")
 PACKS = {"cp4.cloudflare.com": "apple-intelligence", "open.tapapis.com": "games-taptap-global",
-         "signalcaptchas.org": "im-signal"}
+         "signalcaptchas.org": "im-signal", **dict.fromkeys(COPILOT, "ai-copilot")}
 LOCAL = ("chatbox.run", "download-cdn.chatbox.run")
 
 
@@ -23,7 +25,7 @@ class AppReplay(TestCase):
         self.groups, self.scenes, self.transports = fixture()
         children = {row["selector"] for _, row in apps.witnesses() if "selector" in row}
         early = {"PfAliyunIntl", "PfAlibabaIntl", "PfChinamobileIntl", "PfOverseasRegion", "PfBilibiliIntl"}
-        keys = ["PfBilibiliIntl", *sorted(apps.BASE, key=lambda key: key not in children)]
+        keys = ["PfBilibiliIntl", "PfGithub", *sorted(apps.BASE, key=lambda key: key not in children)]
         for key in keys:
             row = next((g for g in self.groups if g["id"] == key), None)
             if row is None:
@@ -37,13 +39,17 @@ class AppReplay(TestCase):
         for host, row in apps.witnesses():
             for key in {row["default"], row.get("selector", row["default"])}:
                 self.matcher.dataset(key, "names").exact.add(host)
+        self.matcher.dataset("PfGithubCopilot", "names").exact.update(COPILOT_UPSTREAM)
+        self.matcher.dataset("PfGithub", "names").suffix.update(("github.com", "githubusercontent.com"))
+        self.matcher.dataset("PfAzure", "names").suffix.add("azure.com")
         self.matcher.dataset("PfDomesticRegion", "names").exact.update(LOCAL)
         self.base = policy(self.groups, self.scenes, self.transports)
         self.packs = {}
-        for host, key in PACKS.items():
+        for key in sorted(set(PACKS.values())):
             part = {"id": key + "-001", "part": "names"}
             self.packs[key] = {"part": "names", "policy": "proxy", "shards": [part]}
-            self.matcher.cache[part["id"], "names"] = DomainSet([("domain", host)])
+            self.matcher.cache[part["id"], "names"] = DomainSet(
+                ("domain", host) for host, pack in PACKS.items() if pack == key)
 
     def extended(self, base):
         additions = []
@@ -82,6 +88,41 @@ class AppReplay(TestCase):
                 for other in ("www.signalcaptchas.org", "signalcaptchas.org.example.org", "notsignalcaptchas.org"):
                     self.assertEqual(services.first_hit(self.matcher, program, owner, other), ("Final", "proxy"))
 
+    def test_copilot_exact_hosts_precede_github_and_azure_without_inheriting_neighbours(self):
+        self.assertEqual(len(COPILOT), 10)
+        selected = policy(self.groups, self.scenes, self.transports, overrides={"PfGithubCopilot": "hy2"})
+        for program, owner, outbound in ((self.base, "PfGithubCopilot", "default"),
+                                         (selected, "PfGithubCopilot", "hy2"),
+                                         (self.extended(self.base), "ai-copilot-001", "default")):
+            self.assertEqual([(r["outbound"], r["dns"]) for r in program["order"]
+                              if r["id"] == owner and r["part"] == "names"], [(outbound, "remote")])
+            for host in sorted(COPILOT):
+                parent = "PfAzure" if host.endswith(".azure.com") else "PfGithub"
+                with self.subTest(host=host, owner=owner, outbound=outbound):
+                    self.assertEqual(services.first_hit(self.matcher, program, owner, host), (owner, "proxy"))
+                    for other in ("sub." + host, "not-" + host):
+                        self.assertEqual(services.first_hit(self.matcher, program, owner, other), (parent, "proxy"))
+                    self.assertEqual(services.first_hit(self.matcher, program, owner, host + ".example.org"),
+                                     ("Final", "proxy"))
+            for other in ("webpubsub.azure.com", "other-tenant.webpubsub.azure.com",
+                          "production-copilot-host-centralus-2.webpubsub.azure.com"):
+                self.assertEqual(services.first_hit(self.matcher, program, owner, other), ("PfAzure", "proxy"))
+
+    def test_copilot_generic_proxy_hits_cannot_replace_the_selected_group_or_pack(self):
+        overlay = self.extended(self.base)
+        pack = self.matcher.dataset("ai-copilot-001", "names").exact
+        core = self.matcher.dataset("PfGithubCopilot", "names").exact
+        for host in sorted(COPILOT - COPILOT_UPSTREAM):
+            with self.subTest(host=host):
+                pack.remove(host)
+                with self.assertRaisesRegex(ValueError, host + ".*registered ai-copilot"):
+                    services.check_app_profile(self.matcher, overlay, "balanced", self.packs)
+                pack.add(host)
+                core.remove(host)
+                with self.assertRaisesRegex(ValueError, host + ".*PfGithubCopilot"):
+                    self.selected()
+                core.add(host)
+
     def test_signal_same_proxy_fallback_cannot_replace_registered_owner(self):
         host = "signalcaptchas.org"
         self.matcher.dataset("im-signal-001", "names").exact.remove(host)
@@ -117,10 +158,11 @@ class AppReplay(TestCase):
         extended = self.extended(self.base)
         with self.assertRaisesRegex(ValueError, "first matched"):
             services.check_app_profile(self.matcher, extended, "preset", self.packs)
-        for host, key in PACKS.items():
+        for key in self.packs:
+            host = next(h for h, _ in apps.witnesses() if PACKS.get(h) == key)
             for part in ({"id": key + "-002", "part": "names"}, {"id": key + "-001", "part": "ranges"}):
                 packs = {**self.packs, key: {"shards": [part]}}
-                with self.subTest(part=part), self.assertRaisesRegex(ValueError, host):
+                with self.subTest(part=part), self.assertRaisesRegex(ValueError, host + ".*registered " + key):
                     services.check_app_profile(self.matcher, extended, "heavy-strict", packs)
         self.matcher.dataset("apple-intelligence-001", "names").exact.add("ntfy.sh")
         with self.assertRaisesRegex(ValueError, "ntfy.sh"):

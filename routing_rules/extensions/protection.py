@@ -6,7 +6,7 @@ import re
 
 from routing_rules.core.advertising import parents
 from routing_rules.core.address_space import AddressSpace as PrefixGuard
-from routing_rules.extensions.catalog import COMBINED, COMBO, game_keys, minimized, stable, valid_domain
+from routing_rules.extensions.catalog import COMBINED, COMBO, SERVICES, game_keys, minimized, stable, valid_domain
 from routing_rules.extensions.inputs import LOCK
 from routing_rules.core.geo import tags, cidrs
 from routing_rules.policy.app_endpoints import exact_hosts
@@ -43,7 +43,7 @@ INDEPENDENT_THREATS = ('threat-mini','threat-medium','fraud','badware-hoster','p
 APP_THREAT_HOSTS = exact_hosts() | GITHUB_STORAGE | {"www.gzcbn.com", "chatbox.run", "download-cdn.chatbox.run"}
 APP_THREAT_SUFFIXES = frozenset(p for h in APP_THREAT_HOSTS for p in parents(h) if '.' in p)
 APP_EXTENSIONS = {'games-taptap-global':'PfOverseasRegion', 'apple-intelligence':'PfAppleIntelligence',
-                  'im-signal':'PfSignal'}
+                  'im-signal':'PfSignal', 'ai-copilot':'PfGithubCopilot'}
 
 # Reviewed against the 2026-12-21 service inputs. A new provider, an unrelated
 # service using the same suffix, or a new threat source needs its own review.
@@ -97,6 +97,12 @@ class Protect:
             self.add(core.rows(k),protect_children=True,reviewed=exact_hosts(k))
         for name,(data,info) in services.items():
             reviewed = exact_hosts(APP_EXTENSIONS[name]) if name in APP_EXTENSIONS else ()
+            if name == 'ai-copilot':
+                # The new client names are route witnesses only. A shared
+                # upstream suffix must not consume them during minimization.
+                if (not reviewed or SERVICES[name].get('exact') != sorted(reviewed)
+                        or any(('domain', host) not in data for host in reviewed)):
+                    raise ValueError('Review changed Copilot endpoint scope')
             if name == 'dev-github':
                 # Preserve the original twenty entries. New ownership is not an ad exception.
                 reviewed = GITHUB_STORAGE - GITHUB_LEGACY

@@ -35,10 +35,15 @@ def profile(decoded, *, direct=False, shadow=None, dns_only=False):
 
 
 class StorageTests(unittest.TestCase):
-    def test_legacy_and_unpaired_profiles_do_not_gain_new_requirements(self):
-        auto, manual = Mock(), Mock()
+    def test_legacy_uses_twenty_accounts_and_unpaired_profiles_skip_storage(self):
+        decoded = inventory(LEGACY)
+        auto = Mock(side_effect=profile(decoded))
+        manual = Mock(side_effect=profile(decoded, direct=True))
         with patch("domain_replay.load_cases", return_value=[{"host": "api.github.com"}]):
-            verify_storage(auto, manual, inventory(LEGACY))
+            verify_storage(auto, manual, decoded)
+        for lookup in (auto, manual):
+            self.assertCountEqual([call.args[0] for call in lookup.call_args_list], LEGACY)
+            lookup.reset_mock()
         with patch("domain_replay.load_cases") as load:
             verify_storage(auto, None, {})
             load.assert_not_called()

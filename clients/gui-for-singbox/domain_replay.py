@@ -171,22 +171,28 @@ def verify_regional_sets(decoded):
     return {k: len(v) for k, v in expected.items()}
 
 
+COPILOT = "PfGithubCopilot"
+COPILOT_RETAINED = {"production-copilot-host-westus.webpubsub.azure.com",
+                    "copilot-proxy.githubusercontent.com", "copilotprodattachments.blob.core.windows.net"}
+
+
 def app_owners(cases, observed):
     """Bind the full desktop replay to the service matrix shipped with its SRS."""
     from routing_rules.policy import app_endpoints
 
     exact = app_endpoints.exact_hosts()
     required = dict.fromkeys(sorted(exact), "proxy")
-    domestic = ("chatbox.run", "download-cdn.chatbox.run")
+    domestic = ("chatbox.run", "download-cdn.chatbox.run", "www.gzcbn.com")
     required.update(dict.fromkeys(domestic, "direct"))
     # The previous release already had ntfy.sh as an origin. Its presence
     # alone must not activate the new checks against the older binaries.
-    published = {c["host"]: c["expect"] for c in cases
+    published = {c["host"]: c for c in cases
                  if (c["host"], c.get("scope")) != ("ntfy.sh", "origin")}
     if not published.keys() & required.keys():
         return {}
     for host, direction in required.items():
-        if published.get(host) != direction:
+        case = published.get(host, {})
+        if case.get("expect") != direction or case.get("scope") != "endpoint":
             raise ValueError(f"Missing app witness or wrong direction for {host}, expected {direction}")
 
     owners = {host: row.get("selector", row["default"]) for host, row in app_endpoints.witnesses()}
@@ -200,32 +206,59 @@ def app_owners(cases, observed):
     return owners
 
 
+def verify_copilot(verdict, manual_verdict, decoded, cases):
+    """Require the same endpoint generation in the public matrix and decoded SRS."""
+    from routing_rules.policy import app_endpoints
+
+    added = app_endpoints.exact_hosts(COPILOT)
+    data = decoded[COPILOT]
+    public = added.intersection(c["host"] for c in cases)
+    present = {host for host in added if matches(host, data)}
+    if present != public or (public and public != added):
+        raise ValueError("Mismatched GitHub Copilot service matrix and rule set")
+    for host in sorted(public | COPILOT_RETAINED):
+        if (host not in data["d"] or not suffixes(host).isdisjoint(data["s"])
+                or matches("rr-audit." + host, data)):
+            raise ValueError("Expected exact GitHub Copilot binding: " + host)
+    # The retained hosts need the same independent selection, but are not
+    # additions to the public regression matrix or its selector hit counts.
+    for host in sorted(COPILOT_RETAINED):
+        if verdict(host) != (COPILOT, "proxy") or manual_verdict(host)[0] != COPILOT:
+            raise ValueError("GitHub Copilot bypassed its independent selector: " + host)
+
+
 def verify_storage(verdict, manual_verdict, decoded):
-    """Check the exact storage cohort in a full post-migration template."""
-    from routing_rules.policy.github_actions import HOSTS, LEGACY, WITNESSES, validate_projection
+    """Check the shipped storage cohort on both profiles, including pre-migration releases."""
+    from routing_rules.policy.github_actions import (HOSTS, LEGACY, STEM, WITNESSES,
+                                                      shared_parent, validate_projection)
 
     if manual_verdict is None:
         return
-    names = decoded["PfGithub"]["d"]
-    # The previous batch has only the first twenty Azure accounts. Do not
-    # impose a new service assignment on the compatibility replay.
+    data = decoded["PfGithub"]
+    names = data["d"]
     witnesses = WITNESSES.intersection(c["host"] for c in load_cases())
     if not witnesses and not names.intersection(HOSTS - LEGACY):
-        return
-    if witnesses != WITNESSES:
-        raise ValueError("Incomplete public Actions storage tests")
-    if not HOSTS <= names:
-        raise ValueError("Partial GitHub Actions account inventory")
-    data = decoded["PfGithub"]
-    validate_projection({("domain", h) for h in names}
-                        | {("domain_suffix", h) for h in data["s"]}
-                        | {("domain_regex", rx) for rx in data["r"]})
-    for host in sorted(HOSTS):
+        # The older matrix has no numbered witnesses. Verify the actual SRS
+        # against the reviewed twenty names before trusting either selector.
+        expected = LEGACY
+        if ({h for h in names if STEM in h.lower()} != LEGACY or data["r"]
+                or any(STEM in h.lower() or shared_parent(h) for h in data["s"])):
+            raise ValueError("Unexpected legacy GitHub storage scope")
+    else:
+        if witnesses != WITNESSES:
+            raise ValueError("Incomplete public Actions storage tests")
+        if not HOSTS <= names:
+            raise ValueError("Partial GitHub Actions account inventory")
+        validate_projection({("domain", h) for h in names}
+                            | {("domain_suffix", h) for h in data["s"]}
+                            | {("domain_regex", rx) for rx in data["r"]})
+        expected = HOSTS
+    for host in sorted(expected):
         if verdict(host) != ("PfGithub", "proxy") or manual_verdict(host)[0] != "PfGithub":
             raise ValueError("GitHub storage bypassed its independent selector: " + host)
 
 
-def verify_services_matrix(verdict, manual_verdict=None):
+def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
     from routing_rules.checks.public_services import ADOBE_ENDPOINTS
     from routing_rules.security.guard_evidence import SERVICE_SCOPES
 
@@ -251,6 +284,8 @@ def verify_services_matrix(verdict, manual_verdict=None):
             selector_hits[owner] += 1
         directions[direction] += 1
     if manual_verdict is not None:
+        if decoded is not None:
+            verify_copilot(verdict, manual_verdict, decoded, cases)
         for host, expected in app_owners(cases, observed).items():
             selected, _ = manual_verdict(host)
             if selected != expected:

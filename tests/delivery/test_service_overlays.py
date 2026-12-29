@@ -60,7 +60,8 @@ class RegionalOverlays(unittest.TestCase):
 
     def test_manual_import_preserves_order_and_raw_matchers(self):
         expected = {'games-steam-download': ('PfSteamDownloadCn', 'PfSteamDownloadWorld', 'PROXY'),
-                    'cn-video': ('PfIqiyiIntl', 'video-cn', 'DIRECT')}
+                    'cn-video': ('PfIqiyiIntl', 'video-cn', 'DIRECT'),
+                    'dev-github': ('PfGithubCopilot', 'PfGithub', 'PROXY')}
         groups = {k: dict(part='names', policy='reject', choices=['reject'], shards=[]) for k in ORDER}
         for key, (_, _, action) in expected.items():
             name = key+'-001'

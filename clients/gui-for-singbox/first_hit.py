@@ -240,7 +240,7 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
             report["reviewed_sets"] = counts
             report["regional"] = regional
     domestic = verify_domestic(verdict, decoded)
-    services = verify_services_matrix(verdict, manual_verdict)
+    services = verify_services_matrix(verdict, manual_verdict, decoded=decoded)
     verify_storage(verdict, manual_verdict, decoded)
     if report is not None:
         report.update(domestic=domestic, services=services)

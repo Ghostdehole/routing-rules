@@ -64,9 +64,13 @@ https://api.github.com/meta
 https://docs.github.com/en/rest/meta/meta
 
 Application endpoint references
-The 25 application hosts reviewed on 2026-12-29 comprise 22 proxy hosts
+The 33 application hosts reviewed on 2026-12-29 comprise 30 proxy hosts
 and 3 direct hosts. GitHub Actions storage names are counted separately.
 See docs/application-evidence.md for the factual references and scope.
+GitHub Copilot's public allowlist documents dedicated WebSocket, code
+matching and report hosts. Only the exact service names and factual roles
+are used. GitHub Docs and GitHub Meta count as one provider family.
+https://docs.github.com/en/copilot/reference/copilot-allowlist-reference
 Signal's iOS, Android and Desktop configurations identify signalcaptchas.org
 as a CAPTCHA host. The three clients count as one source. Only the exact
 host and its purpose are cited. No Signal client code is reproduced.

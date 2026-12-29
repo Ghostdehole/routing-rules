@@ -63,6 +63,52 @@ function example(count) {
 const catalog = JSON.parse(source.match(/const catalog = (\[[\s\S]*?\n  \]);/)[1]);
 const withHost = new AsyncFunction("config", "globalThis", source + "; return await onGenerate(config)");
 
+async function copilotTest() {
+  // A platform change must leave the control group and every other choice intact.
+  const { compact, full } = require("./check-profile.cjs");
+  for (const model of [compact, full]) {
+    const base = example(3);
+    base.outbounds.push({ type: "selector", tag: "Ctrl", outbounds: [...base.outbounds[0].outbounds] });
+    base.dns.servers.find(s => s.tag === "Remote-DNS").detour = "Ctrl";
+    const original = structuredClone(base);
+    const code = model.source;
+    const render = new AsyncFunction("config", "globalThis", code + "; return await onGenerate(config)");
+    const profile = { id: "copilot", experimental: base.experimental, script: { code } };
+    const run = choices => render(base, {
+      Plugins: { useProfilesStore: () => ({ profiles: [profile], currentProfile: profile }) },
+      localStorage: { getItem: key => key === "routing-rules/gui-platforms/copilot"
+        ? JSON.stringify({ revision: 1, choices }) : null }
+    });
+    const auto = await run({});
+    const chosen = await run({ PfGithubCopilot: { revision: 1, kind: "node", node: "测试节点 2" } });
+    const label = model.labels.PfGithubCopilot;
+    assert(label && label !== model.labels.PfGithub && label !== model.labels.PfMicrosoftCopilot);
+    const slot = auto.outbounds.findIndex(o => o.tag === label);
+    assert(slot >= base.outbounds.length);
+    assert.equal(auto.outbounds[slot].default, "Ctrl");
+    assert.equal(chosen.outbounds[slot].default, "测试节点 2");
+    assert.equal(chosen.outbounds[slot].tag, label + " 〔1〕");
+    // Compact selectors keep only the preferred exit and individual nodes.
+    const expected = model === full ? auto.outbounds[slot].outbounds : base.outbounds[0].outbounds;
+    assert.deepEqual(new Set(chosen.outbounds[slot].outbounds), new Set(expected));
+    assert.deepEqual(auto.outbounds.slice(0, base.outbounds.length), base.outbounds);
+    assert.deepEqual(chosen.outbounds.filter((_, i) => i !== slot), auto.outbounds.filter((_, i) => i !== slot));
+    assert.deepEqual(chosen.route.rule_set, auto.route.rule_set);
+    for (const config of [auto, chosen]) {
+      for (const section of ["route", "dns"]) {
+        const rows = config[section].rules;
+        const at = id => rows.findIndex(r => r.rule_set?.[0] === "rr." + id + ".names");
+        const own = at("PfGithubCopilot");
+        assert(own >= 0 && own < at("PfGithub") && own < at("PfAzure"));
+        assert.equal(rows[own].action, "route");
+        if (section === "route") assert.equal(rows[own].outbound, config.outbounds[slot].tag);
+        else assert.equal(rows[own].server, "Remote-DNS");
+      }
+    }
+    assert.deepEqual(base, original);
+  }
+}
+
 async function directoryTest() {
   const config = example(7);
   const profile = { id: "copy", experimental: config.experimental, script: { code: source } };
@@ -224,6 +270,7 @@ async function test() {
   tamper(c => c.dns.servers[1].detour = "🎯 全球直连", /代理出口/);
   tamper(c => c.route.rules.reverse(), /平台规则/);
   tamper(c => c.route.rule_set[1].url = "file:///tmp/test", /文件地址/);
+  await copilotTest();
   const { custom, full } = await directoryTest();
   let candidate;
   if (process.argv[2] === "--candidate") {

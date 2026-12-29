@@ -13,7 +13,9 @@
 
 ## 网络与平台
 
-[应用服务核验表](application-evidence.md)列出 25 个应用主机的公开出处。其中 [22 个代理主机](../policies/app-endpoints.json)绑定到已有平台，[3 个国内主机](../policies/mainland-services.json)直连。[回放样本](../policies/public-services.json)不会自动改变路由或授予广告例外。
+[GitHub Copilot 网络清单](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)提供实时 WebSocket、公开代码比对和用量报告的完整主机名。它和 GitHub Meta 均来自 GitHub，不作两份独立来源计票。
+
+[应用服务核验表](application-evidence.md)列出 33 个应用主机的公开出处。其中 [30 个代理主机](../policies/app-endpoints.json)绑定到已有平台，[3 个国内主机](../policies/mainland-services.json)直连。[回放样本](../policies/public-services.json)不会自动改变路由或授予广告例外。
 
 Signal 的 [iOS](https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb3ed97a394f33645fd06c22/SignalServiceKit/Environment/TSConstants.swift#L190-L191)、[Android](https://github.com/signalapp/Signal-Android/blob/6e825c64f55780806626e746415d22646af3f366/app/build.gradle.kts#L308-L309) 和[桌面端](https://github.com/signalapp/Signal-Desktop/blob/1b0f205b9acb6282e16eaaca960da6d01c88fbf5/config/production.json#L10-L11)配置都列出验证码主机 `signalcaptchas.org`。三端同源，只引用这一事实，不移植代码或重复计票。常规默认组为 `PfDomainsWorld`，手选组为 `PfSignal`，[消息服务扩展](../policies/extension-network.json)为 `im-signal`。三处均只匹配该完整主机。
 

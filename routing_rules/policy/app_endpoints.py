@@ -24,10 +24,12 @@ EVIDENCE_SITES = {
     "git-windows-updates": "github.com",
     "ntfy-official": "docs.ntfy.sh",
     "signal-verification": "github.com",
+    "github-copilot-service": "docs.github.com",
 }
 BASE = {
     "PfAliyunIntl": "aliyun@!cn", "PfAlibabaIntl": "alibaba@!cn",
     "PfChinamobileIntl": "chinamobile@!cn", "PfAppleIntelligence": "apple-intelligence",
+    "PfGithubCopilot": "github-copilot",
     "PfMojang": "mojang", "PfXbox": "xbox", "PfApple": "apple", "PfMicrosoft": "microsoft",
     "PfAzure": "azure", "PfOverseasRegion": None,
     "PfSignal": "signal", "PfDomainsWorld": "geolocation-!cn",

@@ -101,6 +101,21 @@
       "selector": "PfSignal",
       "exact": ["signalcaptchas.org"],
       "source": "https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb3ed97a394f33645fd06c22/SignalServiceKit/Environment/TSConstants.swift"
+    },
+    {
+      "key": "github-copilot-service",
+      "default": "PfGithubCopilot",
+      "exact": [
+        "copilot-reports.github.com",
+        "origin-tracker.githubusercontent.com",
+        "production-copilot-host-austriaeast.webpubsub.azure.com",
+        "production-copilot-host-centralus-02.webpubsub.azure.com",
+        "production-copilot-host-centralus.webpubsub.azure.com",
+        "production-copilot-host-eastasia.webpubsub.azure.com",
+        "production-copilot-host-westus3.webpubsub.azure.com",
+        "production-copilot-host.webpubsub.azure.com"
+      ],
+      "source": "https://docs.github.com/en/copilot/reference/copilot-allowlist-reference"
     }
   ]
 }

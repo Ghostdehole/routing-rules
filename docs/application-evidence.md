@@ -1,6 +1,6 @@
 # 应用主机的分流依据
 
-2026-12-29 复核了 25 个应用主机。22 个走代理，3 个走直连，直连项包括 Chatbox 大陆站的两个主机和贵州广电官网。另计 [GitHub Actions 存储](github-actions-storage.md)新增的 120 个完整主机。
+2026-12-29 复核了 33 个应用主机。30 个走代理，3 个走直连，直连项包括 Chatbox 大陆站的两个主机和贵州广电官网。另计 [GitHub Actions 存储](github-actions-storage.md)新增的 120 个完整主机。
 
 分流只匹配完整主机名，作用于路由和 DNS。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
 
@@ -8,7 +8,7 @@
 
 ## 如何读分组
 
-[应用主机清单](../policies/app-endpoints.json)把 22 个代理主机加入已有平台。平台[排定顺序](../routing_rules/core/platforms.py)后，[绑定逻辑](../routing_rules/policy/app_endpoints.py)将 `full:` 条件写入 `default` 组和清单指定的 `selector` 组，保留两者原有顺序。一个主机写入两个组仍只计一次。
+[应用主机清单](../policies/app-endpoints.json)把 30 个代理主机加入已有平台。平台[排定顺序](../routing_rules/core/platforms.py)后，[绑定逻辑](../routing_rules/policy/app_endpoints.py)将 `full:` 条件写入 `default` 组和清单指定的 `selector` 组，保留两者原有顺序。一个主机写入两个组仍只计一次。
 
 - `default` 是常规策略的代理组。`selector` 是排在它前面的细分选项。启用该选项或使用全量桌面模板时，应先命中细分组。表中的“—”表示这一项沿用 `default`，没有单列细分组。
 - [核心策略](../routing_rules/policy/routing.py)已将 `PfAppleIntelligence` 提前启用，因此 `cp4.cloudflare.com` 在常规策略中也先命中它。启用相关服务扩展时，另按下文核对扩展分片。
@@ -39,6 +39,25 @@
 
 上述文档分别支持香港和国际业务归属。指南、政策页和总部资料无法证明同名主机上的每个接口都用于充值或认证，也不能用来推断地址归属。因此保留大陆业务的已有分流，不扩到整个 `chinamobile.com`。
 
+## GitHub Copilot
+
+只检查“是否走代理”会漏掉出站选错的问题。例如，给 GitHub、Azure 与 GitHub Copilot 选择不同节点后，部分实时请求可能仍跟随 Azure。依据 [GitHub 官方网络清单](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)，`PfGithubCopilot` 在通用平台前匹配以下精确名称。
+
+| 用途 | 主机 | 本次变化 |
+| --- | --- | --- |
+| 补全建议 | `copilot-proxy.githubusercontent.com` | 保留 |
+| 公开代码比对 | `origin-tracker.githubusercontent.com` | 新增 |
+| 用量报告下载 | `copilot-reports.github.com` | 新增 |
+| 安全 WebSocket 实时连接 | `production-copilot-host-westus.webpubsub.azure.com` | 保留 |
+| 安全 WebSocket 实时连接 | `production-copilot-host-austriaeast.webpubsub.azure.com` | 新增 |
+| 安全 WebSocket 实时连接 | `production-copilot-host-centralus-02.webpubsub.azure.com` | 新增 |
+| 安全 WebSocket 实时连接 | `production-copilot-host-centralus.webpubsub.azure.com` | 新增 |
+| 安全 WebSocket 实时连接 | `production-copilot-host-eastasia.webpubsub.azure.com` | 新增 |
+| 安全 WebSocket 实时连接 | `production-copilot-host-westus3.webpubsub.azure.com` | 新增 |
+| 安全 WebSocket 实时连接 | `production-copilot-host.webpubsub.azure.com` | 新增 |
+
+这 8 个新增主机共用一份厂商文档。共享租户、其他报告下载后备地址和用户自建域名没有并入。没有扩大广告例外，也没有改变联网地区。选用 `ai-copilot` 时，扩展在通用 GitHub 扩展之前处理。单独启用 `dev-github` 时，路由和 DNS 均按 `PfGithubCopilot` → `dev-github` → `PfGithub` 的顺序匹配。这样 GitHub 的宽后缀不会覆盖手选的 Copilot 出站。
+
 ## 登录、云服务、更新和通知
 
 | 完整主机名 | 公开资料能确认的用途 | `default` | `selector` | 依据 |
@@ -60,10 +79,11 @@
 - Git for Windows 的版本查询与后续发行附件下载分开判断。`gitforwindows.org` 不覆盖 GitHub 的下载主机。`ntfy.sh` 也不覆盖其子域或自托管通知服务。
 - Signal 三端的配置共同确认了验证码主机。三份记录来自同一项目，只计一个来源。这里只引用主机名和用途，未移植客户端代码。仅匹配 `signalcaptchas.org`，不扩展到子域，也不据此推断消息或通话依赖该主机。
 
-在 `balanced`、`balanced-cn`、`balanced-strict`、`heavy-strict` 四种回放方案中，以下三个代理主机的路由和 DNS 都应先命中对应扩展的已登记分片。
+在 `balanced`、`balanced-cn`、`balanced-strict`、`heavy-strict` 四种回放方案中，以下四组共 11 个新增代理主机的路由和 DNS 都应先命中对应扩展的已登记分片。
 
 | 完整主机名 | 扩展 |
 | --- | --- |
+| [GitHub Copilot 的 8 个新增主机](#github-copilot) | [`ai-copilot`](../policies/extension-services.json) |
 | `open.tapapis.com` | [`games-taptap-global`](../policies/extension-games.json) |
 | `cp4.cloudflare.com` | [`apple-intelligence`](../policies/extension-services.json) |
 | `signalcaptchas.org` | [`im-signal`](../policies/extension-network.json) |
@@ -83,12 +103,14 @@
 
 `games-taptap-global` 原来只有 `taptap.io` 后缀。增加精确主机 `open.tapapis.com` 后总量翻倍。为保留通用的规模保护，[扩展差异检查](../routing_rules/extensions/reports.py)会核对两版文件的 SHA-256、长度、条数、分片、默认状态和出站选项。只有这一次完整匹配的增量可以通过。后续同规模的其他翻倍仍需重新审核。[回归测试](../tests/security/test_taptap_growth.py)使用实际的客户端序列化器，并检验篡改和逆向变化。
 
+`ai-copilot` 从 5 项增至 13 项，使用同一套增量检查。两项原始遥测仍不进入该扩展，原有 5 项全部保留。见[增量与反例](../tests/security/test_copilot_growth.py)。
+
 `PfSignal` 和 `im-signal` 都包含原有的 8 个后缀和新增的验证码主机。支持同时选择两者的客户端应[检查别名冲突](../tests/test_signal_alias.py)，避免一个选择掩盖另一个。原始 `geosite:signal` 只有前 8 项，仍独立处理。这个关联不增加路由器的可选策略位，也不默认启用扩展。
 
 ## 怎样复核
 
-[公开服务样本](../policies/public-services.json)只用于离线回归，不生成路由、DNS 规则或广告例外。上述 25 个应用主机均以 `scope: endpoint` 登记。[多方案检查](../routing_rules/checks/public_services.py)要求 22 个代理样本的证据链接与应用清单逐项一致。Chatbox 的两项直连和贵州广电官网均应先命中 `PfDomesticRegion`。每项都要核对路由与 DNS 的首个命中组和方向。`observe` 仍检查意外拒绝和路由与 DNS 的一致性。
+[公开服务样本](../policies/public-services.json)只用于离线回归，不生成路由、DNS 规则或广告例外。上述 33 个应用主机均以 `scope: endpoint` 登记。[多方案检查](../routing_rules/checks/public_services.py)要求 30 个代理样本的证据链接与应用清单逐项一致。Chatbox 的两项直连和贵州广电官网均应先命中 `PfDomesticRegion`。每项都要核对路由与 DNS 的首个命中组和方向。`observe` 仍检查意外拒绝和路由与 DNS 的一致性。
 
-[手选回放](../routing_rules/policy/replay.py)分别验证单选和同时选择多个分组时的命中关系。[全量桌面回放](../clients/gui-for-singbox/domain_replay.py)按同批样本检查自动分流，并对 22 个代理主机核对手选组。旧批次中单独出现的 `ntfy.sh` 网站样本不触发整套新检查。
+[手选回放](../routing_rules/policy/replay.py)分别验证单选和同时选择多个分组时的命中关系。[全量桌面回放](../clients/gui-for-singbox/domain_replay.py)按同批样本检查自动分流，并对 30 个代理主机核对手选组。旧批次中单独出现的 `ntfy.sh` 网站样本不触发整套新检查。
 
 精确分流不授予过滤豁免。遇到冲突应按[扩展保护检查](../routing_rules/extensions/protection.py)核对具体命中和原有保护范围。可对照[清单边界测试](../tests/test_app_endpoints.py)、[分流回放测试](../tests/test_app_replay.py)、[扩展冲突测试](../tests/test_app_extensions.py)和[桌面首命中测试](../clients/gui-for-singbox/test_app_endpoints.py)复核。

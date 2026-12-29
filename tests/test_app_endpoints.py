@@ -34,6 +34,14 @@ REVIEWED = {
     "git-windows-updates": ("github.com", "PfOverseasRegion", None, "gitforwindows.org"),
     "ntfy-official": ("docs.ntfy.sh", "PfOverseasRegion", None, "ntfy.sh"),
     "signal-verification": ("github.com", "PfDomainsWorld", "PfSignal", "signalcaptchas.org"),
+    "github-copilot-service": ("docs.github.com", "PfGithubCopilot", None,
+        "copilot-reports.github.com origin-tracker.githubusercontent.com "
+        "production-copilot-host-austriaeast.webpubsub.azure.com "
+        "production-copilot-host-centralus-02.webpubsub.azure.com "
+        "production-copilot-host-centralus.webpubsub.azure.com "
+        "production-copilot-host-eastasia.webpubsub.azure.com "
+        "production-copilot-host-westus3.webpubsub.azure.com "
+        "production-copilot-host.webpubsub.azure.com"),
 }
 SIGNAL_SOURCE = ("https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb3ed97a394f33645fd06c22/"
                  "SignalServiceKit/Environment/TSConstants.swift")
@@ -45,6 +53,7 @@ TAGS = {
     "PfAliyunIntl": "aliyun@!cn", "PfChinamobileIntl": "chinamobile@!cn",
     "PfAppleIntelligence": "apple-intelligence", "PfMojang": "mojang",
     "PfSignal": "signal", "PfDomainsWorld": "geolocation-!cn",
+    "PfGithubCopilot": "github-copilot",
     "PfAlibabaIntl": "alibaba@!cn", "PfApple": "apple", "PfXbox": "xbox",
     "PfMicrosoft": "microsoft", "PfAzure": "azure", "PfOverseasRegion": None,
 }
@@ -100,6 +109,20 @@ class ManifestTests(TestCase):
         self.invalid(row["key"], suffix=row["exact"])
         for host in ("*.signalcaptchas.org", "domain:signalcaptchas.org", ".signalcaptchas.org"):
             self.invalid(row["key"], exact=[host])
+
+    def test_copilot_keeps_its_upstream_rules_and_adds_only_documented_exact_names(self):
+        row = entry(manifest(), "github-copilot-service")
+        self.assertEqual(row["source"], "https://docs.github.com/en/copilot/reference/copilot-allowlist-reference")
+        self.assertNotIn("selector", row)
+        expected = REVIEWED[row["key"]][3].split()
+        self.assertEqual(row["exact"], expected)
+        groups = catalog()
+        apps.bind(groups)
+        owner = next(g for g in groups if g["id"] == "PfGithubCopilot")
+        self.assertEqual(owner["domains"], ["geosite:github-copilot"] + ["full:" + h for h in expected])
+        for zone in ("github.com", "githubusercontent.com", "webpubsub.azure.com"):
+            self.invalid(row["key"], suffix=[zone])
+            self.invalid(row["key"], exact=["*." + zone])
 
     def test_incomplete_and_substituted_manifest_fails_in_any_order(self):
         doc = manifest()

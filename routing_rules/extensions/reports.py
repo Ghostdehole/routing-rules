@@ -26,30 +26,43 @@ def stats(index):
             'adg_bytes':index['adg_filter_bytes']}
 
 
+# (matches, bytes, SHA-256) for the original and replacement sing-box JSON.
+# The TapTap suffix and the five original Copilot entries stay intact.
+REVIEWED_GROWTH = {
+    'games-taptap-global': (
+        (1, 56, '6554070f95ed66a4cd36f78ee8b73719953277a6e6f54640a31d72563680d704'),
+        (2, 88, 'fd1ede817712dc130ceff2e2fad2b0aee4c9f69ab38bdab7d2e6d8bfdb0d8d45')),
+    'ai-copilot': (
+        (5, 250, '8e33f2ce33e7f6ec359bcefe75bf91d545f66d5852ebf0e2bd1d0336929e688f'),
+        (13, 646, '57e12e6f951f252057695583b92bcc582c5fe1918312625eb1169cb1875e794a')),
+}
+
+
 def reviewed_growth(key, prior, current):
     """Credit only reviewed deltas. Never relax the size limit for small groups."""
     if key == 'dev-github':
         return approved_growth(prior, current)
-    if key != 'games-taptap-global':
+    pins = REVIEWED_GROWTH.get(key)
+    if not pins:
         return 0
-    # taptap.io suffix retained, plus only the exact international SDK endpoint
-    # open.tapapis.com. Pin the canonical JSON on both sides of the transition.
-    pins = ((1, 56, '6554070f95ed66a4cd36f78ee8b73719953277a6e6f54640a31d72563680d704'),
-            (2, 88, 'fd1ede817712dc130ceff2e2fad2b0aee4c9f69ab38bdab7d2e6d8bfdb0d8d45'))
     for group, (count, size, digest) in zip((prior, current), pins):
+        if not isinstance(group, dict):
+            return 0
         parts = group.get('shards', [])
-        if (group.get('count') != count or group.get('part') != 'names'
+        if (type(group.get('count')) is not int or group['count'] != count or group.get('part') != 'names'
                 or group.get('enabled') is not False or group.get('policy') != 'proxy'
-                or group.get('choices') != ['default', 'hy2'] or len(parts) != 1):
+                or group.get('choices') != ['default', 'hy2'] or not isinstance(parts, list) or len(parts) != 1):
             return 0
         piece = parts[0]
-        file = piece.get('files', {}).get('sing-box', {})
-        if (piece.get('id') != key + '-001' or piece.get('count') != count
-                or piece.get('part') != 'names'
-                or file.get('path') != 'sing-box/' + key + '-001.json'
-                or file.get('bytes') != size or file.get('sha256') != digest):
+        if not isinstance(piece, dict) or not isinstance(piece.get('files'), dict):
             return 0
-    return 1
+        file = piece['files'].get('sing-box')
+        if (piece.get('id') != key + '-001' or type(piece.get('count')) is not int or piece['count'] != count
+                or piece.get('part') != 'names' or not isinstance(file, dict)
+                or file.get('path') != 'sing-box/' + key + '-001.json'
+                or type(file.get('bytes')) is not int or file['bytes'] != size or file.get('sha256') != digest):
+            return 0
+    return pins[1][0] - pins[0][0]
 
 
 def previous(groups,old):

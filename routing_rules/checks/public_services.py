@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from routing_rules.policy import app_endpoints
+
 
 ROOT = Path(__file__).resolve().parents[2]
 HOST = re.compile(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}")
@@ -30,9 +32,13 @@ DOCUMENTED_OWNERS = {
     "translucenttb.github.io": ("PfGithub", "dev-github"),
 }
 # These hosts move from a core selector to a selected service pack.
-APP_PACKS = {"cp4.cloudflare.com": ("apple-intelligence", "PfAppleIntelligence"),
-             "open.tapapis.com": ("games-taptap-global", "PfOverseasRegion"),
-             "signalcaptchas.org": ("im-signal", "PfDomainsWorld")}
+COPILOT = app_endpoints.exact_hosts("PfGithubCopilot")
+APP_PACKS = {
+    "cp4.cloudflare.com": ("apple-intelligence", "PfAppleIntelligence"),
+    "open.tapapis.com": ("games-taptap-global", "PfOverseasRegion"),
+    "signalcaptchas.org": ("im-signal", "PfDomainsWorld"),
+    **dict.fromkeys(COPILOT, ("ai-copilot", "PfGithubCopilot")),
+}
 # A change to this table requires independent review. An optional denial is
 # permitted only at the named layer. Never tolerate a different block reason.
 STRICT = {"sunlogin.oray.com": "dynamic-hosts", "doh.dns.apple.com": "bypass-strict",
@@ -161,8 +167,6 @@ def check_chatbox(matcher, program, profile):
 
 def check_app_cases(cases):
     """Require the new witnesses only for current builds. Desktop can load older matrices."""
-    from routing_rules.policy import app_endpoints
-
     witnesses = dict(app_endpoints.witnesses())
     if witnesses.keys() != app_endpoints.exact_hosts():
         raise ValueError("Incomplete app owner witnesses")
@@ -175,23 +179,40 @@ def check_app_cases(cases):
             raise ValueError(f"Missing or inconsistent public app endpoint {host}")
 
 
-def check_app_profile(matcher, program, profile, groups):
+def check_app_profile(matcher, program, profile, groups, *, selected=()):
     """Check complete programs independently of the desktop's pinned public inventory."""
-    from routing_rules.policy import app_endpoints
-
     def verdict(host):
         owner, route = first_hit(matcher, program, profile, host)
-        if profile in SERVICE_PROFILES and host in APP_PACKS:
-            pack, canonical = APP_PACKS[host]
+        actual = owner
+        pack, canonical = APP_PACKS.get(host, (None, None))
+        if pack and (profile in SERVICE_PROFILES or pack in selected):
             if not shard(owner, pack) or not any(
                     part["id"] == owner and part["part"] == "names"
                     for part in groups.get(pack, {}).get("shards", ())):
                 raise ValueError(f"{profile} {host} first matched {owner}, expected a registered {pack} shard")
             owner = canonical
+        if (host in COPILOT and owner == "PfGithubCopilot"
+                and host not in matcher.dataset(actual, "names").exact):
+            raise ValueError(f"{profile} {host} missing exact entry in {actual}")
         return owner, route
 
     app_endpoints.check_owners(verdict)
     check_chatbox(matcher, program, profile)
+    if "ai-copilot" in selected or "dev-github" in selected:
+        # Both actions normalize to proxy. Check the actual bindings and ensure
+        # the combined replay really includes GitHub after the narrower pack.
+        packs = ("ai-copilot", "dev-github")
+        expected = []
+        for key in packs:
+            if key in selected:
+                names = [s["id"] for s in groups[key]["shards"] if s["part"] == "names"]
+                if not names:
+                    raise ValueError("Missing name shards for " + key)
+                expected.extend((name, selected[key], "remote") for name in names)
+        bound = [(r["id"], r["outbound"], r["dns"]) for r in program["order"]
+                 if r["part"] == "names" and any(shard(r["id"], key) for key in packs)]
+        if bound != expected:
+            raise ValueError("Copilot/GitHub pack order, outbound or DNS changed")
 
 
 def replay(matcher, program, profile, cases):
@@ -248,6 +269,13 @@ def audit(core, root, groups):
         check_app_profile(matcher, program, name, groups)
         check_storage(matcher, program, name, groups)
         print(f"|{name}|{counts['direct']}|{counts['proxy']}|{counts['reject']}|")
+    # A broad GitHub suffix can select the same proxy but lose the Copilot override.
+    # Reverse the input order to prove that the published pack order decides the winner.
+    for picks in ({"ai-copilot": "hy2"}, {"dev-github": "hy2"},
+                  {"dev-github": "default", "ai-copilot": "hy2"}):
+        manual = render_program(core, groups, picks)
+        directions(render(manual), manual)
+        check_app_profile(matcher, manual, "+".join(picks), groups, selected=picks)
     regional_profiles.audit(core, groups, matcher, programs)
 
 

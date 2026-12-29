@@ -15,6 +15,7 @@ LATE = {'apple-update'}
 SERVICE_ORDER = {
     'games-steam-download': ('PfSteamDownloadCn', 'PfSteamDownloadWorld'),
     'cn-video': ('PfIqiyiIntl', 'video-cn'),
+    'dev-github': ('PfGithubCopilot', 'PfGithub'),
 }
 # For broad platform names, also preserve the separate existing download
 # rule when the user did not select an explicit download override.
@@ -90,6 +91,12 @@ def overlay(program,groups,selected,prefix='extensions/'):
     if signal in selected and any(row['id']=='PfSignal' and row['part']=='names'
                                   and row['outbound']!=selected[signal] for row in program['order']):
         raise ValueError(f'Conflicting choices for PfSignal and {signal}')
+    # Copilot is active by default. Its pack may override that default, but
+    # must not hide an explicit core choice on their shared service hosts.
+    if 'ai-copilot' in selected and any(
+            row['id']=='PfGithubCopilot' and row['part']=='names'
+            and row['outbound'] not in ('default',selected['ai-copilot']) for row in program['order']):
+        raise ValueError('Conflicting choices for PfGithubCopilot and ai-copilot')
     pending = []
     predicates = require_guards(groups) if AD_PROFILES.intersection(selected) else []
     # A caller can enable the domestic ad filter in the base or insert it as
