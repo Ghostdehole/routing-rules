@@ -11,7 +11,7 @@ class CarrierTests(unittest.TestCase):
     def test_selected_service_and_international_boundaries(self):
         assignments = {host: row['direction'] for row in CHECKS for host in row['hosts']}
         for host in ('login.10086.cn', 'uac.10010.com', 'login.189.cn', 'm.10099.com.cn',
-                     'onekey.cmpassport.com', 'enrichgw.10010.com', 'msv6.wosms.cn',
+                     'onekey.cmpassport.com', 'enrichgw.10010.com', 'msv6.wosms.cn', 'hs.wosms.cn',
                      'cloud.189.cn', 'yun.139.com'):
             self.assertEqual(assignments[host], 'direct', host)
         for host in ('speedtest.hk.chinamobile.com', 'cuniq.sg', 'chinatelecomglobal.com'):
@@ -19,7 +19,7 @@ class CarrierTests(unittest.TestCase):
 
     def test_number_login_exceptions_are_exact_and_threats_win(self):
         guard = regions()
-        for host in ('enrichgw.10010.com', 'msv6.wosms.cn'):
+        for host in ('enrichgw.10010.com', 'msv6.wosms.cn', 'hs.wosms.cn'):
             parent = host.split('.', 1)[1]
             self.assertIn(host, guard['cn'])
             for other in (parent, 'ad.' + host, host + '.invalid'):
@@ -27,7 +27,7 @@ class CarrierTests(unittest.TestCase):
                 self.assertFalse(suffix_match(other))
             for threat in (('domain', host), ('domain_suffix', parent)):
                 self.assertNotIn(host, eligible([threat], guard)['cn'])
-        for host in ('auth.wosms.cn', 'smartad.10010.com', 'log1.cmpassport.com',
+        for host in ('auth.wosms.cn', 'wosms.cn', 'sub.hs.wosms.cn', 'ahs.wosms.cn', 'smartad.10010.com', 'log1.cmpassport.com',
                      'zzhc.vnet.cn', 'fxltsbl.com'):
             self.assertNotIn(host, guard['cn'])
             self.assertFalse(suffix_match(host))

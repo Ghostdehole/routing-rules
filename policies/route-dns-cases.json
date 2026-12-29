@@ -3,6 +3,7 @@
   "scope": "Named critical checks, not a geographic classification of all sites.",
   "cases": [
     {"group":"unicom_number_login","direction":"direct","hosts":["enrichgw.10010.com"],"source":"https://help.aliyun.com/zh/pnvs/support/faq-sdk"},
+    {"group":"unicom_terms_display","direction":"direct","hosts":["hs.wosms.cn"],"source":"https://hs.wosms.cn/protocol/protocol1.html"},
     {"group":"unicom_login_terms","direction":"direct","hosts":["msv6.wosms.cn"],"source":"https://msv6.wosms.cn/html/oauth/privacy-policy.html"},
     {"group":"google","direction":"proxy","hosts":["connectivitycheck.gstatic.com","connectivitycheck.android.com","connectivitycheck.googleapis.com","mtalk.google.com","alt1-mtalk.google.com","www.google.com"]},
     {"group":"ai","direction":"proxy","hosts":["chatgpt.com","api.openai.com","claude.ai","api.anthropic.com","gemini.google.com","generativelanguage.googleapis.com","www.perplexity.ai","grok.com","api.x.ai","cursor.com","api.githubcopilot.com","huggingface.co","copilot.microsoft.com"]},
