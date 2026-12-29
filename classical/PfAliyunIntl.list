@@ -7,6 +7,8 @@ DOMAIN,trial.ap-southeast-1.maas.aliyuncs.com
 DOMAIN,trial.cn-hongkong.maas.aliyuncs.com
 DOMAIN-SUFFIX,ap-southeast-1.aliyuncs.com
 DOMAIN-SUFFIX,cn-hongkong.aliyuncs.com
+DOMAIN-SUFFIX,cn-hongkong.oss.aliyuncs.com
+DOMAIN-SUFFIX,eu-central-1.oss.aliyuncs.com
 DOMAIN-SUFFIX,oss-ap-northeast-1.aliyuncs.com
 DOMAIN-SUFFIX,oss-ap-northeast-2.aliyuncs.com
 DOMAIN-SUFFIX,oss-ap-south-1.aliyuncs.com

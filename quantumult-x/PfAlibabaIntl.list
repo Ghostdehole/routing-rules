@@ -24,6 +24,8 @@ HOST-SUFFIX,alipay.hk,proxy
 HOST-SUFFIX,alipaymo.com,proxy
 HOST-SUFFIX,ap-southeast-1.aliyuncs.com,proxy
 HOST-SUFFIX,cn-hongkong.aliyuncs.com,proxy
+HOST-SUFFIX,cn-hongkong.oss.aliyuncs.com,proxy
+HOST-SUFFIX,eu-central-1.oss.aliyuncs.com,proxy
 HOST-SUFFIX,fliggy.hk,proxy
 HOST-SUFFIX,oss-ap-northeast-1.aliyuncs.com,proxy
 HOST-SUFFIX,oss-ap-northeast-2.aliyuncs.com,proxy

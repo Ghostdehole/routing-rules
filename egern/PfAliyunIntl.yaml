@@ -9,6 +9,8 @@ domain_set:
 domain_suffix_set:
   - "ap-southeast-1.aliyuncs.com"
   - "cn-hongkong.aliyuncs.com"
+  - "cn-hongkong.oss.aliyuncs.com"
+  - "eu-central-1.oss.aliyuncs.com"
   - "oss-ap-northeast-1.aliyuncs.com"
   - "oss-ap-northeast-2.aliyuncs.com"
   - "oss-ap-south-1.aliyuncs.com"
