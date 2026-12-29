@@ -240,7 +240,7 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
             report["reviewed_sets"] = counts
             report["regional"] = regional
     domestic = verify_domestic(verdict, decoded)
-    services = verify_services_matrix(verdict)
+    services = verify_services_matrix(verdict, manual_verdict)
     if report is not None:
         report.update(domestic=domestic, services=services)
     order = [row["rule_set"][0].split(".")[1] for row in config["route"]["rules"]

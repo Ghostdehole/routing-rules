@@ -1,11 +1,53 @@
 """Synthetic tests for the regional projection. No GUI state, binaries or network."""
 import copy
 import unittest
+from unittest.mock import Mock, call, patch
 
 from domain_replay import check_guard_order, check_manual, first_hits, logical_parts, verify_regional_sets
+from domain_replay import verify_services_matrix
 from edition import release_alignment
 from first_hit import binding_only, proxy_samples
 from verify import check_publication, check_reviewed_order
+
+
+class ServiceSelectorTests(unittest.TestCase):
+    def test_exact_endpoints_keep_their_selector_in_both_profiles(self):
+        for key, hosts in (
+            ("PfZoho", ("analytics.zoho.com", "analytics.zoho.eu", "analytics.zoho.in")),
+            ("PfAdobe", ("assets.adobe.com", "secure.na2.adobesign.com",
+                         "dc-genai-access-provisioning-api.adobe.io", "app.marketo.com")),
+        ):
+            cases = [{"host": host, "expect": "proxy"} for host in hosts]
+            with self.subTest(key=key), patch("domain_replay.load_cases", return_value=cases):
+                auto = Mock(return_value=(key, "proxy"))
+                manual = Mock(return_value=(key, "direct"))
+                result = verify_services_matrix(auto, manual)
+                self.assertEqual(result["directions"], {"proxy": len(hosts)})
+                self.assertEqual(result["selector_hits"], {key: len(hosts)})
+                self.assertEqual(manual.call_args_list, [call(host) for host in hosts])
+                for fallback in ("Final", "PfDomainsWorld"):
+                    wrong = Mock(return_value=(fallback, "proxy"))
+                    with self.assertRaisesRegex(ValueError, f"expected {key}"):
+                        verify_services_matrix(wrong, manual)
+                    with self.assertRaisesRegex(ValueError, f"Manual .*expected {key}"):
+                        verify_services_matrix(auto, wrong)
+
+    def test_older_matrix_and_unreviewed_names_do_not_gain_selector_requirements(self):
+        hosts = ("other.zoho.com", "child.analytics.zoho.com", "child.assets.adobe.com")
+        cases = [{"host": host, "expect": "proxy"} for host in hosts]
+        auto = Mock(return_value=("Final", "proxy"))
+        manual = Mock()
+        with patch("domain_replay.load_cases", return_value=cases):
+            self.assertEqual(verify_services_matrix(auto, manual)["selector_hits"], {})
+        self.assertEqual(auto.call_args_list, [call(host) for host in hosts])
+        manual.assert_not_called()
+
+    def test_unpaired_replay_still_checks_the_public_direction(self):
+        case = {"host": "analytics.zoho.com", "expect": "proxy"}
+        with patch("domain_replay.load_cases", return_value=[case]):
+            self.assertEqual(verify_services_matrix(lambda host: ("Final", "proxy"))["selector_hits"], {})
+            with self.assertRaisesRegex(ValueError, "expected proxy"):
+                verify_services_matrix(lambda host: ("PfZoho", "direct"))
 
 
 class PublicationTests(unittest.TestCase):

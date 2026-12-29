@@ -10,7 +10,7 @@
 
 | 公开资料 | 本次核验范围 |
 | --- | --- |
-| [Zoho 数据中心清单](https://www.zoho.com/analytics/help/zohoanalytics-ip-address.html) | 只保护本次命中广告表的三个报表入口 `analytics.zoho.com`、`analytics.zoho.eu`、`analytics.zoho.in`。不扩展至子域、其他数据中心或其他同名服务。 |
+| [Zoho 数据中心清单](https://www.zoho.com/analytics/help/zohoanalytics-ip-address.html) | 只保护本次命中广告表的三个报表入口 `analytics.zoho.com`、`analytics.zoho.eu`、`analytics.zoho.in`。逻辑取反只豁免这三个完整主机。仅支持正向列表时，移除相交的广告后缀会使部分子域失去该后缀的拦截，详见上文。其他数据中心和同名服务不在本次例外中。 |
 | [Zoho 报表操作指南](https://help.zoho.com/portal/en/kb/partner-support-solutions-tbs/solutions/zoho-analytics-partner-support-solutions/articles/multi-currency-financial-reports-from-multiple-zoho-books-organizations-in-zoho-analytics) | 欧洲区工作区和导入操作的补充证据。与上行同源。其他采集和营销主机仍按原策略判断。 |
 | [河海大学研究生院](https://gs.hhu.edu.cn/2026/0227/c3624a323181/page.htm) | 商学院官网 |
 | [北京建筑大学](https://chxy.bucea.edu.cn/xwgg/xyxw/e5de4a55e50845dc93924ac7e07d5edc.htm) | 校内新闻 |

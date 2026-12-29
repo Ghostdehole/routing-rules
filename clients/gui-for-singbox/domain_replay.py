@@ -171,15 +171,31 @@ def verify_regional_sets(decoded):
     return {k: len(v) for k, v in expected.items()}
 
 
-def verify_services_matrix(verdict):
+def verify_services_matrix(verdict, manual_verdict=None):
+    from routing_rules.checks.public_services import ADOBE_ENDPOINTS
+    from routing_rules.security.guard_evidence import SERVICE_SCOPES
+
+    workspaces = SERVICE_SCOPES["zoho-analytics-workspaces"][2]
     cases = load_cases()
     directions = Counter()
+    selector_hits = Counter()
     for case in cases:
-        owner, direction = verdict(case["host"])
+        host = case["host"]
+        owner, direction = verdict(host)
         accept(case, "desktop", owner, direction)
+        # Only the aligned full profile has a paired manual fixture. Replay
+        # exact witnesses from the shipped matrix, never a whole brand suffix.
+        if manual_verdict is not None and (host in workspaces or host in ADOBE_ENDPOINTS):
+            # accept() already requires PfAdobe on the automatic profile.
+            if host in workspaces and owner != "PfZoho":
+                raise ValueError(f"Desktop {host} first matched {owner}, expected PfZoho")
+            selected, _ = manual_verdict(host)
+            if selected != owner:
+                raise ValueError(f"Manual {host} first matched {selected}, expected {owner}")
+            selector_hits[owner] += 1
         directions[direction] += 1
     print(f"Public services: {len(cases)} native SRS first hits on both planes, {dict(directions)}", flush=True)
-    return {"hosts": len(cases), "directions": dict(directions)}
+    return {"hosts": len(cases), "directions": dict(directions), "selector_hits": dict(selector_hits)}
 
 
 def compile_programs(config, decoded):
