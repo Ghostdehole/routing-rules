@@ -2,16 +2,16 @@
 
 所有扩展默认关闭。原始数量按分组计数，分级包有重叠，不能相加当作全网去重总量。
 
-- 核心版本 `rules-202612272203-0fae5fd88676`，订阅快照 `feeds-202612272203-0fae5fd88676-1b9353c47fd1c1a4`。
-- 公开白名单核查 29 个项目，读到 70 份文件，合并为 24,353 个不同主机名。与 PRO 待核项重合 50 个，自动放行 0 个。各源状态见 allowlists.json。{"archive":1,"current":28}
+- 核心版本 `rules-202612290344-793bd214f2b6`，订阅快照 `feeds-202612290344-793bd214f2b6-ef79ca6c3633f612`。
+- 公开白名单核查 29 个项目，读到 70 份文件，合并为 24,349 个不同主机名。与 PRO 待核项重合 50 个，自动放行 0 个。各源状态见 allowlists.json。{"archive":1,"current":28}
 - 搜索与视频验收覆盖 35 个正常主机、3 个广告或上报主机，5 个仅观察。对比 4 种组合的路由与 DNS。
 - 保留 7 项PassWall 核心接口及 17 个核心附件。ADG 过滤器新增 0 字节。
-- 151 个可选包，181 个分片。最大 SRS 为 363,892 字节。
-- PRO、TIF Mini、秋风的去重组合含 333,612 条，SRS 共 2,794,970 字节。
-- 精确广告例外共 2657 个主机。命中后继续原有分流，TIF Mini 命中者剔除，仿冒防护单独判断。
-- 扣除威胁命中前，广告例外按来源统计为国内 2,048 个，cn 片 2,048/2,048，海外 609 个，world 片 609/2,048。跨片存放 0 个，共余 1,439 个位置。两片合用，不指定出口。总量超限时中止发布。
+- 151 个可选包，183 个分片。最大 SRS 为 364,346 字节。
+- PRO、TIF Mini、秋风的去重组合含 334,834 条，SRS 共 2,809,402 字节。
+- 精确广告例外共 2660 个主机。命中后继续原有分流，TIF Mini 命中者剔除，仿冒防护单独判断。
+- 扣除威胁命中前，广告例外按来源统计为国内 2,048 个，cn 片 2,048/2,048，海外 612 个，world 片 612/2,048。跨片存放 0 个，共余 1,436 个位置。两片合用，不指定出口。总量超限时中止发布。
 - 另有 9 个经审核的广告例外后缀。只在合并威胁源前扣除广告项。
-- 用 212,035 个服务域名条件核查 PRO，实际冲突已保护 59 个主机。另有 1,496 个重叠候选，仅供复核。详见 ad-review.json。
+- 用 213,104 个服务域名条件核查 PRO，实际冲突已保护 62 个主机。另有 1,498 个重叠候选，仅供复核。详见 ad-review.json。
 - 27 个已补策略位和 151 个扩展均完成四项检查。每个选项另有实际命中记录。
 - 168 个可选软件与安全组，744 条匹配条件，已验证全部同时启用时的路由与 DNS 优先级。
 - 海外未命中域名走代理和远程 DNS。路由与 DNS 检查覆盖已知样例，不证明所有域名都正确。
@@ -57,11 +57,11 @@
 
 | 包 | 来源修改 | 建议刷新 | 停用 |
 |---|---|---|---|
-| balanced-combined | 2026-12-28T07:48:00Z | 2026-12-28T15:48:00Z | 2026-12-31T07:48:00Z |
-| gateway-threat-ipv4 | 2026-12-28T08:20:55Z | 2026-12-28T16:20:55Z | 2026-12-30T08:20:55Z |
-| phishing-active | 2026-12-28T00:54:01Z | 2026-12-28T08:54:01Z | 2026-12-30T00:54:01Z |
-| threat-medium | 2026-12-28T07:46:00Z | 2026-12-28T15:46:00Z | 2026-12-31T07:46:00Z |
-| threat-mini | 2026-12-28T07:48:00Z | 2026-12-28T15:48:00Z | 2026-12-31T07:48:00Z |
+| balanced-combined | 2026-12-28T22:54:00Z | 2026-12-29T06:54:00Z | 2026-12-31T22:54:00Z |
+| gateway-threat-ipv4 | 2026-12-28T23:20:27Z | 2026-12-29T07:20:27Z | 2026-12-30T23:20:27Z |
+| phishing-active | 2026-12-29T00:51:00Z | 2026-12-29T08:51:00Z | 2026-12-31T00:51:00Z |
+| threat-medium | 2026-12-28T22:53:00Z | 2026-12-29T06:53:00Z | 2026-12-31T22:53:00Z |
+| threat-mini | 2026-12-28T22:54:00Z | 2026-12-29T06:54:00Z | 2026-12-31T22:54:00Z |
 
 ## 共享服务复核
 
@@ -76,8 +76,8 @@
 | 威胁包 | 保留 DDNS 子域 | 保留 Pages 子域 | 暂缓服务根域 | 暂缓关键主机及上级 | 暂缓其他业务冲突 |
 |---|---:|---:|---:|---:|---:|
 | `phishing-active` | 0 | 0 | 1 | 1 | 3 |
-| `threat-medium` | 82 | 24 | 5 | 2 | 17 |
-| `threat-mini` | 81 | 24 | 5 | 0 | 14 |
+| `threat-medium` | 82 | 24 | 5 | 2 | 18 |
+| `threat-mini` | 81 | 24 | 5 | 0 | 15 |
 
 广告后缀例外在威胁包合并前生效，按 DNS 标签覆盖主域和子域。
 `appattest.apple.com` · `dl.delivery.mp.microsoft.com` · `id.meeting.qq.com` · `id.tencentmeeting.cn` · `iproyal.com` · `push.apple.com` · `sso.meeting.qq.com` · `sso.tencentmeeting.cn` · `sso.voovmeeting.com`
@@ -86,24 +86,24 @@
 
 ## 可选防护的实际重合范围
 
-- 27 个域名包共有 1,456,762 条，按类型和值去重后有 635,126 条。再去掉已被父域后缀覆盖的条件，剩 595,168 条后缀、20,628 条精确主机。
-- 2 个 IPv4 包共有 34,881 条网段。并集归并到 34,881 条网段，覆盖 40,266 个地址。
-- 跨包并集共 650,677 条。统计包括互斥选项，不能作为推荐配置或路由器已启用数量。
+- 27 个域名包共有 1,461,546 条，按类型和值去重后有 637,255 条。再去掉已被父域后缀覆盖的条件，剩 596,256 条后缀、20,428 条精确主机。
+- 2 个 IPv4 包共有 35,453 条网段。并集归并到 35,452 条网段，覆盖 40,840 个地址。
+- 跨包并集共 652,136 条。统计包括互斥选项，不能作为推荐配置或路由器已启用数量。
 
 下表对照同版 PRO、TIF Mini、秋风组合。只统计该组合未完全覆盖的域名条件。单条后缀可能覆盖多个主机。各行可重叠，不能相加，也不能据此判断误拦或威胁数量。
 
 | 域名包 | 精确主机 | 后缀 | 组合未覆盖 | 与组合的关系 |
 |---|---:|---:|---:|---|
 | `badware-hoster` | 0 | 1,371 | 1,129 | 单独可选 |
-| `balanced-combined` | 1 | 333,611 | 0 | 比较基准 |
-| `betting-mini` | 0 | 72,191 | 71,712 | 单独可选 |
-| `bypass-strict` | 0 | 14,891 | 14,494 | 单独可选 |
-| `cn-app-lite` | 0 | 867 | 0 | 互斥 |
-| `doh-names` | 0 | 3,342 | 3,285 | 单独可选 |
-| `dynamic-hosts` | 0 | 1,785 | 1,651 | 单独可选 |
-| `fraud` | 0 | 9,675 | 1 | 单独可选 |
-| `global-pro` | 1 | 239,175 | 0 | 互斥 |
-| `global-pro-plus` | 1 | 278,525 | 54,879 | 互斥 |
+| `balanced-combined` | 1 | 334,833 | 0 | 比较基准 |
+| `betting-mini` | 0 | 72,346 | 71,871 | 单独可选 |
+| `bypass-strict` | 0 | 14,887 | 14,489 | 单独可选 |
+| `cn-app-lite` | 0 | 881 | 0 | 互斥 |
+| `doh-names` | 0 | 3,340 | 3,283 | 单独可选 |
+| `dynamic-hosts` | 0 | 1,785 | 1,650 | 单独可选 |
+| `fraud` | 0 | 9,676 | 1 | 单独可选 |
+| `global-pro` | 1 | 240,607 | 0 | 互斥 |
+| `global-pro-plus` | 1 | 281,303 | 56,279 | 互斥 |
 | `native-amazon` | 0 | 371 | 41 | 单独可选 |
 | `native-apple` | 0 | 89 | 36 | 单独可选 |
 | `native-huawei` | 0 | 147 | 2 | 单独可选 |
@@ -115,12 +115,12 @@
 | `native-tiktok-extended` | 0 | 344 | 158 | 单独可选 |
 | `native-vivo` | 0 | 299 | 5 | 单独可选 |
 | `native-winoffice` | 0 | 396 | 48 | 单独可选 |
-| `native-xiaomi` | 0 | 364 | 5 | 单独可选 |
-| `phishing-active` | 24,505 | 0 | 21,875 | 单独可选 |
-| `popup` | 1 | 73,654 | 12 | 单独可选 |
-| `short-links` | 0 | 9,342 | 9,090 | 单独可选 |
-| `threat-medium` | 0 | 259,894 | 128,500 | 互斥 |
-| `threat-mini` | 0 | 130,518 | 0 | 互斥 |
+| `native-xiaomi` | 0 | 373 | 4 | 单独可选 |
+| `phishing-active` | 25,452 | 0 | 21,649 | 单独可选 |
+| `popup` | 1 | 73,783 | 12 | 单独可选 |
+| `short-links` | 0 | 9,337 | 9,083 | 单独可选 |
+| `threat-medium` | 0 | 258,188 | 126,946 | 互斥 |
+| `threat-mini` | 0 | 130,332 | 0 | 互斥 |
 
 ## 分包与差异
 
@@ -139,7 +139,7 @@
 | `ai-claude` | proxy | 19 | +0 | 1 | 270 |
 | `ai-copilot` | proxy | 5 | +0 | 1 | 208 |
 | `ai-cursor` | proxy | 5 | +0 | 1 | 94 |
-| `ai-gemini` | proxy | 63 | +2 | 1 | 708 |
+| `ai-gemini` | proxy | 63 | +0 | 1 | 708 |
 | `ai-grok` | proxy | 5 | +0 | 1 | 87 |
 | `ai-huggingface` | proxy | 3 | +0 | 1 | 69 |
 | `ai-openai` | proxy | 23 | +0 | 1 | 390 |
@@ -148,8 +148,8 @@
 | `apple-private-relay` | proxy | 3 | +0 | 1 | 76 |
 | `apple-update` | proxy | 21 | +0 | 1 | 227 |
 | `badware-hoster` | reject | 1,371 | +0 | 1 | 8,775 |
-| `balanced-combined` | reject | 333,612 | +705 | 9 | 2,794,970 |
-| `betting-mini` | reject | 72,191 | -1750 | 2 | 474,098 |
+| `balanced-combined` | reject | 334,834 | +1222 | 9 | 2,809,402 |
+| `betting-mini` | reject | 72,346 | +155 | 2 | 474,604 |
 | `brand-feishu-cn` | direct | 2 | +0 | 1 | 65 |
 | `brand-google-fcm` | proxy | 15 | +0 | 1 | 164 |
 | `brand-lark` | proxy | 3 | +0 | 1 | 80 |
@@ -165,14 +165,14 @@
 | `bulk-storage-cn` | direct | 90 | +0 | 1 | 675 |
 | `bulk-tracker-private` | direct | 126 | +0 | 1 | 1,034 |
 | `bulk-tracker-public` | direct | 269 | +0 | 1 | 3,097 |
-| `bypass-strict` | reject | 14,891 | -3 | 1 | 110,292 |
+| `bypass-strict` | reject | 14,887 | -4 | 1 | 110,270 |
 | `cdn-static` | proxy | 9 | +0 | 1 | 170 |
 | `cloud-control-aws` | proxy | 5 | +0 | 1 | 114 |
 | `cloud-control-azure` | proxy | 4 | +0 | 1 | 112 |
 | `cloud-control-cloudflare` | proxy | 4 | +0 | 1 | 80 |
 | `cloud-control-gcp` | proxy | 7 | +0 | 1 | 138 |
 | `cn-ai` | direct | 12 | +0 | 1 | 181 |
-| `cn-app-lite` | reject | 867 | +0 | 1 | 8,273 |
+| `cn-app-lite` | reject | 881 | +14 | 1 | 8,364 |
 | `cn-apple-cdn` | direct | 6 | +0 | 1 | 103 |
 | `cn-ecommerce` | direct | 6 | +0 | 1 | 102 |
 | `cn-iot-auto` | direct | 4 | +0 | 1 | 84 |
@@ -189,10 +189,10 @@
 | `dev-gitlab` | proxy | 5 | +0 | 1 | 135 |
 | `dev-npm` | proxy | 3 | +0 | 1 | 76 |
 | `dev-pypi` | proxy | 3 | +0 | 1 | 72 |
-| `doh-ip` | reject | 1,381 | +16 | 1 | 4,996 |
-| `doh-names` | reject | 3,342 | -1 | 1 | 30,195 |
-| `dynamic-hosts` | reject | 1,785 | +2 | 1 | 11,700 |
-| `fraud` | reject | 9,675 | +16 | 1 | 73,575 |
+| `doh-ip` | reject | 1,950 | +569 | 1 | 6,930 |
+| `doh-names` | reject | 3,340 | -2 | 1 | 30,204 |
+| `dynamic-hosts` | reject | 1,785 | +0 | 1 | 11,700 |
+| `fraud` | reject | 9,676 | +1 | 1 | 73,585 |
 | `games-ace-cn` | direct | 4 | +0 | 1 | 60 |
 | `games-battlenet` | proxy | 25 | +0 | 1 | 364 |
 | `games-battlenet-cn` | direct | 2 | +0 | 1 | 67 |
@@ -229,14 +229,14 @@
 | `games-xbox` | proxy | 23 | +0 | 1 | 245 |
 | `games-xbox-download` | proxy | 4 | +0 | 1 | 80 |
 | `games-xbox-download-cn` | direct | 2 | +0 | 1 | 68 |
-| `gateway-threat-ipv4` | reject | 33,500 | +132 | 1 | 90,799 |
-| `global-pro` | reject | 239,176 | +716 | 6 | 2,026,181 |
-| `global-pro-plus` | reject | 278,526 | +3414 | 7 | 2,400,560 |
+| `gateway-threat-ipv4` | reject | 33,503 | +3 | 1 | 90,803 |
+| `global-pro` | reject | 240,608 | +1432 | 7 | 2,043,722 |
+| `global-pro-plus` | reject | 281,304 | +2778 | 8 | 2,433,803 |
 | `im-discord` | proxy | 28 | +0 | 1 | 418 |
 | `im-discord-voice` | proxy | 3 | +0 | 1 | 107 |
 | `im-line` | proxy | 20 | +0 | 1 | 259 |
 | `im-signal` | proxy | 8 | +0 | 1 | 134 |
-| `im-telegram` | proxy | 21 | +0 | 1 | 248 |
+| `im-telegram` | proxy | 22 | +1 | 1 | 251 |
 | `im-telegram-dc` | proxy | 11 | +0 | 1 | 117 |
 | `im-whatsapp` | proxy | 3 | +0 | 1 | 77 |
 | `media-eu` | proxy | 8 | +0 | 1 | 114 |
@@ -261,13 +261,13 @@
 | `native-tiktok-extended` | reject | 344 | +0 | 1 | 3,084 |
 | `native-vivo` | reject | 299 | +0 | 1 | 1,528 |
 | `native-winoffice` | reject | 396 | +0 | 1 | 3,392 |
-| `native-xiaomi` | reject | 364 | +0 | 1 | 2,895 |
+| `native-xiaomi` | reject | 373 | +9 | 1 | 2,968 |
 | `payments-paypal` | proxy | 5 | +0 | 1 | 119 |
 | `payments-stripe` | proxy | 5 | +0 | 1 | 101 |
 | `payments-wise` | proxy | 2 | +0 | 1 | 53 |
-| `phishing-active` | reject | 24,505 | +0 | 1 | 178,010 |
-| `popup` | reject | 73,655 | +121 | 2 | 565,946 |
-| `short-links` | reject | 9,342 | +0 | 1 | 46,396 |
+| `phishing-active` | reject | 25,452 | +947 | 1 | 184,720 |
+| `popup` | reject | 73,784 | +129 | 2 | 566,645 |
+| `short-links` | reject | 9,337 | -5 | 1 | 46,339 |
 | `speedtest` | proxy | 21 | +0 | 1 | 315 |
 | `stream-disney` | proxy | 4 | +0 | 1 | 129 |
 | `stream-netflix` | proxy | 24 | +0 | 1 | 249 |
@@ -275,9 +275,9 @@
 | `stream-spotify` | proxy | 25 | +0 | 1 | 370 |
 | `stream-tiktok` | proxy | 39 | +0 | 1 | 515 |
 | `stream-twitch` | proxy | 35 | +0 | 1 | 447 |
-| `stream-youtube` | proxy | 191 | +15 | 1 | 1,234 |
-| `threat-medium` | reject | 259,894 | -3544 | 7 | 1,977,569 |
-| `threat-mini` | reject | 130,518 | -120 | 4 | 1,008,966 |
+| `stream-youtube` | proxy | 191 | +0 | 1 | 1,234 |
+| `threat-medium` | reject | 258,188 | -1706 | 7 | 1,966,350 |
+| `threat-mini` | reject | 130,332 | -186 | 4 | 1,007,057 |
 | `time-ntp-cn` | direct | 23 | +0 | 1 | 233 |
 
 ## 启用后会改变出口的业务样例
@@ -321,5 +321,5 @@
 | `PfAbema` | default, hy2 | `abema.tv` |
 | `PfHulu` | default, hy2 | `www.hulu.com` |
 | `PfBbc` | default, hy2 | `www.bbc.co.uk` |
-| `ads-cn-extra` | reject | `apm-misaka.biliapi.net` |
+| `ads-cn-extra` | reject | `1500020991.vodplayer.wxamedia.com` |
 | `cn-bgp-agreement` | direct | `1.1.8.0` |

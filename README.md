@@ -1,6 +1,6 @@
 # 可选扩展
 
-本批次 [rules-202612272203-0fae5fd88676](https://github.com/Ghostdehole/routing-rules/releases/tag/rules-202612272203-0fae5fd88676) 收录 151 组。此分支由主线构建生成，修改规则请前往 [main](https://github.com/Ghostdehole/routing-rules/tree/main)。
+本批次 [rules-202612290344-793bd214f2b6](https://github.com/Ghostdehole/routing-rules/releases/tag/rules-202612290344-793bd214f2b6) 收录 151 组。此分支由主线构建生成，修改规则请前往 [main](https://github.com/Ghostdehole/routing-rules/tree/main)。
 
 [订阅索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [覆盖报告](coverage.md) · [校验清单](SHA256SUMS) · [授权说明](NOTICES.txt) · [feeds](https://github.com/Ghostdehole/routing-rules/tree/feeds)
 
@@ -12,7 +12,7 @@
 
 ## 按客户端订阅
 
-[下载可搜索的离线目录](https://github.com/Ghostdehole/routing-rules/releases/download/rules-202612272203-0fae5fd88676/subscriptions.html) · [全部客户端索引](subscriptions.json) · 选择客户端查看每组直链和实际精度。多个客户端共用同一文件时只存放一份。
+[下载可搜索的离线目录](https://github.com/Ghostdehole/routing-rules/releases/download/rules-202612290344-793bd214f2b6/subscriptions.html) · [全部客户端索引](subscriptions.json) · 选择客户端查看每组直链和实际精度。多个客户端共用同一文件时只存放一份。
 
 | 客户端 | 可用分组 | 原生完整组 | 部分匹配组 | 清单 |
 | --- | ---: | ---: | ---: | --- |
@@ -33,16 +33,16 @@
 
 | 目录 | 文件数 |
 | --- | ---: |
-| [classical](classical/) | 181 |
-| [classical-yaml](classical-yaml/) | 181 |
-| [egern](egern/) | 181 |
+| [classical](classical/) | 183 |
+| [classical-yaml](classical-yaml/) | 183 |
+| [egern](egern/) | 183 |
 | [licenses](licenses/) | 33 |
-| [Mihomo 二进制](mrs/) | 183 |
-| [quantumult-x](quantumult-x/) | 181 |
-| [shared](shared/) | 184 |
-| [sing-box 原生 SRS 与源文件](sing-box/) | 366 |
+| [Mihomo 二进制](mrs/) | 185 |
+| [quantumult-x](quantumult-x/) | 183 |
+| [shared](shared/) | 200 |
+| [sing-box 原生 SRS 与源文件](sing-box/) | 370 |
 | [subscriptions](subscriptions/) | 20 |
-| [v2ray-routing](v2ray-routing/) | 181 |
+| [v2ray-routing](v2ray-routing/) | 183 |
 
 ## 按用途查找
 

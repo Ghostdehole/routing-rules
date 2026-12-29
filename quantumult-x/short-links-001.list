@@ -497,7 +497,6 @@ HOST-SUFFIX,adr3.ir,reject
 HOST-SUFFIX,ads.so,reject
 HOST-SUFFIX,adshort.click,reject
 HOST-SUFFIX,adshort.co,reject
-HOST-SUFFIX,adslinks.site,reject
 HOST-SUFFIX,adsmoker.com,reject
 HOST-SUFFIX,adtival.network,reject
 HOST-SUFFIX,adtr.ee,reject
@@ -685,6 +684,7 @@ HOST-SUFFIX,anonymiz.com,reject
 HOST-SUFFIX,anp.su,reject
 HOST-SUFFIX,answ.xyz,reject
 HOST-SUFFIX,antiadblockcore.org,reject
+HOST-SUFFIX,antinawala.team,reject
 HOST-SUFFIX,anx.io,reject
 HOST-SUFFIX,any.gs,reject
 HOST-SUFFIX,anyimage.io,reject
@@ -702,6 +702,7 @@ HOST-SUFFIX,apbiosuccess.com,reject
 HOST-SUFFIX,apcargocourier.com,reject
 HOST-SUFFIX,apertibumn.org,reject
 HOST-SUFFIX,apexhost.gg,reject
+HOST-SUFFIX,apiguinee.org,reject
 HOST-SUFFIX,apkpurs.com,reject
 HOST-SUFFIX,apkurl.xyz,reject
 HOST-SUFFIX,apll.es,reject
@@ -946,7 +947,6 @@ HOST-SUFFIX,beelnk.com,reject
 HOST-SUFFIX,beepurl.com,reject
 HOST-SUFFIX,beeshort.de,reject
 HOST-SUFFIX,beeurls.com,reject
-HOST-SUFFIX,beingtek.com,reject
 HOST-SUFFIX,belink.me,reject
 HOST-SUFFIX,belink.vebto.com,reject
 HOST-SUFFIX,belinki.cloud,reject
@@ -2393,7 +2393,6 @@ HOST-SUFFIX,faras.link,reject
 HOST-SUFFIX,farmacrm.com.br,reject
 HOST-SUFFIX,fastbio.app,reject
 HOST-SUFFIX,fasthouse.me,reject
-HOST-SUFFIX,fastjpeg.net,reject
 HOST-SUFFIX,fastlinks.com.tr,reject
 HOST-SUFFIX,fastserp.com,reject
 HOST-SUFFIX,fasttory.com,reject
@@ -3161,7 +3160,6 @@ HOST-SUFFIX,hplus-lighting.com,reject
 HOST-SUFFIX,hpvk.com,reject
 HOST-SUFFIX,hrbl.me,reject
 HOST-SUFFIX,hrbrg.co,reject
-HOST-SUFFIX,href.ar,reject
 HOST-SUFFIX,href.li,reject
 HOST-SUFFIX,href.pw,reject
 HOST-SUFFIX,hs-uk.co,reject
@@ -3305,7 +3303,6 @@ HOST-SUFFIX,imaxl.ink,reject
 HOST-SUFFIX,imdb.to,reject
 HOST-SUFFIX,imgo.cc,reject
 HOST-SUFFIX,imgus.cc,reject
-HOST-SUFFIX,imlcc.link,reject
 HOST-SUFFIX,imo.cx,reject
 HOST-SUFFIX,impl.us,reject
 HOST-SUFFIX,imrobpolit.pro,reject
@@ -4006,6 +4003,7 @@ HOST-SUFFIX,link.alfamonkey.com,reject
 HOST-SUFFIX,link.ameerusa.com,reject
 HOST-SUFFIX,link.caripvcard.com,reject
 HOST-SUFFIX,link.cc,reject
+HOST-SUFFIX,link.chanrobotics.org,reject
 HOST-SUFFIX,link.climatemessengers.ca,reject
 HOST-SUFFIX,link.cnr.it,reject
 HOST-SUFFIX,link.colborlight.com,reject
@@ -6090,6 +6088,7 @@ HOST-SUFFIX,redirectly.app,reject
 HOST-SUFFIX,redirectly.link,reject
 HOST-SUFFIX,redirectools.com,reject
 HOST-SUFFIX,redirects.ca,reject
+HOST-SUFFIX,redirectthisclick.buzz,reject
 HOST-SUFFIX,redirigere.com,reject
 HOST-SUFFIX,redirme.com,reject
 HOST-SUFFIX,redly.vip,reject
@@ -6599,7 +6598,6 @@ HOST-SUFFIX,short.mypaste.fun,reject
 HOST-SUFFIX,short.neos.eu,reject
 HOST-SUFFIX,short.organicweb.top,reject
 HOST-SUFFIX,short.ovh,reject
-HOST-SUFFIX,short.pe,reject
 HOST-SUFFIX,short.php8developer.com,reject
 HOST-SUFFIX,short.profi.lv,reject
 HOST-SUFFIX,short.razinj.com,reject
@@ -7117,7 +7115,6 @@ HOST-SUFFIX,snappyshort.com,reject
 HOST-SUFFIX,snappyurl.com,reject
 HOST-SUFFIX,snapt.io,reject
 HOST-SUFFIX,snapurl.org,reject
-HOST-SUFFIX,snapurl.to,reject
 HOST-SUFFIX,snapurlupdated.vercel.app,reject
 HOST-SUFFIX,snapybio.com,reject
 HOST-SUFFIX,snapylink.com,reject
@@ -7535,7 +7532,6 @@ HOST-SUFFIX,ter.li,reject
 HOST-SUFFIX,terabox.in,reject
 HOST-SUFFIX,terakki.link,reject
 HOST-SUFFIX,terashort.com,reject
-HOST-SUFFIX,teratai888.ink,reject
 HOST-SUFFIX,terbukti.info,reject
 HOST-SUFFIX,terijoss.com,reject
 HOST-SUFFIX,tetherlink.us,reject
@@ -7715,7 +7711,6 @@ HOST-SUFFIX,tinyurl.rocks,reject
 HOST-SUFFIX,tinyurl.se,reject
 HOST-SUFFIX,tinyurl.smart-home.com.co,reject
 HOST-SUFFIX,tinyurlforbusiness.com,reject
-HOST-SUFFIX,tinyurll.io,reject
 HOST-SUFFIX,tinyurls.io,reject
 HOST-SUFFIX,tinyurlwebsite.com,reject
 HOST-SUFFIX,tinyurlz.co,reject
@@ -7931,6 +7926,7 @@ HOST-SUFFIX,try4.me,reject
 HOST-SUFFIX,tryaiseo.com,reject
 HOST-SUFFIX,trybitly.com,reject
 HOST-SUFFIX,trydevi.to,reject
+HOST-SUFFIX,tryedesign.com,reject
 HOST-SUFFIX,trymongodb.com,reject
 HOST-SUFFIX,trynggi.com,reject
 HOST-SUFFIX,trynw.net.cutestat.com,reject
@@ -8109,6 +8105,7 @@ HOST-SUFFIX,unand.net,reject
 HOST-SUFFIX,unapologeticzionist.org,reject
 HOST-SUFFIX,unc.live,reject
 HOST-SUFFIX,unclic.info,reject
+HOST-SUFFIX,underswo.de,reject
 HOST-SUFFIX,undrarmr.co,reject
 HOST-SUFFIX,unesa.me,reject
 HOST-SUFFIX,unesa.xyz,reject
@@ -8277,7 +8274,6 @@ HOST-SUFFIX,url2go.pro,reject
 HOST-SUFFIX,url2s.com,reject
 HOST-SUFFIX,url302x.icu,reject
 HOST-SUFFIX,url302x.top,reject
-HOST-SUFFIX,url4.eu,reject
 HOST-SUFFIX,url4.uk,reject
 HOST-SUFFIX,url5.eu,reject
 HOST-SUFFIX,url5.org,reject
@@ -8402,7 +8398,6 @@ HOST-SUFFIX,urlshort.ca,reject
 HOST-SUFFIX,urlshort.click,reject
 HOST-SUFFIX,urlshort.dev,reject
 HOST-SUFFIX,urlshort.rest,reject
-HOST-SUFFIX,urlshort.xyz,reject
 HOST-SUFFIX,urlshort4.com,reject
 HOST-SUFFIX,urlshorten.link,reject
 HOST-SUFFIX,urlshortener-client.vercel.app,reject

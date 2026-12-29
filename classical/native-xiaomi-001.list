@@ -24,6 +24,8 @@ DOMAIN-SUFFIX,adv.l7.34.sec.miui.com
 DOMAIN-SUFFIX,adv.sec.intl.miui.com
 DOMAIN-SUFFIX,adv.sec.miui.com
 DOMAIN-SUFFIX,adx.tv.mi.com
+DOMAIN-SUFFIX,ams-howl.api.intl.miui.com
+DOMAIN-SUFFIX,api-partners.kindred.co
 DOMAIN-SUFFIX,api-rec.stellar.intl.miui.com
 DOMAIN-SUFFIX,api.accelerator.intl.miui.com
 DOMAIN-SUFFIX,api.ads.xiaomi.com
@@ -47,6 +49,7 @@ DOMAIN-SUFFIX,api.micloud.xiaomi.net
 DOMAIN-SUFFIX,api.mintbrs.intl.miui.com
 DOMAIN-SUFFIX,api.miui.security.xiaomi.com
 DOMAIN-SUFFIX,api.muc.intl.miui.com
+DOMAIN-SUFFIX,api.newsfeed.intl.miui.com
 DOMAIN-SUFFIX,api.sec.miui.com
 DOMAIN-SUFFIX,api.setting.intl.miui.com
 DOMAIN-SUFFIX,api.sms.intl.miui.com
@@ -117,6 +120,7 @@ DOMAIN-SUFFIX,eg.tv.global.mi.com
 DOMAIN-SUFFIX,emq.xmpush.xiaomi.com
 DOMAIN-SUFFIX,es.tv.global.mi.com
 DOMAIN-SUFFIX,events.miui.com
+DOMAIN-SUFFIX,events.viuing.io
 DOMAIN-SUFFIX,extranet.ap-south-1.miui-l7-feedback.gualne84bg.elb.xiaomi.com
 DOMAIN-SUFFIX,extranet.ap-south-1.miui-l7-feedback.y5qvxdjy6g.elb.xiaomi.com
 DOMAIN-SUFFIX,extranet.ap-southeast-1.miui-l7-feedback.qkou0akepj.elb.xiaomi.com
@@ -171,6 +175,7 @@ DOMAIN-SUFFIX,image.cdn.pandora.xiaomi.com
 DOMAIN-SUFFIX,in-miuilog.sms.intl.xiaomi.com
 DOMAIN-SUFFIX,in-protect-dev.sec.intl.miui.com
 DOMAIN-SUFFIX,in.tv.global.mi.com
+DOMAIN-SUFFIX,ind-howl.api.intl.miui.com
 DOMAIN-SUFFIX,india.miui.com
 DOMAIN-SUFFIX,inf.miui.com
 DOMAIN-SUFFIX,info.analysis.kp.sec.miui.com
@@ -182,10 +187,13 @@ DOMAIN-SUFFIX,it.tv.global.mi.com
 DOMAIN-SUFFIX,jupiter.intl.sys.miui.com
 DOMAIN-SUFFIX,jupiter.rus.sys.miui.com
 DOMAIN-SUFFIX,jupiter.sys.miui.com
+DOMAIN-SUFFIX,kaikai-now.eu.cosmose.co
+DOMAIN-SUFFIX,kaikai-now.sg.cosmose.co
 DOMAIN-SUFFIX,kuyun.com
 DOMAIN-SUFFIX,lg-bgp-misc.pandora.xiaomi.com
 DOMAIN-SUFFIX,live.miphone.pandora.xiaomi.com
 DOMAIN-SUFFIX,log-abroad.avlyun.sec.miui.com
+DOMAIN-SUFFIX,log.lscreenc.com
 DOMAIN-SUFFIX,logupdate.avlyun.sec.miui.com
 DOMAIN-SUFFIX,lxcdn.dl.files.xiaomi.net
 DOMAIN-SUFFIX,m.beehive.in.intl.miui.com
@@ -215,8 +223,6 @@ DOMAIN-SUFFIX,mistat.rus.xiaomi.com.ksyna.net
 DOMAIN-SUFFIX,mistat.xiaomi.com
 DOMAIN-SUFFIX,mistat.xiaomi.com.download.ks-cdn.com
 DOMAIN-SUFFIX,mistat.xiaomi.com.mgslb.com
-DOMAIN-SUFFIX,miui-l7-data-other-c3.pt.miui.com
-DOMAIN-SUFFIX,miui-l7-data-other.pt.miui.com
 DOMAIN-SUFFIX,miui.net
 DOMAIN-SUFFIX,mlog.search.xiaomi.net
 DOMAIN-SUFFIX,mm-miuilog.sms.intl.xiaomi.com
@@ -224,6 +230,7 @@ DOMAIN-SUFFIX,mm.tv.global.mi.com
 DOMAIN-SUFFIX,mob.pandora.xiaomi.com
 DOMAIN-SUFFIX,mon.be.xiaomi.com
 DOMAIN-SUFFIX,monitor.pt.ai.xiaomi.com
+DOMAIN-SUFFIX,mos-howl.api.intl.miui.com
 DOMAIN-SUFFIX,mqs-log.miui.com
 DOMAIN-SUFFIX,msg.ptqy.gitv.tv
 DOMAIN-SUFFIX,msg.video.ptqy.gitv.tv
@@ -298,6 +305,7 @@ DOMAIN-SUFFIX,secure.report.iss.xiaomi.com
 DOMAIN-SUFFIX,sentry.pay.xiaomi.com
 DOMAIN-SUFFIX,sentry.pt.xiaomi.com
 DOMAIN-SUFFIX,sgp-api.xmpush.global.xiaomi.com
+DOMAIN-SUFFIX,sgp-howl.api.intl.miui.com
 DOMAIN-SUFFIX,shoes.app-xae.xiaomi.com
 DOMAIN-SUFFIX,shop.pandora.xiaomi.com
 DOMAIN-SUFFIX,si.ptqy.gitv.tv
@@ -314,6 +322,7 @@ DOMAIN-SUFFIX,stat.youpin.mi.com
 DOMAIN-SUFFIX,static.game.xiaomi.com
 DOMAIN-SUFFIX,static.ptqy.gitv.tv
 DOMAIN-SUFFIX,statusapi.micloud.xiaomi.net
+DOMAIN-SUFFIX,stream.feedcoopapi.com
 DOMAIN-SUFFIX,sys.intl.xiaomi.com
 DOMAIN-SUFFIX,sys.tv.india.xiaomi.com
 DOMAIN-SUFFIX,t1.market.xiaomi.com

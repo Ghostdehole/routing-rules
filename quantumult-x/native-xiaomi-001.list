@@ -24,6 +24,8 @@ HOST-SUFFIX,adv.l7.34.sec.miui.com,reject
 HOST-SUFFIX,adv.sec.intl.miui.com,reject
 HOST-SUFFIX,adv.sec.miui.com,reject
 HOST-SUFFIX,adx.tv.mi.com,reject
+HOST-SUFFIX,ams-howl.api.intl.miui.com,reject
+HOST-SUFFIX,api-partners.kindred.co,reject
 HOST-SUFFIX,api-rec.stellar.intl.miui.com,reject
 HOST-SUFFIX,api.accelerator.intl.miui.com,reject
 HOST-SUFFIX,api.ads.xiaomi.com,reject
@@ -47,6 +49,7 @@ HOST-SUFFIX,api.micloud.xiaomi.net,reject
 HOST-SUFFIX,api.mintbrs.intl.miui.com,reject
 HOST-SUFFIX,api.miui.security.xiaomi.com,reject
 HOST-SUFFIX,api.muc.intl.miui.com,reject
+HOST-SUFFIX,api.newsfeed.intl.miui.com,reject
 HOST-SUFFIX,api.sec.miui.com,reject
 HOST-SUFFIX,api.setting.intl.miui.com,reject
 HOST-SUFFIX,api.sms.intl.miui.com,reject
@@ -117,6 +120,7 @@ HOST-SUFFIX,eg.tv.global.mi.com,reject
 HOST-SUFFIX,emq.xmpush.xiaomi.com,reject
 HOST-SUFFIX,es.tv.global.mi.com,reject
 HOST-SUFFIX,events.miui.com,reject
+HOST-SUFFIX,events.viuing.io,reject
 HOST-SUFFIX,extranet.ap-south-1.miui-l7-feedback.gualne84bg.elb.xiaomi.com,reject
 HOST-SUFFIX,extranet.ap-south-1.miui-l7-feedback.y5qvxdjy6g.elb.xiaomi.com,reject
 HOST-SUFFIX,extranet.ap-southeast-1.miui-l7-feedback.qkou0akepj.elb.xiaomi.com,reject
@@ -171,6 +175,7 @@ HOST-SUFFIX,image.cdn.pandora.xiaomi.com,reject
 HOST-SUFFIX,in-miuilog.sms.intl.xiaomi.com,reject
 HOST-SUFFIX,in-protect-dev.sec.intl.miui.com,reject
 HOST-SUFFIX,in.tv.global.mi.com,reject
+HOST-SUFFIX,ind-howl.api.intl.miui.com,reject
 HOST-SUFFIX,india.miui.com,reject
 HOST-SUFFIX,inf.miui.com,reject
 HOST-SUFFIX,info.analysis.kp.sec.miui.com,reject
@@ -182,10 +187,13 @@ HOST-SUFFIX,it.tv.global.mi.com,reject
 HOST-SUFFIX,jupiter.intl.sys.miui.com,reject
 HOST-SUFFIX,jupiter.rus.sys.miui.com,reject
 HOST-SUFFIX,jupiter.sys.miui.com,reject
+HOST-SUFFIX,kaikai-now.eu.cosmose.co,reject
+HOST-SUFFIX,kaikai-now.sg.cosmose.co,reject
 HOST-SUFFIX,kuyun.com,reject
 HOST-SUFFIX,lg-bgp-misc.pandora.xiaomi.com,reject
 HOST-SUFFIX,live.miphone.pandora.xiaomi.com,reject
 HOST-SUFFIX,log-abroad.avlyun.sec.miui.com,reject
+HOST-SUFFIX,log.lscreenc.com,reject
 HOST-SUFFIX,logupdate.avlyun.sec.miui.com,reject
 HOST-SUFFIX,lxcdn.dl.files.xiaomi.net,reject
 HOST-SUFFIX,m.beehive.in.intl.miui.com,reject
@@ -215,8 +223,6 @@ HOST-SUFFIX,mistat.rus.xiaomi.com.ksyna.net,reject
 HOST-SUFFIX,mistat.xiaomi.com,reject
 HOST-SUFFIX,mistat.xiaomi.com.download.ks-cdn.com,reject
 HOST-SUFFIX,mistat.xiaomi.com.mgslb.com,reject
-HOST-SUFFIX,miui-l7-data-other-c3.pt.miui.com,reject
-HOST-SUFFIX,miui-l7-data-other.pt.miui.com,reject
 HOST-SUFFIX,miui.net,reject
 HOST-SUFFIX,mlog.search.xiaomi.net,reject
 HOST-SUFFIX,mm-miuilog.sms.intl.xiaomi.com,reject
@@ -224,6 +230,7 @@ HOST-SUFFIX,mm.tv.global.mi.com,reject
 HOST-SUFFIX,mob.pandora.xiaomi.com,reject
 HOST-SUFFIX,mon.be.xiaomi.com,reject
 HOST-SUFFIX,monitor.pt.ai.xiaomi.com,reject
+HOST-SUFFIX,mos-howl.api.intl.miui.com,reject
 HOST-SUFFIX,mqs-log.miui.com,reject
 HOST-SUFFIX,msg.ptqy.gitv.tv,reject
 HOST-SUFFIX,msg.video.ptqy.gitv.tv,reject
@@ -298,6 +305,7 @@ HOST-SUFFIX,secure.report.iss.xiaomi.com,reject
 HOST-SUFFIX,sentry.pay.xiaomi.com,reject
 HOST-SUFFIX,sentry.pt.xiaomi.com,reject
 HOST-SUFFIX,sgp-api.xmpush.global.xiaomi.com,reject
+HOST-SUFFIX,sgp-howl.api.intl.miui.com,reject
 HOST-SUFFIX,shoes.app-xae.xiaomi.com,reject
 HOST-SUFFIX,shop.pandora.xiaomi.com,reject
 HOST-SUFFIX,si.ptqy.gitv.tv,reject
@@ -314,6 +322,7 @@ HOST-SUFFIX,stat.youpin.mi.com,reject
 HOST-SUFFIX,static.game.xiaomi.com,reject
 HOST-SUFFIX,static.ptqy.gitv.tv,reject
 HOST-SUFFIX,statusapi.micloud.xiaomi.net,reject
+HOST-SUFFIX,stream.feedcoopapi.com,reject
 HOST-SUFFIX,sys.intl.xiaomi.com,reject
 HOST-SUFFIX,sys.tv.india.xiaomi.com,reject
 HOST-SUFFIX,t1.market.xiaomi.com,reject
