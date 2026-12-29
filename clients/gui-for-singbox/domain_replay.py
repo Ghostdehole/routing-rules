@@ -203,6 +203,7 @@ def app_owners(cases, observed):
         actual = observed[host]
         if actual != ("PfDomesticRegion", "direct"):
             raise ValueError(f"Desktop {host} first matched {actual}, expected PfDomesticRegion + direct")
+        owners[host] = "PfDomesticRegion"
     return owners
 
 
@@ -323,6 +324,22 @@ def verify_late_entries(verdict, manual_verdict, decoded, current):
     print(f"World fallback: {len(entries)} exact entries behind desktop selectors", flush=True)
 
 
+def verify_disabled_entries(verdict, manual_verdict, decoded):
+    """Turn off one full-profile selector at a time, keeping all other matches in order."""
+    from routing_rules.policy.app_endpoints import witnesses
+    from routing_rules.policy.protected_services import late_entries
+
+    pairs = {host: (row["selector"], row["default"]) for host, row in witnesses() if "selector" in row}
+    pairs.update({host: (key, "PfDomainsWorld") for host, key in late_entries().items()})
+    for host, (selector, parent) in sorted(pairs.items()):
+        if host not in decoded.get(parent, {}).get("d", ()):
+            raise ValueError(f"Missing exact fallback {parent} for {host}")
+        auto = verdict(host, disabled=selector)
+        manual = manual_verdict(host, disabled=selector)
+        if auto != (parent, "proxy") or manual[0] != parent:
+            raise ValueError(f"With {selector} disabled, {host} expected {parent}, got {auto} and {manual}")
+
+
 def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
     from routing_rules.checks.public_services import ADOBE_ENDPOINTS
     from routing_rules.security.guard_evidence import SERVICE_SCOPES
@@ -357,13 +374,16 @@ def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
             verify_late_entries(verdict, manual_verdict, decoded, bool(owners))
             if owners:
                 from routing_rules.checks.public_services import check_explicit
+                verify_disabled_entries(verdict, manual_verdict, decoded)
                 for case in cases:
                     check_explicit(case, "desktop", observed[case["host"]][0])
         for host, expected in owners.items():
             selected, _ = manual_verdict(host)
             if selected != expected:
                 raise ValueError(f"Manual {host} first matched {selected}, expected {expected}")
-            selector_hits[expected] += 1
+            # Domestic controls are checked on both planes but are not proxy selector witnesses.
+            if expected != "PfDomesticRegion":
+                selector_hits[expected] += 1
     print(f"Public services: {len(cases)} native SRS first hits on both planes, {dict(directions)}", flush=True)
     return {"hosts": len(cases), "directions": dict(directions), "selector_hits": dict(selector_hits)}
 
@@ -441,16 +461,17 @@ def binding_only(config):
 def first_hits(config, decoded):
     programs, final = compile_programs(config, decoded)
 
-    def verdict(host):
+    def verdict(host, *, disabled=None):
         terms = suffixes(host)
-        def match(data):
-            return matches(host, data, terms)
+        def match(key, data):
+            # A disabled selector loses its ordinary slot and either side of a regional AND.
+            return key != disabled and matches(host, data, terms)
         def resolve(section):
             for included, required, excluded, direction in programs[section]:
-                if required and not any(match(data) for _, data in required):
+                if required and not any(match(key, data) for key, data in required):
                     continue
-                owner = next((key for key, data in included if match(data)), None)
-                if owner and not any(match(data) for _, data in excluded):
+                owner = next((key for key, data in included if match(key, data)), None)
+                if owner and not any(match(key, data) for key, data in excluded):
                     return owner, direction
             return "Final", final[section]
         route, dns = resolve("route"), resolve("dns")

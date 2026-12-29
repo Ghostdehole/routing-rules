@@ -6,7 +6,7 @@
 
 ## 防护和顺序
 
-用同批公开样本核对全量模板的自动和手选配置。两套配置的路由与 DNS 都应先命中对应平台。Zoho Analytics 美、欧、印三个报表入口应命中 `PfZoho`，Creative Cloud 资源库、Acrobat Sign NA2、Acrobat AI 授权与 Marketo 回调应命中 `PfAdobe`。即使出口方向相同，先命中通用代理或最终兜底也会绕过平台选择。`desktop.json` 中的 `replay.services.selector_hits` 按平台统计两套配置都通过的完整主机数。精简版不做这项检查，旧版只回放该批已有样本。
+用同批公开样本核对全量模板的自动和手选配置。两套配置的路由与 DNS 都应先命中对应平台。Zoho Analytics 美、欧、印三个报表入口应命中 `PfZoho`，Creative Cloud 资源库、Acrobat Sign NA2、Acrobat AI 授权与 Marketo 回调应命中 `PfAdobe`。即使出口方向相同，先命中通用代理或最终兜底也会绕过平台选择。`desktop.json` 的 `replay.services.selector_hits` 只统计在两套配置中都选对平台的指定样本。本批为 Zoho 3 个、Adobe 4 个、应用代理组 30 个，共 37 个完整主机。3 个国内主机另验默认和手选的第一命中组。对于同时属于具体平台和上层组的 14 个应用主机，以及 9 个有世界组兜底的入口，验证器会依次屏蔽具体平台，在两套配置中复核下一条命中和 DNS。NI、网站入口及 GitHub 存储也另有检查。不要把 37 当作出站总数，也不要把这个随样本变化的数字写死在导入脚本里。精简版不做这项检查，旧版只回放该批已有样本。
 
 对照[应用服务核验表](../../docs/application-evidence.md)核对本批 33 个应用主机。按[应用绑定](../../policies/app-endpoints.json)检查 30 个代理主机。全量模板在有子选择器时交给子选择器，沿用该组原来的默认值。手选后检查同一个 ID 是否先命中。3 个国内主机 `chatbox.run`、`download-cdn.chatbox.run`、`www.gzcbn.com` 应先命中 `PfDomesticRegion` 并直连。不要把 Chatbox 下载站的直连扩展到 API 或整个后缀。只对包含这些主机的批次执行相应检查。
 

@@ -14,10 +14,10 @@
 
 - 小组条数翻倍也要触发规模保护。仅在完整核对前后文件及选项后，按[已审核的增量](routing_rules/extensions/reports.py)放行这一对摘要，并补充[反例](tests/security/test_taptap_growth.py)。相同的目录与扩展项须检查手选冲突，保留核心可选位的原有边界。
 - 对照 [GitHub Copilot 官方清单](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)单独复核实时连接、公开代码比对和报告下载。核对 `PfGithubCopilot` 的手选结果及 `ai-copilot` 的可选行为。单开 `dev-github` 必须排在 `PfGithubCopilot` 之后、`PfGithub` 之前，路由和 DNS 都要逐项验证。保留同一平台其他租户的边界，切勿将 Azure、GitHub 或共享存储后缀整体指定给 Copilot。
-- [单独平台关闭后的域名匹配](docs/application-evidence.md#关闭单独平台时的域名规则)放在 `after_selectors`。验证平台启用时首命中手选分组，关闭时命中 `PfDomainsWorld`，两者都要早于 IP 判断。不能提前到 `PfOverseasRegion` 覆盖这些平台。
+- [单独平台关闭后的域名匹配](docs/application-evidence.md#关闭单独平台时的域名规则)放在 `after_selectors`。验证平台启用时先命中手选分组。关闭单独平台后，先检查仍生效的专用扩展，余下的主机应命中 `PfDomainsWorld`。`www.speedtest.net` 在 `balanced`、`balanced-cn`、`balanced-strict`、`heavy-strict` 四套方案中先匹配 `speedtest-001`。这些命中都要早于 IP 判断。不能提前到 `PfOverseasRegion` 覆盖这些平台。
 - 检查 [网站及工程软件入口](docs/application-evidence.md#网站与工程软件入口)时，只给已确认的完整名称指定已有组。即使最终出口相同，也要逐项拒绝路由或 DNS 经 IP 兜底、父域覆盖或子域越界。公开测试表只用于验收，不能自动转成分流或广告例外。
 - 核对[下载和会议入口](docs/sources.md)时，用 [route_only](policies/route-dns-cases.json) 检查方向和 DNS。NI 官网及软件源要求完整主机优先于 IP 回退，禁止扩大到共享图片域、校内授权服务或所有子域。会议个人版不得套用企业媒体地址表。不要把方向样本自动抄入广告例外。
-- 按[应用服务证据](docs/application-evidence.md)复核[完整主机](policies/app-endpoints.json)。先定平台优先级，再把有明确用途的完整主机绑定到现有平台。父组处理默认选择，手选子服务需先命中。保留同品牌国内站、共享后缀和专有网络反例。不要依据单个字符串改变租户、整站或共享地址段的方向。应用端点采用可核验的发布配置与厂商文档。注册、登录和更新还须核对选中分组，特别是 Signal 验证、飞书与 Lark 登录及受托管的更新清单。测试地址、架构命名空间和证书信息不能单独证明业务归属。
+- 按[应用服务证据](docs/application-evidence.md)复核[完整主机](policies/app-endpoints.json)。先定平台优先级，再把有明确用途的完整主机绑定到现有平台。父组处理默认选择，手选子服务需先命中。桌面端分别验证默认和手选下的路由与 DNS 首条匹配，包括同方向的国内主机。屏蔽单独平台时保留其余规则顺序，逐个复核备用分组。公开用例数、手选见证数和全部出站数分开统计。保留同品牌国内站、共享后缀和专有网络反例。不要依据单个字符串改变租户、整站或共享地址段的方向。应用端点采用可核验的发布配置与厂商文档。注册、登录和更新还须核对选中分组，特别是 Signal 验证、飞书与 Lark 登录及受托管的更新清单。测试地址、架构命名空间和证书信息不能单独证明业务归属。
 - 改动应用规则时同步核验公开来源、[跨模板样本](policies/public-services.json)、[平台归属检查](routing_rules/checks/public_services.py)和[原生桌面回放](clients/gui-for-singbox/domain_replay.py)。同时验证默认、逐组手选、多组同时手选、路由与 DNS 两侧的首条命中。安全层冲突须独立复查。仅把可公开核实的服务样本纳入仓库，原始使用记录和软件包留在本地。
 
 - 目录项随上游条数变化时，保留原生选择器和新服务的插入位置。检查每对逆序项目及其前置子服务时，从候选 SRS 回读。只允许有完整标签边界且能无损、有限展开的后缀表达式用于交集证明。遇到部分锚定、关键字、无界表达式、真实冲突或拒绝优先级变化需停止发布。不得为了消除告警重排用户选择。修改验证器时同步执行候选和主线的发布前检查。

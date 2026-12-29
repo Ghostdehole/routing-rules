@@ -4,7 +4,7 @@ import re
 import unittest
 from unittest.mock import Mock, patch
 
-from domain_replay import (app_owners, first_hits, load_cases, verify_copilot, verify_ni,
+from domain_replay import (app_owners, first_hits, load_cases, verify_copilot, verify_disabled_entries, verify_ni,
                            verify_late_entries, verify_reviewed_entries, verify_services_matrix)
 from routing_rules.policy import app_endpoints
 from test_reviewed_desktop import data, names
@@ -24,6 +24,8 @@ WORLD = "PfDomainsWorld"
 LATE = dict.fromkeys(("api.day.app", "backpack.app", "chatboxai.app", "docs.picsew.app",
                       "download.chatboxai.app", "scriptable.app", "web.chatboxai.app"), "PfGoogleRegistryTld")
 LATE.update({"gethelp.amplitude.com": "PfAmplitude", "www.speedtest.net": "PfSpeedtest"})
+PARENTS = {h: row["default"] for h, row in app_endpoints.witnesses() if "selector" in row}
+PARENTS.update(dict.fromkeys(LATE, WORLD))
 
 
 class RegionalUpdates(unittest.TestCase):
@@ -54,13 +56,18 @@ class RegionalUpdates(unittest.TestCase):
                     verify_ni(auto, manual, current, True)
 
 
-def fixture(owners, *, direct=False, shadow=None, dns_only=False, parents=()):
-    """Give each decoded set a real rule on each plane, including same-action collisions."""
-    doc = {"outbounds": [dict(type="direct", tag="direct"), dict(type="socks", tag="proxy")],
-           "route": dict(final="proxy", rules=[]), "dns": dict(final="Remote-DNS", rules=[])}
+def bindings(owners, parents):
     decoded = {}
     for host, key in (*owners.items(), *parents):
         decoded.setdefault(key, data())["d"].add(host)
+    return decoded
+
+
+def fixture(owners, *, direct=False, shadow=None, dns_only=False, parents=(), behind=False):
+    """Give each decoded set a real rule on each plane, including same-action collisions."""
+    doc = {"outbounds": [dict(type="direct", tag="direct"), dict(type="socks", tag="proxy")],
+           "route": dict(final="proxy", rules=[]), "dns": dict(final="Remote-DNS", rules=[])}
+    decoded = bindings(owners, parents)
     normal_order = list(decoded)
     if shadow:
         host, key = shadow
@@ -73,7 +80,7 @@ def fixture(owners, *, direct=False, shadow=None, dns_only=False, parents=()):
         if shadow and (section == "dns" or not dns_only):
             if shadow[1] in order:
                 order.remove(shadow[1])
-            order.insert(0, shadow[1])
+            order.insert(order.index(owners[host]) + 1 if behind else 0, shadow[1])
         for key in order:
             local = direct or key in ("PfDomesticRegion", "PfDomainsCn")
             target = (dict(outbound="direct" if local else "proxy") if section == "route"
@@ -107,12 +114,16 @@ class ReviewedRegionalEntries(unittest.TestCase):
         cases = [c for c in load_cases() if c["host"] in owners]
         owners.update(self.owners)
         owners.update(LATE)
-        decoded = {**self.current, WORLD: data(exact=LATE)}
+        decoded = bindings(owners, PARENTS.items())
         with (patch("domain_replay.load_cases", return_value=cases),
               patch("domain_replay.verify_copilot"), patch("domain_replay.verify_ni")):
-            auto, manual = fixture(owners), fixture(owners, direct=True)
+            auto = fixture(owners, parents=PARENTS.items())
+            manual = fixture(owners, parents=PARENTS.items(), direct=True)
             expected = verify_services_matrix(auto, manual)
             self.assertEqual(verify_services_matrix(auto, manual, decoded=decoded), expected)
+            missing = fixture(owners)
+            with self.assertRaisesRegex(ValueError, "disabled"):
+                verify_services_matrix(auto, missing, decoded=decoded)
             with self.assertRaisesRegex(ValueError, "exact reviewed regional"):
                 verify_services_matrix(auto, manual, decoded={**decoded, self.key: data()})
             with self.assertRaisesRegex(ValueError, "exact world fallback"):
@@ -196,6 +207,40 @@ class LateEntryTests(unittest.TestCase):
                         verify_late_entries(auto, manual, self.current, True)
 
 
+class DisabledEntryTests(unittest.TestCase):
+    def setUp(self):
+        self.owners = {h: r["selector"] for h, r in app_endpoints.witnesses() if "selector" in r}
+        self.owners.update(LATE)
+        self.decoded = bindings(self.owners, PARENTS.items())
+        self.auto = fixture(self.owners, parents=PARENTS.items())
+        self.manual = fixture(self.owners, parents=PARENTS.items(), direct=True)
+
+    def test_only_the_disabled_child_yields_to_its_exact_parent(self):
+        self.assertEqual((len(PARENTS.keys() - LATE.keys()), len(LATE)), (14, 9))
+        verify_disabled_entries(self.auto, self.manual, self.decoded)
+        with self.assertRaisesRegex(ValueError, "disabled"):
+            verify_disabled_entries(self.manual, self.auto, self.decoded)
+        for host, parent in PARENTS.items():
+            child = self.owners[host]
+            self.assertEqual(self.auto(host), (child, "proxy"))
+            self.assertEqual(self.manual(host, disabled=child), (parent, "direct"))
+            self.assertEqual(self.manual(host), (child, "direct"))
+            wrong = {**self.decoded, parent: data(host, exact=self.decoded[parent]["d"] - {host})}
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, "Missing exact fallback"):
+                verify_disabled_entries(self.auto, self.manual, wrong)
+
+    def test_hidden_same_direction_and_dns_only_collisions_fail_on_both_profiles(self):
+        for host, child in self.owners.items():
+            for dns_only in (False, True):
+                broken = fixture(self.owners, parents=PARENTS.items(), shadow=(host, "PfOther"),
+                                 behind=True, dns_only=dns_only)
+                self.assertEqual(broken(host), (child, "proxy"))
+                reason = "first-hit mismatch" if dns_only else f"With {child} disabled"
+                for auto, manual in ((broken, self.manual), (self.auto, broken)):
+                    with self.subTest(host=host, dns_only=dns_only), self.assertRaisesRegex(ValueError, reason):
+                        verify_disabled_entries(auto, manual, self.decoded)
+
+
 class AppEndpointTests(unittest.TestCase):
     def setUp(self):
         self.owners = {h: row.get("selector", row["default"]) for h, row in app_endpoints.witnesses()}
@@ -222,7 +267,7 @@ class AppEndpointTests(unittest.TestCase):
         self.assertEqual(result["directions"], {"direct": len(DOMESTIC), "proxy": len(public - DOMESTIC)})
         self.assertEqual(result["selector_hits"], Counter(k for h, k in self.owners.items() if h not in DOMESTIC))
         self.assertCountEqual((call.args[0] for call in auto.call_args_list), public)
-        self.assertCountEqual((call.args[0] for call in manual.call_args_list), public - DOMESTIC)
+        self.assertCountEqual((call.args[0] for call in manual.call_args_list), public)
 
     def test_signal_verification_follows_the_selector_before_the_world_fallback(self):
         row, = (r for host, r in app_endpoints.witnesses() if host == SIGNAL)
@@ -288,15 +333,15 @@ class AppEndpointTests(unittest.TestCase):
                                (SIGNAL, "PfDomainsWorld"),
                                ("gitforwindows.org", "PfDomainsWorld"),
                                ("www.gzcbn.com", "PfDomainsCn"),
+                               ("download-cdn.chatbox.run", "PfDomainsCn"),
                                ("chatbox.run", "PfDomainsCn")):
             for dns_only in (False, True):
                 broken = fixture(self.owners, shadow=(host, fallback), dns_only=dns_only)
                 reason = "first-hit mismatch" if dns_only else "expected " + self.owners[host]
                 with self.subTest(host=host, dns_only=dns_only), self.assertRaisesRegex(ValueError, reason):
                     self.run_matrix(broken, normal)
-                if host not in DOMESTIC:
-                    with self.subTest(host=host, manual=True), self.assertRaisesRegex(ValueError, reason):
-                        self.run_matrix(normal, broken)
+                with self.subTest(host=host, manual=True), self.assertRaisesRegex(ValueError, reason):
+                    self.run_matrix(normal, broken)
 
 
 class CopilotTests(unittest.TestCase):

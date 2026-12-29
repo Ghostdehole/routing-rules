@@ -139,7 +139,7 @@
 
 ## 关闭单独平台时的域名规则
 
-同一主机在桌面和校园版中可能已由单独平台接管。未启用对应平台时，下列 9 个主机仍按明确的域名规则去往海外出口。它们在 `PfDomainsWorld` 中精确匹配，排在已有平台之后、地址段判断之前。保留当前节点和手选结果。核验时分别关闭、单选及同时打开这些平台，再检查域名解析方向。
+同一主机在桌面和校园版中可能已由单独平台接管。未启用对应平台时，下列 9 个主机仍按明确的域名规则去往海外出口。`PfDomainsWorld` 为这 9 个主机提供精确的备用匹配，排在已有平台和专用扩展之后、地址段判断之前。例如，关闭单独的测速平台后，启用测速扩展的 `balanced`、`balanced-cn`、`balanced-strict` 和 `heavy-strict` 仍会把 `www.speedtest.net` 交给 `speedtest-001`。其余三套通用方案使用 `PfDomainsWorld`。保留当前节点和手选结果。核验时分别关闭、单选及同时打开这些平台，再检查域名解析方向。
 
 - 使用 .app 域名的应用入口（`PfGoogleRegistryTld`）　[api.day.app](https://api.day.app/)、[backpack.app](https://backpack.app/)、[chatboxai.app](https://chatboxai.app/)、[docs.picsew.app](https://docs.picsew.app/legal/privacy/)、[download.chatboxai.app](https://chatboxai.app/zh/help-center/changelog)、[scriptable.app](https://scriptable.app/)、[web.chatboxai.app](https://chatboxai.app/en)。
 - 客户支持（`PfAmplitude`）　[gethelp.amplitude.com](https://amplitude.com/msa)。
