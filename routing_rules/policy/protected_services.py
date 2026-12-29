@@ -11,6 +11,14 @@ PRECEDENCE = json.loads((ROOT / "policies/precedence.json").read_bytes())
 WECHAT = json.loads((ROOT / "policies/wechat.json").read_bytes())
 
 
+# The NI network guide lists these update endpoints explicitly. It also
+# mentions shared CDNs and customer-managed servers, which are not NI exits.
+NI_GUIDE = ("https://www.ni.com/en/support/security/"
+            "configuring-software-and-hardware-firewalls-to-support-national-.html")
+NI_UPDATES = ("conduit-locator.ni.com", "conduit.ni.com", "delta.ni.com",
+              "download.ni.com", "ftp.ni.com")
+
+
 def terms(row):
     pairs = set()
     for kind in ("suffix", "host"):
@@ -45,7 +53,11 @@ def overseas_terms(rows=None):
         seen.add(key)
         # Wildcards require an explicit vendor network specification. Ordinary
         # product homepages can never be promoted to a parent or an IP range.
-        if field == "suffix":
+        if key == "ni-software-update":
+            if (field != "host" or row["source"] != NI_GUIDE
+                    or tuple(row[field]) != NI_UPDATES):
+                raise ValueError("Unreviewed NI service boundary")
+        elif field == "suffix":
             if (key, row[field], row["source"]) != (
                     "voov-meeting", ["voovmeeting.com"], "https://meeting.tencent.com/support/topic/1929/"):
                 raise ValueError("Unreviewed regional wildcard")

@@ -109,6 +109,58 @@ class ServiceBoundaries(unittest.TestCase):
         self.assertNotIn(("domain", "child.cdn-apid.iproyal.com"), terms)
         self.assertNotIn(("domain", "notiproyal.com"), terms)
 
+    def test_ni_exact_updates_before_address_fallback(self):
+        # Keep this witness independent of the input manifest. An IP fallback
+        # could choose the opposite route even when bare names looked correct.
+        official = {"ni.com", "www.ni.com"}
+        updates = {"conduit-locator.ni.com", "conduit.ni.com", "delta.ni.com",
+                   "download.ni.com", "ftp.ni.com"}
+        rows = {r["key"]: r for r in PRECEDENCE["overseas_services"]}
+        checks = read(ROOT / "policies/route-dns-cases.json")["route_only"]
+        targets = next(c for c in checks if c["group"] == "ni_software")
+        self.assertEqual(targets["direction"], "proxy")
+        self.assertEqual(set(targets["hosts"]), official | updates)
+        self.assertEqual(set(rows["ni-web"]["host"]), official)
+        self.assertEqual(set(rows["ni-software-update"]["host"]), updates)
+        terms = overseas_terms()
+        for name in official | updates:
+            self.assertIn(("domain", name), terms)
+            self.assertNotIn(("domain_suffix", name), terms)
+        for neighbour in ["other.ni.com", "ni.scene7.com", "sub.download.ni.com",
+                          "conduit.ni.com.example", "other.test"]:
+            self.assertNotIn(("domain", neighbour), terms)
+        for patch in ({"source": "https://www.ni.com/"},
+                      {"source": "https://updates.example/"},
+                      {"host": sorted(updates | {"other.ni.com"})},
+                      {"host": sorted(updates - {"delta.ni.com"})},
+                      {"host": ["ni.com"]}, {"ip": ["1.1.1.1"]}):
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                overseas_terms([dict(rows["ni-software-update"], **patch)])
+        suffix = dict(rows["ni-software-update"])
+        suffix["suffix"] = suffix.pop("host")
+        with self.assertRaises(ValueError):
+            overseas_terms([suffix])
+
+    def test_meeting_and_update_checks_do_not_grant_ad_exceptions(self):
+        policy = read(ROOT / "policies/route-dns-cases.json")
+        expected = {"cn_meeting_services": (40, "direct"), "voov_web": (3, "proxy"),
+                    "ni_software": (7, "proxy"), "desktop_update_sources": (4, "proxy")}
+        groups = {r["group"]: r for r in policy["route_only"]}
+        for name, (count, direction) in expected.items():
+            check = groups[name]
+            self.assertGreaterEqual(len(set(check["hosts"])), count)
+            self.assertEqual(check["direction"], direction)
+            self.assertFalse(any(r["group"] == name for r in policy["cases"]))
+        self.assertTrue({"api-corp.tencentmeeting.cn", "cgi-corp.tencentmeeting.cn",
+                         "biz.tencentmeeting.cn", "updatecdn.meeting.qq.com", "mp.weixin.qq.com"}
+                        <= set(groups["cn_meeting_services"]["hosts"]))
+        self.assertEqual(set(groups["voov_web"]["hosts"]),
+                         {"ws.voovmeeting.com", "wsactivity.voovmeeting.com", "cdn.voovmeeting.com"})
+        self.assertEqual(set(groups["desktop_update_sources"]["hosts"]),
+                         {"aka.ms", "notepad-plus-plus.org", "www.qbittorrent.org", "qbittorrent.github.io"})
+        # These route checks must not create a product-wide exception.
+        self.assertNotIn("ni.com", {r.get("name") for r in read(ROOT / "policies/ad-suffixes.json")["domain_suffix"]})
+
     def test_precise_mainland_precedence(self):
         """Keep DNS and named routes aligned even when the IP fallback would work."""
         records = read(ROOT / "policies/mainland-services.json")["services"]

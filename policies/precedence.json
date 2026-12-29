@@ -60,6 +60,18 @@
   ],
   "overseas_services": [
     {
+      "key": "ni-web",
+      "host": ["ni.com", "www.ni.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.ni.com/en/support/downloads/software-products/download.package-manager.html"
+    },
+    {
+      "key": "ni-software-update",
+      "host": ["conduit-locator.ni.com", "conduit.ni.com", "delta.ni.com", "download.ni.com", "ftp.ni.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.ni.com/en/support/security/configuring-software-and-hardware-firewalls-to-support-national-.html"
+    },
+    {
       "key": "voov-meeting",
       "suffix": ["voovmeeting.com"],
       "reviewed_on": "2026-12-17",

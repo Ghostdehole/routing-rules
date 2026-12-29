@@ -258,6 +258,28 @@ def verify_storage(verdict, manual_verdict, decoded):
             raise ValueError("GitHub storage bypassed its independent selector: " + host)
 
 
+def verify_ni(verdict, manual_verdict, decoded, current):
+    """The first application cohort added explicit regional owners for NI updates."""
+    from routing_rules.policy.protected_services import NI_UPDATES
+
+    owner = "PfOverseasRegion"
+    data = decoded[owner]
+    hosts = {*NI_UPDATES, "ni.com", "www.ni.com"}
+    # A compatibility run can still be using the older public matrix and SRS.
+    # Do not accept partial adoption in either direction.
+    if not current:
+        if any(matches(h, data) for h in hosts):
+            raise ValueError("NI binaries and service cohort differ")
+        return
+    for h in sorted(hosts):
+        if (h not in data["d"] or not suffixes(h).isdisjoint(data["s"])
+                or matches("rr-audit." + h, data)):
+            raise ValueError("Expected exact NI binding: " + h)
+        if verdict(h) != (owner, "proxy") or manual_verdict(h)[0] != owner:
+            raise ValueError("NI update bypassed regional policy: " + h)
+    print(f"NI web and updates: {len(hosts)} exact first hits on both profiles", flush=True)
+
+
 def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
     from routing_rules.checks.public_services import ADOBE_ENDPOINTS
     from routing_rules.security.guard_evidence import SERVICE_SCOPES
@@ -284,9 +306,11 @@ def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
             selector_hits[owner] += 1
         directions[direction] += 1
     if manual_verdict is not None:
+        owners = app_owners(cases, observed)
         if decoded is not None:
             verify_copilot(verdict, manual_verdict, decoded, cases)
-        for host, expected in app_owners(cases, observed).items():
+            verify_ni(verdict, manual_verdict, decoded, bool(owners))
+        for host, expected in owners.items():
             selected, _ = manual_verdict(host)
             if selected != expected:
                 raise ValueError(f"Manual {host} first matched {selected}, expected {expected}")

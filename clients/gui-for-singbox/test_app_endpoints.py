@@ -3,7 +3,7 @@ from collections import Counter
 import unittest
 from unittest.mock import Mock, patch
 
-from domain_replay import app_owners, first_hits, load_cases, verify_copilot, verify_services_matrix
+from domain_replay import app_owners, first_hits, load_cases, verify_copilot, verify_ni, verify_services_matrix
 from routing_rules.policy import app_endpoints
 from test_reviewed_desktop import data, names
 
@@ -18,6 +18,34 @@ ADDED = {"copilot-reports.github.com", "origin-tracker.githubusercontent.com"} |
     for location in ("", "-austriaeast", "-centralus", "-centralus-02", "-eastasia", "-westus3")}
 RETAINED = {"production-copilot-host-westus.webpubsub.azure.com",
             "copilot-proxy.githubusercontent.com", "copilotprodattachments.blob.core.windows.net"}
+
+
+class RegionalUpdates(unittest.TestCase):
+    def test_exact_service_cohort(self):
+        key = "PfOverseasRegion"
+        all_hosts = {"ni.com", "www.ni.com", "download.ni.com", "delta.ni.com",
+                     "ftp.ni.com", "conduit.ni.com", "conduit-locator.ni.com"}
+        current = {key: data(exact=all_hosts)}
+
+        def full(h):
+            self.assertIn(h, all_hosts)
+            return key, "proxy"
+
+        legacy = {key: data()}
+        verify_ni(full, full, legacy, False)
+        verify_ni(full, full, current, True)
+        with self.assertRaises(ValueError):
+            verify_ni(full, full, current, False)
+        for host in sorted(all_hosts):
+            def shadow(h):
+                return ("Final", "proxy") if h == host else full(h)
+            for decoded in (legacy, {key: data(exact=all_hosts - {host})},
+                            {key: data(host, exact=all_hosts)}):
+                with self.assertRaises(ValueError):
+                    verify_ni(full, full, decoded, True)
+            for auto, manual in ((full, shadow), (shadow, full)):
+                with self.assertRaises(ValueError):
+                    verify_ni(auto, manual, current, True)
 
 
 def fixture(owners, *, direct=False, shadow=None, dns_only=False, parents=()):

@@ -15,7 +15,7 @@
 
 [GitHub Copilot 网络清单](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)提供实时 WebSocket、公开代码比对和用量报告的完整主机名。它和 GitHub Meta 均来自 GitHub，不作两份独立来源计票。
 
-[应用服务核验表](application-evidence.md)列出 33 个应用主机的公开出处。其中 [30 个代理主机](../policies/app-endpoints.json)绑定到已有平台，[3 个国内主机](../policies/mainland-services.json)直连。[回放样本](../policies/public-services.json)不会自动改变路由或授予广告例外。
+[应用服务核验表](application-evidence.md)列出 33 个应用主机的公开出处。其中 [30 个代理主机](../policies/app-endpoints.json)绑定到已有平台，[3 个国内主机](../policies/mainland-services.json)直连。另有 7 个 NI 主机按[地区规则](../policies/precedence.json)绑定到海外业务组。[回放样本](../policies/public-services.json)不会自动改变路由或授予广告例外。
 
 Signal 的 [iOS](https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb3ed97a394f33645fd06c22/SignalServiceKit/Environment/TSConstants.swift#L190-L191)、[Android](https://github.com/signalapp/Signal-Android/blob/6e825c64f55780806626e746415d22646af3f366/app/build.gradle.kts#L308-L309) 和[桌面端](https://github.com/signalapp/Signal-Desktop/blob/1b0f205b9acb6282e16eaaca960da6d01c88fbf5/config/production.json#L10-L11)配置都列出验证码主机 `signalcaptchas.org`。三端同源，只引用这一事实，不移植代码或重复计票。常规默认组为 `PfDomainsWorld`，手选组为 `PfSignal`，[消息服务扩展](../policies/extension-network.json)为 `im-signal`。三处均只匹配该完整主机。
 
@@ -42,6 +42,9 @@ Signal 的 [iOS](https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb
 
 | 服务 | 判定与依据 |
 |---|---|
+| NI 软件与驱动 | [官网与下载入口](https://www.ni.com/en/support/downloads/software-products/download.package-manager.html)及[网络要求](https://www.ni.com/en/support/security/configuring-software-and-hardware-firewalls-to-support-national-.html)。只匹配官网和包管理、更新服务的 7 个完整主机名，走海外业务组。机构自建的批量许可证服务、共享图片域和地址段不继承该选择。下载用的 `ftp.ni.com` 仍按主机名匹配，没有新增端口规则。 |
+| 腾讯会议 | [网络指引](https://meeting.tencent.com/support/topic/1929/)用于回放登录、信令、媒体、更新和备用主机。境内入口保留直连，微信授权保留原有保护。共享下载域只检查方向，个人用户不套用企业媒体 IP 表。 |
+| 桌面更新 | [PowerToys 扩展目录](https://github.com/microsoft/PowerToys/blob/3f1f71a756d6d266ae296989dc00d2208ab79870/src/modules/cmdpal/Microsoft.CmdPal.Common/ExtensionGallery/Services/ExtensionGalleryService.cs#L14-L17)、[Notepad++ 更新](https://github.com/notepad-plus-plus/notepad-plus-plus/blob/066c93ac06e2f8d59c5e5f442e60d8306b603163/PowerEditor/src/resource.h#L28-L33)、[安装包下载来源](https://github.com/notepad-plus-plus/notepad-plus-plus/blob/066c93ac06e2f8d59c5e5f442e60d8306b603163/PowerEditor/src/resource.h#L33-L34)、[qBittorrent 双更新源](https://github.com/qbittorrent/qBittorrent/blob/63f379494f2a95a49a977b235e5f48f06e883877/src/gui/programupdater.cpp#L70-L90)及[搜索插件更新](https://github.com/qbittorrent/qBittorrent/blob/63f379494f2a95a49a977b235e5f48f06e883877/src/base/search/searchpluginmanager.cpp#L90-L93)用于回放。没有据此把 `aka.ms` 或 GitHub 共享站点绑定到单一软件。 |
 | VooV Meeting | [腾讯会议网络指引](https://meeting.tencent.com/support/topic/1929/)将 `*.voovmeeting.com` 列为海外版专用域，并单列根域。保留境内会议入口和其他腾讯业务的原有选择。 |
 | AlipayHK | [香港钱包网站条款](https://www.alipayhk.com/zh/terms-and-conditions/)明确网站的服务地区。只覆盖 `alipayhk.com` 和 `www.alipayhk.com`，保留内地支付宝的分流。 |
 | ByteSIM | [服务条款](https://bytesim.com/pages/terms-of-use)、[品牌介绍](https://bytesim.com/zh-hans-cn/blogs/esim/what-is-bytesim)和[联系方式](https://bytesim.com/zh-hans-cn/pages/contact-us)指向同一国际旅行服务，仅核对主站及 www 入口。 |

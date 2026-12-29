@@ -1,6 +1,6 @@
 # 应用主机的分流依据
 
-2026-12-29 复核了 33 个应用主机。30 个走代理，3 个走直连，直连项包括 Chatbox 大陆站的两个主机和贵州广电官网。另计 [GitHub Actions 存储](github-actions-storage.md)新增的 120 个完整主机。
+2026-12-29 复核了 33 个应用主机。30 个走代理，3 个走直连，直连项包括 Chatbox 大陆站的两个主机和贵州广电官网。另计 7 个按地区规则绑定的 NI 软件主机和 [GitHub Actions 存储](github-actions-storage.md)新增的 120 个完整主机。
 
 分流只匹配完整主机名，作用于路由和 DNS。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
 
@@ -106,6 +106,12 @@
 `ai-copilot` 从 5 项增至 13 项，使用同一套增量检查。两项原始遥测仍不进入该扩展，原有 5 项全部保留。见[增量与反例](../tests/security/test_copilot_growth.py)。
 
 `PfSignal` 和 `im-signal` 都包含原有的 8 个后缀和新增的验证码主机。支持同时选择两者的客户端应[检查别名冲突](../tests/test_signal_alias.py)，避免一个选择掩盖另一个。原始 `geosite:signal` 只有前 8 项，仍独立处理。这个关联不增加路由器的可选策略位，也不默认启用扩展。
+
+## NI 软件更新和腾讯会议
+
+[地区规则](../policies/precedence.json)把 NI 的官网、安装与更新入口归入 `PfOverseasRegion`。`ni.com` 和 `www.ni.com` 用于网站和在线服务，`conduit-locator.ni.com`、`conduit.ni.com`、`download.ni.com`、`delta.ni.com` 和 `ftp.ni.com` 用于[包管理和软件更新](https://www.ni.com/en/support/security/configuring-software-and-hardware-firewalls-to-support-national-.html)。只匹配这 7 个完整主机名。机构自己的许可服务器、共享资源和其他子域继续按原规则处理。把应用主机写入明确的分组，可避免校园版等到 IP 判断才决定下载出口。
+
+[路由与 DNS 检查](../policies/route-dns-cases.json)还覆盖[腾讯会议网络指引](https://meeting.tencent.com/support/topic/1929/)列出的境内与海外入口以及[桌面更新源](sources.md)。`route_only` 的样本用于核对方向，不能自动放行广告。企业版的媒体地址表不能替代个人用户的实时线路验证。
 
 ## 怎样复核
 
