@@ -13,6 +13,12 @@
 
 首批核验包括 2025、2026 年权益通报 524 行，2026 年涉诈通报 129 行，另有处置记录 25 行。每行代表一次记录，同一应用可以重复出现。例见[第八批权益通报](https://wap.miit.gov.cn/jgsj/xgj/APPqhyhqyzxzzxd/tzgg/art/2026/art_09706c7d061348c899224a2eaa3529df.html)和[第四批涉诈通报](https://www.miit.gov.cn/gyhxxhb/jgsj/wlaqglj/ffzldxwlzpy1/art/2026/art_f708e39a0e964c158be79091ee1cad24.html)。[已核实底稿](../sources/miit/reviewed.json) · [不同发布页间的差异](../sources/miit/discrepancies.json)
 
+## 收录和核验日期
+
+“最新已收录通报”取该栏目的最新公告日期。“最近完整核验”只有该栏目抓取成功且没有待核项时才会更新。较早的待核记录不会阻止新批次入库。例如 [第九批权益通报](https://wap.miit.gov.cn/jgsj/xgj/APPqhyhqyzxzzxd/tzgg/art/2026/art_4e8eef7bd92d4556974d7a8addfc550f.html) 的 41 条记录已收录时，第八批仍有一个发布页待核。
+
+2026 年 12 月 29 日复核第八批的三个发布页。[服务监督页](https://www.miit.gov.cn/jgsj/xgj/fwjd/art/2026/art_33ba2590eb024b3d886723feb6f22a2a.html)和上述第八批专栏的 34 行附件逐字节相同。[新闻稿附件](https://wap.miit.gov.cn/xwfb/gxdt/sjdt/art/2026/art_92120dbc526e484dbf04b213fb99d1f0.html)在第 2 页第 18 行的主体字段不同，继续留空。三页合计只统计 34 行。复核决定绑定到[当次历史账本](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds-202612290344-793bd214f2b6-ef79ca6c3633f612/security/miit/records.json)的完整摘要，后续即使网址相同，若再次出现替换，仍须重新复核。
+
 ## 如何使用
 
 终端组默认关闭，只在能识别应用包名或本机进程的终端客户端按需启用。sing-box 可在本机导入 SRS，Mihomo 需开启进程识别并使用 classical 规则。确认客户端权限和实际命中情况。订阅更新失败的离线客户端需检查索引日期，避免继续使用过期条目。路由器无法从转发的连接识别手机应用或电脑进程，终端组不会写入路由器、ADG 或通用域名拦截表。

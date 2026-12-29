@@ -5,6 +5,15 @@
     "original": "https://wap.miit.gov.cn/xwfb/gxdt/sjdt/art/2026/art_92120dbc526e484dbf04b213fb99d1f0.html",
     "other_pdf": "https://wap.miit.gov.cn/cms_files/filemanager/1226211233/attach/202611/a50a858db1004a4ca125d52e83c39c94.pdf",
     "other_sha256": "0fe1f469caede4e751bd876de1532e80e0fb8cb5e0b1976bb60f67390adacf4e",
+    "reviewed_copy": {
+      "ledger_sha256": "0eed0e13ccae6b832520ce215ed47f47fc0215f8765078ffae61ea37b4999113",
+      "family": "rights",
+      "batches": [8],
+      "article": "https://www.miit.gov.cn/jgsj/xgj/fwjd/art/2026/art_33ba2590eb024b3d886723feb6f22a2a.html",
+      "attachment": "https://www.miit.gov.cn/cms_files/filemanager/1226211233/attach/202611/8f1e1fe2cdde4f19b9c7d5583814ff11.pdf",
+      "sha256": "b23434f462ab6004c92a700ee1ee007e0a4c40a7f7cae89f65d276d0c0fbbf58",
+      "count": 34
+    },
     "discrepancies": [
       {
         "batch": 8,

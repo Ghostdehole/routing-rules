@@ -2,7 +2,9 @@
 import argparse
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from hashlib import sha256
 from http.client import HTTPException
+from urllib.parse import urljoin, urlsplit
 import json
 from pathlib import Path
 import re
@@ -14,6 +16,9 @@ from .miit_source import ARTICLE, ATTACHMENT, CHANNELS, Reader, download, latest
 from .miit_tables import ISSUES, PACKAGE
 
 BASE = Path(__file__).resolve().parents[2] / 'sources/miit/reviewed.json'
+COPY_REVIEWS = [dict(d['reviewed_copy'], primary=d['primary'], date=d['date'])
+                for d in json.loads(BASE.with_name('discrepancies.json').read_bytes())
+                if 'reviewed_copy' in d]
 NOW = lambda: datetime.now(timezone(timedelta(hours=8))).date()
 DAY_LIMIT = 180
 ENTITY = 'security/miit/records.json'
@@ -96,10 +101,25 @@ def baseline(previous,today):
     return seed
 
 
+def reviewed_copy(previous, entry, prior):
+    """Apply a human decision only to its exact past ledger, never to a later download."""
+    if (not prior or entry['reason'] != 'replacement-needs-review' or
+            entry['family'] != 'rights' or entry['article'] == prior['article'] or
+            any(entry[k] != prior[k] for k in ('family', 'date', 'batches')) or
+            not trusted(prior['article'], ARTICLE) or not trusted(prior['attachment'], ATTACHMENT)):
+        return False
+    mirror = urljoin(entry['article'], urlsplit(prior['attachment']).path)
+    expected = dict(ledger_sha256=sha256(encode(previous).encode('utf8')).hexdigest(),
+                    primary=prior['article'], article=entry['article'], attachment=mirror,
+                    family=entry['family'], batches=entry['batches'], date=entry['date'],
+                    sha256=prior['sha256'], count=len(prior['rows']))
+    return trusted(mirror, ATTACHMENT) and any(encode(item) == encode(expected) for item in COPY_REVIEWS)
+
+
 def unresolved(previous, records):
     """An outage or a disappearing index entry is not a review decision."""
     old = {key(x): x for x in (previous or {}).get('notices', [])}
-    pending = {}
+    pending, seen = {}, set()
     for entry in (previous or {}).get('pending', []):
         if (set(entry) != {'family','date','article','batches','reason'}
                 or entry['family'] not in CHANNELS or not trusted(entry['article'],ARTICLE)
@@ -110,11 +130,17 @@ def unresolved(previous, records):
                 or date.fromisoformat(entry['date']).year < 2025):
             raise ValueError('Invalid pending MIIT review')
         identity = key(entry)
-        if identity in pending:
+        if identity in seen:
             raise ValueError('Duplicate pending MIIT review')
-        # Only a maintainer's change to the reviewed baseline can supersede
-        # an existing attachment dispute. Daily data never edits that file.
-        if identity in records and records[identity] != old.get(identity):
+        seen.add(identity)
+        # Only explicit maintainer decisions may settle a replacement.
+        # Older ledgers did not retain the newly seen PDF's digest.
+        if reviewed_copy(previous, entry, records.get(identity)):
+            continue
+        # A different page for this batch cannot approve the disputed one.
+        # Accept an edited baseline only for the specific article under review.
+        if (identity in records and records[identity]['article'] == entry['article']
+                and records[identity] != old.get(identity)):
             continue
         pending[identity] = entry
     return pending
@@ -237,11 +263,13 @@ def summary(data):
     count = Counter(r['kind'] for item in data['notices'] for r in item['rows'])
     labels = {'rights':'应用与 SDK 用户权益','fraud':'涉诈情况通报'}
     lines = ['## 工信部公开通报', '', '核对日期为 '+data['as_of']+'（北京时间）。按批次逐行统计，同一应用可能多次出现。','',
-             '| 栏目 | 抓取状态 | 最近核验 | 记录 | 新增原件 |','| --- | --- | --- | ---: | ---: |']
+             '| 栏目 | 抓取状态 | 最近完整核验 | 最新已收录通报 | 记录 | 新增原件 |',
+             '| --- | --- | --- | --- | ---: | ---: |']
     for family,label in labels.items():
         row = data['status'][family]
         mode = {'verified':'在线核验通过','retained':'沿用已核验记录','partial':'部分更新'}[row['mode']]
-        lines.append(f"| [{label}]({CHANNELS[family][0]}) | {mode} | {row['last_verified']} | {count[family]} | {row['added']} |")
+        newest = max(x['date'] for x in data['notices'] if x['family']==family)
+        lines.append(f"| [{label}]({CHANNELS[family][0]}) | {mode} | {row['last_verified']} | {newest} | {count[family]} | {row['added']} |")
     lines += ['', f"另列已处置记录 {count['disposition']} 条。待核对原件 {len(data['pending'])} 份。",
               f'近 {DAY_LIMIT} 天有明确包名且满足条件的 Android 应用共 {len(terminal(data))} 个，仅供终端按需选择。默认关闭。',
               '通报记录反映特定时间和版本的情况。处置表独立保留，按包名或同名同主体剔除。不会把应用名、包名、开发者或备案主体转换成域名或 IP。','']
