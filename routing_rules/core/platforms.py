@@ -144,7 +144,9 @@ for key,group in education.items():
     domain_list+=['geosite:'+v for v in group['geosite']]
     row('education-'+key,{'bistu':'BISTU','chaoxing':'超星学习通'}[key],
         domain_list,'before_world','direct',group['ip_cidr'],rank=-99990)['locked']=True
-from routing_rules.policy.protected_services import PRECEDENCE, as_passwall, overseas_terms, wechat, terms as protected_terms
+from routing_rules.policy.protected_services import (
+    PRECEDENCE, as_passwall, bind_late_entries, overseas_terms, wechat, terms as protected_terms,
+)
 wx_domains, wx_ips = as_passwall(wechat())
 row('wechat', '微信 · 消息、支付与通话', wx_domains, 'before_world',
     'direct', wx_ips, rank=-99995)['locked'] = True
@@ -337,6 +339,7 @@ for i,r in enumerate(rows):
     if not r['domains'] or any('\n' in entry for entry in r['domains']):
         raise ValueError(r)
 app_endpoints.bind(rows)
+bind_late_entries(rows)
 # Expand the explicit account inventory only after computing platform order.
 github_actions.check_meta(json.loads((HERE / 'github-meta.json').read_bytes()))
 github, = [r for r in rows if r['id'] == 'PfGithub']

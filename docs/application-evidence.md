@@ -1,6 +1,6 @@
 # 应用主机的分流依据
 
-2026-12-29 复核了 33 个应用主机。30 个走代理，3 个走直连，直连项包括 Chatbox 大陆站的两个主机和贵州广电官网。另计 7 个按地区规则绑定的 NI 软件主机和 [GitHub Actions 存储](github-actions-storage.md)新增的 120 个完整主机。
+2026-12-29 复核了 33 个应用主机。30 个走代理，3 个走直连，直连项包括 Chatbox 大陆站的两个主机和贵州广电官网。另有 7 个 NI 软件主机、[55 个网站和应用入口](#网站与工程软件入口)按地区规则绑定，另为[9 个已设平台的主机](#关闭单独平台时的域名规则)补充低优先级的完整名称。[GitHub Actions 存储](github-actions-storage.md)新增 120 个完整主机。
 
 分流只匹配完整主机名，作用于路由和 DNS。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
 
@@ -112,6 +112,40 @@
 [地区规则](../policies/precedence.json)把 NI 的官网、安装与更新入口归入 `PfOverseasRegion`。`ni.com` 和 `www.ni.com` 用于网站和在线服务，`conduit-locator.ni.com`、`conduit.ni.com`、`download.ni.com`、`delta.ni.com` 和 `ftp.ni.com` 用于[包管理和软件更新](https://www.ni.com/en/support/security/configuring-software-and-hardware-firewalls-to-support-national-.html)。只匹配这 7 个完整主机名。机构自己的许可服务器、共享资源和其他子域继续按原规则处理。把应用主机写入明确的分组，可避免校园版等到 IP 判断才决定下载出口。
 
 [路由与 DNS 检查](../policies/route-dns-cases.json)还覆盖[腾讯会议网络指引](https://meeting.tencent.com/support/topic/1929/)列出的境内与海外入口以及[桌面更新源](sources.md)。`route_only` 的样本用于核对方向，不能自动放行广告。企业版的媒体地址表不能替代个人用户的实时线路验证。
+
+## 网站与工程软件入口
+
+有些主机原先只在最后一步走代理。若客户端先查到一个匹配国内地址段的 IP，这个请求可能提前改走直连。经核对的 [55 个完整主机](sources.md#在地址判断前匹配的服务入口)现在先命中 `PfOverseasRegion`。用户已有的节点和按平台手选方式不变。它们与上文 7 个 NI 主机、30 个应用代理主机及 3 个国内直连主机分别计数。已有的 `ntfy.sh` 不重复计入。
+
+其中 52 个是[公开检查表](../policies/public-services.json)中的网站或应用接口，另 3 个来自 [Altium 网络要求](https://www.altium.com/documentation/knowledge-base/altium-designer/network-requirements-for-altium-designer-installation-and-update)。下表把涉及的 10 个安装与认证主机放在一起，便于区分新旧客户端。
+
+| 环节 | 完整主机 |
+| --- | --- |
+| 登录与浏览器授权等待 | `auth.altium.com`、`actionwait.altium.com` |
+| 在线安装、包清单与下载 | `install.altium.com`、`installation.altium.com`、`vaultinstallation.api.altium.com`、`vaultinstall.altium.com` |
+| 扩展与更新 | `appregistry.api.altium.com`、`prd-v3.altium.com` |
+| 旧版注册与安装 | `appregistry.live.altium.com`、`vaultinstallation.live.altium.com` |
+
+补充资料用于说明具体用途。仅在主机名相同的范围内采用，登录后的其他接口、下载跳转、共享 CDN、客户自建服务器和内网传输均分别判断。
+
+- 工程设计与安装　[auth.altium.com、www.altium.com](https://www.altium.com/documentation/knowledge-base/altium-365/altium-365-and-altium-designer-network-requirements)、[live.altium.com](https://www.altium.com/documentation/knowledge-base/altium-designer/reset-change-password)、[www.altium365.com](https://www.altium.com/documentation/altium-365/viewers/standalone-viewer)、[www.opendesign.com](https://www.opendesign.com/guestfiles/oda_file_converter)。
+- 运营商与旅行通信　[account.t-mobile.com](https://www.t-mobile.com/privacy-center/privacy-rights-request/self-serve-consumer)、[dito.ph](https://dito.ph/sim-registration)、[mobile.lebara.com](https://www.lebara.co.uk/en/terms-and-conditions.html?country=gb&language=en-GB)、[one.nz](https://one.nz/using-self-service/)、[saily.com](https://saily.com/legal/terms-of-service/)、[www.ctm.net](https://www.ctm.net/static/2023/2/1/da41c638-b09b-4948-8650-5cc8fb1a2745.pdf#page=4)、[www.dito.ph](https://dito.ph/terms-and-conditions)、[www.lebara.com](https://www.lebara.com/partner-info#page=20)、[www.redteago.com](https://www.redteamobile.com/resource/pdf/CompanyProfile.pdf#page=5)、[www.t-mobile.com](https://www.t-mobile.com/apps)。
+- 开源软件与网络工具　[gpac.io](https://gpac.io/about/)、[www.realvnc.com](https://www.realvnc.com/en/connect/download/viewer/)。
+- 区域产品　[www.gl-inet.com](https://www.gl-inet.com/pages/shipping-policy)。
+- 银行与金融服务　[gomoney.global](https://privacy.gomoney.global/)、[www.elebank.com](https://www.elebank.com/en-hk/about-us)、[www.hangseng.com](https://www.hangseng.com/en-hk/home/)、[www.ocbc.com](https://www.ocbc.com/group/about-us/international-network)、[www.welab.bank](https://www.welab.bank/zh/legal/terms-and-conditions/)。
+- 身份核验、邮政与金融工具　[backpack.exchange](https://backpack.exchange/official-links)、[idnow.io](https://idnow.io/solutions/identity-verification/)、[postident.deutschepost.de](https://www.deutschepost.de/dam/jcr%3A47023f13-8912-469a-ab56-a7c5d29f01fc/dp-postident-sst-easyconnect-guide.pdf#page=5)、[www.deutschepost.de](https://www.deutschepost.de/de/p/postident/geschaeftskunden/faq.html)、[www.metatrader5.com](https://www.metatrader5.com/en/trading-platform/web-trading/how-to-connect)、[www.tronlink.org](https://www.tronlink.org/download/privacy.html)。
+
+同一主机可以承载多地区页面，身份核验也可能有独立的服务条款。保留 [国泰航空](https://www.cathaypacific.com/cx/sc_CN/book-a-trip.html)、[杜比](https://www.dolby.com/zh-cn/experience/qq-music/)、[瑞昱](https://www.realtek.com/Sales/ContactUs?cate_id=499&menu_id=851)、[AdsPower 两个站点](https://www.adspower.com/blog/recognize-adspower-official-site-channels)、[Ether.fi 的网站和应用](https://www.ether.fi/legal/terms-of-use)、[九安帮助站](https://doc.juancloud.com/)及[倒数日](https://daysmatter.com/android?lang=zh_hans)的原判断路径。这 9 个主机仍接受误拦与解析一致性检查。只核实到网页用途时，不能推断该软件的所有连接。
+
+## 关闭单独平台时的域名规则
+
+同一主机在桌面和校园版中可能已由单独平台接管。未启用对应平台时，下列 9 个主机仍按明确的域名规则去往海外出口。它们在 `PfDomainsWorld` 中精确匹配，排在已有平台之后、地址段判断之前。保留当前节点和手选结果。核验时分别关闭、单选及同时打开这些平台，再检查域名解析方向。
+
+- 使用 .app 域名的应用入口（`PfGoogleRegistryTld`）　[api.day.app](https://api.day.app/)、[backpack.app](https://backpack.app/)、[chatboxai.app](https://chatboxai.app/)、[docs.picsew.app](https://docs.picsew.app/legal/privacy/)、[download.chatboxai.app](https://chatboxai.app/zh/help-center/changelog)、[scriptable.app](https://scriptable.app/)、[web.chatboxai.app](https://chatboxai.app/en)。
+- 客户支持（`PfAmplitude`）　[gethelp.amplitude.com](https://amplitude.com/msa)。
+- 测速入口（`PfSpeedtest`）　[www.speedtest.net](https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/ookla-speedtest#L14)。
+
+仅覆盖上面列出的完整主机名。保留 Chatbox 中国站和国内下载的直连、Amplitude 数据采集域的过滤判断及测速服务的单独选择，不改写自建推送地址。
 
 ## 怎样复核
 

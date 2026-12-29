@@ -10,7 +10,7 @@ from routing_rules.core.geo import cidrs
 from routing_rules.core.regex_compat import python_regex
 from routing_rules.core.sources import DIST, ROOT
 from routing_rules.mainland.registry import service_hosts
-from routing_rules.policy.protected_services import overseas_terms
+from routing_rules.policy.protected_services import late_entries, overseas_terms
 from routing_rules.security.web_access import PRE_AD
 from routing_rules.security.web_controls import check_catalog
 
@@ -75,6 +75,17 @@ for kind, name in overseas_terms():
         selected = choose(host)
         if not any(r['id'] == selected and r['outbound'] in ('default', 'hy2') for r in rows):
             raise ValueError(f'Overseas service fell through to {selected}: {host}')
+
+# The alternative of matching only an IP or final proxy can silently send a
+# known overseas service over the other line. An explicit user choice still wins.
+late = late_entries()
+late_choices = {r['id']: r for r in choices if r['id'] in late.values()}
+activated = sorted(rows + list(late_choices.values()), key=lambda r: r['rank'])
+for host, selector in late.items():
+    selected = sorted(rows + [late_choices[selector]], key=lambda r: r['rank'])
+    if (choose(host) != 'PfDomainsWorld' or choose(host, selected) != selector
+            or choose(host, activated) != selector):
+        raise ValueError('Check the world fallback and selected platform for ' + host)
 
 # Check the canonical parent, individual overrides and the full set of selected
 # children. A remote DNS response alone would not prove the correct exit won.

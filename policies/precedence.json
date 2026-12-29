@@ -58,7 +58,294 @@
       "source": "https://learn.microsoft.com/en-us/copilot/microsoft-365/microsoft-365-copilot-requirements"
     }
   ],
+  "after_selectors": [
+    {"host": "api.day.app", "selector": "PfGoogleRegistryTld", "source": "https://api.day.app/"},
+    {"host": "backpack.app", "selector": "PfGoogleRegistryTld", "source": "https://backpack.app/"},
+    {"host": "chatboxai.app", "selector": "PfGoogleRegistryTld", "source": "https://chatboxai.app/"},
+    {"host": "docs.picsew.app", "selector": "PfGoogleRegistryTld", "source": "https://docs.picsew.app/legal/privacy/"},
+    {"host": "download.chatboxai.app", "selector": "PfGoogleRegistryTld", "source": "https://chatboxai.app/zh/help-center/changelog"},
+    {"host": "gethelp.amplitude.com", "selector": "PfAmplitude", "source": "https://amplitude.com/msa"},
+    {"host": "scriptable.app", "selector": "PfGoogleRegistryTld", "source": "https://scriptable.app/"},
+    {"host": "web.chatboxai.app", "selector": "PfGoogleRegistryTld", "source": "https://chatboxai.app/en"},
+    {"host": "www.speedtest.net", "selector": "PfSpeedtest", "source": "https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/ookla-speedtest#L14"}
+  ],
   "overseas_services": [
+    {
+      "key": "entry-7-zip-org",
+      "host": ["7-zip.org"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://7-zip.org/download.html"
+    },
+    {
+      "key": "entry-account-t-mobile-com",
+      "host": ["account.t-mobile.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://account.t-mobile.com/"
+    },
+    {
+      "key": "entry-altium-setup",
+      "host": ["actionwait.altium.com", "appregistry.api.altium.com", "appregistry.live.altium.com", "auth.altium.com", "install.altium.com", "installation.altium.com", "prd-v3.altium.com", "vaultinstall.altium.com", "vaultinstallation.api.altium.com", "vaultinstallation.live.altium.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.altium.com/documentation/knowledge-base/altium-designer/network-requirements-for-altium-designer-installation-and-update"
+    },
+    {
+      "key": "entry-backpack-exchange",
+      "host": ["backpack.exchange"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://backpack.exchange/"
+    },
+    {
+      "key": "entry-bank-za-group",
+      "host": ["bank.za.group"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://bank.za.group/"
+    },
+    {
+      "key": "entry-bitsum-com",
+      "host": ["bitsum.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://bitsum.com/"
+    },
+    {
+      "key": "entry-dito-ph",
+      "host": ["dito.ph"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://dito.ph/"
+    },
+    {
+      "key": "entry-gomoney-global",
+      "host": ["gomoney.global"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://gomoney.global/"
+    },
+    {
+      "key": "entry-gpac-io",
+      "host": ["gpac.io"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://gpac.io/"
+    },
+    {
+      "key": "entry-idnow-io",
+      "host": ["idnow.io"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://idnow.io/"
+    },
+    {
+      "key": "entry-live-altium-com",
+      "host": ["live.altium.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://live.altium.com/"
+    },
+    {
+      "key": "entry-localsend-org",
+      "host": ["localsend.org"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://localsend.org/"
+    },
+    {
+      "key": "entry-mobile-lebara-com",
+      "host": ["mobile.lebara.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://mobile.lebara.com/"
+    },
+    {
+      "key": "entry-moonlight-stream-org",
+      "host": ["moonlight-stream.org"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://moonlight-stream.org/"
+    },
+    {
+      "key": "entry-mox-com",
+      "host": ["mox.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://mox.com/"
+    },
+    {
+      "key": "entry-neverless-com",
+      "host": ["neverless.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://neverless.com/"
+    },
+    {
+      "key": "entry-one-nz",
+      "host": ["one.nz"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://one.nz/"
+    },
+    {
+      "key": "entry-postident-deutschepost-de",
+      "host": ["postident.deutschepost.de"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://postident.deutschepost.de/"
+    },
+    {
+      "key": "entry-saily-com",
+      "host": ["saily.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://saily.com/"
+    },
+    {
+      "key": "entry-sybogames-com",
+      "host": ["sybogames.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://sybogames.com/"
+    },
+    {
+      "key": "entry-www-7-zip-org",
+      "host": ["www.7-zip.org"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.7-zip.org/download.html"
+    },
+    {
+      "key": "entry-www-altium-com",
+      "host": ["www.altium.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.altium.com/"
+    },
+    {
+      "key": "entry-www-altium365-com",
+      "host": ["www.altium365.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.altium365.com/"
+    },
+    {
+      "key": "entry-www-awesun-com",
+      "host": ["www.awesun.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.awesun.com/"
+    },
+    {
+      "key": "entry-www-bluetoothgoodies-com",
+      "host": ["www.bluetoothgoodies.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.bluetoothgoodies.com/"
+    },
+    {
+      "key": "entry-www-ctm-net",
+      "host": ["www.ctm.net"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.ctm.net/"
+    },
+    {
+      "key": "entry-www-deutschepost-de",
+      "host": ["www.deutschepost.de"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.deutschepost.de/"
+    },
+    {
+      "key": "entry-www-dito-ph",
+      "host": ["www.dito.ph"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.dito.ph/"
+    },
+    {
+      "key": "entry-www-elebank-com",
+      "host": ["www.elebank.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.elebank.com/"
+    },
+    {
+      "key": "entry-www-gl-inet-com",
+      "host": ["www.gl-inet.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.gl-inet.com/"
+    },
+    {
+      "key": "entry-www-hangseng-com",
+      "host": ["www.hangseng.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.hangseng.com/"
+    },
+    {
+      "key": "entry-www-hibitsoft-ir",
+      "host": ["www.hibitsoft.ir"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.hibitsoft.ir/"
+    },
+    {
+      "key": "entry-www-identity-tm",
+      "host": ["www.identity.tm"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.identity.tm/"
+    },
+    {
+      "key": "entry-www-lebara-com",
+      "host": ["www.lebara.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.lebara.com/"
+    },
+    {
+      "key": "entry-www-metatrader5-com",
+      "host": ["www.metatrader5.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.metatrader5.com/"
+    },
+    {
+      "key": "entry-www-ocbc-com",
+      "host": ["www.ocbc.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.ocbc.com/"
+    },
+    {
+      "key": "entry-www-opendesign-com",
+      "host": ["www.opendesign.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.opendesign.com/"
+    },
+    {
+      "key": "entry-www-rarlab-com",
+      "host": ["www.rarlab.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.rarlab.com/download.htm"
+    },
+    {
+      "key": "entry-www-realvnc-com",
+      "host": ["www.realvnc.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.realvnc.com/"
+    },
+    {
+      "key": "entry-www-redteago-com",
+      "host": ["www.redteago.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.redteago.com/"
+    },
+    {
+      "key": "entry-www-t-mobile-com",
+      "host": ["www.t-mobile.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.t-mobile.com/"
+    },
+    {
+      "key": "entry-www-tronlink-org",
+      "host": ["www.tronlink.org"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.tronlink.org/"
+    },
+    {
+      "key": "entry-www-voidtools-com",
+      "host": ["www.voidtools.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.voidtools.com/"
+    },
+    {
+      "key": "entry-www-webid-solutions-de",
+      "host": ["www.webid-solutions.de"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.webid-solutions.de/"
+    },
+    {
+      "key": "entry-www-welab-bank",
+      "host": ["www.welab.bank"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.welab.bank/"
+    },
+    {
+      "key": "entry-www-win-rar-com",
+      "host": ["www.win-rar.com"],
+      "reviewed_on": "2026-12-29",
+      "source": "https://www.win-rar.com/start.html"
+    },
     {
       "key": "ni-web",
       "host": ["ni.com", "www.ni.com"],

@@ -19,6 +19,17 @@ NI_UPDATES = ("conduit-locator.ni.com", "conduit.ni.com", "delta.ni.com",
               "download.ni.com", "ftp.ni.com")
 
 
+ALTIUM_GUIDE = ("https://www.altium.com/documentation/knowledge-base/altium-designer/"
+                 "network-requirements-for-altium-designer-installation-and-update")
+# The installation guide names additional interfaces on subdomains. Its authority
+# never extends to customer-managed hosts or to every service under altium.com.
+ALTIUM_SETUP = (
+    "actionwait.altium.com", "appregistry.api.altium.com", "appregistry.live.altium.com",
+    "auth.altium.com", "install.altium.com", "installation.altium.com", "prd-v3.altium.com",
+    "vaultinstall.altium.com", "vaultinstallation.api.altium.com", "vaultinstallation.live.altium.com",
+)
+
+
 def terms(row):
     pairs = set()
     for kind in ("suffix", "host"):
@@ -53,7 +64,14 @@ def overseas_terms(rows=None):
         seen.add(key)
         # Wildcards require an explicit vendor network specification. Ordinary
         # product homepages can never be promoted to a parent or an IP range.
-        if key == "ni-software-update":
+        if key == "entry-altium-setup":
+            if field != "host" or row["source"] != ALTIUM_GUIDE or tuple(row[field]) != ALTIUM_SETUP:
+                raise ValueError("Unreviewed Altium setup host")
+        elif key.startswith("entry-"):
+            if (field != "host" or row[field] != [url.hostname]
+                    or key != "entry-" + url.hostname.replace(".", "-")):
+                raise ValueError("Unrelated public entry")
+        elif key == "ni-software-update":
             if (field != "host" or row["source"] != NI_GUIDE
                     or tuple(row[field]) != NI_UPDATES):
                 raise ValueError("Unreviewed NI service boundary")
@@ -70,6 +88,50 @@ def overseas_terms(rows=None):
             raise ValueError("Duplicate regional service")
         result.update(entries)
     return result
+
+
+def reviewed_entries():
+    """Read only the individually reviewed direction records, never the test inventory."""
+    entries = [r for r in PRECEDENCE["overseas_services"] if r["key"].startswith("entry-")]
+    scope = overseas_terms(entries)
+    if not scope or any(kind != "domain" for kind, _ in scope):
+        raise ValueError("Expected exact service entries")
+    return frozenset(host for _, host in scope)
+
+
+def late_entries():
+    """Exact fallbacks. Leave the earlier optional service groups in control."""
+    result = {}
+    for item in PRECEDENCE["after_selectors"]:
+        if set(item) != {"host", "selector", "source"}:
+            raise ValueError("Unknown after-selector field")
+        host, selector = item["host"], item["selector"]
+        if (not isinstance(host, str) or not re.fullmatch(r"(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,63}", host)
+                or host in result or not isinstance(selector, str) or not re.fullmatch("Pf[A-Za-z0-9]+", selector)):
+            raise ValueError("Invalid or repeated after-selector hostname or platform")
+        if not isinstance(item["source"], str) or not item["source"].startswith("https://"):
+            raise ValueError("Unverified after-selector entry")
+        result[host] = selector
+    if not result or not reviewed_entries().isdisjoint(result):
+        raise ValueError("Missing or overlapping after-selector entries")
+    return result
+
+
+def bind_late_entries(rows):
+    """Append once to the existing world group, below all individual selectors."""
+    choices = {row["id"]: row for row in rows}
+    fallback = choices["PfDomainsWorld"]
+    if fallback["outbound"] != "default" or len(choices) != len(rows):
+        raise ValueError("The world fallback or selector IDs changed")
+    extra = []
+    for host, selector in late_entries().items():
+        earlier = choices.get(selector)
+        if not earlier or earlier["rank"] >= fallback["rank"] or earlier["outbound"] != "inherit":
+            raise ValueError(f"{host} requires {selector} before the world fallback")
+        if "full:" + host in fallback["domains"]:
+            raise ValueError("Repeated world fallback for " + host)
+        extra.append("full:" + host)
+    fallback["domains"].extend(sorted(extra))
 
 
 def wechat():

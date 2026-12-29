@@ -1,9 +1,11 @@
 """Offline first-match regressions for the full desktop app selectors."""
 from collections import Counter
+import re
 import unittest
 from unittest.mock import Mock, patch
 
-from domain_replay import app_owners, first_hits, load_cases, verify_copilot, verify_ni, verify_services_matrix
+from domain_replay import (app_owners, first_hits, load_cases, verify_copilot, verify_ni,
+                           verify_late_entries, verify_reviewed_entries, verify_services_matrix)
 from routing_rules.policy import app_endpoints
 from test_reviewed_desktop import data, names
 
@@ -18,6 +20,10 @@ ADDED = {"copilot-reports.github.com", "origin-tracker.githubusercontent.com"} |
     for location in ("", "-austriaeast", "-centralus", "-centralus-02", "-eastasia", "-westus3")}
 RETAINED = {"production-copilot-host-westus.webpubsub.azure.com",
             "copilot-proxy.githubusercontent.com", "copilotprodattachments.blob.core.windows.net"}
+WORLD = "PfDomainsWorld"
+LATE = dict.fromkeys(("api.day.app", "backpack.app", "chatboxai.app", "docs.picsew.app",
+                      "download.chatboxai.app", "scriptable.app", "web.chatboxai.app"), "PfGoogleRegistryTld")
+LATE.update({"gethelp.amplitude.com": "PfAmplitude", "www.speedtest.net": "PfSpeedtest"})
 
 
 class RegionalUpdates(unittest.TestCase):
@@ -74,6 +80,120 @@ def fixture(owners, *, direct=False, shadow=None, dns_only=False, parents=()):
                       else dict(server="Local-DNS" if local else "Remote-DNS"))
             doc[section]["rules"].append(dict(action="route", clash_mode="rule", rule_set=[names(key)], **target))
     return first_hits(doc, decoded)
+
+
+class ReviewedRegionalEntries(unittest.TestCase):
+    def setUp(self):
+        from routing_rules.policy.protected_services import reviewed_entries
+
+        self.key = "PfOverseasRegion"
+        self.hosts = reviewed_entries()
+        self.owners = dict.fromkeys(self.hosts, self.key)
+        self.current = {self.key: data(exact=self.hosts)}
+        self.auto = fixture(self.owners)
+        self.manual = fixture(self.owners, direct=True)
+
+    def test_all_exact_entries_keep_the_selected_exit_without_changing_report_counts(self):
+        self.assertEqual(len(self.hosts), 55)
+        self.assertTrue({"bank.za.group", "7-zip.org", "www.7-zip.org", "actionwait.altium.com",
+                         "appregistry.live.altium.com", "vaultinstallation.live.altium.com"} <= self.hosts)
+        self.assertTrue(self.hosts.isdisjoint(app_endpoints.exact_hosts()))
+        auto, manual = Mock(side_effect=self.auto), Mock(side_effect=self.manual)
+        verify_reviewed_entries(auto, manual, self.current, True)
+        for lookup in (auto, manual):
+            self.assertCountEqual([c.args[0] for c in lookup.call_args_list], self.hosts)
+        owners = {h: row.get("selector", row["default"]) for h, row in app_endpoints.witnesses()}
+        owners.update(dict.fromkeys(DOMESTIC, "PfDomesticRegion"))
+        cases = [c for c in load_cases() if c["host"] in owners]
+        owners.update(self.owners)
+        owners.update(LATE)
+        decoded = {**self.current, WORLD: data(exact=LATE)}
+        with (patch("domain_replay.load_cases", return_value=cases),
+              patch("domain_replay.verify_copilot"), patch("domain_replay.verify_ni")):
+            auto, manual = fixture(owners), fixture(owners, direct=True)
+            expected = verify_services_matrix(auto, manual)
+            self.assertEqual(verify_services_matrix(auto, manual, decoded=decoded), expected)
+            with self.assertRaisesRegex(ValueError, "exact reviewed regional"):
+                verify_services_matrix(auto, manual, decoded={**decoded, self.key: data()})
+            with self.assertRaisesRegex(ValueError, "exact world fallback"):
+                verify_services_matrix(auto, manual, decoded={**decoded, WORLD: data()})
+
+    def test_legacy_does_not_require_manual_hits_but_rejects_partial_adoption(self):
+        no_lookup = Mock(side_effect=AssertionError("Unexpected legacy lookup"))
+        verify_reviewed_entries(no_lookup, no_lookup, {self.key: data()}, False)
+        for host in self.hosts:
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, "legacy binaries"):
+                verify_reviewed_entries(no_lookup, no_lookup, {self.key: data(exact={host})}, False)
+            with self.subTest(missing=host), self.assertRaisesRegex(ValueError, "exact reviewed regional"):
+                verify_reviewed_entries(self.auto, self.manual, {self.key: data(exact=self.hosts - {host})}, True)
+
+    def test_shared_parent_child_and_regex_cannot_replace_or_expand_an_entry(self):
+        host = "bank.za.group"
+        for rules in (data("za.group", exact=self.hosts), data(host, exact=self.hosts),
+                      data("." + host, exact=self.hosts), data(exact=self.hosts | {"rr-audit." + host}),
+                      data(exact=self.hosts | {host + ".example.invalid"}),
+                      dict(data(exact=self.hosts), r={re.compile("^" + re.escape(host) + "$")})):
+            with self.assertRaises(ValueError):
+                verify_reviewed_entries(self.auto, self.manual, {self.key: rules}, True)
+
+    def test_shadowing_and_wrong_automatic_direction_fail_on_both_planes(self):
+        with self.assertRaisesRegex(ValueError, "bypassed regional policy"):
+            verify_reviewed_entries(self.manual, self.manual, self.current, True)
+        for host in ("bank.za.group", "appregistry.live.altium.com"):
+            for dns_only in (False, True):
+                shadow = fixture(self.owners, shadow=(host, "PfDomainsWorld"), dns_only=dns_only)
+                error = "first-hit mismatch" if dns_only else "bypassed regional policy"
+                for auto, manual in ((shadow, self.manual), (self.auto, shadow)):
+                    with self.subTest(host=host, dns_only=dns_only), self.assertRaisesRegex(ValueError, error):
+                        verify_reviewed_entries(auto, manual, self.current, True)
+
+
+class LateEntryTests(unittest.TestCase):
+    def setUp(self):
+        self.current = {WORLD: data(exact=LATE)}
+        parents = list(dict.fromkeys(LATE, WORLD).items())
+        self.auto = fixture(LATE, parents=parents)
+        self.manual = fixture(LATE, direct=True, parents=parents)
+
+    def test_world_entries_do_not_change_the_selected_desktop_exit(self):
+        from routing_rules.policy.protected_services import late_entries
+
+        self.assertEqual(late_entries(), LATE)
+        self.assertTrue(LATE.keys().isdisjoint(app_endpoints.exact_hosts()))
+        auto, manual = Mock(side_effect=self.auto), Mock(side_effect=self.manual)
+        verify_late_entries(auto, manual, self.current, True)
+        for lookup in (auto, manual):
+            self.assertCountEqual([c.args[0] for c in lookup.call_args_list], LATE.keys())
+        with self.assertRaisesRegex(ValueError, "bypassed"):
+            verify_late_entries(self.manual, self.manual, self.current, True)
+
+    def test_legacy_samples_do_not_enable_the_new_fallback(self):
+        old = [{"host": "api.day.app", "scope": "origin", "expect": "proxy"}]
+        manual = Mock(side_effect=AssertionError("Unexpected legacy manual lookup"))
+        with (patch("domain_replay.load_cases", return_value=old),
+              patch("domain_replay.verify_copilot"), patch("domain_replay.verify_ni"),
+              patch("domain_replay.verify_reviewed_entries")):
+            result = verify_services_matrix(self.auto, manual, decoded={WORLD: data()})
+            self.assertEqual(result, {"hosts": 1, "directions": {"proxy": 1}, "selector_hits": {}})
+            with self.assertRaisesRegex(ValueError, "legacy binaries"):
+                verify_services_matrix(self.auto, manual, decoded={WORLD: data(exact={"api.day.app"})})
+
+    def test_only_full_world_bindings_are_accepted(self):
+        for host in LATE:
+            for rules in (data(exact=LATE.keys() - {host}), data(host, exact=LATE),
+                          data("." + host, exact=LATE), data(exact=LATE.keys() | {"rr-audit." + host}),
+                          dict(data(exact=LATE), r={re.compile("^" + re.escape(host) + "$")})):
+                with self.subTest(host=host), self.assertRaisesRegex(ValueError, "exact world fallback"):
+                    verify_late_entries(self.auto, self.manual, {WORLD: rules}, True)
+
+    def test_same_direction_and_dns_only_shadowing_still_fail(self):
+        for host, selector in LATE.items():
+            for dns_only in (False, True):
+                shadow = fixture(LATE, shadow=(host, WORLD), dns_only=dns_only)
+                reason = "first-hit mismatch" if dns_only else "bypassed " + selector
+                for auto, manual in ((shadow, self.manual), (self.auto, shadow)):
+                    with self.subTest(host=host, dns_only=dns_only), self.assertRaisesRegex(ValueError, reason):
+                        verify_late_entries(auto, manual, self.current, True)
 
 
 class AppEndpointTests(unittest.TestCase):

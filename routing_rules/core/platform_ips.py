@@ -50,7 +50,7 @@ def coverage(policy,choices,db,ad_stats):
         'PfDomesticRegion':('published-service-subset',['geosite.dat','universities-coverage.json',
                                                          'policies/mainland-services.json','policies/cn-web.json']),
         'PfOverseasRegion':('regional-domain-set',['geosite.dat','policies/precedence.json']),
-        'PfDomainsWorld':('regional-domain-set',['geosite.dat']),
+        'PfDomainsWorld':('regional-domain-set',['geosite.dat','policies/precedence.json','policies/app-endpoints.json']),
     }
     shared={'PfCloudflare':['cloudflare'],'PfFastly':['fastly'],'PfAws':['cloudfront'],
             'PfFacebook':['facebook'],'PfInstagram':['facebook'],'PfWhatsapp':['facebook'],

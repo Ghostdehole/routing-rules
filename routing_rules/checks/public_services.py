@@ -224,6 +224,66 @@ def replay(matcher, program, profile, cases):
     return counts
 
 
+def check_reviewed_entries(matcher, program, profile):
+    """Reject accidental address fallback even when its final route is also proxy."""
+    from routing_rules.mainland.policy import suffixes
+    from routing_rules.policy.protected_services import reviewed_entries
+
+    owner = "PfOverseasRegion"
+    rules = matcher.dataset(owner, "names")
+    for host in sorted(reviewed_entries()):
+        if host not in rules.exact or any(rules.matches(n, suffixes(n)) for n in
+                                          ("rr-audit." + host, host + ".example.invalid")):
+            raise ValueError(f"{profile} missing or widened exact entry for {host}")
+        actual = first_hit(matcher, program, profile, host)
+        if actual != (owner, "proxy"):
+            raise ValueError(f"{profile} {host} first matched {actual}, expected {owner} + proxy")
+
+
+# Keep the address decision for these exact names. Some share regional pages
+# or still need independent service-level evidence. Never infer a parent suffix.
+DEFERRED_NAMES = frozenset({
+    "app.ether.fi", "www.ether.fi", "doc.juancloud.com", "www.adspower.com", "www.adspower.net",
+    "www.cathaypacific.com", "www.daysmatter.com", "www.dolby.com", "www.realtek.com",
+})
+
+
+def check_explicit(case, profile, owner):
+    if case["expect"] != "observe" and case["host"] not in DEFERRED_NAMES and owner == "Final":
+        raise ValueError(f"{profile} {case['host']} unexpectedly reached IP fallback")
+
+
+def check_address_precedence(matcher, program, profile, cases):
+    """Exercise name + conflicting destination without resolving or contacting any site."""
+    from routing_rules.policy.protected_services import NI_UPDATES, late_entries, reviewed_entries
+
+    for case in cases:
+        owner, _ = matcher.evaluate(program, host=case["host"])
+        check_explicit(case, profile, owner)
+    mandatory = (reviewed_entries() | late_entries().keys() | set(NI_UPDATES) | {"ni.com", "www.ni.com"})
+    for ip in ("223.5.5.6", "2400:3200::2"):
+        # Test controls are addresses, not resolvers or service associations.
+        if matcher.evaluate(program, ip=ip)[1] != "direct":
+            raise ValueError(f"{profile} review mainland IP control: {ip}")
+        for host in sorted(mandatory):
+            expected = first_hit(matcher, program, profile, host)
+            if (expected[0] == "Final" or expected[1] != "proxy"
+                    or matcher.evaluate(program, host=host, ip=ip) != expected):
+                raise ValueError(f"{profile} address overrode service: {host}, {ip}")
+
+
+def check_late_entries(matcher, program, profile):
+    from routing_rules.policy.protected_services import late_entries
+
+    domains = matcher.dataset("PfDomainsWorld", "names")
+    for host in late_entries():
+        expected = ("speedtest-001" if host == "www.speedtest.net" and profile in SERVICE_PROFILES
+                    else "PfDomainsWorld")
+        actual = first_hit(matcher, program, profile, host)
+        if host not in domains.exact or actual != (expected, "proxy"):
+            raise ValueError(f"{profile} {host} expected an exact fallback and first hit {expected}, got {actual}")
+
+
 def check_storage(matcher, program, profile, groups):
     from routing_rules.policy.github_actions import HOSTS
 
@@ -267,6 +327,9 @@ def audit(core, root, groups):
         directions(render(program), program)
         counts = replay(matcher, program, name, cases)
         check_app_profile(matcher, program, name, groups)
+        check_reviewed_entries(matcher, program, name)
+        check_late_entries(matcher, program, name)
+        check_address_precedence(matcher, program, name, cases)
         check_storage(matcher, program, name, groups)
         print(f"|{name}|{counts['direct']}|{counts['proxy']}|{counts['reject']}|")
     # A broad GitHub suffix can select the same proxy but lose the Copilot override.
@@ -276,6 +339,7 @@ def audit(core, root, groups):
         manual = render_program(core, groups, picks)
         directions(render(manual), manual)
         check_app_profile(matcher, manual, "+".join(picks), groups, selected=picks)
+        check_reviewed_entries(matcher, manual, "+".join(picks))
     regional_profiles.audit(core, groups, matcher, programs)
 
 

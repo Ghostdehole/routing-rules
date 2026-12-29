@@ -34,6 +34,22 @@ Signal 的 [iOS](https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb
 | [Google 服务地址](https://www.gstatic.com/ipranges/goog.json) · [Google Cloud](https://www.gstatic.com/ipranges/cloud.json) · [Telegram 官方 CIDR](https://core.telegram.org/resources/cidr.txt) | Google 服务组扣除云租户范围。Telegram 使用官方公布的专用前缀。 |
 | [AWS](https://ip-ranges.amazonaws.com/ip-ranges.json) · [Fastly](https://api.fastly.com/public-ip-list) · [Cloudflare](https://www.cloudflare.com/ips/) [IPv4](https://www.cloudflare.com/ips-v4) / [IPv6](https://www.cloudflare.com/ips-v6) | 区分 CDN、服务商和共享基础设施。不能把共享边缘地址当作某个网站的独占地址。 |
 
+## 在地址判断前匹配的服务入口
+
+另有 [9 个单独平台关闭时仍需按域名识别的入口](application-evidence.md#关闭单独平台时的域名规则)。它们在 `PfDomainsWorld` 中保留已有的平台优先级。
+
+[优先级清单](../policies/precedence.json)中以 `entry-` 开头的记录只绑定完整主机名。下表的 55 个入口沿用代理方向，统一先匹配已有的 `PfOverseasRegion`。规则不指定具体节点，实际出口由该组的设置决定。表中链接用来确认站点或接口用途，分流方向由本项目决定。另见[分流边界与补充依据](application-evidence.md#网站与工程软件入口)。
+
+| 类别 | 主机数 | 网站或网络要求 |
+| --- | ---: | --- |
+| 工程设计与安装 | 14 | [Altium 安装、更新与验证](https://www.altium.com/documentation/knowledge-base/altium-designer/network-requirements-for-altium-designer-installation-and-update)、[live.altium.com](https://live.altium.com/)、[www.altium.com](https://www.altium.com/)、[www.altium365.com](https://www.altium365.com/)、[www.opendesign.com](https://www.opendesign.com/) |
+| 工具和安装程序 | 8 | [7-zip.org](https://7-zip.org/download.html)、[bitsum.com](https://bitsum.com/)、[www.7-zip.org](https://www.7-zip.org/download.html)、[www.bluetoothgoodies.com](https://www.bluetoothgoodies.com/)、[www.hibitsoft.ir](https://www.hibitsoft.ir/)、[www.rarlab.com](https://www.rarlab.com/download.htm)、[www.voidtools.com](https://www.voidtools.com/)、[www.win-rar.com](https://www.win-rar.com/start.html) |
+| 运营商与旅行通信 | 10 | [account.t-mobile.com](https://account.t-mobile.com/)、[dito.ph](https://dito.ph/)、[mobile.lebara.com](https://mobile.lebara.com/)、[one.nz](https://one.nz/)、[saily.com](https://saily.com/)、[www.ctm.net](https://www.ctm.net/)、[www.dito.ph](https://www.dito.ph/)、[www.lebara.com](https://www.lebara.com/)、[www.redteago.com](https://www.redteago.com/)、[www.t-mobile.com](https://www.t-mobile.com/) |
+| 开源软件与网络工具 | 5 | [gpac.io](https://gpac.io/)、[localsend.org](https://localsend.org/)、[moonlight-stream.org](https://moonlight-stream.org/)、[sybogames.com](https://sybogames.com/)、[www.realvnc.com](https://www.realvnc.com/) |
+| 区域产品 | 2 | [www.awesun.com](https://www.awesun.com/)、[www.gl-inet.com](https://www.gl-inet.com/) |
+| 银行与金融服务 | 8 | [bank.za.group](https://bank.za.group/)、[gomoney.global](https://gomoney.global/)、[mox.com](https://mox.com/)、[neverless.com](https://neverless.com/)、[www.elebank.com](https://www.elebank.com/)、[www.hangseng.com](https://www.hangseng.com/)、[www.ocbc.com](https://www.ocbc.com/)、[www.welab.bank](https://www.welab.bank/) |
+| 身份核验、邮政与金融工具 | 8 | [backpack.exchange](https://backpack.exchange/)、[idnow.io](https://idnow.io/)、[postident.deutschepost.de](https://postident.deutschepost.de/)、[www.deutschepost.de](https://www.deutschepost.de/)、[www.identity.tm](https://www.identity.tm/)、[www.metatrader5.com](https://www.metatrader5.com/)、[www.tronlink.org](https://www.tronlink.org/)、[www.webid-solutions.de](https://www.webid-solutions.de/) |
+
 ## 校园、政务和日常服务
 
 ### 分地区服务的判定

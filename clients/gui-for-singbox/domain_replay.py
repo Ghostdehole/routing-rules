@@ -280,6 +280,49 @@ def verify_ni(verdict, manual_verdict, decoded, current):
     print(f"NI web and updates: {len(hosts)} exact first hits on both profiles", flush=True)
 
 
+def verify_reviewed_entries(verdict, manual_verdict, decoded, current):
+    """Check the reviewed regional hosts separately from public selector counts."""
+    from routing_rules.policy.protected_services import reviewed_entries
+
+    owner = "PfOverseasRegion"
+    data = decoded[owner]
+    hosts = reviewed_entries()
+    for host in sorted(hosts):
+        if matches("rr-audit." + host, data) or matches(host + ".example.invalid", data):
+            raise ValueError("Reviewed regional entry exceeds its exact boundary: " + host)
+        if not current:
+            if matches(host, data):
+                raise ValueError("Reviewed regional entry in legacy binaries: " + host)
+            continue
+        if (host not in data["d"] or not suffixes(host).isdisjoint(data["s"])
+                or any(rx.search(host) for rx in data["r"])):
+            raise ValueError("Expected exact reviewed regional entry: " + host)
+        if verdict(host) != (owner, "proxy") or manual_verdict(host)[0] != owner:
+            raise ValueError("Reviewed entry bypassed regional policy: " + host)
+    if current:
+        print(f"Reviewed regional entries: {len(hosts)} exact first hits on both profiles", flush=True)
+
+
+def verify_late_entries(verdict, manual_verdict, decoded, current):
+    """The world fallback must never replace a desktop's more specific selector."""
+    from routing_rules.policy.protected_services import late_entries
+
+    world = decoded["PfDomainsWorld"]
+    entries = late_entries()
+    if not current:
+        if any(matches(host, world) for host in entries):
+            raise ValueError("World fallback entries in legacy binaries")
+        return
+    for host, selector in sorted(entries.items()):
+        if (host not in world["d"] or not suffixes(host).isdisjoint(world["s"])
+                or any(rx.search(host) for rx in world["r"])
+                or matches("rr-audit." + host, world) or matches(host + ".example.invalid", world)):
+            raise ValueError("Expected exact world fallback: " + host)
+        if verdict(host) != (selector, "proxy") or manual_verdict(host)[0] != selector:
+            raise ValueError(f"World fallback bypassed {selector}: {host}")
+    print(f"World fallback: {len(entries)} exact entries behind desktop selectors", flush=True)
+
+
 def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
     from routing_rules.checks.public_services import ADOBE_ENDPOINTS
     from routing_rules.security.guard_evidence import SERVICE_SCOPES
@@ -310,6 +353,12 @@ def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
         if decoded is not None:
             verify_copilot(verdict, manual_verdict, decoded, cases)
             verify_ni(verdict, manual_verdict, decoded, bool(owners))
+            verify_reviewed_entries(verdict, manual_verdict, decoded, bool(owners))
+            verify_late_entries(verdict, manual_verdict, decoded, bool(owners))
+            if owners:
+                from routing_rules.checks.public_services import check_explicit
+                for case in cases:
+                    check_explicit(case, "desktop", observed[case["host"]][0])
         for host, expected in owners.items():
             selected, _ = manual_verdict(host)
             if selected != expected:

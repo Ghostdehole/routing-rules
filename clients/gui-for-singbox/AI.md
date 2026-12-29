@@ -10,7 +10,9 @@
 
 对照[应用服务核验表](../../docs/application-evidence.md)核对本批 33 个应用主机。按[应用绑定](../../policies/app-endpoints.json)检查 30 个代理主机。全量模板在有子选择器时交给子选择器，沿用该组原来的默认值。手选后检查同一个 ID 是否先命中。3 个国内主机 `chatbox.run`、`download-cdn.chatbox.run`、`www.gzcbn.com` 应先命中 `PfDomesticRegion` 并直连。不要把 Chatbox 下载站的直连扩展到 API 或整个后缀。只对包含这些主机的批次执行相应检查。
 
-同批 [NI 官网和软件源](../../docs/application-evidence.md)另列 7 个完整主机。逐个检查自动与手选时首次命中的平台均为 `PfOverseasRegion`，不能用 `Final` 代理代替。测试公司或学校内网时，请保留机构配置的许可服务器和私网解析，勿把整个 `ni.com` 或共享图片 CDN 划入这个组。
+保留 [9 个应用和测速主机](../../docs/application-evidence.md#关闭单独平台时的域名规则)的平台入口。桌面完整模板应先命中 `PfGoogleRegistryTld`、`PfAmplitude` 或 `PfSpeedtest`。`PfDomainsWorld` 中也有这些完整名称，只在前面的平台未接管时生效。不要按名字相同删除后面的规则。
+
+同批还有 [7 个 NI 软件主机和 55 个已核对的网站与软件入口](../../docs/application-evidence.md#网站与工程软件入口)。这 55 项中有 52 个已在公开样本表内，另 3 个用于 Altium 登录等待和旧版安装更新。逐个检查自动与手选时首次命中的平台均为 `PfOverseasRegion`，不能用 `Final` 代理代替。测试公司或学校内网时，请保留机构配置的许可服务器和私网解析，勿把整个 `ni.com` 或共享图片 CDN 划入这个组。
 
 验证 [GitHub Copilot 的专用主机](../../docs/application-evidence.md#github-copilot)。令 GitHub、Azure 和 GitHub Copilot 使用不同的占位选择，核对全部七个实时入口、公开代码比对、报告下载和建议代理服务。默认与手选均须先命中 `PfGithubCopilot`，DNS 与流量匹配同一组。切勿把整个 `githubusercontent.com` 或 `webpubsub.azure.com` 绑定到此组。不要为用户另建节点。
 

@@ -190,6 +190,140 @@ class ServiceBoundaries(unittest.TestCase):
                 self.assertNotIn(host + ".invalid", exact)
         self.assertTrue({"guishiyun.com", "edgeless.top", "api.epcdiy.org"}.isdisjoint(exact))
 
+    def test_exact_entries_preserve_local_and_shared_boundaries(self):
+        from routing_rules.policy.protected_services import reviewed_entries
+        hosts = reviewed_entries()
+        # A public direction witness alone must never become an input rule.
+        # These three additional installer roles are in the vendor guide.
+        cases = {r["host"]: r["expect"] for r in read(ROOT / "policies/public-services.json")["cases"]}
+        self.assertEqual(len(hosts), 55)
+        self.assertEqual(hosts - cases.keys(), {"actionwait.altium.com", "appregistry.live.altium.com",
+                                               "vaultinstallation.live.altium.com"})
+        self.assertEqual({cases[h] for h in hosts & cases.keys()}, {"proxy"})
+        self.assertTrue(hosts.isdisjoint(inventory()))
+        self.assertTrue(hosts.isdisjoint({"auth.altium365.com.cn", "ntfy.sh", "www.cathaypacific.com",
+                                        "www.dolby.com", "www.realtek.com", "www.daysmatter.com",
+                                        "app.ether.fi", "www.ether.fi", "doc.juancloud.com",
+                                        "www.adspower.net", "www.adspower.com"}))
+        for row in PRECEDENCE["overseas_services"]:
+            if not row["key"].startswith("entry-"):
+                continue
+            self.assertTrue(set(row["host"]) <= hosts)
+            for edit in ({"source": "https://example.invalid/"}, {"host": ["child." + row["host"][0]]},
+                         {"host": row["host"] + ["another.example"]}, {"suffix": row["host"]}):
+                with self.assertRaises(ValueError):
+                    overseas_terms([{**row, **edit}])
+            with self.assertRaises(ValueError):
+                overseas_terms([{k: v for k, v in row.items() if k != "host"} | {"suffix": row["host"]}])
+
+    def test_public_route_cannot_fall_back_to_address_or_widen(self):
+        from unittest.mock import Mock
+        from routing_rules.checks.public_services import check_reviewed_entries
+        from routing_rules.mainland.policy import DomainSet
+        from routing_rules.policy.protected_services import reviewed_entries
+        owner = "PfOverseasRegion"
+        matcher = Mock()
+        names = DomainSet(("domain", h) for h in reviewed_entries())
+        matcher.dataset.return_value = names
+
+        def replay(program, host, dns=False):
+            first = program[host] if host in program and (not dns or program[host] == "Final") else owner
+            return first, "remote" if dns else "proxy"
+
+        matcher.evaluate.side_effect = replay
+        check_reviewed_entries(matcher, {}, "baseline")
+        for host in ("auth.altium.com", "account.t-mobile.com", "www.7-zip.org", "www.ocbc.com"):
+            for first in ("Final", "PfOther"):
+                with self.assertRaises(ValueError):
+                    check_reviewed_entries(matcher, {host: first}, "baseline")
+            names.exact.remove(host)
+            with self.assertRaises(ValueError):
+                check_reviewed_entries(matcher, {}, "baseline")
+            names.exact.add(host)
+            names.suffix.add(host)
+            with self.assertRaises(ValueError):
+                check_reviewed_entries(matcher, {}, "baseline")
+            names.suffix.remove(host)
+
+    def test_late_entries_are_fallbacks_not_selector_overrides(self):
+        from routing_rules.policy.protected_services import late_entries, bind_late_entries
+        expected = dict.fromkeys(("api.day.app", "backpack.app", "chatboxai.app", "docs.picsew.app",
+                                  "download.chatboxai.app", "scriptable.app", "web.chatboxai.app"),
+                                 "PfGoogleRegistryTld")
+        expected.update({"gethelp.amplitude.com": "PfAmplitude", "www.speedtest.net": "PfSpeedtest"})
+        self.assertEqual(late_entries(), expected)
+        source = {row["host"]: (row["evidence"], row["expect"]) for row in
+                  read(ROOT / "policies/public-services.json")["cases"]}
+        for row in PRECEDENCE["after_selectors"]:
+            self.assertEqual(source[row["host"]], (row["source"], "proxy"))
+        rows = [dict(id=key, rank=i, outbound="inherit", domains=[])
+                for i, key in enumerate(sorted(set(expected.values())))]
+        rows.append(dict(id="PfDomainsWorld", rank=10, outbound="default", domains=["full:signalcaptchas.org"]))
+        baseline = deepcopy(rows)
+        bind_late_entries(rows)
+        self.assertEqual(baseline[:-1], rows[:-1])
+        self.assertEqual(rows[-1]["domains"], ["full:signalcaptchas.org"] + sorted("full:" + h for h in expected))
+        with self.assertRaises(ValueError):
+            bind_late_entries(rows)
+        for idx in range(3):
+            trial = deepcopy(baseline)
+            trial[idx]["rank"] = 100
+            with self.assertRaises(ValueError):
+                bind_late_entries(trial)
+            self.assertEqual(trial[-1], baseline[-1])
+
+    def test_public_fallback_still_checks_the_first_dns_hit(self):
+        from unittest.mock import Mock
+        from routing_rules.checks.public_services import check_late_entries
+        from routing_rules.mainland.policy import DomainSet
+        from routing_rules.policy.protected_services import late_entries
+
+        matcher = Mock()
+        matcher.dataset.return_value = DomainSet(("domain", h) for h in late_entries())
+
+        def replay(program, host, dns=False):
+            owner = program.get(host, "PfDomainsWorld")
+            if not dns and owner == "dns-only":
+                owner = "PfDomainsWorld"
+            return owner, "remote" if dns else "proxy"
+
+        matcher.evaluate.side_effect = replay
+        check_late_entries(matcher, {}, "baseline")
+        check_late_entries(matcher, {"www.speedtest.net": "speedtest-001"}, "balanced")
+        for host in late_entries():
+            for owner in ("Final", "dns-only", "PfOverseasRegion"):
+                with self.assertRaises(ValueError):
+                    check_late_entries(matcher, {host: owner}, "baseline")
+        with self.assertRaises(ValueError):
+            check_late_entries(matcher, {}, "balanced")
+
+    def test_conflicting_mainland_addresses_cannot_shadow_named_entrances(self):
+        from unittest.mock import Mock
+        from routing_rules.checks.public_services import check_address_precedence, check_explicit, DEFERRED_NAMES
+        from routing_rules.policy.protected_services import late_entries, reviewed_entries
+
+        mandatory = reviewed_entries() | late_entries().keys()
+        self.assertFalse(DEFERRED_NAMES & mandatory)
+        self.assertEqual(len(DEFERRED_NAMES), 9)
+        for h in DEFERRED_NAMES:
+            check_explicit(dict(host=h, expect="proxy"), "baseline", "Final")
+            with self.assertRaises(ValueError):
+                check_explicit(dict(host="sub." + h, expect="proxy"), "baseline", "Final")
+        check_explicit(dict(host="example.com", expect="observe"), "baseline", "Final")
+        matcher = Mock()
+
+        def verdict(program, host="", ip="", dns=False):
+            if not host or (host, ip) in program:
+                return "cn-ip", "direct"
+            return "service", "remote" if dns else "proxy"
+
+        matcher.evaluate.side_effect = verdict
+        check_address_precedence(matcher, set(), "baseline", [])
+        for h in ("auth.altium.com", "conduit.ni.com", "api.day.app"):
+            for ip in ("223.5.5.6", "2400:3200::2"):
+                with self.assertRaisesRegex(ValueError, "overrode service"):
+                    check_address_precedence(matcher, {(h, ip)}, "baseline", [])
+
     def test_source_links(self):
         doc = (ROOT / "docs/sources.md").read_text(encoding="utf8")
         urls = set(re.findall(r"\]\((https://[^)]+)\)", doc))
