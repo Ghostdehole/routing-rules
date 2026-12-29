@@ -326,6 +326,34 @@ class DesktopEditions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Reject priority"):
             check({"domain": "other.example"})
 
+    def test_finite_directory_suffix_proof_checks_every_child_and_parent(self):
+        from verify import domain_terms
+        pattern = r"(^|\.)bilibili3(0[1-9]|1[0-2])\.xyz$"
+        family = [{"domain_regex": [pattern]}, {"domain_suffix": ["bili2.cc", "bili888.com", "bili999.com"]}]
+        cases = {f"bilibili{i}.xyz" for i in range(301, 313)}
+        self.assertEqual(domain_terms("PfBilibili2", family),
+                         (set(), cases | {"bili2.cc", "bili888.com", "bili999.com"}))
+        precedence = {"before": {"PfRegru": ["PfChild"]}, "rejectByDefault": []}
+        blocks = {"PfBilibili2": family, "PfRegru": [{"domain_suffix": "reg.ru"}],
+                  "PfChild": [{"domain": ["bilibili300.xyz", "bilibili313.xyz", "xbilibili301.xyz"]}]}
+        pairs = [("PfBilibili2", "PfRegru")]
+        check_swaps(pairs, blocks.__getitem__, precedence)
+        for field, value in ([("domain", s) for s in sorted(cases)] +
+                             [("domain", "www.BiliBili301.xyz"), ("domain_suffix", "xyz"),
+                              ("domain_suffix", "sub.bilibili312.xyz"), ("domain", "bili888.com"),
+                              ("domain_regex", pattern)]):
+            blocks["PfChild"] = [{field: value}]
+            with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, "priority conflict"):
+                check_swaps(pairs, blocks.__getitem__, precedence)
+
+    def test_reordering_rejects_unproven_or_excessive_regexes_even_next_to_literals(self):
+        from verify import domain_terms
+        for pat in (r"(^|\.)a|b$", r"(^|\.)a.*\.xyz$", r"(^|\.)foo", "^example$",
+                    r"(^|\.)foo.bar$", r"(^|\.)foo\.xyz$|bar$", r"(^|\.)a[0-9][0-9][0-9][0-9]\.xyz$",
+                    r"(^|\.)[a-z]\..*$", r"(^|\.)\.xyz$", [], None, 42, [r"(^|\.)ok$", "unsafe"]):
+            with self.subTest(pattern=pat), self.assertRaises(ValueError):
+                domain_terms("PfUnknown", [{"domain_suffix": "other.test", "domain_regex": pat}])
+
     def test_cannot_substitute_unreviewed_order_or_move_new_service(self):
         code = (HERE / "on-generate.js").read_text(encoding="utf-8")
         ids = [r[0] for r in json.loads(re.search(r"const catalog = (\[.*?\n  \]);", code, re.DOTALL)[1])]

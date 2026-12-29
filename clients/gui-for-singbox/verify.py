@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
@@ -217,16 +218,50 @@ def extensions(directory, refs, base, sums):
     return files, x
 
 
+def finite_suffixes(key, pattern):
+    """Expand a bounded label family for comparison only. Never rewrite the SRS."""
+    prefix = r"(^|\.)"
+    if (not isinstance(pattern, str) or len(pattern) > 512 or not pattern.startswith(prefix)
+            or not pattern.endswith("$") or not re.fullmatch(r"(?:[a-z0-9_()\[\]|-]|\\\.)+",
+                                                             pattern[len(prefix):-1])):
+        raise ValueError(f"Unsupported rule in reordered service {key}, review required")
+    # Reuse the same parser as the lossless export. No covering context, sampling,
+    # partial anchoring, unbounded repeats or keyword projections are permitted.
+    root = str(HERE.parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from routing_rules.clients.feeds_quantumult import qx_terms
+    entries = qx_terms("domain_regex", pattern)
+    if not entries or any(kind != "HOST-SUFFIX" for kind, _ in entries):
+        raise ValueError(f"Unsupported rule in reordered service {key}, review required")
+    return {value for _, value in entries}
+
+
 def domain_terms(key, rules):
-    """Only positive exact and suffix matches have a simple disjointness proof."""
+    """Prove disjointness only after reducing every positive term to exact/suffix form."""
     exact, suffix = set(), set()
+    remaining = 4096
     for row in rules:
-        if not row or set(row) - {"domain", "domain_suffix"}:
+        if not row or set(row) - {"domain", "domain_suffix", "domain_regex"}:
             raise ValueError(f"Unsupported rule in reordered service {key}, review required")
+        if "domain_regex" in row:
+            patterns = row["domain_regex"]
+            if isinstance(patterns, str):
+                patterns = [patterns]
+            if not isinstance(patterns, list) or not patterns:
+                raise ValueError(f"Empty or malformed regex in reordered service {key}")
+            for pattern in patterns:
+                expanded = finite_suffixes(key, pattern)
+                remaining -= len(expanded)
+                if remaining < 0:
+                    raise ValueError(f"Expansion limit in reordered service {key}, review required")
+                suffix.update(expanded)
         for field, terms in (("domain", exact), ("domain_suffix", suffix)):
             values = row.get(field, [])
+            if field in row and (not isinstance(values, (str, list)) or not values):
+                raise ValueError(f"Empty or malformed domain in reordered service {key}")
             for value in [values] if isinstance(values, str) else values:
-                if not re.fullmatch(r"[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*", value):
+                if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*", value):
                     raise ValueError(f"Unsupported domain in reordered service {key}")
                 terms.add(value.lower())
     if not exact and not suffix:
