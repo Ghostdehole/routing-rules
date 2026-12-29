@@ -62,6 +62,59 @@ class AppReplay(TestCase):
     def selected(self):
         check_app_selections(self.matcher, self.groups, self.scenes, self.base)
 
+    def test_oss_public_buckets_preserve_guards_and_manual_child_order(self):
+        from routing_rules.policy import oss_regions as oss
+
+        self.matcher.dataset("PfDomainsCn", "names").suffix.add("aliyuncs.com")
+        for key in (oss.CHILD, oss.PARENT):
+            self.matcher.dataset(key, "names").suffix.update(oss.ENDPOINTS)
+        hidden = "blocked." + oss.ENDPOINTS[0]
+        self.matcher.dataset("PfAdsSafe", "names").exact.add(hidden)
+        for child in (None, "default", "direct", "reject"):
+            # The generic fixture models most platforms with the default proxy.
+            picks = {oss.PARENT: "hy2", "PfDomainsCn": "direct"}
+            if child:
+                picks[oss.CHILD] = child
+            program = policy(self.groups, self.scenes, self.transports, overrides=picks)
+
+            def witness(host):
+                return services.first_hit(self.matcher, program, "oss", host)
+
+            if child in (None, "default"):
+                oss.check_owner(witness, selected=bool(child))
+            for host in oss.witnesses():
+                with self.subTest(child=child, host=host):
+                    self.assertEqual(witness(host), (oss.CHILD if child else oss.PARENT,
+                                                    child if child in ("direct", "reject") else "proxy"))
+            self.assertEqual(witness(hidden), ("PfAdsSafe", "reject"))
+            for other in ("cn-beijing.oss.aliyuncs.com", "bucket.cn-beijing.oss.aliyuncs.com",
+                          "oss-cn-hongkong-internal.aliyuncs.com", "oss-eu-central-1-internal.aliyuncs.com",
+                          "oss-accelerate-overseas.aliyuncs.com", "notcn-hongkong.oss.aliyuncs.com"):
+                self.assertEqual(witness(other), ("PfDomainsCn", "direct"))
+            self.assertEqual(witness(oss.ENDPOINTS[0] + ".invalid"), ("Final", "proxy"))
+
+    def test_oss_both_copies_are_narrow_and_binding_is_atomic(self):
+        from copy import deepcopy
+        from routing_rules.policy import oss_regions as oss
+
+        rows = [dict(id=key, domains=["geosite:" + source, "full:old.example.org"], rank=i,
+                     position="before_world", outbound=action)
+                for i, (key, source, action) in enumerate(((oss.CHILD, "aliyun@!cn", "inherit"),
+                                                          (oss.PARENT, "alibaba@!cn", "default")))]
+        original = deepcopy(rows)
+        oss.bind(rows)
+        self.assertEqual(set(oss.ENDPOINTS), {"cn-hongkong.oss.aliyuncs.com", "eu-central-1.oss.aliyuncs.com"})
+        for new, old in zip(rows, original):
+            self.assertEqual(new["domains"], old["domains"] + ["domain:" + h for h in oss.ENDPOINTS])
+        for malformed in (rows, rows[::-1], rows[:1], [original[0], dict(original[1], position="before_cn")],
+                          [original[0], dict(original[1], domains=["geosite:alibaba@!cn", "domain:oss.aliyuncs.com"])]):
+            before = deepcopy(malformed)
+            with self.assertRaises(ValueError):
+                oss.bind(malformed)
+            self.assertEqual(before, malformed)
+        with self.assertRaises(ValueError):
+            oss.check_owner(lambda host: (oss.PARENT, "proxy"), selected=True)
+
     def test_seven_profiles_and_manual_selections(self):
         services.check_app_cases(services.load_cases())
         for profile in ("baseline", "strict", "preset", "balanced", "balanced-cn", "balanced-strict", "heavy-strict"):

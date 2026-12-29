@@ -2,7 +2,7 @@
 
 2026-12-29 复核了 33 个应用主机。30 个走代理，3 个走直连，直连项包括 Chatbox 大陆站的两个主机和贵州广电官网。另有 7 个 NI 软件主机、[55 个网站和应用入口](#网站与工程软件入口)按地区规则绑定，另为[9 个已设平台的主机](#关闭单独平台时的域名规则)补充低优先级的完整名称。[GitHub Actions 存储](github-actions-storage.md)新增 120 个完整主机。
 
-分流只匹配完整主机名，作用于路由和 DNS。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
+以上增补只匹配完整主机名，作用于路由和 DNS。下文另列按桶域名匹配的 OSS 地域规则。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
 
 [贵州广电](https://www.gzcbn.com/gywm2)披露了在贵州经营的通信业务，[公司公告](https://www.gzcbn.com/newsinfo/6884092.html)也列出省内宽带与移动通信。仅 `www.gzcbn.com` 进入大陆完整主机表，默认命中 `PfDomesticRegion`。其他子域和集团境外业务单独判断。
 
@@ -13,6 +13,19 @@
 - `default` 是常规策略的代理组。`selector` 是排在它前面的细分选项。启用该选项或使用全量桌面模板时，应先命中细分组。表中的“—”表示这一项沿用 `default`，没有单列细分组。
 - [核心策略](../routing_rules/policy/routing.py)已将 `PfAppleIntelligence` 提前启用，因此 `cp4.cloudflare.com` 在常规策略中也先命中它。启用相关服务扩展时，另按下文核对扩展分片。
 - 表中代理方向对应默认配置下的远程 DNS。手选时要核对首个命中组，才能确认所选平台仍然生效。仅检查最终方向为代理，会漏掉被父组或 `Final` 提前接管的情况。
+
+## OSS 公网双栈入口
+
+[阿里云地域表](https://help.aliyun.com/zh/oss/user-guide/regions-and-endpoints)分别列出普通公网、内网和双栈地址。[桶域名格式](https://help.aliyun.com/zh/oss/user-guide/access-oss-via-bucket-domain-name)会在地域端点前加桶名。2026-12-29 核对了两个境外双栈入口，按各自普通公网入口的出站处理。
+
+| 地域 | 已有的普通公网入口 | 新增的地域后缀 |
+|---|---|---|
+| 香港 | `oss-cn-hongkong.aliyuncs.com` | `cn-hongkong.oss.aliyuncs.com` |
+| 法兰克福 | `oss-eu-central-1.aliyuncs.com` | `eu-central-1.oss.aliyuncs.com` |
+
+两条[地域规则](../routing_rules/policy/oss_regions.py)分别匹配端点及其全部子域，覆盖该地域内不同租户的桶。路由和 DNS 默认跟随 `PfAlibabaIntl`，启用 `PfAliyunIntl` 后优先跟随子组。更早的安全拦截继续有效。桌面端单独核对两个端点和两个合成桶，不计入完整主机样本的小计。
+
+该调整不改内网入口、中国内地地域、IP 或 IPv6 开关。[非内地加速](https://help.aliyun.com/zh/oss/user-guide/transfer-acceleration)可以使用自定义域名指向 CNAME 目标，仅凭目标名无法确定客户端请求名。这里不改该选项，也不放行任何桶。
 
 ## 阿里云百炼
 

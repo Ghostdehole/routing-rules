@@ -141,6 +141,13 @@ class StorageReplay(TestCase):
         host = account(153)
         self.assertNotIn(host, EDGES)
         self.matcher.cache["PfAzure", "names"] = DomainSet([("domain", host)])
+        # Run the independent regional OSS gate in this reduced audit fixture too.
+        self.matcher.cache["PfAlibabaIntl", "names"] = DomainSet([
+            ("domain_suffix", "cn-hongkong.oss.aliyuncs.com"),
+            ("domain_suffix", "eu-central-1.oss.aliyuncs.com"),
+        ])
+        for program in (self.core, self.packed):
+            program["order"].append(route("PfAlibabaIntl"))
         matrix = {name: self.core for name in CORE if name != "preset"}
         matrix.update(dict.fromkeys(PACKED, self.packed))
         matrix["heavy-strict"] = {**self.packed, "order": [route("PfAzure"), *self.packed["order"]]}

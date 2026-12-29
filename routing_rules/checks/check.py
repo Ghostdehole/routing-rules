@@ -100,6 +100,12 @@ for host, definition in app_endpoints.witnesses():
     if choose(host+'.example.invalid', all_selected) != 'Default':
         raise ValueError('App domain boundary changed: '+host)
 
+from routing_rules.policy import oss_regions
+for host in oss_regions.witnesses():
+    if (choose(host) != oss_regions.PARENT or choose(host, all_selected) != oss_regions.CHILD
+            or choose(host + '.example.invalid', all_selected) != 'Default'):
+        raise ValueError('Check regional public OSS order or hostname boundary for ' + host)
+
 for host in service_hosts():
     if choose(host) != 'PfDomesticRegion':
         raise ValueError(f'Mainland service lost its direct route: {host}')

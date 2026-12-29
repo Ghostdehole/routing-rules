@@ -340,6 +340,38 @@ def verify_disabled_entries(verdict, manual_verdict, decoded):
             raise ValueError(f"With {selector} disabled, {host} expected {parent}, got {auto} and {manual}")
 
 
+OSS_REGIONS = frozenset({"cn-hongkong.oss.aliyuncs.com", "eu-central-1.oss.aliyuncs.com"})
+
+
+def verify_oss_regions(verdict, manual_verdict, decoded, cases):
+    """Pair both regional suffixes with the shipped service matrix, never a host-count threshold."""
+    public = [case for case in cases if case["host"] in OSS_REGIONS]
+    if public and (len(public) != len(OSS_REGIONS) or {c["host"] for c in public} != OSS_REGIONS
+                   or any(c.get("scope") != "endpoint" or c["expect"] != "proxy" for c in public)):
+        raise ValueError("Incomplete or invalid OSS endpoint witnesses")
+
+    child, parent = "PfAliyunIntl", "PfAlibabaIntl"
+    probes = OSS_REGIONS | {"rr-oss-witness." + host for host in OSS_REGIONS}
+    terms = set().union(*(suffixes(h) for h in probes))
+    expected = OSS_REGIONS if public else set()
+    for key in (child, parent):
+        data = decoded.get(key)
+        if data is None and not public:
+            continue
+        # A full: entry, a leading dot or a shared parent is not the reviewed apex + bucket suffix.
+        if (data is None or data["s"] & terms != expected or not data["d"].isdisjoint(probes)
+                or any(rx.search(host) for rx in data["r"] for host in probes)):
+            raise ValueError(f"OSS suffixes differ from the public endpoints in {key}")
+    if not public:
+        return
+
+    # Both CI fixtures select the default proxy. Actual saved user choices are outside this replay.
+    for host in sorted(probes):
+        for profile, lookup in (("automatic", verdict), ("manual", manual_verdict)):
+            if lookup(host) != (child, "proxy") or lookup(host, disabled=child) != (parent, "proxy"):
+                raise ValueError(f"Wrong OSS selector or direction in {profile} replay for {host}")
+
+
 def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
     from routing_rules.checks.public_services import ADOBE_ENDPOINTS
     from routing_rules.security.guard_evidence import SERVICE_SCOPES
@@ -367,6 +399,7 @@ def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
         directions[direction] += 1
     if manual_verdict is not None:
         owners = app_owners(cases, observed)
+        verify_oss_regions(verdict, manual_verdict, decoded or {}, cases)
         if decoded is not None:
             verify_copilot(verdict, manual_verdict, decoded, cases)
             verify_ni(verdict, manual_verdict, decoded, bool(owners))

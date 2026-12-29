@@ -5,7 +5,7 @@ import json
 import re
 
 from routing_rules.policy.adapter import HERE, ReleaseCatalog
-from routing_rules.policy import app_endpoints, github_actions
+from routing_rules.policy import app_endpoints, github_actions, oss_regions
 from routing_rules.core.category_order import collection, mainland_only, order_children
 from routing_rules.core.sources import ROOT, DIST
 from routing_rules.mainland.registry import service_hosts
@@ -339,6 +339,7 @@ for i,r in enumerate(rows):
     if not r['domains'] or any('\n' in entry for entry in r['domains']):
         raise ValueError(r)
 app_endpoints.bind(rows)
+oss_regions.bind(rows)
 bind_late_entries(rows)
 # Expand the explicit account inventory only after computing platform order.
 github_actions.check_meta(json.loads((HERE / 'github-meta.json').read_bytes()))

@@ -308,6 +308,11 @@ def audit(core, root, groups):
 
     cases = load_cases()
     check_app_cases(cases)
+    from routing_rules.policy import oss_regions
+    seen = {case["host"] for case in cases
+            if case["evidence"] == oss_regions.REGIONS and case["scope"] == "endpoint" and case["expect"] == "proxy"}
+    if not set(oss_regions.ENDPOINTS) <= seen:
+        raise ValueError("Missing regional public OSS evidence")
     from routing_rules.policy.github_actions import WITNESSES
     if WITNESSES != {c['host'] for c in cases if c['host'] in WITNESSES
                      and c['expect'] == 'proxy' and c['scope'] == 'endpoint'
@@ -331,6 +336,7 @@ def audit(core, root, groups):
         check_late_entries(matcher, program, name)
         check_address_precedence(matcher, program, name, cases)
         check_storage(matcher, program, name, groups)
+        oss_regions.check_owner(lambda host: first_hit(matcher, program, name, host))
         print(f"|{name}|{counts['direct']}|{counts['proxy']}|{counts['reject']}|")
     # A broad GitHub suffix can select the same proxy but lose the Copilot override.
     # Reverse the input order to prove that the published pack order decides the winner.

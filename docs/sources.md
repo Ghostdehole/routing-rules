@@ -13,6 +13,8 @@
 
 ## 网络与平台
 
+[OSS 地域表](https://help.aliyun.com/zh/oss/user-guide/regions-and-endpoints)与[桶域名格式](https://help.aliyun.com/zh/oss/user-guide/access-oss-via-bucket-domain-name)用于核对[香港、法兰克福双栈入口](application-evidence.md#oss-公网双栈入口)。两页均由阿里云发布，按同一来源计算。只采用对应的公网地域标识和命名规则。
+
 [GitHub Copilot 网络清单](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)提供实时 WebSocket、公开代码比对和用量报告的完整主机名。它和 GitHub Meta 均来自 GitHub，不作两份独立来源计票。
 
 [应用服务核验表](application-evidence.md)列出 33 个应用主机的公开出处。其中 [30 个代理主机](../policies/app-endpoints.json)绑定到已有平台，[3 个国内主机](../policies/mainland-services.json)直连。另有 7 个 NI 主机按[地区规则](../policies/precedence.json)绑定到海外业务组。[回放样本](../policies/public-services.json)不会自动改变路由或授予广告例外。

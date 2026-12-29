@@ -180,6 +180,19 @@ def check_samples(clients, groups, scenes, transports):
     matcher = Matcher(clients, groups)
     programs = replay_programs(clients, groups, scenes, transports)
     check_app_selections(matcher, groups, scenes, programs['default'])
+    from routing_rules.policy import oss_regions
+    from routing_rules.checks.public_services import first_hit
+    for selected in (False, True):
+        overrides = {oss_regions.PARENT: 'hy2'}
+        if selected:
+            overrides[oss_regions.CHILD] = 'default'
+        program = policy(groups, scenes, transports, overrides=overrides)
+        oss_regions.check_owner(lambda host: first_hit(matcher, program, 'oss', host), selected)
+        for owner, via in overrides.items():
+            actual = [(r['outbound'], r['dns']) for r in program['order']
+                      if (r['id'], r['part']) == (owner, 'names')]
+            if actual != [(via, 'remote')]:
+                raise ValueError('Wrong OSS outbound or DNS for ' + owner)
     report, failures = [], []
     def probe(mode, expected, category='platform', **query):
         winner, result = matcher.evaluate(programs[mode],**query)

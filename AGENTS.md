@@ -10,6 +10,8 @@
 
 ## 发布和复核
 
+- [OSS 双栈地域](docs/application-evidence.md#oss-公网双栈入口)只按官方地域表和桶命名规则补充。校验两个区域的根名、桶名、手选优先级、关闭子平台后的父组及广告拦截顺序。不得扩到整个 `oss.aliyuncs.com`，也不要将地域规则写入仅接受完整主机的清单。
+
 - [GitHub Actions 存储](docs/github-actions-storage.md)用当批官方 Meta 核验完整主机清单，分别检查 `PfGithub`、`dev-github`、原生桌面自动及手选归属。保留编号空档、前导零、额外子域和 Azure 其他租户作为反例。不得用共享后缀代替清单，不得放宽通用数量门槛。原始 DAT 和显式自定义标签仍遵守上游语义。
 
 - 小组条数翻倍也要触发规模保护。仅在完整核对前后文件及选项后，按[已审核的增量](routing_rules/extensions/reports.py)放行这一对摘要，并补充[反例](tests/security/test_taptap_growth.py)。相同的目录与扩展项须检查手选冲突，保留核心可选位的原有边界。
