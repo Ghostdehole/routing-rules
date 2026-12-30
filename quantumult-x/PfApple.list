@@ -76,6 +76,7 @@ HOST,cstat.apple.com,proxy
 HOST,cstat.cdn-apple.com,proxy
 HOST,dd-cdn.origin-apple.com.akadns.net,proxy
 HOST,dejavu.apple.com,proxy
+HOST,device-config.pcms.apple.com,proxy
 HOST,devimages-cdn.apple.com,proxy
 HOST,devstreaming-cdn.apple.com,proxy
 HOST,discussionschinese.apple.com,proxy

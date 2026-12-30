@@ -1,4 +1,5 @@
 payload:
+  - "DOMAIN,analytics-sg.tiktok.com"
   - "DOMAIN,applogcdn.com"
   - "DOMAIN,extlog.snssdk.com"
   - "DOMAIN,log.zijieapi.com"

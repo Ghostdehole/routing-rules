@@ -19,6 +19,7 @@ HOST-SUFFIX,bigmodel.cn,direct
 HOST-SUFFIX,building.fun,direct
 HOST-SUFFIX,butterfly-static.cn,direct
 HOST-SUFFIX,butterflyai.cn,direct
+HOST-SUFFIX,chat.baidu.com,direct
 HOST-SUFFIX,chatglm.cn,direct
 HOST-SUFFIX,chatterfly.cn,direct
 HOST-SUFFIX,chatterfly.tencent.com,direct
@@ -47,6 +48,7 @@ HOST-SUFFIX,deepseeksvc.com,direct
 HOST-SUFFIX,diandianlife.top,direct
 HOST-SUFFIX,doubao-dev.com,direct
 HOST-SUFFIX,doubao.com,direct
+HOST-SUFFIX,doubao.link,direct
 HOST-SUFFIX,doubaoapps.com,direct
 HOST-SUFFIX,doubaocdn.com,direct
 HOST-SUFFIX,doudou.com,direct
@@ -89,7 +91,9 @@ HOST-SUFFIX,miaoda.cn,direct
 HOST-SUFFIX,miaoyanai.com,direct
 HOST-SUFFIX,mimo.mi.com,direct
 HOST-SUFFIX,mimo.xiaomi.com,direct
+HOST-SUFFIX,minimax.cn,direct
 HOST-SUFFIX,minimaxi.com,direct
+HOST-SUFFIX,modelscope.cn,direct
 HOST-SUFFIX,moonshot.cn,direct
 HOST-SUFFIX,myparallelstory.com,direct
 HOST-SUFFIX,n.cn,direct
@@ -103,6 +107,7 @@ HOST-SUFFIX,pixeldance.com,direct
 HOST-SUFFIX,qianwen.aliyun.com,direct
 HOST-SUFFIX,qianwen.com,direct
 HOST-SUFFIX,qianwenai.com,direct
+HOST-SUFFIX,qianwenaiapi.com,direct
 HOST-SUFFIX,rwkv.cn,direct
 HOST-SUFFIX,rwkv.com,direct
 HOST-SUFFIX,safeskill.cn,direct
@@ -113,6 +118,7 @@ HOST-SUFFIX,sensefoundry.cn,direct
 HOST-SUFFIX,sensenova.cn,direct
 HOST-SUFFIX,sensetime.com,direct
 HOST-SUFFIX,shunjing.xin,direct
+HOST-SUFFIX,siliconflow.cn,direct
 HOST-SUFFIX,skillhub.cn,direct
 HOST-SUFFIX,sleeplesshorizon.cn,direct
 HOST-SUFFIX,stepfun.com,direct
@@ -135,6 +141,7 @@ HOST-SUFFIX,xiaomimimo.com,direct
 HOST-SUFFIX,xiezuocat.com,direct
 HOST-SUFFIX,xinghuo.xfyun.cn,direct
 HOST-SUFFIX,xingyeai.com,direct
+HOST-SUFFIX,yiyan.baidu.com,direct
 HOST-SUFFIX,yoma.cn,direct
 HOST-SUFFIX,yuanbao.tencent.com,direct
 HOST-SUFFIX,yuanqi.tencent.com,direct

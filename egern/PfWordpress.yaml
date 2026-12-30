@@ -1,3 +1,6 @@
+domain_set:
+  - "stats.wordpress.com"
+  - "stats.wp.com"
 domain_suffix_set:
   - "videopress.com"
   - "w.org"

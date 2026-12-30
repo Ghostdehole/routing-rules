@@ -1,5 +1,8 @@
 domain_set:
   - "ad.toutiao.com"
+  - "ads-api.tiktok.com"
+  - "ads-sg.tiktok.com"
+  - "ads.tiktok.com"
   - "ads3-normal-hl.zijieapi.com"
   - "ads3-normal.zijieapi.com"
   - "ads5-normal-hl.zijieapi.com"

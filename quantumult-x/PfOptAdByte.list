@@ -1,4 +1,7 @@
 HOST,ad.toutiao.com,proxy
+HOST,ads-api.tiktok.com,proxy
+HOST,ads-sg.tiktok.com,proxy
+HOST,ads.tiktok.com,proxy
 HOST,ads3-normal-hl.zijieapi.com,proxy
 HOST,ads3-normal.zijieapi.com,proxy
 HOST,ads5-normal-hl.zijieapi.com,proxy

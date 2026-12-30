@@ -1,4 +1,2 @@
 domain_set:
-  - "dc.applicationinsights.azure.com"
-  - "in.applicationinsights.azure.com"
-  - "live.applicationinsights.azure.com"
+  - "applicationinsights.azure.com"

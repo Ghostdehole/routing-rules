@@ -1,8 +1,6 @@
 HOST,api.aadrm.de,proxy
 HOST,azure.microsoft.com,proxy
 HOST,azuremarketplace.microsoft.com,proxy
-HOST,dc.applicationinsights.azure.com,proxy
-HOST,live.applicationinsights.azure.com,proxy
 HOST-SUFFIX,21vbc.com,proxy
 HOST-SUFFIX,21vbluecloud.com,proxy
 HOST-SUFFIX,21vbluecloud.net,proxy
@@ -10,6 +8,7 @@ HOST-SUFFIX,aadrm.cn,proxy
 HOST-SUFFIX,aadrm.com,proxy
 HOST-SUFFIX,aggresmart.com,proxy
 HOST-SUFFIX,apihub-internal.cn,proxy
+HOST-SUFFIX,applicationinsights.azure.com,proxy
 HOST-SUFFIX,appserviceenvironment.cn,proxy
 HOST-SUFFIX,azchcdna.com,proxy
 HOST-SUFFIX,azchcdnb.com,proxy
@@ -77,6 +76,7 @@ HOST-SUFFIX,azurecosmosdb.info,proxy
 HOST-SUFFIX,azurecosmosdb.net,proxy
 HOST-SUFFIX,azurecr-test.cn,proxy
 HOST-SUFFIX,azurecr.cn,proxy
+HOST-SUFFIX,azurecr.io,proxy
 HOST-SUFFIX,azuredatabricks.net,proxy
 HOST-SUFFIX,azuredevopslaunch.com,proxy
 HOST-SUFFIX,azuredigitaltwin.com,proxy
@@ -119,7 +119,7 @@ HOST-SUFFIX,cosmosdb.net,proxy
 HOST-SUFFIX,devopsms.com,proxy
 HOST-SUFFIX,gotcosmos.com,proxy
 HOST-SUFFIX,hdinsightservices.cn,proxy
-HOST-SUFFIX,in.applicationinsights.azure.com,proxy
+HOST-SUFFIX,int-azure-api.net,proxy
 HOST-SUFFIX,management-azure-devices-int.net,proxy
 HOST-SUFFIX,management-azure-devices-provisioning.cn,proxy
 HOST-SUFFIX,management-azure-devices.cn,proxy

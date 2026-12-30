@@ -1,3 +1,1 @@
-HOST,dc.applicationinsights.azure.com,proxy
-HOST,in.applicationinsights.azure.com,proxy
-HOST,live.applicationinsights.azure.com,proxy
+HOST,applicationinsights.azure.com,proxy

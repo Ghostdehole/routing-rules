@@ -13,7 +13,6 @@ HOST,collaborateppe.download.prss.microsoft.com,proxy
 HOST,copilot-telemetry-service.githubusercontent.com,proxy
 HOST,copilot-telemetry.githubusercontent.com,proxy
 HOST,ctldl.windowsupdate.com,proxy
-HOST,dc.applicationinsights.azure.com,proxy
 HOST,dc.services.visualstudio.com,proxy
 HOST,developer.microsoft.com,proxy
 HOST,download.microsoft.com,proxy
@@ -34,7 +33,6 @@ HOST,itacademy.download.prss.microsoft.com,proxy
 HOST,itacademyuat.download.prss.microsoft.com,proxy
 HOST,lex.download.prss.microsoft.com,proxy
 HOST,lexuat.download.prss.microsoft.com,proxy
-HOST,live.applicationinsights.azure.com,proxy
 HOST,login.windows-ppe.net,proxy
 HOST,mbs.download.prss.microsoft.com,proxy
 HOST,mpnbenefits.download.prss.microsoft.com,proxy
@@ -91,6 +89,7 @@ HOST-SUFFIX,api-extractor.com,proxy
 HOST-SUFFIX,apihub-internal.cn,proxy
 HOST-SUFFIX,apisof.net,proxy
 HOST-SUFFIX,appcenter.ms,proxy
+HOST-SUFFIX,applicationinsights.azure.com,proxy
 HOST-SUFFIX,applicationinsights.io,proxy
 HOST-SUFFIX,applicationinsights.net,proxy
 HOST-SUFFIX,appserviceenvironment.cn,proxy
@@ -164,6 +163,7 @@ HOST-SUFFIX,azurecosmosdb.info,proxy
 HOST-SUFFIX,azurecosmosdb.net,proxy
 HOST-SUFFIX,azurecr-test.cn,proxy
 HOST-SUFFIX,azurecr.cn,proxy
+HOST-SUFFIX,azurecr.io,proxy
 HOST-SUFFIX,azuredatabricks.net,proxy
 HOST-SUFFIX,azuredevopslaunch.com,proxy
 HOST-SUFFIX,azuredigitaltwin.com,proxy
@@ -323,9 +323,9 @@ HOST-SUFFIX,ie11.com,proxy
 HOST-SUFFIX,ie8.co,proxy
 HOST-SUFFIX,ie9.com,proxy
 HOST-SUFFIX,imaginecup.pl,proxy
-HOST-SUFFIX,in.applicationinsights.azure.com,proxy
 HOST-SUFFIX,ingads.com,proxy
 HOST-SUFFIX,insiderdevtour.com,proxy
+HOST-SUFFIX,int-azure-api.net,proxy
 HOST-SUFFIX,internetexplorer.co,proxy
 HOST-SUFFIX,internetexplorer.com,proxy
 HOST-SUFFIX,intunewiki.com,proxy
@@ -677,6 +677,7 @@ HOST-SUFFIX,wbd.ms,proxy
 HOST-SUFFIX,what-fan.net,proxy
 HOST-SUFFIX,windows,proxy
 HOST-SUFFIX,windows-int.net,proxy
+HOST-SUFFIX,windows-ppe.net,proxy
 HOST-SUFFIX,windows.com,proxy
 HOST-SUFFIX,windows.net,proxy
 HOST-SUFFIX,windows.nl,proxy

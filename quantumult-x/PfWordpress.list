@@ -1,3 +1,5 @@
+HOST,stats.wordpress.com,proxy
+HOST,stats.wp.com,proxy
 HOST-SUFFIX,videopress.com,proxy
 HOST-SUFFIX,w.org,proxy
 HOST-SUFFIX,wordcamp.org,proxy

@@ -1,4 +1,5 @@
 domain_set:
+  - "analytics-sg.tiktok.com"
   - "applogcdn.com"
   - "extlog.snssdk.com"
   - "log.zijieapi.com"
