@@ -112,6 +112,20 @@ def protection_snapshot(template, index):
     return json.loads(output)
 
 
+# Display order belongs to the native selector, not to the size-ranked
+# upstream list. Keep the five already shipped positions, then append other
+# IDs in a deterministic order. The two earlier views are tested separately.
+DISPLAY_IDS = ("PfMediascopeRu", "PfSuno", "PfYadro", "PfV2ex", "PfRoborock")
+
+
+def display_additions(additions):
+    order = {key: i for i, key in enumerate(DISPLAY_IDS)}
+    if not {"PfSuno", "PfRoborock"}.intersection(additions):
+        # The first published daily catalog predates both of these slots.
+        order = {"PfMediascopeRu": 0, "PfV2ex": 1, "PfYadro": 2}
+    return dict(sorted(additions.items(), key=lambda item: (order.get(item[0], len(order)), item[0])))
+
+
 def stage(dest, platforms, catalog, *, aligned=True, protection_index=None):
     source = (HERE / "on-generate.js").read_text(encoding="utf-8")
     tables = {name: table(source, name) for name in ("plan", "catalog")}
@@ -136,7 +150,7 @@ def stage(dest, platforms, catalog, *, aligned=True, protection_index=None):
     (dest / "on-generate.js").write_text(source, encoding="utf-8", newline="\n")
     families = json.loads((HERE / "families.json").read_bytes())
     if additions:
-        families.setdefault("新增平台", {}).update(additions)
+        families.setdefault("新增平台", {}).update(display_additions(additions))
     (dest / "families.json").write_text(json.dumps(families, ensure_ascii=False, indent=2) + "\n",
                                        encoding="utf-8", newline="\n")
     if protection_index is not None:
@@ -199,6 +213,10 @@ def check_candidate(root, loopback_core=None):
     with tempfile.TemporaryDirectory(prefix="desktop-candidate-") as tmp, fixture as env:
         base = Path(tmp)
         template, additions = stage(base / "template", platforms, catalog, protection_index=ext)
+        from test_published_migrations import verify_published_migrations
+        migrations = verify_published_migrations(template)
+        print(f"Native upgrade checks before publication: {len(migrations['checks'])} paths, "
+              f"{migrations['rejected']} rejected edits", flush=True)
         output = subprocess.check_output(["node", str(template / "test.cjs"), "--candidate", str(ext)],
                                          input=json.dumps(env.ports).encode(), cwd=base, timeout=90)
         result = json.loads(output)

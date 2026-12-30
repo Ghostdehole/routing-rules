@@ -209,7 +209,27 @@ function matchesTemplate(template, expected) {
     '[guards[0], "广告例外 · 分片 1"], [guards[1], "广告例外 · 分片 2"]',
     '[guards[0], "广告例外 · 国内"], [guards[1], "广告例外 · 海外"]');
 }
-const profileSource = seed => normalize(source).replace("const protectionSeed = null;",
+// A daily addition moved across another addition when its upstream size fell.
+// Only these two published display orders are interchangeable. Rebuild the
+// labels from trusted data. No route, DNS row, group member or tag is sorted.
+function alternateDisplay(model) {
+  const keys = Object.keys(model.labels);
+  const a = keys.indexOf("PfYadro"), b = keys.indexOf("PfV2ex");
+  if (a < 0 || b < 0 || !["PfMediascopeRu", "PfSuno", "PfRoborock", keys[a], keys[b]]
+    .every(id => model.labels[id]?.startsWith("新增平台 · "))) return null;
+  [keys[a], keys[b]] = [keys[b], keys[a]];
+  const labels = Object.fromEntries(keys.map(id => [id, model.labels[id]]));
+  const line = data => "  const labels = " + JSON.stringify(data) + ";";
+  const source = model.source.replace(line(model.labels), () => line(labels));
+  ensure(source !== model.source, "无法还原原有平台显示顺序。");
+  return { ...model, labels, source };
+}
+function matchingLayout(template, model) {
+  if (matchesTemplate(template, model.source)) return model;
+  const other = alternateDisplay(model);
+  return other && matchesTemplate(template, other.source) ? other : null;
+}
+const profileSource = (seed, script) => normalize(script).replace("const protectionSeed = null;",
   "const protectionSeed = " + JSON.stringify(seed ? shield.validate(seed) : null) + ";");
 function snapshot(code) {
   const text = normalize(code);
@@ -219,10 +239,11 @@ function snapshot(code) {
   ensure(match[1] === JSON.stringify(data === null ? null : shield.validate(data)), "防护批次格式错误。");
   return { data, template: text.replace(match[0], "  const protectionSeed = null;") };
 }
-function readSeed(code) {
+function currentProfile(code) {
   const { data, template } = snapshot(code);
-  ensure(matchesTemplate(template, source), "副本脚本与检查工具不是同一份模板。");
-  return data;
+  const model = matchingLayout(template, full);
+  ensure(model, "副本脚本与检查工具不是同一份模板。");
+  return { seed: data, model };
 }
 function indexSeed(input) {
   const raw = require("node:fs").readFileSync(input, "utf8").trimEnd();
@@ -340,7 +361,7 @@ function project(original, opts, previous, model = full) {
   p.id = opts.id || freshId();
   p.name = opts.name || full.name;
   p.experimental.cache_file.cache_id = opts.cacheId || freshId();
-  if (!previous) p.script = { ...p.script, code: profileSource(opts.seed) };
+  if (!previous) p.script = { ...p.script, code: profileSource(opts.seed, model.source || source) };
   return p;
 }
 
@@ -475,6 +496,13 @@ const reviewed = new Set([
   "2fd3acc2eb201ea389164e0f98e5cacb88a84d1089f21811d17e5e54813da237", // 44e79c5, before MrBeast
   "50596a117f946f6880e4079ed78291bc301066f1c9b6798cc0e3f2f4d06f7aa4", // reviewed baseline for daily additions
 ]);
+// Exact normalized full templates, after protection seed validation. These
+// releases already had regional protection and must not use the old guard layout.
+const publishedDaily = new Set([
+  "efeec1708b85d0af2c9b2ce44948f52c6a8d7306b280189074eaaa2e6c4aa53f", // rules-202612290344-f772ea8ce857
+  "669d7e2c7ea5a555458be66dee170980c29caa2dc70a9f9cb1342f057201dfe0", // rules-202612300323-31b9b34a5bbf
+  "f9b0e75abd1da3302bf3b59eb292d3f87f42412acb6b22bc5456e2eece689db7", // same policy, retained 1164 display order
+]);
 
 // Authenticate old daily builds without ever evaluating a profile. Restore
 // only the same default-domain runs that edition.reconcile is allowed to sort.
@@ -509,7 +537,8 @@ function earlierEdition(template) {
   if (removed.size === Object.keys(daily).length) delete groups["新增平台"];
   const catalog = compact.catalog.filter(([id]) => !removed.has(id));
   const old = expand({ ...compact, plan, catalog }, groups);
-  if (matchesTemplate(template, old.source)) return old;
+  const match = matchingLayout(template, old);
+  if (match) return match;
   if (!beforeReview) return null;
   // Authenticate prior layouts against the original variable fields.
   // A digest of the surrounding program alone cannot authorize edited data.
@@ -528,15 +557,17 @@ function earlierEdition(template) {
 function migration(code) {
   const previous = sha256(code) === legacyDigest;
   const { data, template } = previous ? { data: null, template: code } : snapshot(code);
-  if (matchesTemplate(template, source)) return { model: full, previous, data };
-  if (!previous && !reviewed.has(sha256(template))) {
+  const matched = matchingLayout(template, full);
+  if (matched) return { model: matched, previous, data };
+  const digest = sha256(template);
+  if (!previous && !reviewed.has(digest) && !publishedDaily.has(digest)) {
     const model = earlierEdition(template);
     ensure(model, "无法识别原有全量副本，请核对模板版本或自定义更改。");
     return { model, previous, data };
   }
   const labels = JSON.parse(template.match(/^  const labels = (\{.*\});$/m)[1]);
   const plan = JSON.parse(template.match(/^  const plan = (\[.*\]);$/m)[1]);
-  return { model: { labels, plan, legacyProtection: !previous }, previous, data };
+  return { model: { labels, plan, legacyProtection: reviewed.has(digest) }, previous, data };
 }
 // Only strip bindings we can reproduce exactly. A local customization is a
 // reason to stop, never a reason to silently re-create its selector defaults.
@@ -570,7 +601,12 @@ function upgrade(p, seed) {
   const code = normalize(p.script?.code || "");
   const { previous, data: oldSeed, model } = migration(code);
   const { base, opts } = unbind(p, previous, oldSeed, model);
-  const next = asNative(base, { ...opts, seed: seed || oldSeed || bundledSeed });
+  const retained = Object.keys(model.labels);
+  const preserves = candidate => equal(retained,
+    Object.keys(candidate.labels).filter(id => Object.hasOwn(model.labels, id)));
+  const layout = preserves(full) ? full : alternateDisplay(full);
+  ensure(layout && preserves(layout), "升级将影响原有出站顺序，已中止。");
+  const next = project(base, { ...opts, seed: seed || oldSeed || bundledSeed }, false, layout);
   const added = new Set(Object.keys(labels).filter(id => !Object.hasOwn(model.labels, id)).map(stable));
   ensure(equal(p.outbounds, next.outbounds.filter(o => !added.has(o.id))) &&
     next.outbounds.length === p.outbounds.length + added.size && equal(p.experimental, next.experimental),
@@ -612,7 +648,7 @@ function prepare(input, output, selection = "", options = {}) {
   const seed = options.index && indexSeed(options.index);
   const added = options.upgrade ? upgrade(base, seed) : asNative(baseProfile(base), { seed });
   const existing = fs.existsSync(path.join(dir, "rulesets.yaml")) ? clean(read("rulesets")) : [];
-  const layoutSeed = readSeed(added.script.code);
+  const { seed: layoutSeed } = currentProfile(added.script.code);
   const encode = x => yaml.stringify(x, { lineWidth: 0, aliasDuplicateObjects: false });
   const next = profiles.slice();
   if (options.upgrade) next[index] = added;
@@ -642,15 +678,15 @@ function audit(input, sumsPath, extPath) {
   const found = profiles.filter(hasFullScript);
   ensure(found.length === 1, "未找到唯一的平台副本，请检查配置文件。");
   const p = found[0];
-  const seed = readSeed(p.script.code);
+  const { seed, model } = currentProfile(p.script.code);
   const cacheId = p.experimental?.cache_file?.cache_id;
   ensure(p.id && cacheId && p.experimental.cache_file.enabled && profiles.every(o => o === p ||
     (o.id !== p.id && o.experimental?.cache_file?.cache_id !== cacheId)), "副本的配置或缓存 ID 冲突。");
-  const expected = resources(seed);
+  const expected = resources(seed, false, model);
   ensure(fs.existsSync(path.join(dir, "rulesets.yaml")), "未找到原生规则库，请同时安装两份草稿。");
   const library = read("rulesets");
   ensure(Array.isArray(library), "原生规则库格式错误。");
-  const { tags, routes, dns } = unbind(p, false, seed);
+  const { tags, routes, dns } = unbind(p, false, seed, model);
   const { report } = reconcileShards(library, seed, profiles, p, "audit");
   const sums = new Map();
   const extension = new Map();

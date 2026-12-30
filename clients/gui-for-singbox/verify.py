@@ -622,6 +622,10 @@ def main():
         subprocess.run(["node", str(template / "check-profile.cjs"), "--compact", str(original), "66"], check=True, timeout=15)
         if args.gui_source:
             env.files.update(sidecar_files)
+            from test_published_migrations import verify_published_migrations
+            migrations = verify_published_migrations(template, drafts=True, index=base / "extensions.json")
+            print(f"Native upgrades: {len(migrations['checks'])} paths, {migrations['audits']} YAML audits, "
+                  f"{migrations['rejected']} rejected edits", flush=True)
             baseline = [str(value.resolve()) if value else "" for value in
                         (args.upgrade_from, args.upgrade_current, args.upgrade_compact, args.upgrade_before_extra,
                          args.upgrade_before_review)]
@@ -684,11 +688,16 @@ def main():
         if args.bundle:
             core_sets = sum(s["tag"].startswith("rr.") for s in raw_native["route"]["rule_set"])
             active = sum(s["tag"].startswith("rrfilter.") for s in raw_native["route"]["rule_set"])
+            digests = json.loads((base / "template-digests.json").read_bytes())
+            if (digests["current"] != migrations["staged"] or len(migrations["checks"]) != 6
+                    or migrations["audits"] != 5 or migrations["rejected"] < 54):
+                raise ValueError("Incomplete native upgrades or different template under test")
             edition.export(template, args.bundle, {
                 "release": refs["canonical"], "feeds": refs["feed"], "extensions": refs["extensions"],
                 "refresh": provenance or None,
                 "platforms": len(native_labels), "daily_additions": additions, "regional_alignment": aligned,
-                "template_sha256": json.loads((base / "template-digests.json").read_bytes()),
+                "template_sha256": digests,
+                "migrations": migrations,
                 "library_srs": core_sets + len(sidecar_files), "core_srs": core_sets, "active_protection_srs": active,
                 "protected_samples": protected, "replay": replay,
                 "cores": list(cores.values()), "loopback": not args.check_only, "ui": bool(args.vue),

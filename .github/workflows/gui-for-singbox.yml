@@ -186,6 +186,7 @@ jobs:
             "| 验收项目 | 结果 |",
             "| --- | --- |",
             "| 独立出站 | \(.platforms) |",
+            "| 正式旧目录迁移 | \(.migrations.checks | length) 条升级路径，\(.migrations.audits) 份双文件草稿，\(.migrations.rejected) 次私改拒绝 |",
             "| 远程 SRS | 共登记 \(.library_srs) 份，生效 \(.core_srs) 份基础和 \(.active_protection_srs) 份防护 |",
             "| 首次命中 | \(.platforms - (.protected_samples | length)) 项命中平台，\(.protected_samples | length) 项防护优先 |",
             "| 防护优先的测试样本 | \(.protected_samples | join(", ")) |",
