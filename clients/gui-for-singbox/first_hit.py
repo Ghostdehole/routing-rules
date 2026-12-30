@@ -29,6 +29,7 @@ COVERED = {
 
 def verify_coverage(exe, cwd, rows, files):
     paths = {key + "." + part: path for key, part, _, path in rows}
+    folded = {}
     cache = {}
 
     def terms(name):
@@ -40,7 +41,10 @@ def verify_coverage(exe, cwd, rows, files):
         subprocess.run([exe, "rule-set", "decompile", "-o", target, binary],
                        check=True, timeout=15, stdout=subprocess.DEVNULL)
         result = set()
-        for row in json.loads(target.read_bytes())["rules"]:
+        rules = json.loads(target.read_bytes())["rules"]
+        if name in COVERED and name.endswith(".names"):
+            folded[name.removesuffix(".names")] = decode_domains(name, rules)
+        for row in rules:
             assert set(row) <= {"domain", "domain_suffix", "domain_regex", "ip_cidr"}
             for field, values in row.items():
                 result.update((field, v) for v in (values if isinstance(values, list) else [values]))
@@ -56,6 +60,7 @@ def verify_coverage(exe, cwd, rows, files):
     subprocess.run([exe, "rule-set", "decompile", "-o", ports, src], check=True, timeout=15, stdout=subprocess.DEVNULL)
     assert json.loads(ports.read_bytes())["rules"] == [{"network": ["tcp", "udp"], "port": 853}]
     print(f"Proved complete earlier coverage of {len(COVERED)} folded sets and TCP/UDP 853", flush=True)
+    return folded
 
 
 def proxy_samples(order, labels, rules, blocked=lambda d: False, exceptions=(), phishing=lambda d: False):
@@ -179,12 +184,12 @@ def decode_domains(key, rows):
             "r": {python_regex(v) for v in terms["domain_regex"]}}
 
 
-def verify_services(exe, folder, config, labels, env, url, plan, check_only=False, *, report=None, manual=None):
+def verify_services(exe, folder, config, labels, env, url, plan, check_only=False, *, compact, report=None, manual=None):
     # Decode the pinned binaries with the tested CLI. No DNS or HTTP traffic to
     # domain owners. All candidate requests below terminate inside this job.
     cwd = folder / "witnesses"
     cwd.mkdir()
-    verify_coverage(exe, cwd, plan, env.files)
+    folded = verify_coverage(exe, cwd, plan, env.files)
     aligned = any(row[0].startswith("reviewed-") for row in plan)
     if aligned != (manual is not None):
         raise ValueError("Regional editions need an independently generated manual profile")
@@ -218,6 +223,8 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
         decoded = dict(pool.map(unpack, assets))
     if len(assets) != len(decoded):
         raise ValueError("A decoded name set would silently replace another set")
+    from domain_replay import verify_compact_children
+    verify_compact_children(compact, {**folded, **decoded})
     verdict = first_hits(config, decoded)
     manual_verdict = None
     regional_samples = set()

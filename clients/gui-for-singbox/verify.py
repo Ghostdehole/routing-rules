@@ -676,7 +676,7 @@ def main():
                 if expected == "1.14.10":
                     from first_hit import verify_services
                     protected = verify_services(exe, folder, native, native_labels, env, URL, result["plan"],
-                                                args.check_only, report=replay, manual=manual)
+                                                args.check_only, compact=result["compactChildren"], report=replay, manual=manual)
                 print("Native GUI offline validation passed" if args.check_only else "Native GUI subscription routing passed", flush=True)
             if not args.check_only:
                 exercise_directory(exe, folder, result, env, URL, base / "assets")

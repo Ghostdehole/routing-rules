@@ -89,13 +89,20 @@ def ordered(groups, scenes, overrides=None):
             add(g['id'])
     for key in LOCAL_SERVICE:
         add(key)
-    # HK/MO/TW service suffixes must not inherit CN address-only rules.
+    # Preserve the old priority if the caller also made a regional choice.
+    # A deliberate regional block must not turn into a direct brand route.
     for key in REGIONS:
-        add(key)
-    # Child selectors precede general platform groups, including Apple and Google.
+        if key in overrides:
+            add(key)
+    # Match the full clients: a selected child can override a broad regional
+    # suffix, but not the protected services above. Inactive children emit
+    # nothing, and intentionally late parents keep their original priority.
     for g in groups:
         if g.get('outbound')=='inherit' and 'position' in g and g['id'] not in LATE:
             add(g['id'])
+    # HK/MO/TW service suffixes must not inherit CN address-only rules.
+    for key in REGIONS:
+        add(key)
     for key in ('academic-ieee','academic-global','academic-license'):
         add(key)
     for key in scene_order:

@@ -524,6 +524,43 @@ def first_hits(config, decoded):
     return verdict
 
 
+def verify_compact_children(config, decoded):
+    """Exercise real binary terms with the seven children direct and their parents on proxy."""
+    before = json.loads(Path(__file__).with_name("precedence.json").read_bytes())["before"]
+    families = ("PfBilibiliIntl", "PfAlibabaIntl", "PfBytedanceIntl", "PfTvb", "PfVerisign")
+    children = [child for parent in families for child in before[parent]]
+    if len(set(children)) != 7 or len(children) != 7:
+        raise ValueError("Review changed compact child selectors")
+    verdict = first_hits(config, decoded)
+    hits = Counter()
+    for parent in families:
+        probes = set()
+        for key in before[parent]:
+            terms = decoded[key]
+            if terms["r"] or not (terms["d"] or terms["s"]):
+                raise ValueError("Review compact child terms at " + key)
+            probes.update(terms["d"])
+            for suffix in terms["s"]:
+                if not suffix.startswith("."):
+                    probes.add(suffix)
+                probes.add("rr-child." + suffix.lstrip("."))
+        for host in sorted(probes):
+            # A narrower sibling such as Dola may own some ByteDance AI names.
+            owners = [k for k in before[parent] if matches(host, decoded[k])]
+            winner = owners[0]
+            if verdict(host) != (winner, "direct"):
+                raise ValueError(f"Compact selector {winner} shadowed at {host}")
+            hits[winner] += 1
+            if matches(host, decoded[parent]):
+                fallback = (owners[1], "direct") if len(owners) > 1 else (parent, "proxy")
+                if verdict(host, disabled=winner) != fallback:
+                    raise ValueError(f"Compact fallback for {winner} changed at {host}")
+    if set(hits) != set(children):
+        raise ValueError(f"Unreachable compact selectors: {sorted(set(children) - set(hits))}")
+    print("Compact first hits (route + DNS):", dict(hits), flush=True)
+    return dict(hits)
+
+
 def bilibili():
     table = json.loads((POLICIES / "bilibili-ads.json").read_bytes())
     blocked = {item["host"] for item in table["hosts"]}

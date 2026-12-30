@@ -451,6 +451,8 @@ function baseProfile(input) {
     return p;
   const digest = createHash("sha256").update(code).digest("hex");
   ensure(code === compact.source.replaceAll("\r\n", "\n").trimEnd() ||
+    digest === "e897137b9a51f71adca9c8d9f90f51e858ef0759bff897e6984b5d42c7767ec5" || // compact source before child ordering
+    digest === "d97c6b37533eafa4e122a1aca4e966942cd93d87fb4811068e05ce9f0eb9c973" || // rules-202612290344-f772ea8ce857
     digest === "470527905ec74752a0b5e455e4ab846f0592a8b2bc899abc55ef1beb87f97fcf" ||
     digest === "669fa611b17633b24453f057d10ac5ce8f624bcf49b78822c21e7a3b07f5e867" ||
     digest === "b3bd5578c20cd2104eb31ab3dcf28170bc7c7f349fb7f5f3ea51e94de665d119" ||

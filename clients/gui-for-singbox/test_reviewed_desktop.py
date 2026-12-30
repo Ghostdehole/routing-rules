@@ -4,13 +4,41 @@ import unittest
 from unittest.mock import Mock, call, patch
 
 from domain_replay import check_guard_order, check_manual, first_hits, logical_parts, verify_regional_sets
-from domain_replay import verify_services_matrix
+from domain_replay import verify_services_matrix, verify_compact_children
 from edition import release_alignment
 from first_hit import binding_only, proxy_samples
 from verify import check_publication, check_reviewed_order
 
 
 class ServiceSelectorTests(unittest.TestCase):
+    def test_compact_children_catch_parent_shadow_and_dns_drift(self):
+        families = {"PfBilibiliIntl": ["PfBilibiliCdnIntl"],
+                    "PfBytedanceIntl": ["PfDola", "PfBytedanceAiCn"],
+                    "PfAlibabaIntl": ["PfAlibabacloudIntl", "PfAliyunIntl"],
+                    "PfTvb": ["PfMytvsuper"], "PfVerisign": ["PfVerisignPki"]}
+        config = {"outbounds": [{"tag": k, "type": v} for k, v in (("direct", "direct"), ("proxy", "socks"))],
+                  "route": {"rules": [], "final": "proxy"}, "dns": {"rules": [], "final": "Remote-DNS"}}
+        decoded = {}
+        for parent, children in families.items():
+            suffix = parent.lower() + ".example"
+            for key in children + [parent]:
+                child = key != parent
+                decoded[key] = data(key.lower() + "." + suffix if child else suffix)
+                rule = dict(action="route", rule_set=[names(key)], clash_mode="rule")
+                config["route"]["rules"].append(dict(rule, outbound="direct" if child else "proxy"))
+                config["dns"]["rules"].append(dict(rule, server="Local-DNS" if child else "Remote-DNS"))
+        decoded["PfBytedanceAiCn"]["s"].update(decoded["PfDola"]["s"])
+        hits = verify_compact_children(config, decoded)
+        self.assertEqual((len(hits), sum(hits.values())), (7, 14))
+        rules = config["dns"]["rules"]
+        rules[0], rules[1] = rules[1], rules[0]
+        with self.assertRaisesRegex(ValueError, "first-hit mismatch"):
+            verify_compact_children(config, decoded)
+        rules = config["route"]["rules"]
+        rules[0], rules[1] = rules[1], rules[0]
+        with self.assertRaisesRegex(ValueError, "shadowed"):
+            verify_compact_children(config, decoded)
+
     def test_exact_endpoints_keep_their_selector_in_both_profiles(self):
         for key, hosts in (
             ("PfZoho", ("analytics.zoho.com", "analytics.zoho.eu", "analytics.zoho.in")),

@@ -1543,6 +1543,26 @@ const onGenerate = async (config) => {
     ["PfGoogleRegistryTld","google-registry-tld","hong-kong"]
   ];
 
+  // 精简脚本只在子服务开启时补规则。两个可选组同时开启才有父子顺序。
+  // 全量副本由 full.cjs 按同一份已审核顺序生成。
+  const compactChildren = {
+    "PfBilibiliIntl": ["PfBilibiliCdnIntl"],
+    "PfBytedanceIntl": ["PfDola", "PfBytedanceAiCn"],
+    "PfAlibabaIntl": ["PfAlibabacloudIntl", "PfAliyunIntl"],
+    "PfTvb": ["PfMytvsuper"],
+    "PfVerisign": ["PfVerisignPki"]
+  };
+  function orderSelectedChildren(rows, choices) {
+    for (const [parent, children] of Object.entries(compactChildren)) {
+      const at = id => rows.findIndex(row => row[0] === id && row[1] === "names");
+      if (choices[parent]?.kind === "off" || at(parent) < 0) continue;
+      for (const child of children) {
+        const src = at(child), dst = at(parent);
+        if (src > dst) rows.splice(dst, 0, rows.splice(src, 1)[0]);
+      }
+    }
+  }
+
   // END PLATFORM DATA
   function ensure(ok, reason) {
     if (!ok) throw new Error("平台出站 · " + reason);
@@ -1830,6 +1850,7 @@ const onGenerate = async (config) => {
     expanded.push(row);
   }
   ensure(!additions.size, "目录缺少插入位置，请检查脚本版本。");
+  orderSelectedChildren(expanded, choices);
   const active = new Map();
   for (const id of [...Object.keys(labels), ...catalog.map(row => row[0])]) {
     const item = directory.get(id);

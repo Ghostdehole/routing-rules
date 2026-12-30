@@ -217,7 +217,7 @@ def check_candidate(root, loopback_core=None):
         files.update({sidecar["pinned"] + key.removeprefix("extensions/"): blob for key, blob in filters.items()})
         env.files = files
         verify_services(reader, base, candidate["config"], labels, env, verify.URL, result["plan"],
-                        check_only=loopback_core is None, manual=candidate.get("manual"))
+                        check_only=loopback_core is None, compact=result["compactChildren"], manual=candidate.get("manual"))
     method = "offline" if loopback_core is None else "via isolated sing-box 1.14.11"
     print(f"Desktop candidate validated {method} against {tag}", flush=True)
 

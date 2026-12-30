@@ -64,6 +64,69 @@ def catalog(root, spec):
 
 
 class RegionalPolicy(unittest.TestCase):
+    def test_manual_brand_precedes_region_only_when_selected(self):
+        with TemporaryDirectory() as tmp:
+            args, matcher = catalog(Path(tmp), ledger())
+            regions = {"hong-kong": "hk", "macao": "mo", "taiwan": "tw"}
+            for key, suffix in regions.items():
+                matcher.cache[key, "names"] = DomainSet([("domain_suffix", suffix)])
+            matcher.cache["PfVendor", "names"] = DomainSet(
+                [("domain_suffix", "brand." + suffix) for suffix in regions.values()])
+            base = policy(*args)
+            self.assertEqual(base, policy(*args, overrides={"PfVendor": "inherit"}))
+            for choice, action, dns in (("direct", "direct", "adg"), ("reject", "reject", "reject"),
+                                        ("default", "proxy", "remote"), ("hy2", "proxy", "remote")):
+                selected = policy(*args, overrides={"PfVendor": choice})
+                check_ad_order(selected["order"])
+                self.assertEqual([r["outbound"] for r in selected["order"] if r["id"] == "PfVendor"],
+                                 [choice])
+                for region, suffix in regions.items():
+                    for host in ("brand." + suffix, "edge.brand." + suffix):
+                        self.assertEqual(matcher.evaluate(base, host=host), (region, "proxy"))
+                        self.assertEqual(matcher.evaluate(base, host=host, dns=True), (region, "remote"))
+                        self.assertEqual(matcher.evaluate(selected, host=host), ("PfVendor", action))
+                        self.assertEqual(matcher.evaluate(selected, host=host, dns=True), ("PfVendor", dns))
+                    self.assertEqual(matcher.evaluate(selected, host="notbrand." + suffix), (region, "proxy"))
+
+    def test_explicit_region_keeps_its_priority_without_affecting_others(self):
+        with TemporaryDirectory() as tmp:
+            args, matcher = catalog(Path(tmp), ledger())
+            for key, suffix in (("hong-kong", "hk"), ("taiwan", "tw")):
+                matcher.cache[key, "names"] = DomainSet([("domain_suffix", suffix)])
+            matcher.cache["PfVendor", "names"] = DomainSet(
+                [("domain_suffix", "brand.tw"), ("domain_suffix", "brand.hk")])
+            for choice, owner, action, dns in (("reject", "taiwan", "reject", "reject"),
+                                                ("hy2", "taiwan", "proxy", "remote"),
+                                                ("inherit", "PfVendor", "direct", "adg")):
+                for picks in ([("taiwan", choice), ("PfVendor", "direct")],
+                              [("PfVendor", "direct"), ("taiwan", choice)]):
+                    p = policy(*args, overrides=dict(picks))
+                    self.assertEqual(matcher.evaluate(p, host="brand.tw"), (owner, action))
+                    self.assertEqual(matcher.evaluate(p, host="brand.tw", dns=True), (owner, dns))
+                    self.assertEqual(matcher.evaluate(p, host="brand.hk"), ("PfVendor", "direct"))
+                    self.assertEqual(sum(r["id"] == "taiwan" and r["part"] == "names"
+                                         for r in p["order"]), int(choice != "inherit"))
+
+    def test_manual_brand_respects_protection_and_late_services(self):
+        with TemporaryDirectory() as tmp:
+            args, matcher = catalog(Path(tmp), ledger())
+            suffix = DomainSet([("domain_suffix", "example.tw")])
+            matcher.cache["taiwan", "names"] = DomainSet([("domain_suffix", "tw")])
+            for key in ("PfVendor", "PfNvidia"):
+                matcher.cache[key, "names"] = suffix
+            late = policy(*args, overrides={"PfNvidia": "reject"})
+            host = "protected.example.tw"
+            self.assertEqual(matcher.evaluate(late, host=host), ("taiwan", "proxy"))
+            self.assertEqual(matcher.evaluate(late, host=host, dns=True), ("taiwan", "remote"))
+            next(g for g in args[0] if g["id"] == "apple-cn")["outbound"] = "direct"
+            selected = policy(*args, overrides={"PfVendor": "hy2"})
+            for key, action, dns in (("PfWechat", "direct", "adg"), ("PfAdsSafe", "reject", "reject"),
+                                     ("apple-cn", "direct", "adg")):
+                matcher.cache[key, "names"] = suffix
+                self.assertEqual(matcher.evaluate(selected, host=host), (key, action))
+                self.assertEqual(matcher.evaluate(selected, host=host, dns=True), (key, dns))
+                matcher.cache[key, "names"] = DomainSet([])
+
     def test_original_conflicts_cannot_be_replaced_with_equal_count(self):
         # Anchor the original identities only. New reviews append, and evidence,
         # confidence or target changes remain independent of list ordering.

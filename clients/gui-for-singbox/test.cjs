@@ -129,6 +129,43 @@ async function directoryTest() {
   const route = (c, id) => c.route.rules.find(r => r.rule_set?.[0] === "rr." + id + ".names");
   const dns = (c, id) => c.dns.rules.find(r => r.rule_set?.[0] === "rr." + id + ".names");
   const group = (c, id) => c.outbounds.find(o => o.tag === route(c, id).outbound);
+  // Only the reviewed parent/child families. Never promote late parents or
+  // a tracker into an earlier slot to make its selector appear reachable.
+  const before = require("./precedence.json").before;
+  const parents = ["PfBilibiliIntl", "PfAlibabaIntl", "PfBytedanceIntl", "PfTvb", "PfVerisign"];
+  const childrenOf = Object.fromEntries(parents.map(id => [id, before[id]]));
+  assert.deepEqual(JSON.parse(source.match(/const compactChildren = (\{[\s\S]*?\n  \});/)[1]), childrenOf);
+  const pick = (ids, value) => Object.fromEntries(ids.map(id => [id, value]));
+  const allChildren = Object.values(childrenOf).flat();
+  const enabled = pick(allChildren, "direct");
+  const compactChildren = await arrange({ ...pick(parents, "default"), ...enabled });
+  const baseOrder = await arrange({});
+  const paired = await arrange({ ...pick(parents, "reject"), ...enabled });
+  const single = await arrange(enabled);
+  const disabled = await arrange({ ...pick(parents, "off"), ...enabled });
+  const off = await arrange(pick(allChildren, "off"));
+  const denied = await arrange({ ...pick(parents, "direct"), ...pick(allChildren, "reject") });
+  const tagOrder = (cfg, section) => cfg[section].rules.map(r => r.rule_set?.[0]).filter(Boolean);
+  for (const [parent, children] of Object.entries(childrenOf)) {
+    for (const section of ["route", "dns"]) {
+      assert.deepEqual(tagOrder(off, section), tagOrder(baseOrder, section));
+      const family = [...children, parent].map(id => "rr." + id + ".names");
+      for (const cfg of [paired, single, disabled]) {
+        const tags = tagOrder(cfg, section);
+        const wanted = cfg === disabled || (cfg === single && !labels[parent]) ? family.slice(0, -1) : family;
+        assert.deepEqual(tags.filter(tag => family.includes(tag)), wanted);
+        assert(tags.indexOf("rr.PfAdsSafe.names") < tags.indexOf(wanted[0]));
+      }
+    }
+    for (const id of children) {
+      assert.equal(group(paired, id).default, "direct");
+      assert.equal(dns(paired, id).server, "Local-DNS");
+      assert.equal(group(denied, id).default, "block");
+      assert.equal(dns(denied, id).rcode, "NXDOMAIN");
+      assert(denied.route.rules.indexOf(route(denied, id)) < denied.route.rules.indexOf(route(denied, parent)));
+      assert(denied.dns.rules.indexOf(dns(denied, id)) < denied.dns.rules.indexOf(dns(denied, parent)));
+    }
+  }
   await assert.rejects(arrange({ PfWechat: "reject" }), /无效/);
   await assert.rejects(arrange({ PfFake: "default" }), /无效/);
   await assert.rejects(arrange({ PfOptQihooBrowser: "direct" }), /无效/);
@@ -178,7 +215,7 @@ async function directoryTest() {
     assert(full.route.rules.indexOf(route(full, a)) < full.route.rules.indexOf(route(full, b)));
     assert(full.dns.rules.indexOf(dns(full, a)) < full.dns.rules.indexOf(dns(full, b)));
   }
-  return { custom, full };
+  return { custom, full, compactChildren };
 }
 
 async function test() {
@@ -271,7 +308,7 @@ async function test() {
   tamper(c => c.route.rules.reverse(), /平台规则/);
   tamper(c => c.route.rule_set[1].url = "file:///tmp/test", /文件地址/);
   await copilotTest();
-  const { custom, full } = await directoryTest();
+  const { custom, full, compactChildren } = await directoryTest();
   let candidate;
   if (process.argv[2] === "--candidate") {
     const model = require("./check-profile.cjs").full;
@@ -288,6 +325,6 @@ async function test() {
       model, output, profile, () => render(fixture), "测试节点 2", select);
     candidate = { config: output, labels: model.labels, plan: model.plan, manual };
   }
-  process.stdout.write(JSON.stringify({ config, custom, full, catalog, example: example(66), labels, plan, info: inspect(config, 66), candidate }));
+  process.stdout.write(JSON.stringify({ config, custom, full, compactChildren, catalog, example: example(66), labels, plan, info: inspect(config, 66), candidate }));
 }
 test().catch(e => { console.error(e); process.exitCode = 1; });

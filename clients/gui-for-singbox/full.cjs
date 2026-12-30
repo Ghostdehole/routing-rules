@@ -159,6 +159,10 @@ function expand(compact, groups = families, { beforeDomesticAds = false } = {}) 
   // bundled template, never evaluate a script supplied by an existing profile.
   const parts = source.split(/  \/\/ (?:BEGIN|END) PLATFORM DATA/);
   assert(parts.length === 3, "平台模板边界不完整");
+  // A full profile already has the reviewed order. Omit the compact-only
+  // call from our bundled source so existing signed-off scripts stay identical.
+  const body = parts[2].split(/^  orderSelectedChildren\(expanded, choices\);\r?\n/m);
+  assert(body.length === 2, "精简目录排序入口不完整");
   const script = marker + "\n" + parts[0] + [
     "  const fullNative = true;",
     "  const protectionSeed = null;",
@@ -169,7 +173,7 @@ function expand(compact, groups = families, { beforeDomesticAds = false } = {}) 
     "  const parent = {};",
     "  const plan = " + JSON.stringify(plan) + ";",
     "  const catalog = " + JSON.stringify(controls) + ";",
-  ].join("\n") + parts[2];
+  ].join("\n") + body.join("");
   return { labels, plan, previous, reserves, regionalPlatforms, source: script, alias: {}, controls, protectedIds, marker, name };
 }
 
