@@ -42,10 +42,12 @@ Signal 的 [iOS](https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb
 
 另有 [9 个单独平台关闭时仍需按域名识别的入口](application-evidence.md#关闭单独平台时的域名规则)。它们在 `PfDomainsWorld` 中保留已有的平台优先级。
 
-[优先级清单](../policies/precedence.json)中以 `entry-` 开头的记录只绑定完整主机名。下表的 55 个入口沿用代理方向，统一先匹配已有的 `PfOverseasRegion`。规则不指定具体节点，实际出口由该组的设置决定。表中链接用来确认站点或接口用途，分流方向由本项目决定。另见[分流边界与补充依据](application-evidence.md#网站与工程软件入口)。
+[优先级清单](../policies/precedence.json)中以 `entry-` 开头的记录只绑定完整主机名。下表的 81 个入口沿用代理方向，统一先匹配已有的 `PfOverseasRegion`。规则不指定具体节点，实际出口由该组的设置决定。表中链接用来确认站点或接口用途，分流方向由本项目决定。另见[分流边界与补充依据](application-evidence.md#网站与工程软件入口)。
 
 | 类别 | 主机数 | 网站或网络要求 |
 | --- | ---: | --- |
+| Box 授权、文件传输与预览 | 25 | [授权地址](https://developer.box.com/guides/tooling/postman)、[文件与预览域名表](https://developer.box.com/guides/api-calls/allowing-domain-access)、[预览组件](https://developer.box.com/guides/embed/ui-elements/installation) |
+| Moonlight iOS 诊断 | 1 | [上游连接测试主机](https://github.com/moonlight-stream/moonlight-ios/blob/adb8372cd374f923b32e4070fb4476aedcc2618a/Limelight/Stream/Connection.h) |
 | 工程设计与安装 | 14 | [Altium 安装、更新与验证](https://www.altium.com/documentation/knowledge-base/altium-designer/network-requirements-for-altium-designer-installation-and-update)、[live.altium.com](https://live.altium.com/)、[www.altium.com](https://www.altium.com/)、[www.altium365.com](https://www.altium365.com/)、[www.opendesign.com](https://www.opendesign.com/) |
 | 工具和安装程序 | 8 | [7-zip.org](https://7-zip.org/download.html)、[bitsum.com](https://bitsum.com/)、[www.7-zip.org](https://www.7-zip.org/download.html)、[www.bluetoothgoodies.com](https://www.bluetoothgoodies.com/)、[www.hibitsoft.ir](https://www.hibitsoft.ir/)、[www.rarlab.com](https://www.rarlab.com/download.htm)、[www.voidtools.com](https://www.voidtools.com/)、[www.win-rar.com](https://www.win-rar.com/start.html) |
 | 运营商与旅行通信 | 10 | [account.t-mobile.com](https://account.t-mobile.com/)、[dito.ph](https://dito.ph/)、[mobile.lebara.com](https://mobile.lebara.com/)、[one.nz](https://one.nz/)、[saily.com](https://saily.com/)、[www.ctm.net](https://www.ctm.net/)、[www.dito.ph](https://www.dito.ph/)、[www.lebara.com](https://www.lebara.com/)、[www.redteago.com](https://www.redteago.com/)、[www.t-mobile.com](https://www.t-mobile.com/) |

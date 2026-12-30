@@ -101,7 +101,9 @@ class ReviewedRegionalEntries(unittest.TestCase):
         self.manual = fixture(self.owners, direct=True)
 
     def test_all_exact_entries_keep_the_selected_exit_without_changing_report_counts(self):
-        self.assertEqual(len(self.hosts), 55)
+        from routing_rules.policy.protected_services import NETWORK_HOSTS
+        self.assertEqual(len(self.hosts - NETWORK_HOSTS), 55)
+        self.assertTrue(NETWORK_HOSTS <= self.hosts)
         self.assertTrue({"bank.za.group", "7-zip.org", "www.7-zip.org", "actionwait.altium.com",
                          "appregistry.live.altium.com", "vaultinstallation.live.altium.com"} <= self.hosts)
         self.assertTrue(self.hosts.isdisjoint(app_endpoints.exact_hosts()))
@@ -112,7 +114,8 @@ class ReviewedRegionalEntries(unittest.TestCase):
         owners = {h: row.get("selector", row["default"]) for h, row in app_endpoints.witnesses()}
         owners.update(dict.fromkeys(DOMESTIC, "PfDomesticRegion"))
         cases = [c for c in load_cases() if c["host"] in owners]
-        owners.update(self.owners)
+        # This reduced fixture deliberately replays the preceding public matrix.
+        owners.update({h: owner for h, owner in self.owners.items() if h not in NETWORK_HOSTS})
         owners.update(LATE)
         decoded = bindings(owners, PARENTS.items())
         with (patch("domain_replay.load_cases", return_value=cases),
@@ -128,6 +131,15 @@ class ReviewedRegionalEntries(unittest.TestCase):
                 verify_services_matrix(auto, manual, decoded={**decoded, self.key: data()})
             with self.assertRaisesRegex(ValueError, "exact world fallback"):
                 verify_services_matrix(auto, manual, decoded={**decoded, WORLD: data()})
+
+    def test_box_and_connection_tests_require_matching_matrix_and_binaries(self):
+        from routing_rules.policy.protected_services import NETWORK_HOSTS
+        old = {self.key: data(exact=self.hosts - NETWORK_HOSTS)}
+        verify_reviewed_entries(self.auto, self.manual, old, True, network=False)
+        with self.assertRaisesRegex(ValueError, "legacy binaries"):
+            verify_reviewed_entries(self.auto, self.manual, self.current, True, network=False)
+        with self.assertRaisesRegex(ValueError, "exact reviewed regional"):
+            verify_reviewed_entries(self.auto, self.manual, old, True)
 
     def test_legacy_does_not_require_manual_hits_but_rejects_partial_adoption(self):
         no_lookup = Mock(side_effect=AssertionError("Unexpected legacy lookup"))

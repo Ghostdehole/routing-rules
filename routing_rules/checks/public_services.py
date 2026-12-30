@@ -11,6 +11,7 @@ import re
 from urllib.parse import urlsplit
 
 from routing_rules.policy import app_endpoints
+from routing_rules.policy.protected_services import LIGHT_INK
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +21,10 @@ DNS = {"direct": "adg", "proxy": "remote", "reject": "reject"}
 MESH = {"tailscale.com", "controlplane.tailscale.com", "login.tailscale.com"}
 OVERLAYS = {**{host: "mesh-tailscale" for host in MESH},
             "metrics.icloud.com": "apple-metrics", "stun.l.google.com": "foreign-stun"}
+# A compatibility replay loads the previously published witnesses. Require
+# the added one on every new build, without inventing it in an older matrix.
+MOONLIGHT_STUN = "stun.moonlight-stream.org"
+REVIEWED_OVERLAYS = {**OVERLAYS, MOONLIGHT_STUN: "foreign-stun"}
 ADOBE_ENDPOINTS = {"assets.adobe.com", "secure.na2.adobesign.com",
                    "dc-genai-access-provisioning-api.adobe.io", "app.marketo.com"}
 CHATBOX = ("chatbox.run", "download-cdn.chatbox.run")
@@ -55,7 +60,9 @@ NATIVE_ENDPOINTS = {
 HTTPDNS_ADMIN = "httpdns-api.aliyuncs.com"
 # Keep the original required set for shipped desktop matrices. New builds must
 # carry this management API witness and still honor the opt-in bypass filter.
-REVIEWED_FILTERS = {**STRICT, **NATIVE_ENDPOINTS, HTTPDNS_ADMIN: "bypass-strict"}
+REVIEWED_FILTERS = {**STRICT, **NATIVE_ENDPOINTS, HTTPDNS_ADMIN: "bypass-strict",
+                    "app.box.com": "short-links", "upload.app.box.com": "short-links",
+                    "shadowlaunch.com": "bypass-strict"}
 PROTECTED = {
     "direct": {"www.10086.cn", "www.10010.com", "www.189.cn", "www.10099.com.cn",
                "bj.122.gov.cn", "www.122.gov.cn", "etax.chinatax.gov.cn", "www.etax.chinatax.gov.cn",
@@ -94,7 +101,7 @@ def validate(case):
           or scope in {"gov.cn", "edu.cn", "com.cn", "com.hk", "co.uk", "github.io", "firebaseapp.com"}
           or (scope != host and not host.endswith("." + scope))):
         raise ValueError(f"Evidence suffix mismatch at {host}")
-    if (case.get("overlay") != OVERLAYS.get(host)
+    if (case.get("overlay") != REVIEWED_OVERLAYS.get(host)
             or case.get("strict_filter") != REVIEWED_FILTERS.get(host)):
         raise ValueError(f"Unreviewed exception at {host}")
 
@@ -159,7 +166,9 @@ def accept(case, profile, owner, direction):
     # A fallback proxy would bypass the user's Adobe selection.
     if host in ADOBE_ENDPOINTS and owner != "PfAdobe":
         raise ValueError(f"{profile} {host} first matched {owner}, expected PfAdobe")
-    if host in (*CHATBOX, "www.gzcbn.com") and (owner, direction) != ("PfDomesticRegion", "direct"):
+    if host == MOONLIGHT_STUN and (owner, direction) != ("rtc-world", "proxy"):
+        raise ValueError(f"{profile} {host} lost its STUN route to {owner}")
+    if host in (*CHATBOX, "www.gzcbn.com", *LIGHT_INK) and (owner, direction) != ("PfDomesticRegion", "direct"):
         raise ValueError(f"{profile} {host} first matched {owner}, expected PfDomesticRegion + direct")
 
 
@@ -314,7 +323,7 @@ def check_storage(matcher, program, profile, groups):
 
 
 def audit(core, root, groups):
-    from routing_rules.checks import regional_profiles
+    from routing_rules.checks import network_services, regional_profiles
     from routing_rules.checks.route_dns_consistency import directions
     from routing_rules.extensions.testing import matcher_for, profiles
     from routing_rules.extensions.policy import render_program
@@ -322,6 +331,7 @@ def audit(core, root, groups):
 
     cases = load_cases()
     check_app_cases(cases)
+    network_services.check_inventory(cases)
     from routing_rules.policy import oss_regions
     seen = {case["host"] for case in cases
             if case["evidence"] == oss_regions.REGIONS and case["scope"] == "endpoint" and case["expect"] == "proxy"}
@@ -350,6 +360,7 @@ def audit(core, root, groups):
         check_late_entries(matcher, program, name)
         check_address_precedence(matcher, program, name, cases)
         check_storage(matcher, program, name, groups)
+        network_services.check_transports(matcher, program, name)
         oss_regions.check_owner(lambda host: first_hit(matcher, program, name, host))
         print(f"|{name}|{counts['direct']}|{counts['proxy']}|{counts['reject']}|")
     # A broad GitHub suffix can select the same proxy but lose the Copilot override.

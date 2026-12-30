@@ -6,6 +6,20 @@
 
 [贵州广电](https://www.gzcbn.com/gywm2)披露了在贵州经营的通信业务，[公司公告](https://www.gzcbn.com/newsinfo/6884092.html)也列出省内宽带与移动通信。仅 `www.gzcbn.com` 进入大陆完整主机表，默认命中 `PfDomesticRegion`。其他子域和集团境外业务单独判断。
 
+## 云文件与网络服务
+
+2026-12-30 为 [优先级清单](../policies/precedence.json)增加了 26 个境外主机，为[境内清单](../policies/mainland-services.json)增加了 2 个主机。另用 42 个已有服务验证路由。下面的主机只按完整名称增加分流条件，不改变广告例外、威胁拦截或整个平台的出站。
+
+| 服务 | 方向与核查范围 |
+| --- | --- |
+| Box | [授权](https://developer.box.com/guides/tooling/postman)用 `account.box.com`。[文件业务](https://developer.box.com/guides/api-calls/allowing-domain-access)用 `api.box.com`、`upload.box.com`、`dl.boxcloud.com` 和 `public.boxcloud.com`。预览检查 `dl2` 到 `dl20` 共 19 个编号主机及[前端组件](https://developer.box.com/guides/embed/ui-elements/installation)的 `cdn01.boxcdn.net`。这 25 个入口先按域名代理，保留企业区及其他 CDN 名称原有判断。 |
+| Box 的已有入口 | `app.box.com` 和 `upload.app.box.com` 已按域名代理。开启可选短链接拦截时，前者的上游后缀会同时影响上传。重度严格回放只接受 `short-links` 造成的这两处拒绝。普通预设必须仍能按域名代理。 |
+| 书库与同步 | [清墨官网](https://lightink.zhendong.ltd/index.html)披露运营主体及备案，[隐私政策](https://lightink.zhendong.ltd/contract/privacy.html)说明境内存储范围。[公开 Android 发行包](https://github.com/octopusring/Light-Ink/releases/tag/v1.28.0)中有官网及 API 的 HTTPS 地址。据此仅给 `lightink.zhendong.ltd` 和 `api.lightink.zhendong.ltd` 增加直连。静态字符串不能证明其他系统实际使用了该 API。未覆盖同域的其他存储或遥测主机。[坚果云 WebDAV](https://blog.jianguoyun.com/en/what-is-webdav-zotero-file-sync-for-pdf-attachments/)独立回放。 |
+| 串流 | [Moonlight iOS](https://github.com/moonlight-stream/moonlight-ios/blob/adb8372cd374f923b32e4070fb4476aedcc2618a/Limelight/Stream/Connection.h)的 `ios.conntest.moonlight-stream.org` 是诊断入口，按域名代理。代理路径的测试无法证明本地端口可从公网访问。另测 [STUN 调用](https://github.com/The-Fried-Fish/VoidLink-previously-moonlight-zwm/blob/db856af65135586110b374e85c60fe37271f49a8/VoidLink/Network/MDNSManager.m)用的 `stun.moonlight-stream.org`，普通配置代理，严格防泄露配置拒绝。不得连带拦截微信音视频。 |
+| 共享服务 | [Apple 网络清单](https://support.apple.com/en-us/101555)、[阿里云公共 NTP](https://help.aliyun.com/zh/ecs/user-guide/alibaba-cloud-ntp-server/) 和 [NTP Pool](https://www.ntppool.org/zh/zone/cn)用于 UDP 123 回放。按照 [3GPP TS 23.003](https://www.etsi.org/deliver/etsi_ts/123000_123099/123003/18.07.00_60/ts_123003v180700p.pdf) 生成运营商域名测试 UDP 500、4500，并与 [AT&T](https://www.att.com/support/article/wireless/KM1114459/) 对照。合成名称只测优先级，不能证明当地开通了无线局域网通话。 |
+
+安装包核查只读公开发布资产 `lightink-1.28.0+302-android.apk`，SHA-256 为 `dcb5427bb908082bd0b03d61c6e7c352d55db4f4e0e9570daf45f9ccb199783d`。CI 不下载或运行这个包。[回放样本](../policies/public-services.json)逐行标明来源。厂商网站、条款、定位服务、云盘授权都按各自角色验证。仅有同名、图标、可配置服务器或共享服务不能推出专用域名。严格模式的 `bypass-strict` 可拒绝 `shadowlaunch.com`，日常配置不继承这个动作。
+
 ## 如何读分组
 
 [应用主机清单](../policies/app-endpoints.json)把 30 个代理主机加入已有平台。平台[排定顺序](../routing_rules/core/platforms.py)后，[绑定逻辑](../routing_rules/policy/app_endpoints.py)将 `full:` 条件写入 `default` 组和清单指定的 `selector` 组，保留两者原有顺序。一个主机写入两个组仍只计一次。
@@ -128,7 +142,7 @@
 
 ## 网站与工程软件入口
 
-有些主机原先只在最后一步走代理。若客户端先查到一个匹配国内地址段的 IP，这个请求可能提前改走直连。经核对的 [55 个完整主机](sources.md#在地址判断前匹配的服务入口)现在先命中 `PfOverseasRegion`。用户已有的节点和按平台手选方式不变。它们与上文 7 个 NI 主机、30 个应用代理主机及 3 个国内直连主机分别计数。已有的 `ntfy.sh` 不重复计入。
+有些主机原先只在最后一步走代理。若客户端先查到一个匹配国内地址段的 IP，这个请求可能提前改走直连。合并本轮 Box 和 Moonlight 的 26 项后，[81 个完整主机](sources.md#在地址判断前匹配的服务入口)现在先命中 `PfOverseasRegion`。用户已有的节点和按平台手选方式不变。它们与上文 7 个 NI 主机、30 个应用代理主机及 3 个国内直连主机分别计数。已有的 `ntfy.sh` 不重复计入。
 
 其中 52 个是[公开检查表](../policies/public-services.json)中的网站或应用接口，另 3 个来自 [Altium 网络要求](https://www.altium.com/documentation/knowledge-base/altium-designer/network-requirements-for-altium-designer-installation-and-update)。下表把涉及的 10 个安装与认证主机放在一起，便于区分新旧客户端。
 

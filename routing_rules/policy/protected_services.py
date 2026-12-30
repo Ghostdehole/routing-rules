@@ -29,6 +29,28 @@ ALTIUM_SETUP = (
     "vaultinstall.altium.com", "vaultinstallation.api.altium.com", "vaultinstallation.live.altium.com",
 )
 
+# Exact hosts independently identified by the publisher. app.box.com and
+# upload.app.box.com already have owners. Do not take them away from users.
+NETWORK_ENTRIES = {
+    "entry-box-authorization": ("https://developer.box.com/guides/tooling/postman", ("account.box.com",)),
+    "entry-box-files": (
+        "https://developer.box.com/guides/api-calls/allowing-domain-access",
+        ("api.box.com", "upload.box.com", "dl.boxcloud.com", "public.boxcloud.com",
+         *(f"dl{i}.boxcloud.com" for i in range(2, 21))),
+    ),
+    "entry-box-preview": (
+        "https://developer.box.com/guides/embed/ui-elements/installation",
+        ("cdn01.boxcdn.net",),
+    ),
+    "entry-moonlight-ios-test": (
+        "https://github.com/moonlight-stream/moonlight-ios/blob/"
+        "adb8372cd374f923b32e4070fb4476aedcc2618a/Limelight/Stream/Connection.h",
+        ("ios.conntest.moonlight-stream.org",),
+    ),
+}
+NETWORK_HOSTS = frozenset(h for _, hosts in NETWORK_ENTRIES.values() for h in hosts)
+LIGHT_INK = frozenset({"lightink.zhendong.ltd", "api.lightink.zhendong.ltd"})
+
 
 def terms(row):
     pairs = set()
@@ -67,6 +89,9 @@ def overseas_terms(rows=None):
         if key == "entry-altium-setup":
             if field != "host" or row["source"] != ALTIUM_GUIDE or tuple(row[field]) != ALTIUM_SETUP:
                 raise ValueError("Unreviewed Altium setup host")
+        elif key in NETWORK_ENTRIES:
+            if field != "host" or (row["source"], tuple(row[field])) != NETWORK_ENTRIES[key]:
+                raise ValueError("Unreviewed network entry " + key)
         elif key.startswith("entry-"):
             if (field != "host" or row[field] != [url.hostname]
                     or key != "entry-" + url.hostname.replace(".", "-")):

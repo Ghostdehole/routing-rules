@@ -196,7 +196,9 @@ class ServiceBoundaries(unittest.TestCase):
         # A public direction witness alone must never become an input rule.
         # These three additional installer roles are in the vendor guide.
         cases = {r["host"]: r["expect"] for r in read(ROOT / "policies/public-services.json")["cases"]}
-        self.assertEqual(len(hosts), 55)
+        from routing_rules.policy.protected_services import NETWORK_HOSTS
+        self.assertEqual(len(hosts - NETWORK_HOSTS), 55)
+        self.assertTrue(NETWORK_HOSTS <= hosts)
         self.assertEqual(hosts - cases.keys(), {"actionwait.altium.com", "appregistry.live.altium.com",
                                                "vaultinstallation.live.altium.com"})
         self.assertEqual({cases[h] for h in hosts & cases.keys()}, {"proxy"})

@@ -159,6 +159,7 @@ class StorageReplay(TestCase):
               patch.object(services, "check_reviewed_entries"),
               patch.object(services, "check_late_entries"),
               patch.object(services, "check_address_precedence"),
+              patch("routing_rules.checks.network_services.check_transports"),
               redirect_stdout(StringIO())):
             with self.assertRaisesRegex(ValueError, "heavy-strict storage " + re.escape(host)):
                 services.audit(None, None, self.groups)

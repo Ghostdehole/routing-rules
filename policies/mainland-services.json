@@ -75,6 +75,14 @@
       "sources": ["https://zfile.edgeless.top/", "https://wiki.edgeless.top/v2/global/log.html", "https://github.com/EdgelessPE"]
     },
     {
+      "id": "lightink-home", "category": "software", "url": "https://lightink.zhendong.ltd/", "reviewed_on": "2026-12-30",
+      "sources": ["https://lightink.zhendong.ltd/index.html", "https://lightink.zhendong.ltd/contract/privacy.html"]
+    },
+    {
+      "id": "lightink-api", "category": "software", "url": "https://api.lightink.zhendong.ltd/", "reviewed_on": "2026-12-30",
+      "sources": ["https://github.com/octopusring/Light-Ink/releases/tag/v1.28.0", "https://lightink.zhendong.ltd/contract/privacy.html"]
+    },
+    {
       "id": "chatbox-cn", "category": "software", "url": "https://chatbox.run/", "reviewed_on": "2026-12-29",
       "sources": ["https://chatbox.run/", "https://chatboxai.app/zh/guide/getting-started/choose-provider"]
     },

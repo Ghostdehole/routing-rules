@@ -10,7 +10,8 @@ on:
             'policies/essential-endpoints.json', 'policies/collection-services.json',
             'routing_rules/security/guard_evidence.py','routing_rules/clients/guarded.py',
             'routing_rules/policy/regional.py', 'routing_rules/checks/regional*.py',
-            'routing_rules/checks/public_services.py']
+            'policies/precedence.json', 'routing_rules/policy/protected_services.py',
+            'routing_rules/checks/public_services.py', 'routing_rules/checks/network_services.py']
   workflow_dispatch:
   workflow_run:
     workflows: ['Refresh routing rules']

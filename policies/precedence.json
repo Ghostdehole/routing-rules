@@ -107,6 +107,24 @@
       "source": "https://bitsum.com/"
     },
     {
+      "key": "entry-box-authorization",
+      "host": ["account.box.com"],
+      "reviewed_on": "2026-12-30",
+      "source": "https://developer.box.com/guides/tooling/postman"
+    },
+    {
+      "key": "entry-box-files",
+      "host": ["api.box.com", "upload.box.com", "dl.boxcloud.com", "public.boxcloud.com", "dl2.boxcloud.com", "dl3.boxcloud.com", "dl4.boxcloud.com", "dl5.boxcloud.com", "dl6.boxcloud.com", "dl7.boxcloud.com", "dl8.boxcloud.com", "dl9.boxcloud.com", "dl10.boxcloud.com", "dl11.boxcloud.com", "dl12.boxcloud.com", "dl13.boxcloud.com", "dl14.boxcloud.com", "dl15.boxcloud.com", "dl16.boxcloud.com", "dl17.boxcloud.com", "dl18.boxcloud.com", "dl19.boxcloud.com", "dl20.boxcloud.com"],
+      "reviewed_on": "2026-12-30",
+      "source": "https://developer.box.com/guides/api-calls/allowing-domain-access"
+    },
+    {
+      "key": "entry-box-preview",
+      "host": ["cdn01.boxcdn.net"],
+      "reviewed_on": "2026-12-30",
+      "source": "https://developer.box.com/guides/embed/ui-elements/installation"
+    },
+    {
       "key": "entry-dito-ph",
       "host": ["dito.ph"],
       "reviewed_on": "2026-12-29",
@@ -147,6 +165,12 @@
       "host": ["mobile.lebara.com"],
       "reviewed_on": "2026-12-29",
       "source": "https://mobile.lebara.com/"
+    },
+    {
+      "key": "entry-moonlight-ios-test",
+      "host": ["ios.conntest.moonlight-stream.org"],
+      "reviewed_on": "2026-12-30",
+      "source": "https://github.com/moonlight-stream/moonlight-ios/blob/adb8372cd374f923b32e4070fb4476aedcc2618a/Limelight/Stream/Connection.h"
     },
     {
       "key": "entry-moonlight-stream-org",

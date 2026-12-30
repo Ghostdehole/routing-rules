@@ -281,9 +281,9 @@ def verify_ni(verdict, manual_verdict, decoded, current):
     print(f"NI web and updates: {len(hosts)} exact first hits on both profiles", flush=True)
 
 
-def verify_reviewed_entries(verdict, manual_verdict, decoded, current):
+def verify_reviewed_entries(verdict, manual_verdict, decoded, current, *, network=True):
     """Check the reviewed regional hosts separately from public selector counts."""
-    from routing_rules.policy.protected_services import reviewed_entries
+    from routing_rules.policy.protected_services import NETWORK_HOSTS, reviewed_entries
 
     owner = "PfOverseasRegion"
     data = decoded[owner]
@@ -291,7 +291,7 @@ def verify_reviewed_entries(verdict, manual_verdict, decoded, current):
     for host in sorted(hosts):
         if matches("rr-audit." + host, data) or matches(host + ".example.invalid", data):
             raise ValueError("Reviewed regional entry exceeds its exact boundary: " + host)
-        if not current:
+        if not current or (not network and host in NETWORK_HOSTS):
             if matches(host, data):
                 raise ValueError("Reviewed regional entry in legacy binaries: " + host)
             continue
@@ -301,7 +301,8 @@ def verify_reviewed_entries(verdict, manual_verdict, decoded, current):
         if verdict(host) != (owner, "proxy") or manual_verdict(host)[0] != owner:
             raise ValueError("Reviewed entry bypassed regional policy: " + host)
     if current:
-        print(f"Reviewed regional entries: {len(hosts)} exact first hits on both profiles", flush=True)
+        count = len(hosts if network else hosts - NETWORK_HOSTS)
+        print(f"Reviewed regional entries: {count} exact first hits on both profiles", flush=True)
 
 
 def verify_late_entries(verdict, manual_verdict, decoded, current):
@@ -403,9 +404,15 @@ def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
         owners = app_owners(cases, observed)
         verify_oss_regions(verdict, manual_verdict, decoded or {}, cases)
         if decoded is not None:
+            from routing_rules.checks.network_services import check_inventory, check_local_entries
+            network = check_inventory(cases, allow_previous=True)
+            if network:
+                check_local_entries(decoded["PfDomesticRegion"]["d"],
+                                    lambda h: matches(h, decoded["PfDomesticRegion"]),
+                                    verdict, manual_verdict)
             verify_copilot(verdict, manual_verdict, decoded, cases)
             verify_ni(verdict, manual_verdict, decoded, bool(owners))
-            verify_reviewed_entries(verdict, manual_verdict, decoded, bool(owners))
+            verify_reviewed_entries(verdict, manual_verdict, decoded, bool(owners), network=network)
             verify_late_entries(verdict, manual_verdict, decoded, bool(owners))
             if owners:
                 from routing_rules.checks.public_services import check_explicit

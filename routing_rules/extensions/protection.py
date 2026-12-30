@@ -11,7 +11,7 @@ from routing_rules.extensions.inputs import LOCK
 from routing_rules.core.geo import tags, cidrs
 from routing_rules.policy.app_endpoints import exact_hosts
 from routing_rules.policy.github_actions import HOSTS as GITHUB_STORAGE, LEGACY as GITHUB_LEGACY
-from routing_rules.policy.protected_services import wechat, protected_hosts
+from routing_rules.policy.protected_services import LIGHT_INK, NETWORK_HOSTS, wechat, protected_hosts
 from routing_rules.policy.scenarios import NETWORK
 from routing_rules.security.web_access import ad_hosts, check_blockers, PRE_AD
 from routing_rules.security.ad_guards import BILI_ROLES, ad_source, ad_suffixes, suffix_match
@@ -40,7 +40,8 @@ ADDRESS = ('ipv4','ipv6')
 INDEPENDENT_THREATS = ('threat-mini','threat-medium','fraud','badware-hoster','phishing-active')
 # A threat conflict must stop the build even when no service pack includes
 # the endpoint. Keep these checks separate from ordinary filter exemptions.
-APP_THREAT_HOSTS = exact_hosts() | GITHUB_STORAGE | {"www.gzcbn.com", "chatbox.run", "download-cdn.chatbox.run"}
+APP_THREAT_HOSTS = (exact_hosts() | GITHUB_STORAGE | NETWORK_HOSTS | LIGHT_INK
+                    | {"www.gzcbn.com", "chatbox.run", "download-cdn.chatbox.run"})
 APP_THREAT_SUFFIXES = frozenset(p for h in APP_THREAT_HOSTS for p in parents(h) if '.' in p)
 APP_EXTENSIONS = {'games-taptap-global':'PfOverseasRegion', 'apple-intelligence':'PfAppleIntelligence',
                   'im-signal':'PfSignal', 'ai-copilot':'PfGithubCopilot'}
