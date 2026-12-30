@@ -2,7 +2,7 @@
 
 所有扩展默认关闭。原始数量按分组计数，分级包有重叠，不能相加当作全网去重总量。
 
-- 核心版本 `rules-202612300323-31b9b34a5bbf`，订阅快照 `feeds-202612300323-31b9b34a5bbf-0c3f3e01b1a0eb1f`。
+- 核心版本 `rules-202612300323-d8f1f255fe3c`，订阅快照 `feeds-202612300323-d8f1f255fe3c-ad18b73efa6c3611`。
 - 公开白名单核查 29 个项目，读到 70 份文件，合并为 24,346 个不同主机名。与 PRO 待核项重合 50 个，自动放行 0 个。各源状态见 allowlists.json。{"archive":1,"current":28}
 - 搜索与视频验收覆盖 35 个正常主机、3 个广告或上报主机，5 个仅观察。对比 4 种组合的路由与 DNS。
 - 保留 7 项PassWall 核心接口及 17 个核心附件。ADG 过滤器新增 0 字节。
@@ -147,9 +147,9 @@
 | `apple-intelligence` | proxy | 5 | +0 | 1 | 138 |
 | `apple-private-relay` | proxy | 3 | +0 | 1 | 76 |
 | `apple-update` | proxy | 21 | +0 | 1 | 227 |
-| `badware-hoster` | reject | 1,370 | -1 | 1 | 8,749 |
-| `balanced-combined` | reject | 334,890 | -73 | 9 | 2,810,723 |
-| `betting-mini` | reject | 73,168 | +121 | 2 | 476,300 |
+| `badware-hoster` | reject | 1,370 | +0 | 1 | 8,749 |
+| `balanced-combined` | reject | 334,890 | +0 | 9 | 2,810,723 |
+| `betting-mini` | reject | 73,168 | +0 | 2 | 476,300 |
 | `brand-feishu-cn` | direct | 2 | +0 | 1 | 65 |
 | `brand-google-fcm` | proxy | 15 | +0 | 1 | 164 |
 | `brand-lark` | proxy | 3 | +0 | 1 | 80 |
@@ -165,7 +165,7 @@
 | `bulk-storage-cn` | direct | 90 | +0 | 1 | 675 |
 | `bulk-tracker-private` | direct | 126 | +0 | 1 | 1,034 |
 | `bulk-tracker-public` | direct | 269 | +0 | 1 | 3,097 |
-| `bypass-strict` | reject | 14,884 | -2 | 1 | 110,250 |
+| `bypass-strict` | reject | 14,884 | +0 | 1 | 110,250 |
 | `cdn-static` | proxy | 9 | +0 | 1 | 170 |
 | `cloud-control-aws` | proxy | 5 | +0 | 1 | 114 |
 | `cloud-control-azure` | proxy | 4 | +0 | 1 | 112 |
@@ -189,10 +189,10 @@
 | `dev-gitlab` | proxy | 5 | +0 | 1 | 135 |
 | `dev-npm` | proxy | 3 | +0 | 1 | 76 |
 | `dev-pypi` | proxy | 3 | +0 | 1 | 72 |
-| `doh-ip` | reject | 1,947 | -5 | 1 | 6,917 |
-| `doh-names` | reject | 3,338 | -2 | 1 | 30,202 |
+| `doh-ip` | reject | 1,947 | +0 | 1 | 6,917 |
+| `doh-names` | reject | 3,338 | +0 | 1 | 30,202 |
 | `dynamic-hosts` | reject | 1,785 | +0 | 1 | 11,725 |
-| `fraud` | reject | 9,687 | +14 | 1 | 73,667 |
+| `fraud` | reject | 9,687 | +0 | 1 | 73,667 |
 | `games-ace-cn` | direct | 4 | +0 | 1 | 60 |
 | `games-battlenet` | proxy | 25 | +0 | 1 | 364 |
 | `games-battlenet-cn` | direct | 2 | +0 | 1 | 67 |
@@ -229,9 +229,9 @@
 | `games-xbox` | proxy | 23 | +0 | 1 | 245 |
 | `games-xbox-download` | proxy | 4 | +0 | 1 | 80 |
 | `games-xbox-download-cn` | direct | 2 | +0 | 1 | 68 |
-| `gateway-threat-ipv4` | reject | 32,624 | -436 | 1 | 88,465 |
-| `global-pro` | reject | 240,936 | +171 | 7 | 2,048,406 |
-| `global-pro-plus` | reject | 280,907 | +528 | 8 | 2,436,816 |
+| `gateway-threat-ipv4` | reject | 32,624 | +0 | 1 | 88,465 |
+| `global-pro` | reject | 240,936 | +0 | 7 | 2,048,406 |
+| `global-pro-plus` | reject | 280,907 | +0 | 8 | 2,436,816 |
 | `im-discord` | proxy | 28 | +0 | 1 | 418 |
 | `im-discord-voice` | proxy | 3 | +0 | 1 | 107 |
 | `im-line` | proxy | 20 | +0 | 1 | 259 |
@@ -265,9 +265,9 @@
 | `payments-paypal` | proxy | 5 | +0 | 1 | 119 |
 | `payments-stripe` | proxy | 5 | +0 | 1 | 101 |
 | `payments-wise` | proxy | 2 | +0 | 1 | 53 |
-| `phishing-active` | reject | 25,347 | -104 | 1 | 183,767 |
-| `popup` | reject | 74,080 | +224 | 2 | 568,716 |
-| `short-links` | reject | 9,328 | -7 | 1 | 46,309 |
+| `phishing-active` | reject | 25,347 | +0 | 1 | 183,767 |
+| `popup` | reject | 74,080 | +0 | 2 | 568,716 |
+| `short-links` | reject | 9,328 | +0 | 1 | 46,309 |
 | `speedtest` | proxy | 21 | +0 | 1 | 315 |
 | `stream-disney` | proxy | 4 | +0 | 1 | 129 |
 | `stream-netflix` | proxy | 24 | +0 | 1 | 249 |
@@ -276,8 +276,8 @@
 | `stream-tiktok` | proxy | 39 | +0 | 1 | 515 |
 | `stream-twitch` | proxy | 35 | +0 | 1 | 447 |
 | `stream-youtube` | proxy | 191 | +0 | 1 | 1,234 |
-| `threat-medium` | reject | 258,192 | +465 | 7 | 1,966,135 |
-| `threat-mini` | reject | 130,252 | -74 | 4 | 1,006,053 |
+| `threat-medium` | reject | 258,192 | +0 | 7 | 1,966,135 |
+| `threat-mini` | reject | 130,252 | +0 | 4 | 1,006,053 |
 | `time-ntp-cn` | direct | 23 | +0 | 1 | 233 |
 
 ## 启用后会改变出口的业务样例
