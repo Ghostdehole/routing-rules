@@ -244,7 +244,6 @@ HOST-SUFFIX,4b.is,reject
 HOST-SUFFIX,4bio.cc,reject
 HOST-SUFFIX,4d2.link,reject
 HOST-SUFFIX,4e.fi,reject
-HOST-SUFFIX,4eq.ir,reject
 HOST-SUFFIX,4extra.info,reject
 HOST-SUFFIX,4fold.xyz,reject
 HOST-SUFFIX,4fun.tw,reject
@@ -259,7 +258,6 @@ HOST-SUFFIX,4se.sa,reject
 HOST-SUFFIX,4sharedlink.com,reject
 HOST-SUFFIX,4shorturl.app,reject
 HOST-SUFFIX,4sq.com,reject
-HOST-SUFFIX,4t.gg,reject
 HOST-SUFFIX,4ton.com,reject
 HOST-SUFFIX,4ty.me,reject
 HOST-SUFFIX,4uid.com,reject
@@ -431,6 +429,7 @@ HOST-SUFFIX,acconpit.com,reject
 HOST-SUFFIX,accorcia.to,reject
 HOST-SUFFIX,accorcio.it,reject
 HOST-SUFFIX,accountingde.pt,reject
+HOST-SUFFIX,accountut.com,reject
 HOST-SUFFIX,accu.li,reject
 HOST-SUFFIX,accu.ps,reject
 HOST-SUFFIX,accutics.com,reject
@@ -768,6 +767,7 @@ HOST-SUFFIX,arrabet.link,reject
 HOST-SUFFIX,arsn.al,reject
 HOST-SUFFIX,arurl.us,reject
 HOST-SUFFIX,arus.cc,reject
+HOST-SUFFIX,arwf.org,reject
 HOST-SUFFIX,aryenmotors.com,reject
 HOST-SUFFIX,asap.to,reject
 HOST-SUFFIX,asc.cool,reject
@@ -1001,7 +1001,6 @@ HOST-SUFFIX,bim.im,reject
 HOST-SUFFIX,binbucks.com,reject
 HOST-SUFFIX,binged.it,reject
 HOST-SUFFIX,bio-links.ru,reject
-HOST-SUFFIX,bio.altosky.com,reject
 HOST-SUFFIX,bio.bayoli.com,reject
 HOST-SUFFIX,bio.hypexstudio.com,reject
 HOST-SUFFIX,bio.laormedia.com,reject
@@ -1308,7 +1307,6 @@ HOST-SUFFIX,buufjf.com,reject
 HOST-SUFFIX,buy.interagio.com,reject
 HOST-SUFFIX,buybitcoinsworldwide.com,reject
 HOST-SUFFIX,bvczg.biz,reject
-HOST-SUFFIX,bvicq.com,reject
 HOST-SUFFIX,bw.care,reject
 HOST-SUFFIX,bwcnbd.com,reject
 HOST-SUFFIX,bwlf.us,reject
@@ -1611,7 +1609,6 @@ HOST-SUFFIX,cloudnairy.net,reject
 HOST-SUFFIX,cloudnary.net,reject
 HOST-SUFFIX,cloudnery.net,reject
 HOST-SUFFIX,cloudradar.net,reject
-HOST-SUFFIX,clourls.com,reject
 HOST-SUFFIX,clpr.tn,reject
 HOST-SUFFIX,clps.app,reject
 HOST-SUFFIX,clr.tax,reject
@@ -1936,6 +1933,7 @@ HOST-SUFFIX,delta.live,reject
 HOST-SUFFIX,demcon24.com,reject
 HOST-SUFFIX,demolink.net,reject
 HOST-SUFFIX,demoxpress.xyz,reject
+HOST-SUFFIX,demper.org,reject
 HOST-SUFFIX,dems.me,reject
 HOST-SUFFIX,depedzn.net,reject
 HOST-SUFFIX,deqdp.com,reject
@@ -2494,7 +2492,6 @@ HOST-SUFFIX,flumin.pro,reject
 HOST-SUFFIX,fluub.de,reject
 HOST-SUFFIX,flx.to,reject
 HOST-SUFFIX,fly.yt,reject
-HOST-SUFFIX,fly4win.com,reject
 HOST-SUFFIX,flys.pw,reject
 HOST-SUFFIX,flyurls.com,reject
 HOST-SUFFIX,fmurl.cc,reject
@@ -2719,6 +2716,7 @@ HOST-SUFFIX,girlte.ch,reject
 HOST-SUFFIX,git.ad,reject
 HOST-SUFFIX,git.new,reject
 HOST-SUFFIX,github.co,reject
+HOST-SUFFIX,giv.red,reject
 HOST-SUFFIX,givecharleston.org,reject
 HOST-SUFFIX,gizmo.do,reject
 HOST-SUFFIX,gj.al,reject
@@ -4664,7 +4662,6 @@ HOST-SUFFIX,masklink.org,reject
 HOST-SUFFIX,masl.to,reject
 HOST-SUFFIX,masterlink.dev,reject
 HOST-SUFFIX,masuk-id.info,reject
-HOST-SUFFIX,masuk.cfd,reject
 HOST-SUFFIX,masy.uk,reject
 HOST-SUFFIX,matei.org,reject
 HOST-SUFFIX,mathmayr.com,reject
@@ -4895,7 +4892,6 @@ HOST-SUFFIX,moreluck.xyz,reject
 HOST-SUFFIX,morganchris.com,reject
 HOST-SUFFIX,morimo.info,reject
 HOST-SUFFIX,mork.ro,reject
-HOST-SUFFIX,morphurl.com,reject
 HOST-SUFFIX,motiatech.com,reject
 HOST-SUFFIX,mou.sr,reject
 HOST-SUFFIX,moveurls.com,reject
@@ -5220,10 +5216,7 @@ HOST-SUFFIX,nsfw.in,reject
 HOST-SUFFIX,nst.cx,reject
 HOST-SUFFIX,nsu.pe.cutestat.com,reject
 HOST-SUFFIX,nswroads.work,reject
-HOST-SUFFIX,ntalij.com,reject
 HOST-SUFFIX,ntap.com,reject
-HOST-SUFFIX,ntbk.io,reject
-HOST-SUFFIX,ntbk.tr,reject
 HOST-SUFFIX,ntbx.ir,reject
 HOST-SUFFIX,ntck.co,reject
 HOST-SUFFIX,ntlink.co,reject
@@ -5810,7 +5803,6 @@ HOST-SUFFIX,pxlme.me,reject
 HOST-SUFFIX,pxs.cl,reject
 HOST-SUFFIX,pxu.co,reject
 HOST-SUFFIX,pxxbet.promo,reject
-HOST-SUFFIX,py.md,reject
 HOST-SUFFIX,pygy.co,reject
 HOST-SUFFIX,pym.se,reject
 HOST-SUFFIX,pymd.org,reject
@@ -7715,6 +7707,7 @@ HOST-SUFFIX,tinyurlwebsite.com,reject
 HOST-SUFFIX,tinyurlz.co,reject
 HOST-SUFFIX,tinyvid.io,reject
 HOST-SUFFIX,tinyvnn.com,reject
+HOST-SUFFIX,tinyy.me,reject
 HOST-SUFFIX,tinyy.xyz,reject
 HOST-SUFFIX,tipeos.com,reject
 HOST-SUFFIX,tiplink.ru,reject

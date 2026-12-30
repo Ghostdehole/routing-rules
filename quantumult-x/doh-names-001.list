@@ -1740,6 +1740,7 @@ HOST-SUFFIX,dns02.enginyring.com,reject
 HOST-SUFFIX,dns03.almir1904.eu,reject
 HOST-SUFFIX,dns1-secure.wifire.it,reject
 HOST-SUFFIX,dns1.13evl.com,reject
+HOST-SUFFIX,dns1.adblox.net,reject
 HOST-SUFFIX,dns1.api110.com,reject
 HOST-SUFFIX,dns1.blackrandcrf.ru,reject
 HOST-SUFFIX,dns1.conne.net,reject
@@ -2372,7 +2373,6 @@ HOST-SUFFIX,iah01.dnscry.pt,reject
 HOST-SUFFIX,ib.systems,reject
 HOST-SUFFIX,ibksturm.synology.me,reject
 HOST-SUFFIX,ibuki.cgnat.net,reject
-HOST-SUFFIX,iev01.dnscry.pt,reject
 HOST-SUFFIX,iev02.dnscry.pt,reject
 HOST-SUFFIX,igor.vpn.i81.ru,reject
 HOST-SUFFIX,ihctw.synology.me,reject
@@ -2499,7 +2499,6 @@ HOST-SUFFIX,ledns.eu,reject
 HOST-SUFFIX,leecurrylawfirm.com,reject
 HOST-SUFFIX,lelux.fi,reject
 HOST-SUFFIX,lena.vpn.i81.ru,reject
-HOST-SUFFIX,lesuo.top,reject
 HOST-SUFFIX,lewsha.lol,reject
 HOST-SUFFIX,lfbn-gre-1-319-7.w90-112.abo.wanadoo.fr,reject
 HOST-SUFFIX,lifeisa.live,reject
@@ -2769,7 +2768,6 @@ HOST-SUFFIX,pdnssrvagh.online,reject
 HOST-SUFFIX,pds.cfornas.casa,reject
 HOST-SUFFIX,pdx01.dnscry.pt,reject
 HOST-SUFFIX,pebdbvi58gbc.absq.ch,reject
-HOST-SUFFIX,ped01.dnscry.pt,reject
 HOST-SUFFIX,penetrator.shurakenas.ru,reject
 HOST-SUFFIX,pepetio.xyz,reject
 HOST-SUFFIX,per.adfilter.net,reject
