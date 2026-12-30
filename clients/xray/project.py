@@ -196,14 +196,15 @@ def build(snapshot, output, executable):
         stage.mkdir()
         summary = project(snapshot, stage, datetime.now(timezone.utc))
         notices(snapshot, stage)
-        (stage / "README.md").write_bytes(Path(__file__).with_name("README.md").read_bytes())
+        guide = Path(__file__).with_name("README.md").read_text(encoding="utf-8")
+        (stage / "README.md").write_bytes(guide.encode("utf-8"))
         summary["check"] = check(executable, stage)
         combo = summary["profiles"][COMBO]
         if combo["shards"] and cutoff(combo["validity"], datetime.now(timezone.utc)):
             raise ValueError("threat profile expired during generation; rebuild without it")
         (stage / "manifest.json").write_bytes(encode(summary))
         ledger = []
-        for entry in sorted(stage.rglob("*")):
+        for entry in sorted(stage.rglob("*"), key=lambda file: file.relative_to(stage).as_posix()):
             if entry.is_file():
                 ledger.append(f"{digest(entry.read_bytes())}  {entry.relative_to(stage).as_posix()}\n")
         (stage / "SHA256SUMS").write_bytes("".join(ledger).encode())

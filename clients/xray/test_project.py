@@ -153,6 +153,9 @@ class TestProject(unittest.TestCase):
                 p.build(self.s, destination, Path("test"))
                 ledger = (destination / "SHA256SUMS").read_text().splitlines()
                 self.assertEqual(len(ledger), 9)
+                paths = [line.split("  ", 1)[1] for line in ledger]
+                self.assertEqual(paths, sorted(paths))
+                self.assertNotIn(b"\r", (destination / "README.md").read_bytes())
                 for line in ledger:
                     checksum, path = line.split("  ", 1)
                     self.assertEqual(p.digest((destination / path).read_bytes()), checksum)
