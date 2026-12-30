@@ -42,6 +42,7 @@
 | Mihomo、Clash 系客户端 | [规则提供器示例](docs/feeds.md) · [MRS 与配套文本](docs/native.md) |
 | Surge、Loon、Shadowrocket、Quantumult X、Egern | [订阅与策略绑定](docs/feeds.md) · [Quantumult X 兼容说明](docs/quantumult-compatibility.md) · [Egern 用法](docs/egern.md) |
 | Xray、V2Ray、PassWall2 | [DAT 下载与规则标签](#订阅文件) · [路由器适配](docs/router.md) · [设备验收与恢复](docs/router-verification.md) |
+| Xray 原生 JSON 广告分片 | [精确广告例外与有效期](clients/xray/README.md) · [可选包验收](https://github.com/Ghostdehole/routing-rules/actions/workflows/xray-guards.yml?query=branch%3Amain) |
 | 开发者与数据使用者 | [基础索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/index.json) · [扩展索引](https://raw.githubusercontent.com/Ghostdehole/routing-rules/extensions/index.json) · [单次发布清单](https://github.com/Ghostdehole/routing-rules/releases/latest/download/release.json) |
 
 ## 三个分支，单次发布

@@ -1,0 +1,77 @@
+name: Xray exact ad exceptions
+on:
+  push:
+    branches: [main, 'verify/**']
+    paths:
+      - 'clients/xray/**'
+      - '.github/workflows/xray-guards.yml'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Refresh routing rules']
+    branches: [main]
+    types: [completed]
+
+# Read an already published snapshot. This client cannot replace a release or deploy a router.
+permissions:
+  contents: read
+
+jobs:
+  xray:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - name: Verify exact exceptions, profile boundaries and expiry
+        run: python3 -B -m unittest discover -s clients/xray
+      - name: Fetch the public release metadata with read-only access
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/Ghostdehole/routing-rules/releases/latest > "$RUNNER_TEMP/api.json"
+      - name: Pin the canonical receipt and immutable extension tag
+        id: pin
+        env:
+          EXPECTED: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          args=()
+          if [[ -n "$EXPECTED" ]]; then args+=(--commit "$EXPECTED"); fi
+          dir="$RUNNER_TEMP/pin"
+          python3 -B clients/xray/release_pin.py --api "$RUNNER_TEMP/api.json" --out "$dir" "${args[@]}"
+          echo "extensions=$(cat "$dir/extensions.txt")" >> "$GITHUB_OUTPUT"
+          echo "canonical=$(cat "$dir/canonical.txt")" >> "$GITHUB_OUTPUT"
+      - name: Read exact guard and ad shards without checking out unrelated clients
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/tags/${{ steps.pin.outputs.extensions }}
+          path: .cache/xray-inputs
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.json
+            /SHA256SUMS
+            /NOTICES.txt
+            /ad-exceptions.json
+            /licenses/
+            /sing-box/*.json
+            /v2ray-routing/*.json
+            /shared/v2ray-routing/*.json
+      - name: Project and check each fragment with the pinned Xray core
+        run: |
+          python3 -B -m routing_rules.delivery.toolchain --only xray
+          dir="$RUNNER_TEMP/pin"
+          python3 -B clients/xray/project.py --release "$dir/release.json" --sha256 "$(cat "$dir/pin.txt")" \
+            --extensions .cache/xray-inputs --xray .cache/p2tools/xray --out .cache/xray-checked
+          (cd .cache/xray-checked && sha256sum --check --quiet SHA256SUMS)
+      - name: Publish the optional client fragments only
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: xray-guarded-${{ steps.pin.outputs.canonical }}
+          path: .cache/xray-checked/
+          if-no-files-found: error
+          retention-days: 7
