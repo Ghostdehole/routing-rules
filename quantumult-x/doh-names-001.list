@@ -37,6 +37,7 @@ HOST-SUFFIX,3.11i.eu,reject
 HOST-SUFFIX,3.local-dns.noridev.moe,reject
 HOST-SUFFIX,315201.xyz,reject
 HOST-SUFFIX,388024.vm.spacecore.network,reject
+HOST-SUFFIX,3dcosas.xyz,reject
 HOST-SUFFIX,3dns.eu,reject
 HOST-SUFFIX,3jjxxl.tech,reject
 HOST-SUFFIX,45-33-113-218.ip.linodeusercontent.com,reject
@@ -2049,7 +2050,6 @@ HOST-SUFFIX,doh.xcom.pro,reject
 HOST-SUFFIX,doh.xfinity.com,reject
 HOST-SUFFIX,doh.xorlet.ru,reject
 HOST-SUFFIX,doh.xyz,reject
-HOST-SUFFIX,doh.yspv.ru,reject
 HOST-SUFFIX,doh.ywhost.com,reject
 HOST-SUFFIX,doh.zhongbr.uk,reject
 HOST-SUFFIX,doh.zknt.org,reject
@@ -2600,7 +2600,6 @@ HOST-SUFFIX,mx1.laoxiao789.com,reject
 HOST-SUFFIX,my.8484848.cn,reject
 HOST-SUFFIX,myadg.ru,reject
 HOST-SUFFIX,myagh.claptrap.me,reject
-HOST-SUFFIX,myatris.sbs,reject
 HOST-SUFFIX,mydevpn.eu,reject
 HOST-SUFFIX,myfreedns.dogsmedia.de,reject
 HOST-SUFFIX,myprivityddns.softether.net,reject

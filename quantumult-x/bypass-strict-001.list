@@ -499,6 +499,7 @@ HOST-SUFFIX,39.theartieschaffer.com,reject
 HOST-SUFFIX,3aa22b13965a8588910d26b8f12d6cf1dc10f0c3.com,reject
 HOST-SUFFIX,3b5216f351080d69e9421f5b80e2260294e2f87f.com,reject
 HOST-SUFFIX,3d7a187615fbbf3385d3a18a71d2bcc1.top,reject
+HOST-SUFFIX,3dcosas.xyz,reject
 HOST-SUFFIX,3dns.eu,reject
 HOST-SUFFIX,3dphototwitch.com,reject
 HOST-SUFFIX,3e3c.org,reject
@@ -5319,7 +5320,6 @@ HOST-SUFFIX,doh.xcom.pro,reject
 HOST-SUFFIX,doh.xfinity.com,reject
 HOST-SUFFIX,doh.xorlet.ru,reject
 HOST-SUFFIX,doh.xyz,reject
-HOST-SUFFIX,doh.yspv.ru,reject
 HOST-SUFFIX,doh.ywhost.com,reject
 HOST-SUFFIX,doh.zhongbr.uk,reject
 HOST-SUFFIX,doh.zknt.org,reject
@@ -9632,7 +9632,6 @@ HOST-SUFFIX,my52.my,reject
 HOST-SUFFIX,myadg.ru,reject
 HOST-SUFFIX,myagh.claptrap.me,reject
 HOST-SUFFIX,myapps.classlink.trelease.net,reject
-HOST-SUFFIX,myatris.sbs,reject
 HOST-SUFFIX,myau-vpn.online,reject
 HOST-SUFFIX,mycheapfqvpnlist.com,reject
 HOST-SUFFIX,mycheapladderlist.com,reject
