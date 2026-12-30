@@ -35,6 +35,7 @@ HOST,aod.itunes.apple.com,direct
 HOST,api-edge.apps.apple.com,direct
 HOST,api.alibabacloud.com,direct
 HOST,api.blipsandchitz.me,direct
+HOST,api.lightink.zhendong.ltd,direct
 HOST,apilog-web.acfun.cn,direct
 HOST,app-analytics-services.com,direct
 HOST,app-measurement-cn.com,direct
@@ -821,6 +822,7 @@ HOST,library.ysu.edu.cn,direct
 HOST,library.ytetc.edu.cn,direct
 HOST,library.zit.edu.cn,direct
 HOST,library.zuel.edu.cn,direct
+HOST,lightink.zhendong.ltd,direct
 HOST,llsz.edu.cn,direct
 HOST,log-sdk.gifshow.com,direct
 HOST,log3-applog-hl.fqnovel.com,direct

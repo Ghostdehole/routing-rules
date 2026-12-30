@@ -1,4 +1,5 @@
 payload:
+  - "DOMAIN,api.lightink.zhendong.ltd"
   - "DOMAIN,ar.bnbu.edu.cn"
   - "DOMAIN,arro.cityu-dg.edu.cn"
   - "DOMAIN,bcnu.edu.cn"
@@ -506,6 +507,7 @@ payload:
   - "DOMAIN,library.ytetc.edu.cn"
   - "DOMAIN,library.zit.edu.cn"
   - "DOMAIN,library.zuel.edu.cn"
+  - "DOMAIN,lightink.zhendong.ltd"
   - "DOMAIN,llsz.edu.cn"
   - "DOMAIN,lrc.bnbu.edu.cn"
   - "DOMAIN,lygsf.edu.cn"

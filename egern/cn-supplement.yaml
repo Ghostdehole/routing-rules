@@ -1,4 +1,5 @@
 domain_set:
+  - "api.lightink.zhendong.ltd"
   - "ar.bnbu.edu.cn"
   - "arro.cityu-dg.edu.cn"
   - "bcnu.edu.cn"
@@ -506,6 +507,7 @@ domain_set:
   - "library.ytetc.edu.cn"
   - "library.zit.edu.cn"
   - "library.zuel.edu.cn"
+  - "lightink.zhendong.ltd"
   - "llsz.edu.cn"
   - "lrc.bnbu.edu.cn"
   - "lygsf.edu.cn"

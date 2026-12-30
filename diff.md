@@ -1,10 +1,10 @@
 # Diff Report · 发布差异
 
-从 rules-202612300323-31b9b34a5bbf 到 rules-202612300323-d8f1f255fe3c
+从 rules-202612300323-d8f1f255fe3c 到 rules-202612300323-48122b978047
 
 | 核心文件 | 旧组数 | 新组数 | 丢失 ID | 原有选择内容变更 |
 |---|---:|---:|---:|---:|
-| policy.json | 95 | 95 | 0 | 0 |
+| policy.json | 95 | 95 | 0 | 2 |
 | catalog.json | 1243 | 1243 | 0 | 0 |
 
 新增启用项为 无。
@@ -13,9 +13,9 @@ GeoSite 语义变动 0 组。
 
 | 直链集合 | 新增 | 删除 | SRS 字节一致 |
 |---|---:|---:|---|
-| ads | 0 | 0 | True |
+| ads | 0 | 72 | False |
 | education-direct | 0 | 0 | True |
-| cn-supplement | 0 | 0 | True |
+| cn-supplement | 2 | 0 | False |
 
 大陆 IP 补集先取 APNIC 与 BGP 的交集并扣除已有 CN，再按地址排除 CN-WITHOUT-BGP。
 
