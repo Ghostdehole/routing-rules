@@ -85,6 +85,33 @@ class PublicServiceChecks(TestCase):
                     with self.assertRaises(ValueError):
                         validate({**case, "host": "other.example.com"})
 
+    def test_httpdns_management_witness_preserves_strict_bypass_control(self):
+        from routing_rules.checks.public_services import check_app_cases
+
+        host = "httpdns-api.aliyuncs.com"
+        case = self.cases[host]
+        self.assertEqual(case, {"host": host, "expect": "direct", "scope": "endpoint",
+                                "evidence": "https://help.aliyun.com/zh/document_detail/435292.html",
+                                "strict_filter": "bypass-strict"})
+        for profile in ("baseline", "strict", "preset", "balanced", "balanced-cn", "balanced-strict", "desktop"):
+            accept(case, profile, "httpdns-cn", "direct")
+            with self.assertRaises(ValueError):
+                accept(case, profile, "PfDomainsCn", "direct")
+            with self.assertRaises(ValueError):
+                accept(case, profile, "bypass-strict-001", "reject")
+        accept(case, "heavy-strict", "bypass-strict-001", "reject")
+        for owner in ("global-pro-001", "balanced-combined-004", "phishing-active-001", "threat-mini-001",
+                      "threat-medium-001", "bypass-strict-fake", "doh-names-001"):
+            with self.subTest(owner=owner), self.assertRaises(ValueError):
+                accept(case, "heavy-strict", owner, "reject")
+        with self.assertRaises(ValueError):
+            validate({**case, "strict_filter": "global-pro"})
+        old = [c for c in self.cases.values() if c["host"] != host]
+        with self.assertRaisesRegex(ValueError, "httpdns-api"):
+            check_app_cases(old)
+        with self.assertRaisesRegex(ValueError, "httpdns-api"):
+            check_app_cases([*old, {**case, "expect": "observe"}])
+
     def test_device_filters_are_not_a_general_bypass_for_ads(self):
         from routing_rules.checks.public_services import NATIVE_ENDPOINTS
         for host, group in NATIVE_ENDPOINTS.items():

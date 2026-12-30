@@ -276,6 +276,7 @@
     {"host":"hsbc.com.cn","expect":"direct","evidence":"https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/hsbc-cn#L1","scope":"hsbc.com.cn"},
     {"host":"hsbcinsurance.com.cn","expect":"direct","evidence":"https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/hsbc-cn#L3","scope":"hsbcinsurance.com.cn"},
     {"host":"hsbcqh.com.cn","expect":"direct","evidence":"https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/hsbc-cn#L2","scope":"hsbcqh.com.cn"},
+    {"host":"httpdns-api.aliyuncs.com","expect":"direct","evidence":"https://help.aliyun.com/zh/document_detail/435292.html","scope":"endpoint","strict_filter":"bypass-strict"},
     {"host":"humb.apple.com","expect":"proxy","evidence":"https://support.apple.com/zh-cn/101555","scope":"endpoint"},
     {"host":"hzfw.12306.cn","expect":"direct","evidence":"https://hzfw.12306.cn/mormhweb/zxdt/202611/t20261125_46680.html","scope":"endpoint"},
     {"host":"i.ceair.com","expect":"direct","evidence":"https://i.ceair.com/","scope":"origin"},

@@ -24,6 +24,9 @@ GUIDES={'docs.github.com':'world','docs.gitlab.com':'world','docs.docker.com':'w
 # Narrow exceptions are tied to the individual document, including its path
 # and query. Another page on the same vendor or hosting site is not evidence.
 SERVICE_SCOPES={
+    'aliyun-httpdns-management': ('cn',
+        'https://help.aliyun.com/zh/document_detail/435292.html',
+        frozenset({'httpdns-api.aliyuncs.com'})),
     'hhu-business-school': ('cn',
         'https://gs.hhu.edu.cn/2026/0227/c3624a323181/page.htm',
         frozenset({'hhbs.hhu.edu.cn'})),

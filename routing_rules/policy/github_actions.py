@@ -50,17 +50,30 @@ def normalize(rows):
     return rows[:i] + prior + rows[i+1:]
 
 
-def project(entries, render):
-    """Retain the original tag when possible. Never send the numbered wildcard to a selector."""
+def _storage_expression(entries):
+    """Validate either audited encoding and return the regex only when present."""
     pattern = (1, DLC_REGEX.partition(":")[2])
     selected = {(k, v) for k, v in entries if STEM in v.lower()}
     if any((k == 2 and shared_parent(v)) or (k not in (2, 3) and (k, v) != pattern)
            for k, v in entries):
         raise ValueError("Shared storage suffix in GitHub GeoSite")
     if selected == {pattern}:
-        return render((set(entries) - selected) | {(3, h) for h in HOSTS})
+        return pattern
     if selected != {(3, h) for h in LEGACY}:
         raise ValueError("Review GitHub GeoSite storage accounts or expression")
+    return None
+
+
+def source_weight(entries):
+    """Count the original storage literals for ordering, before adding Meta accounts."""
+    return len(entries) - 1 + len(LEGACY) if _storage_expression(entries) else len(entries)
+
+
+def project(entries, render):
+    """Retain the original tag when possible. Never send the numbered wildcard to a selector."""
+    pattern = _storage_expression(entries)
+    if pattern:
+        return render((set(entries) - {pattern}) | {(3, h) for h in HOSTS})
     return ["geosite:github", *sorted("full:" + h for h in HOSTS - LEGACY)]
 
 

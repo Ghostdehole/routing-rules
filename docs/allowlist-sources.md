@@ -1,15 +1,16 @@
 # 广告误拦排查与资料来源
 
-2026 年 12 月 28 日核查。下列表格首列列出 341 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+2026 年 12 月 30 日补查阿里云 HTTPDNS 管理接口。下列表格首列列出 342 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
 
 ## 服务入口的广告误拦修正
 
-下表记录三轮复核确认的 [54 个完整主机名](../policies/essential-endpoints.json)。例外只排除广告命中，不改出站和 DNS，亦不覆盖独立的威胁、仿冒或用户主动选择的设备过滤。单个主机不会放行整个品牌、云存储或共享 CDN。
+下表列出[按服务逐项核准的完整主机名](../policies/essential-endpoints.json)及其依据。例外只排除广告命中，不改出站和 DNS，亦不覆盖独立的威胁、仿冒或用户主动选择的设备过滤。单个主机不会放行整个品牌、云存储或共享 CDN。
 
 支持逻辑取反的客户端仍按完整主机名保护。仅支持正向列表的格式需要去掉相交的拦截后缀，无法重建全部未知子域。发布时在 `ad-exceptions.json` 记录这项损失，保留原有子规则，并从 [已知采集入口](../policies/collection-services.json) 恢复被父后缀覆盖的腾讯推送日志、Amplitude 采集及回放子域。只在原父域已经拦截时执行。依据包括已有 GeoSite 的 `category-ads-all`、[Amplitude 的 ads 和 telemetry 双标记](https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/amplitude)和[回放 SDK 文档](https://github.com/amplitude/Amplitude-TypeScript/blob/e3d6c6d7a511284a13d29334f630eb10f26d217e/packages/session-replay-browser/README.md#L266)。
 
 | 公开资料 | 本次核验范围 |
 | --- | --- |
+| [阿里云 HTTPDNS 请求结构](https://help.aliyun.com/zh/document_detail/435292.html) | 仅采纳管理接口 `httpdns-api.aliyuncs.com`。[官方 SDK](https://github.com/aliyun/alibabacloud-python-sdk/blob/06c7849b036522cfca5734a9d1f8eef1383f3dab/httpdns-20160201/alibabacloud_httpdns20160201/client.py#L22-L65) 将杭州端点用于 `AddDomain`，与文档同源。[客户端单域名解析](https://help.aliyun.com/zh/document_detail/52679.html)另有接入方式。父域、子域及其他 HTTPDNS 主机不继承例外。 |
 | [Zoho 数据中心清单](https://www.zoho.com/analytics/help/zohoanalytics-ip-address.html) | 只保护本次命中广告表的三个报表入口 `analytics.zoho.com`、`analytics.zoho.eu`、`analytics.zoho.in`。逻辑取反只豁免这三个完整主机。仅支持正向列表时，移除相交的广告后缀会使部分子域失去该后缀的拦截，详见上文。其他数据中心和同名服务不在本次例外中。 |
 | [Zoho 报表操作指南](https://help.zoho.com/portal/en/kb/partner-support-solutions-tbs/solutions/zoho-analytics-partner-support-solutions/articles/multi-currency-financial-reports-from-multiple-zoho-books-organizations-in-zoho-analytics) | 欧洲区工作区和导入操作的补充证据。与上行同源。其他采集和营销主机仍按原策略判断。 |
 | [河海大学研究生院](https://gs.hhu.edu.cn/2026/0227/c3624a323181/page.htm) | 商学院官网 |
@@ -57,6 +58,8 @@ BugSnag 的错误、会话、构建上报与[性能采集](https://github.com/bu
 只支持正向列表时，移除整条后缀会丢失该后缀原本覆盖的请求。若只有子域得到批准，构建会把未获批准的父域本身保留为精确匹配，并在 `ad-exceptions.json` 中以 `apex_retained` 标出。未知子域仍有表达能力损失。例如 `gs.statcounter.com` 可以查看报表，`statcounter.com` 的原始拦截和[计数脚本及图片请求](https://statcounter.com/support/faq/304-how-can-i-make-statcounter-compliant-with-the-w3c-validator/)则分别保留。
 
 当原始拦截已覆盖父域时，还会保留 [Honeybadger 上报端点](https://docs.honeybadger.io/lib/javascript/reference/configuration/)及其[浏览器脚本](https://docs.honeybadger.io/lib/javascript/integration/browser/)、[Amplitude 用户画像接口](https://amplitude.com/docs/apis/analytics/user-profile)，以及 [GeoSite 广告分类](https://github.com/Loyalsoldier/v2ray-rules-dat/releases/tag/202612262203)中单列的 `echidna.honeybadger.io` 和 `wco.crownpeak.com`。这些信息用于缩小例外范围，不增加独立票数。没有对应拦截时不会新建拒绝规则。
+
+[Crownpeak SDK](https://github.com/Crownpeak/DXM-SDK-Core/blob/ad0164cb3ca0ca54c22c87fc4f9397e1ddbfc5bf/src/common/cmsField.ts#L64-L77) 会加载 `snippet.omm.crownpeak.com` 的脚本，[AdAway](https://github.com/AdAway/adaway.github.io/blob/40757f166b5d1534e67400b5b93f5c822ae84319/hosts.txt#L3294-L3295) 单列该主机。上版订阅已拦截这个 WCO 脚本分支。仅当原始广告规则覆盖整个 `crownpeak.com`，且为保护已审核的业务主机而移除该后缀时，纯正向订阅才恢复这个分支及其子域。保留裸域和 `wco.crownpeak.com` 的原有判断，不扩大到整个 `omm.crownpeak.com`。
 
 ## 新增误拦复核与搜索回归
 

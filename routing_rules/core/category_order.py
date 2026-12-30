@@ -22,6 +22,11 @@ def mainland_only(entries, cn_marked, regional, cn, abroad):
             (entries <= cn and entries.isdisjoint(abroad)))
 
 
+def sort_platforms(rows, positions):
+    """Keep GitHub after same-weight peers such as Gemini within its own slot."""
+    rows.sort(key=lambda r: (positions[r['position']], r['rank'], r['id'] == 'PfGithub', r['id']))
+
+
 def order_children(rows, index, includes, late):
     """Preserve the base order except for explicitly included optional children."""
     positions = {r['id']: i for i, r in enumerate(rows)}

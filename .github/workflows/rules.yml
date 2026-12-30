@@ -19,8 +19,11 @@ on:
       - 'templates/**'
       # The candidate verifier controls release admission. Exercise fixes against
       # fresh inputs, even when no upstream or routing policy file changed.
-      - 'clients/gui-for-singbox/verify.py'
-      - 'clients/gui-for-singbox/test_edition.py'
+      - 'clients/gui-for-singbox/*.py'
+      - 'clients/gui-for-singbox/*.js'
+      - 'clients/gui-for-singbox/*.cjs'
+      - 'clients/gui-for-singbox/*.json'
+      - 'clients/gui-for-singbox/*.yaml'
       - 'NOTICES.txt'
       - 'docs/**.json'
       - '.github/workflows/rules.yml'

@@ -22,7 +22,10 @@
   },
   "crownpeak.com": {
     "reference": "https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/202612262203/geosite.dat#category-ads-all",
+    "script_reference": "https://github.com/Crownpeak/DXM-SDK-Core/blob/ad0164cb3ca0ca54c22c87fc4f9397e1ddbfc5bf/src/common/cmsField.ts#L64-L77",
+    "classification_reference": "https://github.com/AdAway/adaway.github.io/blob/40757f166b5d1534e67400b5b93f5c822ae84319/hosts.txt#L3294-L3295",
     "suffixes": [
+      "snippet.omm.crownpeak.com",
       "wco.crownpeak.com"
     ]
   },

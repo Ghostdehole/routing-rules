@@ -52,6 +52,10 @@ NATIVE_ENDPOINTS = {
     "honorsearch-drcn.hiboard.hihonorcloud.com": "native-huawei",
     "open.snssdk.com": "native-tiktok-extended",
 }
+HTTPDNS_ADMIN = "httpdns-api.aliyuncs.com"
+# Keep the original required set for shipped desktop matrices. New builds must
+# carry this management API witness and still honor the opt-in bypass filter.
+REVIEWED_FILTERS = {**STRICT, **NATIVE_ENDPOINTS, HTTPDNS_ADMIN: "bypass-strict"}
 PROTECTED = {
     "direct": {"www.10086.cn", "www.10010.com", "www.189.cn", "www.10099.com.cn",
                "bj.122.gov.cn", "www.122.gov.cn", "etax.chinatax.gov.cn", "www.etax.chinatax.gov.cn",
@@ -91,13 +95,18 @@ def validate(case):
           or (scope != host and not host.endswith("." + scope))):
         raise ValueError(f"Evidence suffix mismatch at {host}")
     if (case.get("overlay") != OVERLAYS.get(host)
-            or case.get("strict_filter") != STRICT.get(host, NATIVE_ENDPOINTS.get(host))):
+            or case.get("strict_filter") != REVIEWED_FILTERS.get(host)):
         raise ValueError(f"Unreviewed exception at {host}")
 
 
 def load_cases():
-    spec = json.loads((ROOT / "policies/public-services.json").read_bytes())
-    if spec["schema"] != 1 or spec["scope"] != "offline-service-regression-only":
+    return validate_cases(json.loads((ROOT / "policies/public-services.json").read_bytes()))
+
+
+def validate_cases(spec):
+    """Apply the desktop service checks before installing a staged compatibility matrix."""
+    if (not isinstance(spec, dict) or type(spec.get("schema")) is not int or spec["schema"] != 1
+            or spec.get("scope") != "offline-service-regression-only" or not isinstance(spec.get("cases"), list)):
         raise ValueError("Invalid public service inventory")
     cases = spec["cases"]
     for case in cases:
@@ -140,6 +149,8 @@ def accept(case, profile, owner, direction):
         raise ValueError(f"{profile} {host} unexpectedly blocked by {owner}. Review evidence, do not auto-allow")
     if direction not in ("proxy", "direct") or (expected != "observe" and direction != expected):
         raise ValueError(f"{profile} {host} matched {owner}={direction}, expected {expected}")
+    if host == HTTPDNS_ADMIN and owner != "httpdns-cn":
+        raise ValueError(f"{profile} {host} lost its HTTPDNS service assignment to {owner}")
     # Check the selector only when the shipped matrix includes these endpoints.
     if host in DOCUMENTED_OWNERS:
         core, extension = DOCUMENTED_OWNERS[host]
@@ -177,6 +188,9 @@ def check_app_cases(cases):
         if (case.get("scope") != "endpoint" or case.get("expect") != expected
                 or (host in witnesses and case.get("evidence") != witnesses[host]["source"])):
             raise ValueError(f"Missing or inconsistent public app endpoint {host}")
+    if published.get(HTTPDNS_ADMIN) != {"host": HTTPDNS_ADMIN, "expect": "direct", "scope": "endpoint",
+                                       "evidence": fixed_document(HTTPDNS_ADMIN), "strict_filter": "bypass-strict"}:
+        raise ValueError(f"Missing or inconsistent public app endpoint {HTTPDNS_ADMIN}")
 
 
 def check_app_profile(matcher, program, profile, groups, *, selected=()):

@@ -7759,6 +7759,65 @@
         "https://github.com/Jayconius/Pi-Hole-Gaming-Lists/blob/main/Gaming-Gacha-Whitelist.txt",
         "https://github.com/v2fly/domain-list-community/pull/3283"
       ]
+    },
+    {
+      "kind": "suffix",
+      "value": "roborock.cn",
+      "router": "PfDomesticRegion",
+      "desktop": "PfRoborock",
+      "target": "direct",
+      "purpose": "石头科技中国站",
+      "reason": "上游单列中国区域，沿用国内组的直连方向。其他国家和地区站点单独匹配。",
+      "confidence": "high",
+      "sources": [
+        "https://github.com/v2fly/domain-list-community/blob/1562aa1665db6f69a959bbe9b737bc3999f4fea0/data/roborock#L2",
+        "https://files.roborock.com/iot/doc/cn/privacy/latest/zh-Hans.html"
+      ]
+    },
+    {
+      "kind": "suffix",
+      "value": "roborock.com",
+      "router": "PfDomesticRegion",
+      "desktop": "PfRoborock",
+      "target": "direct",
+      "purpose": "石头科技主域及中国站商城",
+      "reason": "同一主域承载中国站和商城。沿用国内组和上游 geolocation-cn 的默认方向，用户可手选品牌出站。",
+      "confidence": "medium",
+      "sources": [
+        "https://github.com/v2fly/domain-list-community/blob/1562aa1665db6f69a959bbe9b737bc3999f4fea0/data/roborock#L1",
+        "https://github.com/v2fly/domain-list-community/blob/1562aa1665db6f69a959bbe9b737bc3999f4fea0/data/geolocation-cn#L1095",
+        "https://files.roborock.com/iot/doc/85409c7a9dfa48eaae22c1cf10c36f64.html",
+        "https://github.com/felixonmars/dnsmasq-china-list/commit/048ad316362c33069e9d00fca964a02e4beee5dd"
+      ]
+    },
+    {
+      "kind": "suffix",
+      "value": "rockrobo.cn",
+      "router": "PfDomesticRegion",
+      "desktop": "PfRoborock",
+      "target": "direct",
+      "purpose": "石头科技国内品牌域名",
+      "reason": "上游在品牌组明确标记中国区域，保留原有国内路由与解析。",
+      "confidence": "high",
+      "sources": [
+        "https://github.com/v2fly/domain-list-community/blob/1562aa1665db6f69a959bbe9b737bc3999f4fea0/data/roborock#L10",
+        "https://github.com/Ghostdehole/routing-rules/blob/feeds-202612290344-f772ea8ce857-15239da30f738ac8/mihomo/PfDomainsCn.list#L22117"
+      ]
+    },
+    {
+      "kind": "suffix",
+      "value": "rockrobo.com",
+      "router": "PfDomainsCn",
+      "desktop": "PfRoborock",
+      "target": "direct",
+      "purpose": "石头科技品牌服务",
+      "reason": "国内加速名单与上一批国内域名组覆盖这一后缀。保留既有默认方向，另一个后缀 rockrobo.net 继续由独立平台处理。",
+      "confidence": "medium",
+      "sources": [
+        "https://github.com/v2fly/domain-list-community/blob/1562aa1665db6f69a959bbe9b737bc3999f4fea0/data/roborock#L9-L11",
+        "https://github.com/felixonmars/dnsmasq-china-list/commit/360c986442009b496dc5e551462baa42c8dfb26a",
+        "https://github.com/Ghostdehole/routing-rules/blob/feeds-202612290344-f772ea8ce857-15239da30f738ac8/mihomo/PfDomainsCn.list#L74839-L74866"
+      ]
     }
   ],
   "boundaries": [

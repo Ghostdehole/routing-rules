@@ -13,6 +13,8 @@
 
 ## 网络与平台
 
+[石头科技的 11 个品牌后缀](https://github.com/v2fly/domain-list-community/blob/1562aa1665db6f69a959bbe9b737bc3999f4fea0/data/roborock#L1-L11)中，两个 `.cn` 后缀有国内标注。[中国站与商城说明](https://files.roborock.com/iot/doc/85409c7a9dfa48eaae22c1cf10c36f64.html)列出 `cn.roborock.com` 和 `mall.roborock.com`。[国内加速清单](https://github.com/felixonmars/dnsmasq-china-list/blob/cec9ce1eb38bc8feced1282cf494a82e4e8b1e5f/accelerated-domains.china.conf#L74123-L74150)与前一批国内规则均收录 `roborock.com` 和 `rockrobo.com`。这四个后缀保持直连，其他七个保留品牌默认出口。历史产物仅用于核对旧方向，不作独立投票。
+
 [OSS 地域表](https://help.aliyun.com/zh/oss/user-guide/regions-and-endpoints)与[桶域名格式](https://help.aliyun.com/zh/oss/user-guide/access-oss-via-bucket-domain-name)用于核对[香港、法兰克福双栈入口](application-evidence.md#oss-公网双栈入口)。两页均由阿里云发布，按同一来源计算。只采用对应的公网地域标识和命名规则。
 
 [GitHub Copilot 网络清单](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference)提供实时 WebSocket、公开代码比对和用量报告的完整主机名。它和 GitHub Meta 均来自 GitHub，不作两份独立来源计票。

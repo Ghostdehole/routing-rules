@@ -101,7 +101,7 @@
 3. 常用全球平台各有选择，其余已识别的平台可在目录中按需启用。按服务细分后再匹配集团、跨业务平台和共享云服务。YouTube 有独立出站建议，具体端点、协议支持及带宽由订阅端决定。
 4. 国内域名和已核实的国内 IP 直连。未知目的地可设置海外代理兜底。仅能看到 IP 的连接、同域多业务以及未公布的新域名仍有判定边界。
 
-当同一域名同时属于品牌和地区规则时，路由器和全量桌面模板按[地区判定表](policies/regional.json)中的具体服务统一默认方向。例如宏碁中国站 `acer.com.cn` 直连，全球下载站 `global-download.acer.com` 走代理。首批复核了 519 条匹配条件，其中 275 条直连、244 条代理。后续以当批判定和[离线回放](docs/maintenance.md#复核品牌与地区规则的交集)为准。已有桌面副本需要[升级模板](clients/gui-for-singbox/README.md#在本机安装)才能使用新规则和[按地区自动](clients/gui-for-singbox/README.md#按地区自动与手动选择)。前置安全拦截仍然生效。
+当同一域名同时属于品牌和地区规则时，路由器和全量桌面模板按[地区判定表](policies/regional.json)中的具体服务统一默认方向。例如宏碁中国站 `acer.com.cn` 直连，全球下载站 `global-download.acer.com` 走代理。石头科技的 `roborock.com` 和 `rockrobo.com` 保留国内默认路线，`roborock.jp` 和 `rockrobo.net` 默认走代理。后续以当批判定和[离线回放](docs/maintenance.md#复核品牌与地区规则的交集)为准。已有桌面副本需要[升级模板](clients/gui-for-singbox/README.md#在本机安装)才能使用新规则和[按地区自动](clients/gui-for-singbox/README.md#按地区自动与手动选择)。前置安全拦截仍然生效。
 
 ### 单独设置子服务
 

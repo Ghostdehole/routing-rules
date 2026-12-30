@@ -97,6 +97,51 @@ class Review(unittest.TestCase):
             with self.assertRaises(ValueError):
                 endpoint_region(row)
 
+    def test_aliyun_httpdns_management_preserves_resolver_and_filter_choices(self):
+        from routing_rules.mainland.policy import DomainSet
+        from routing_rules.policy.replay import Matcher
+        from routing_rules.security.ad_guards import eligible, pack_guards
+
+        host = 'httpdns-api.aliyuncs.com'
+        group = 'aliyun-httpdns-management'
+        url = 'https://help.aliyun.com/zh/document_detail/435292.html'
+        row, = (r for r in load('policies/essential-endpoints.json')['evidence'] if r['group'] == group)
+        self.assertEqual((endpoint_region(row), row['url'], row['hosts']), ('cn', url, [host]))
+        self.check_guard(host, group, 'httpdns-sc.aliyuncs.com')
+        others = ('aliyuncs.com', 'sub.' + host, 'httpdns-sc.aliyuncs.com',
+                  'doh.ptqy.gitv.tv', 'httpdns.cctv.com', 'httpdns.danuoyi.tbcache.com', 'httpdns.zybang.com')
+        for other in others:
+            self.assertNotIn(other, inventory())
+            with self.assertRaises(ValueError):
+                endpoint_region({**row, 'hosts': [other]})
+        # Use both installed shards, including spillover. Excluding an ad must
+        # preserve either selected exit and DNS, never force DIRECT.
+        matcher = Matcher(None, [])
+        guard_files = {}
+        for region, hosts in eligible(set(), pack_guards(regions())).items():
+            key = 'ad-guard-' + region
+            matcher.cache[key, 'names'] = DomainSet(('domain', h) for h in hosts)
+            guard_files[key] = key + '.srs'
+        owner = 'httpdns-cn'
+        matcher.cache[owner, 'names'] = DomainSet([('domain_suffix', host)])
+        for profile in ('global-pro', 'balanced-combined'):
+            key = profile + '-001'
+            matcher.cache[key, 'names'] = DomainSet(('domain_suffix', h) for h in (host, *others[2:]))
+            ad = dict(id=key, part='names', outbound='reject', dns='reject', exclude_ad_hosts=guard_files)
+            for outbound, route, resolver in (('direct', 'direct', 'adg'), ('default', 'proxy', 'remote')):
+                service = dict(id=owner, part='names', outbound=outbound, dns=resolver)
+                program = {'order': [ad, service]}
+                for dns, expected in ((False, route), (True, resolver)):
+                    self.assertEqual(matcher.evaluate(program, host, dns=dns), (owner, expected))
+                    for other in others[1:]:
+                        self.assertEqual(matcher.evaluate(program, other, dns=dns), (key, 'reject'), other)
+                    for control in ('doh-names', 'bypass-strict'):
+                        self.assertNotIn(control, AD_PROFILES)
+                        matcher.cache[control, 'names'] = DomainSet([('domain', host)])
+                        deny = dict(id=control, part='names', outbound='reject', dns='reject')
+                        self.assertEqual(matcher.evaluate({'order': [deny, ad, service]}, host, dns=dns),
+                                         (control, 'reject'))
+
     def test_service_hosts_are_exact_and_keep_security_decisions(self):
         for host, group, sibling in (
             ('us14.admin.mailchimp.com', 'mailchimp-us14-admin', 'us15.admin.mailchimp.com'),
@@ -312,6 +357,26 @@ class Review(unittest.TestCase):
         self.assertEqual(subtract(safe,hosts),(safe,set()))
         self.assertEqual(subtract(set(),hosts),(set(),set()))
         self.assertTrue(all(predicates(raw)(name) for _,name in safe))
+
+    def test_crownpeak_script_recovered_only_from_a_removed_parent_suffix(self):
+        from routing_rules.checks.ad_projection import verify_collector_coverage
+        from routing_rules.clients.guarded import loss_rows
+        hosts=set(inventory())
+        raw={('domain_suffix','crownpeak.com')}
+        script=('domain_suffix','snippet.omm.crownpeak.com')
+        wco=('domain_suffix','wco.crownpeak.com')
+        apex=('domain','crownpeak.com')
+        safe,removed=subtract(raw,hosts)
+        self.assertEqual(safe,{apex,wco,script})
+        row,=loss_rows('part',raw,safe,removed)
+        self.assertEqual(row['preserved_children'],[script[1],wco[1]])
+        self.assertTrue(predicates(safe)('child.'+script[1]))
+        self.assertIsNone(predicates(safe)('other.omm.crownpeak.com'))
+        with self.assertRaisesRegex(ValueError,'snippet'):
+            verify_collector_coverage(raw,safe-{script})
+        for source in (set(),{apex},{wco},{('domain',script[1])}):
+            self.assertEqual(subtract(source,hosts),(source,set()))
+        self.assertEqual(subtract(raw,set()),(raw,set()))
 
     def test_multiple_protected_descendants_keep_only_exact_unapproved_parents(self):
         from routing_rules.checks.ad_projection import verify_apex_coverage

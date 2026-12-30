@@ -1,9 +1,19 @@
 import unittest
 
-from routing_rules.core.category_order import collection, mainland_only, order_children
+from routing_rules.core.category_order import collection, mainland_only, order_children, sort_platforms
 
 
 class PlatformOrder(unittest.TestCase):
+    def test_github_follows_gemini_only_on_equal_weight_in_the_same_slot(self):
+        positions = {'before_world': 0, 'before_proxyfront': 1}
+        rows = [dict(id=key, position='before_proxyfront', rank=rank) for key, rank in (
+            ('PfGithub', 3), ('PfGoogleGemini', 3), ('PfAppleDev', 3),
+            ('PfSteam', 2), ('PfAzure', 4))]
+        rows.append(dict(id='PfOverseasRegion', position='before_world', rank=5))
+        sort_platforms(rows, positions)
+        self.assertEqual([r['id'] for r in rows], [
+            'PfOverseasRegion', 'PfSteam', 'PfAppleDev', 'PfGoogleGemini', 'PfGithub', 'PfAzure'])
+
     def test_blocked_domain_aggregates_are_not_individual_platforms(self):
         for tag in ('gfw', 'greatfire-analyzer', 'category-ai-cn', 'geolocation-!cn', 'tld-cn'):
             self.assertTrue(collection(tag), tag)

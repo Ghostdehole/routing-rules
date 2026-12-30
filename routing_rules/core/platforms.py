@@ -6,7 +6,7 @@ import re
 
 from routing_rules.policy.adapter import HERE, ReleaseCatalog
 from routing_rules.policy import app_endpoints, github_actions, oss_regions
-from routing_rules.core.category_order import collection, mainland_only, order_children
+from routing_rules.core.category_order import collection, mainland_only, order_children, sort_platforms
 from routing_rules.core.sources import ROOT, DIST
 from routing_rules.mainland.registry import service_hosts
 from routing_rules.security.web_access import PRE_AD
@@ -300,7 +300,7 @@ for tag in sorted(catalog.site):
     groups[fingerprint(tag)].append(tag)
 for entries, names in sorted(groups.items(), key=lambda t: (len(t[0]),t[1][0])):
     tag = min(names, key=lambda n: (n not in preferred, len(n), n))
-    rank = len(entries)
+    rank = github_actions.source_weight(entries) if tag == 'github' else len(entries)
     if tag in ('cloudflare','akamai','fastly','aws','azure'):
         # Shared infrastructure is frequently present in consumer-service lists.
         rank = 11000 + rank
@@ -328,7 +328,7 @@ for r in rows:
         if r['position']!='before_proxyfront' or r['outbound']!='inherit':
             raise ValueError('Review broad service scope '+r['id'])
         r['rank']=100000000+late.index(r['id'])
-rows.sort(key=lambda r:(order[r['position']],r['rank'],r['id']))
+sort_platforms(rows, order)
 rows = order_children(rows, index, includes, late)
 seen = set()
 for i,r in enumerate(rows):

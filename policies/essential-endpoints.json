@@ -1,8 +1,13 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-12-28",
+  "reviewed_on": "2026-12-30",
   "scope": "exact-service-endpoints-only",
   "evidence": [
+    {
+      "group": "aliyun-httpdns-management",
+      "url": "https://help.aliyun.com/zh/document_detail/435292.html",
+      "hosts": ["httpdns-api.aliyuncs.com"]
+    },
     {
       "group": "hhu-business-school",
       "url": "https://gs.hhu.edu.cn/2026/0227/c3624a323181/page.htm",

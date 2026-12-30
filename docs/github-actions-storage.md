@@ -2,6 +2,10 @@
 
 2026-12-29 复核了 GitHub Actions 使用的 Azure Blob 存储主机。`PfGithub` 与可选的 `dev-github` 在原有 20 个完整主机之外，各补入 120 个完整主机。两组引用相同的主机，合计仍是 140 个不同名称。此项调整不修改原始 `geosite.dat`，不增加 Azure 地址段、共享后缀或过滤例外。
 
+## 为什么平台位置不应随存储写法变化
+
+上游把 20 个精确主机合并为 1 条表达式时，若直接用条数排序，GitHub 会提前越过原有服务。平台目录对已审核的两种写法按相同权重排序，同位置同权重时 GitHub 排在 Gemini 等同组服务之后。构建仍逐个核对 140 个存储账号。权重只用于排序，不改变可匹配的主机。
+
 ## 为什么社区文件从 58 条变为 39 条
 
 [V2Fly 早期变更](https://github.com/v2fly/domain-list-community/pull/3542)考虑到 Azure Blob 由不同租户共用，移除了整个 `blob.core.windows.net` 后缀，改列编号 0–19 的 20 个主机。[社区来源登记](../sources/extensions.json)中的 `origins.dlc.reviewed_commit` 对应[原审核文件](https://github.com/v2fly/domain-list-community/blob/51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c/data/github)。它与[旧批扩展原件](https://github.com/v2fly/domain-list-community/blob/3a53715eba601416e75ec5b656bf8ca2f7d08dcb/data/github)内容相同。

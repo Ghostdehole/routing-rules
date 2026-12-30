@@ -373,7 +373,7 @@ def verify_oss_regions(verdict, manual_verdict, decoded, cases):
 
 
 def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
-    from routing_rules.checks.public_services import ADOBE_ENDPOINTS
+    from routing_rules.checks.public_services import ADOBE_ENDPOINTS, HTTPDNS_ADMIN
     from routing_rules.security.guard_evidence import SERVICE_SCOPES
 
     workspaces = SERVICE_SCOPES["zoho-analytics-workspaces"][2]
@@ -386,6 +386,8 @@ def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
         owner, direction = verdict(host)
         observed[host] = (owner, direction)
         accept(case, "desktop", owner, direction)
+        if manual_verdict is not None and host == HTTPDNS_ADMIN:
+            accept(case, "desktop", *manual_verdict(host))
         # Only the aligned full profile has a paired manual fixture. Replay
         # exact witnesses from the shipped matrix, never a whole brand suffix.
         if manual_verdict is not None and (host in workspaces or host in ADOBE_ENDPOINTS):
@@ -491,6 +493,14 @@ def binding_only(config):
     return check
 
 
+class FirstHitMismatch(ValueError):
+    """Preserve both decisions for audits without evaluating rules a second time."""
+
+    def __init__(self, host, route, dns):
+        self.route, self.dns = route, dns
+        super().__init__(f"{host} first-hit mismatch: route {route}, DNS {dns}")
+
+
 def first_hits(config, decoded):
     programs, final = compile_programs(config, decoded)
 
@@ -509,7 +519,7 @@ def first_hits(config, decoded):
             return "Final", final[section]
         route, dns = resolve("route"), resolve("dns")
         if route != dns:
-            raise ValueError(f"{host} first-hit mismatch: route {route}, DNS {dns}")
+            raise FirstHitMismatch(host, route, dns)
         return route
     return verdict
 

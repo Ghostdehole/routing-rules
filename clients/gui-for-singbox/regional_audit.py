@@ -1,14 +1,16 @@
 """Compare the compact policy with the generated desktop's additional brands offline."""
 from collections import Counter
+import json
 
-from domain_replay import binding_only, first_hits, matches, suffixes
+from domain_replay import FirstHitMismatch, binding_only, first_hits, matches, suffixes
+from pattern_examples import witnesses
 from routing_rules.policy import regional
 from routing_rules.checks.regional_profiles import balanced_hosts, load_protection
 from routing_rules.checks.public_services import shard
 
 
-def overlap_hosts(decoded, brands, domestic):
-    """Witness literal intersections in either direction and test patterns against those names."""
+def overlap_hosts(decoded, brands, domestic, *, children=None, regex_probes=None):
+    """Keep literal coverage separate from bounded positive probes shared with all_names."""
     def union(keys):
         merged = {k: set() for k in ("d", "s", "r")}
         for key in keys:
@@ -26,6 +28,14 @@ def overlap_hosts(decoded, brands, domestic):
             child = regional.CHILD + suffix.removeprefix(".")
             if len(child) <= 253 and matches(child, other):
                 result.add(child)
+                if children is not None:
+                    children.add(child)
+    if regex_probes is not None:
+        # Two patterns can intersect without either side listing the matching name.
+        for pattern in left["r"] | right["r"]:
+            for host in witnesses(pattern):
+                if host not in result and matches(host, left) and matches(host, right):
+                    regex_probes.add(host)
     return result
 
 
@@ -52,14 +62,46 @@ def compact_profile(config, plan, folded):
     return profile
 
 
-def compare(hosts, actual, reference):
-    differences = []
+def compare(hosts, actual, reference, *, emit=False, decoded=None, children=(), regex_probes=(), groups=None):
+    """Emit one JSON record per conflicting witness. Never print labels, configs or URLs."""
+    def planes(host, lookup):
+        try:
+            hit = lookup(host)
+            return hit, hit
+        except FirstHitMismatch as split:
+            return split.route, split.dns
+
+    def record(route, dns):
+        return {side: {"group": key, "direction": direction}
+                for side, (key, direction) in (("route", route), ("dns", dns))}
+
+    count, standalone = 0, []
     for host in sorted(hosts):
-        selected, baseline = actual(host), reference(host)
-        if selected[1] != baseline[1]:
-            differences.append((host, selected, baseline))
-    if differences:
-        raise ValueError(f"Review {len(differences)} desktop / compact differences: {differences[:12]}")
+        route, dns = planes(host, actual)
+        base_route, base_dns = planes(host, reference)
+        if route == dns and base_route == base_dns and route[1] == base_route[1]:
+            continue
+        if count == 0:
+            first = host
+        count += 1
+        probe, root = "apex", host
+        if host in children:
+            probe, root = "child", host.removeprefix(regional.CHILD)
+        elif host in regex_probes:
+            probe, root = "regex", None  # A generated example cannot establish a suffix.
+        terms = suffixes(host)
+        row = {"event": "regional_conflict", "host": host, "probe": probe, "root": root,
+               "desktop": record(route, dns), "compact": record(base_route, base_dns),
+               "matches": {group: sorted(k for k in keys if matches(host, decoded[k], terms))
+                           for group, keys in (groups or {}).items()}}
+        line = json.dumps(row, separators=(",", ":"))
+        if not emit:
+            standalone.append(line)  # Standalone negative tests must not look like release failures.
+        else:
+            print(line, flush=True)
+    if count:
+        detail = "\n" + "\n".join(standalone) if standalone else " See regional_conflict records."
+        raise ValueError(f"Review {count} desktop / compact differences, first at {first!r}.{detail}")
 
 
 def telemetry_hits(decoded, protection):
@@ -89,14 +131,28 @@ def audit(config, decoded, labels, plan, folded, verdict, manual, *, manual_conf
     spec = regional.load_policy()
     targets = regional.witnesses(spec)
     overrides = {}
+    children = set()
     for item in regional.rows(spec):
         host, key = item["value"], item["desktop"]
         if overrides.setdefault(host, key) != key:
             raise ValueError("Ambiguous platform at " + host)
         if item["kind"] == "suffix":
             overrides[regional.CHILD + host] = key
+            children.add(regional.CHILD + host)
 
-    compact = first_hits(compact_profile(config, plan, folded), decoded)
+    # Report all new conflicts before the per-host automatic and manual assertions.
+    baseline = compact_profile(config, plan, folded)
+    compact = first_hits(baseline, decoded)
+    brands = set(labels) - {row[0] for row in plan} - {"PfTaboola"}
+    domestic = {k for k, part, action, _ in plan if part == "names" and action == "direct"
+                and k + ".names" not in folded}
+    regex_probes = set()
+    candidates = overlap_hosts(decoded, brands, domestic, children=children, regex_probes=regex_probes)
+    regex_probes.difference_update(targets)
+    compare(candidates | targets.keys() | regex_probes, verdict, compact, emit=True,
+            decoded=decoded, children=children, regex_probes=regex_probes,
+            groups={"brands": brands, "domestic": domestic})
+
     protection = load_protection()
     filtered = telemetry_hits(decoded, protection)
     if filtered:
@@ -124,12 +180,6 @@ def audit(config, decoded, labels, plan, folded, verdict, manual, *, manual_conf
         if host not in filtered:
             samples.setdefault((chosen[0], original[0]), host)
 
-    # Recompute on each release. New collisions need a review even with an unchanged ledger.
-    brands = set(labels) - {row[0] for row in plan} - {"PfTaboola"}
-    domestic = {k for k, part, action, _ in plan if part == "names" and action == "direct"
-                and k + ".names" not in folded}
-    candidates = overlap_hosts(decoded, brands, domestic)
-    compare(candidates | targets.keys(), verdict, compact)
     # This host has no independently listed suffix. Its unreviewed children
     # should stay under the broader brand, even in the desktop projection.
     for check in (verdict, compact):

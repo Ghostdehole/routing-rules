@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import call, patch
 
 from domain_replay import first_hits, matches
+from edition import HERE
 from first_hit import decode_domains, exercise_regions, mock_direct, proxy_samples
 from loopback import HOST, LOCAL, REMOTE
 from regional_audit import audit, compact_profile, compare, overlap_hosts, telemetry_hits
@@ -12,6 +13,24 @@ from test_reviewed_desktop import data, names, profile
 
 
 class RegionalCollisionTests(unittest.TestCase):
+    def test_only_stale_pushes_pin_both_tables_before_desktop_replay(self):
+        workflow = (HERE.parents[1] / ".github/workflows/gui-for-singbox.yml").read_text(encoding="utf-8")
+        push = workflow.split('if [[ "$GITHUB_EVENT_NAME" == push ]]; then', 1)[1]
+        guard, replay = push.split('if [[ "$shipped" != "$GITHUB_SHA" ]]; then', 1)
+        self.assertIn('.target_commitish', guard)
+        self.assertIn('^[0-9a-f]{40}$', guard)
+        replay = replay.split("\n            fi", 1)[0]
+        fetch, install = replay.split('unset GH_TOKEN', 1)
+        for policy, filename in (("public-services", "services"), ("regional", "regional")):
+            endpoint = f"repos/Ghostdehole/routing-rules/contents/policies/{policy}.json?ref=$shipped"
+            self.assertIn(endpoint, fetch)
+            self.assertIn(f'> "$RUNNER_TEMP/shipped-{filename}.json"', fetch)
+            copy = f'cp "$RUNNER_TEMP/shipped-{filename}.json" policies/{policy}.json'
+            self.assertEqual(workflow.count(copy), 1)
+            for check in ("validate_cases(", "regional.project(", "regional.witnesses("):
+                self.assertLess(install.index(check), install.index(copy))
+        self.assertIn('--require-reviewed --published-by "$PUBLISH_SHA" "$PUBLISH_RUN" "$PUBLISH_ATTEMPT"', workflow)
+
     def test_only_a_live_approved_ad_shard_can_mask_a_regional_binding(self):
         host = "collect.site.test"
         protection = {"balanced_telemetry": [host]}
@@ -161,6 +180,12 @@ class RegionalLoopbackTests(unittest.TestCase):
         with patch("regional_audit.regional.load_policy", return_value=spec), \
                 patch("regional_audit.load_protection", return_value={"protected": [], "balanced_telemetry": []}):
             report, samples = audit(normal, sets, {"PfBrand": "brand"}, plan, {}, automatic, first_hits(manual, sets))
+            # A changed owner can leave every automatic answer and SRS term identical.
+            # The replay must still reject the wrong batch's manual expectation.
+            newer = dict(spec, decisions=[dict(row, desktop="PfNewBrand") for row in spec["decisions"]])
+            with patch("regional_audit.regional.load_policy", return_value=newer), \
+                    self.assertRaisesRegex(ValueError, "Regional routing .*PfNewBrand"):
+                audit(normal, sets, {"PfBrand": "brand"}, plan, {}, automatic, first_hits(manual, sets))
         self.assertEqual((report["selectors"], report["selector_paths"]), (1, 3))
         self.assertEqual(samples, {("PfBrand", name) for name in (brand, local, child)})
         ports = {"b": 40101}

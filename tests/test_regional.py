@@ -94,6 +94,22 @@ class RegionalPolicy(unittest.TestCase):
         self.assertEqual(len(regional.witnesses(spec)), len({r["value"] for r in regional.rows(spec)})
                          + sum(r["kind"] == "suffix" for r in regional.rows(spec)))
 
+    def test_roborock_only_the_four_mainland_overlaps_are_automatic_direct(self):
+        spec = regional.load_policy()
+        direct = {"roborock.cn", "roborock.com", "rockrobo.cn", "rockrobo.com"}
+        world = {"roborock.jp", "roborock.sg", "roborock.tw", "roborock.com.tw",
+                 "roborock.com.ua", "roborock.com.ru", "rockrobo.net"}
+        self.assertEqual({(row["kind"], row["value"], row["target"])
+                          for row in regional.rows(spec) if row["desktop"] == "PfRoborock"},
+                         {("suffix", host, "direct") for host in direct})
+        auto = DomainSet(regional.project(spec)[regional.CN])
+        witnesses = regional.witnesses(spec)
+        for root in direct | world | {"notroborock.com", "rockrobo.cn.example"}:
+            for name in (root, regional.CHILD + root):
+                with self.subTest(name=name):
+                    self.assertEqual(bool(auto.matches(name, regional.suffixes(name))), root in direct)
+                    self.assertEqual(witnesses.get(name) == "direct", root in direct)
+
     def test_no_expansion_or_unreviewed_expressions(self):
         spec = ledger()
         for key, value in [("value", "https://host.example"), ("value", "*.example"),

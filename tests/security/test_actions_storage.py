@@ -168,6 +168,15 @@ class ActionsProjection(TestCase):
     ordinary = {(2, "github.com"), (3, "github-cloud.s3.amazonaws.com")}
     projected = {("domain", name) for name in APPROVED}
 
+    def test_source_weight_preserves_legacy_size_and_tracks_unrelated_terms(self):
+        for ordinary in (set(), self.ordinary, self.ordinary | {(2, "another.example.org")}):
+            expected = len(ordinary | self.prior)
+            for storage in (self.prior, {self.pattern}):
+                entries = frozenset(ordinary | storage)
+                with self.subTest(ordinary=ordinary, storage_count=len(storage)):
+                    self.assertEqual(actions.source_weight(entries), expected)
+                    self.assertEqual(entries, ordinary | storage)
+
     def test_legacy_tag_gets_only_the_missing_approved_accounts(self):
         render = Mock()
         result = actions.project(self.ordinary | self.prior, render)
@@ -189,7 +198,8 @@ class ActionsProjection(TestCase):
     def test_wrong_kind_missing_mixed_and_wider_geosite_terms_fail(self):
         invalid = [set(), self.prior - {(3, host(0))}, self.prior | {self.pattern},
                    self.prior | {(3, host(30))}, {(2, host(0))}, {(3, self.pattern[1])},
-                   {(1, self.pattern[1].replace(r"\d+", ".*"))}]
+                   {(1, self.pattern[1].replace(r"\d+", ".*"))},
+                   {(1, self.pattern[1].replace(r"\d", r"\D"))}]
         for storage in (self.prior, {self.pattern}):
             invalid.extend(storage | {term} for term in
                            [(2, v) for v in PARENTS] + [(0, ZONE), (1, SHARED_REGEX)])
@@ -197,6 +207,8 @@ class ActionsProjection(TestCase):
             render = Mock()
             with self.subTest(entries=entries), self.assertRaises(ValueError):
                 actions.project(self.ordinary | entries, render)
+            with self.subTest(entries=entries), self.assertRaises(ValueError):
+                actions.source_weight(self.ordinary | entries)
             render.assert_not_called()
 
     def test_projected_matches_are_exact_without_a_second_wider_predicate(self):
