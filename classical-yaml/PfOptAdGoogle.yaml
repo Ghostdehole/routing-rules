@@ -4,6 +4,7 @@ payload:
   - "DOMAIN,admob-cn.com"
   - "DOMAIN,admob.com"
   - "DOMAIN,ads.youtube.com"
+  - "DOMAIN,adsbygoogle.com"
   - "DOMAIN,adsense.com"
   - "DOMAIN,adsensecustomsearchads.com"
   - "DOMAIN,adsenseformobileapps.com"
