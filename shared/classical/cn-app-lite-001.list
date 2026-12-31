@@ -257,6 +257,7 @@ DOMAIN-SUFFIX,bianxian.com
 DOMAIN-SUFFIX,bid.shanghailingye.cn
 DOMAIN-SUFFIX,bj-td-menta-01-callback.advlion.com
 DOMAIN-SUFFIX,bj.ad.track.66mobi.com
+DOMAIN-SUFFIX,bjuser.jpush.cn
 DOMAIN-SUFFIX,books-analytics-events.apple.com
 DOMAIN-SUFFIX,boost-cmp.hismarttv.com
 DOMAIN-SUFFIX,bootpreload.uve.weibo.com
@@ -289,6 +290,8 @@ DOMAIN-SUFFIX,cdn.hpplay.com.cn
 DOMAIN-SUFFIX,cdn.iads.unitychina.cn
 DOMAIN-SUFFIX,cdn.liftoff-creatives.io
 DOMAIN-SUFFIX,cdn.ynuf.aliapp.org
+DOMAIN-SUFFIX,ce3e75d5-ipv6.jpush.cn
+DOMAIN-SUFFIX,ce3e75d5.jpush.cn
 DOMAIN-SUFFIX,cfg.imtt.qq.com
 DOMAIN-SUFFIX,cheka.biz.weibo.com
 DOMAIN-SUFFIX,chiq-cloud.com
@@ -313,6 +316,7 @@ DOMAIN-SUFFIX,commercial.shouji.360.cn
 DOMAIN-SUFFIX,conf.hpplay.cn
 DOMAIN-SUFFIX,config.chsmarttv.com
 DOMAIN-SUFFIX,config.inmobi.com
+DOMAIN-SUFFIX,config.jpush.cn
 DOMAIN-SUFFIX,cpc-service-square.aiclk.com
 DOMAIN-SUFFIX,cpro.baidustatic.com
 DOMAIN-SUFFIX,crash2.zhihu.com
@@ -423,6 +427,7 @@ DOMAIN-SUFFIX,iadmoo.apple.com
 DOMAIN-SUFFIX,iadmusicmat.music.126.net
 DOMAIN-SUFFIX,ifs.tanx.com
 DOMAIN-SUFFIX,ii.gdt.qq.com
+DOMAIN-SUFFIX,im64.jpush.cn
 DOMAIN-SUFFIX,image-ad.sm.cn
 DOMAIN-SUFFIX,image.hpplay.cn
 DOMAIN-SUFFIX,images.outbrainimg.com
@@ -444,8 +449,6 @@ DOMAIN-SUFFIX,ipv4.kkmh.com
 DOMAIN-SUFFIX,irc.qubiankeji.com
 DOMAIN-SUFFIX,ixav-cse.avlyun.com
 DOMAIN-SUFFIX,iyfbodn.com
-DOMAIN-SUFFIX,jiguang.cn
-DOMAIN-SUFFIX,jpush.cn
 DOMAIN-SUFFIX,jpush.html5.qq.com
 DOMAIN-SUFFIX,jpush.io
 DOMAIN-SUFFIX,jswebcollects.kugou.com
@@ -640,6 +643,7 @@ DOMAIN-SUFFIX,rt.applvn.com
 DOMAIN-SUFFIX,rtb.adxsenmeng.com
 DOMAIN-SUFFIX,rtb.voiceads.cn
 DOMAIN-SUFFIX,s.amazon-adsystem.com
+DOMAIN-SUFFIX,s.jpush.cn
 DOMAIN-SUFFIX,s1.cdn-sg.advlion.com
 DOMAIN-SUFFIX,s8t.teads.tv
 DOMAIN-SUFFIX,saad.ms.zhangyue.net
@@ -691,6 +695,7 @@ DOMAIN-SUFFIX,sf16-static.i18n-pglstatp.com
 DOMAIN-SUFFIX,shihuo-new.log.shihuocdn.cn
 DOMAIN-SUFFIX,shihuo.log.shihuocdn.cn
 DOMAIN-SUFFIX,sigmob.com
+DOMAIN-SUFFIX,sis-ipv6.jpush.cn
 DOMAIN-SUFFIX,sl.hpplay.cn
 DOMAIN-SUFFIX,slb-p2p.vcloud.ks-live.com
 DOMAIN-SUFFIX,smad.ms.zhangyue.net
@@ -700,11 +705,15 @@ DOMAIN-SUFFIX,sms.ads.oppomobile.com
 DOMAIN-SUFFIX,sngmta.qq.com
 DOMAIN-SUFFIX,snowflake.qq.com
 DOMAIN-SUFFIX,ssapi.anythinktech.com
+DOMAIN-SUFFIX,ssp-sdk-api.jiguang.cn
+DOMAIN-SUFFIX,ssp-sdk-status.jiguang.cn
 DOMAIN-SUFFIX,staging-notify.sec.miui.com
 DOMAIN-SUFFIX,stat.dongqiudi.com
 DOMAIN-SUFFIX,stat.y.qq.com
 DOMAIN-SUFFIX,static.ads-twitter.com
 DOMAIN-SUFFIX,statichf.shihuocdn.cn
+DOMAIN-SUFFIX,stats-ipv6.jpush.cn
+DOMAIN-SUFFIX,stats.jpush.cn
 DOMAIN-SUFFIX,stats.wp.com
 DOMAIN-SUFFIX,statsigapi.net
 DOMAIN-SUFFIX,stg-data.ads.heytapmobi.com
@@ -773,6 +782,7 @@ DOMAIN-SUFFIX,tracker.gitee.com
 DOMAIN-SUFFIX,tracking-adnet.vivo.com.cn
 DOMAIN-SUFFIX,tracking.miui.com
 DOMAIN-SUFFIX,tracking.rus.miui.com
+DOMAIN-SUFFIX,tsis.jpush.cn
 DOMAIN-SUFFIX,tstatic.66mobi.com
 DOMAIN-SUFFIX,tuiguang.meitu.com
 DOMAIN-SUFFIX,tvapp.hpplay.cn
@@ -805,6 +815,7 @@ DOMAIN-SUFFIX,update.lejiao.tv
 DOMAIN-SUFFIX,update0.aiclk.com
 DOMAIN-SUFFIX,upgrade-update.hismarttv.com
 DOMAIN-SUFFIX,us.l.qq.com
+DOMAIN-SUFFIX,user.jpush.cn
 DOMAIN-SUFFIX,usr-api.aiclk.com
 DOMAIN-SUFFIX,utoken.umeng.com
 DOMAIN-SUFFIX,v.110route.cn

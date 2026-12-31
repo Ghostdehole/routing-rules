@@ -1104,7 +1104,6 @@ HOST-SUFFIX,bittylink.com,reject
 HOST-SUFFIX,bittyurl.co,reject
 HOST-SUFFIX,bittyvi.com,reject
 HOST-SUFFIX,biturl.in,reject
-HOST-SUFFIX,biturl.site,reject
 HOST-SUFFIX,biturl.top,reject
 HOST-SUFFIX,bitvn.co,reject
 HOST-SUFFIX,bitw.in,reject
@@ -2748,6 +2747,7 @@ HOST-SUFFIX,gmqr.ch,reject
 HOST-SUFFIX,gmwd.us,reject
 HOST-SUFFIX,gmy.su,reject
 HOST-SUFFIX,gn.am,reject
+HOST-SUFFIX,gn8r.co,reject
 HOST-SUFFIX,gnam.me,reject
 HOST-SUFFIX,gnm.li,reject
 HOST-SUFFIX,gnosis.link,reject
@@ -2760,6 +2760,7 @@ HOST-SUFFIX,go.acciojob.com,reject
 HOST-SUFFIX,go.aim.edu,reject
 HOST-SUFFIX,go.altomarketing.com,reject
 HOST-SUFFIX,go.amelia.com,reject
+HOST-SUFFIX,go.amex,reject
 HOST-SUFFIX,go.amzng.eu,reject
 HOST-SUFFIX,go.appsscript.info,reject
 HOST-SUFFIX,go.augsburg.edu,reject
@@ -2835,6 +2836,7 @@ HOST-SUFFIX,go.sjf.edu,reject
 HOST-SUFFIX,go.sony.tw,reject
 HOST-SUFFIX,go.soton.ac.uk,reject
 HOST-SUFFIX,go.sparkerlink.com,reject
+HOST-SUFFIX,go.sv,reject
 HOST-SUFFIX,go.swalah.co,reject
 HOST-SUFFIX,go.sze.hu,reject
 HOST-SUFFIX,go.thamrin.co.id,reject
@@ -3004,6 +3006,7 @@ HOST-SUFFIX,gurl.to,reject
 HOST-SUFFIX,guvxh.com,reject
 HOST-SUFFIX,gw.ie,reject
 HOST-SUFFIX,gxvve.com,reject
+HOST-SUFFIX,gyg.me,reject
 HOST-SUFFIX,gym.sh,reject
 HOST-SUFFIX,gyntekbusiness.com,reject
 HOST-SUFFIX,h-ref.com,reject
@@ -3145,6 +3148,7 @@ HOST-SUFFIX,hostcafe.info,reject
 HOST-SUFFIX,hot.info,reject
 HOST-SUFFIX,hotlinkto.info,reject
 HOST-SUFFIX,hotm.art,reject
+HOST-SUFFIX,hotm.io,reject
 HOST-SUFFIX,hotsexymaids.com,reject
 HOST-SUFFIX,housevaluesplus.com,reject
 HOST-SUFFIX,housga.me,reject
@@ -7745,6 +7749,7 @@ HOST-SUFFIX,tlx.kr,reject
 HOST-SUFFIX,tly.getrewardful.com,reject
 HOST-SUFFIX,tlyurl.com,reject
 HOST-SUFFIX,tlz.li,reject
+HOST-SUFFIX,tm-link.it,reject
 HOST-SUFFIX,tmblr.co,reject
 HOST-SUFFIX,tmearn.net,reject
 HOST-SUFFIX,tmidao.com,reject
@@ -8071,6 +8076,7 @@ HOST-SUFFIX,uh.ht,reject
 HOST-SUFFIX,uhishado.com,reject
 HOST-SUFFIX,ui-wp.dev,reject
 HOST-SUFFIX,ui.la,reject
+HOST-SUFFIX,ui.social,reject
 HOST-SUFFIX,ui8.ru,reject
 HOST-SUFFIX,uich.cc,reject
 HOST-SUFFIX,uitly.com,reject
@@ -9028,7 +9034,6 @@ HOST-SUFFIX,xth.me,reject
 HOST-SUFFIX,xtr.bz,reject
 HOST-SUFFIX,xtre.me,reject
 HOST-SUFFIX,xub.me,reject
-HOST-SUFFIX,xuc88.club,reject
 HOST-SUFFIX,xuo.us,reject
 HOST-SUFFIX,xurl.app,reject
 HOST-SUFFIX,xurl.at,reject

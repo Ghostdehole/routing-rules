@@ -257,6 +257,7 @@ HOST-SUFFIX,bianxian.com,reject
 HOST-SUFFIX,bid.shanghailingye.cn,reject
 HOST-SUFFIX,bj-td-menta-01-callback.advlion.com,reject
 HOST-SUFFIX,bj.ad.track.66mobi.com,reject
+HOST-SUFFIX,bjuser.jpush.cn,reject
 HOST-SUFFIX,books-analytics-events.apple.com,reject
 HOST-SUFFIX,boost-cmp.hismarttv.com,reject
 HOST-SUFFIX,bootpreload.uve.weibo.com,reject
@@ -289,6 +290,8 @@ HOST-SUFFIX,cdn.hpplay.com.cn,reject
 HOST-SUFFIX,cdn.iads.unitychina.cn,reject
 HOST-SUFFIX,cdn.liftoff-creatives.io,reject
 HOST-SUFFIX,cdn.ynuf.aliapp.org,reject
+HOST-SUFFIX,ce3e75d5-ipv6.jpush.cn,reject
+HOST-SUFFIX,ce3e75d5.jpush.cn,reject
 HOST-SUFFIX,cfg.imtt.qq.com,reject
 HOST-SUFFIX,cheka.biz.weibo.com,reject
 HOST-SUFFIX,chiq-cloud.com,reject
@@ -313,6 +316,7 @@ HOST-SUFFIX,commercial.shouji.360.cn,reject
 HOST-SUFFIX,conf.hpplay.cn,reject
 HOST-SUFFIX,config.chsmarttv.com,reject
 HOST-SUFFIX,config.inmobi.com,reject
+HOST-SUFFIX,config.jpush.cn,reject
 HOST-SUFFIX,cpc-service-square.aiclk.com,reject
 HOST-SUFFIX,cpro.baidustatic.com,reject
 HOST-SUFFIX,crash2.zhihu.com,reject
@@ -424,6 +428,7 @@ HOST-SUFFIX,iadmoo.apple.com,reject
 HOST-SUFFIX,iadmusicmat.music.126.net,reject
 HOST-SUFFIX,ifs.tanx.com,reject
 HOST-SUFFIX,ii.gdt.qq.com,reject
+HOST-SUFFIX,im64.jpush.cn,reject
 HOST-SUFFIX,image-ad.sm.cn,reject
 HOST-SUFFIX,image.hpplay.cn,reject
 HOST-SUFFIX,images.outbrainimg.com,reject
@@ -445,8 +450,6 @@ HOST-SUFFIX,ipv4.kkmh.com,reject
 HOST-SUFFIX,irc.qubiankeji.com,reject
 HOST-SUFFIX,ixav-cse.avlyun.com,reject
 HOST-SUFFIX,iyfbodn.com,reject
-HOST-SUFFIX,jiguang.cn,reject
-HOST-SUFFIX,jpush.cn,reject
 HOST-SUFFIX,jpush.html5.qq.com,reject
 HOST-SUFFIX,jpush.io,reject
 HOST-SUFFIX,jswebcollects.kugou.com,reject
@@ -642,6 +645,7 @@ HOST-SUFFIX,rt.applvn.com,reject
 HOST-SUFFIX,rtb.adxsenmeng.com,reject
 HOST-SUFFIX,rtb.voiceads.cn,reject
 HOST-SUFFIX,s.amazon-adsystem.com,reject
+HOST-SUFFIX,s.jpush.cn,reject
 HOST-SUFFIX,s1.cdn-sg.advlion.com,reject
 HOST-SUFFIX,s8t.teads.tv,reject
 HOST-SUFFIX,saad.ms.zhangyue.net,reject
@@ -694,6 +698,7 @@ HOST-SUFFIX,shihuo-new.log.shihuocdn.cn,reject
 HOST-SUFFIX,shihuo.log.shihuocdn.cn,reject
 HOST-SUFFIX,shouji.sogou.com,reject
 HOST-SUFFIX,sigmob.com,reject
+HOST-SUFFIX,sis-ipv6.jpush.cn,reject
 HOST-SUFFIX,sl.hpplay.cn,reject
 HOST-SUFFIX,slb-p2p.vcloud.ks-live.com,reject
 HOST-SUFFIX,smad.ms.zhangyue.net,reject
@@ -703,11 +708,15 @@ HOST-SUFFIX,sms.ads.oppomobile.com,reject
 HOST-SUFFIX,sngmta.qq.com,reject
 HOST-SUFFIX,snowflake.qq.com,reject
 HOST-SUFFIX,ssapi.anythinktech.com,reject
+HOST-SUFFIX,ssp-sdk-api.jiguang.cn,reject
+HOST-SUFFIX,ssp-sdk-status.jiguang.cn,reject
 HOST-SUFFIX,staging-notify.sec.miui.com,reject
 HOST-SUFFIX,stat.dongqiudi.com,reject
 HOST-SUFFIX,stat.y.qq.com,reject
 HOST-SUFFIX,static.ads-twitter.com,reject
 HOST-SUFFIX,statichf.shihuocdn.cn,reject
+HOST-SUFFIX,stats-ipv6.jpush.cn,reject
+HOST-SUFFIX,stats.jpush.cn,reject
 HOST-SUFFIX,stats.wp.com,reject
 HOST-SUFFIX,statsigapi.net,reject
 HOST-SUFFIX,stg-data.ads.heytapmobi.com,reject
@@ -776,6 +785,7 @@ HOST-SUFFIX,tracker.gitee.com,reject
 HOST-SUFFIX,tracking-adnet.vivo.com.cn,reject
 HOST-SUFFIX,tracking.miui.com,reject
 HOST-SUFFIX,tracking.rus.miui.com,reject
+HOST-SUFFIX,tsis.jpush.cn,reject
 HOST-SUFFIX,tstatic.66mobi.com,reject
 HOST-SUFFIX,tuiguang.meitu.com,reject
 HOST-SUFFIX,tvapp.hpplay.cn,reject
@@ -808,6 +818,7 @@ HOST-SUFFIX,update.lejiao.tv,reject
 HOST-SUFFIX,update0.aiclk.com,reject
 HOST-SUFFIX,upgrade-update.hismarttv.com,reject
 HOST-SUFFIX,us.l.qq.com,reject
+HOST-SUFFIX,user.jpush.cn,reject
 HOST-SUFFIX,usr-api.aiclk.com,reject
 HOST-SUFFIX,utoken.umeng.com,reject
 HOST-SUFFIX,v.110route.cn,reject
