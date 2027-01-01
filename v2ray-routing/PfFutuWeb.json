@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:blogimg.futunn.com","full:cdn.futustatic.com","full:static.futunn.com","full:www.futuhk.com","full:www.futuhkapp.com","full:www.futunn.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

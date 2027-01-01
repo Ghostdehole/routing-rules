@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:www.bochk.com","full:www.cmbi.com.hk","full:www.cmbwinglungbank.com","full:www.cncbinternational.com","full:www.csci.hk","full:www.hsbc.com.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:www.hkma.gov.hk","full:www.iamsmart.gov.hk"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

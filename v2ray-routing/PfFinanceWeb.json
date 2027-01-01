@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:c.mql5.com","full:communication-app.ifastgb.com","full:static.ifastgb.com","full:www.ifastgb.com","full:www.mql5.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}

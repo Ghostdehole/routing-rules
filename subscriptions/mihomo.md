@@ -184,6 +184,12 @@
 | 广告与跟踪 · PfAdsSafe | 拒绝 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfAdsSafe.domain.mrs) | 同左 | 0 |
 | Google 联网检测 · PfGoogleConnectivity | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfGoogleConnectivity.domain.mrs) | 同左 | 0 |
 | Microsoft Copilot · PfMicrosoftCopilot | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfMicrosoftCopilot.domain.mrs) | 同左 | 0 |
+| 中信证券香港 · PfCiticsHk | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfCiticsHk.domain.mrs) | 同左 | 0 |
+| 香港银行与券商官网 · PfHkFinanceWeb | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfHkFinanceWeb.domain.mrs) | 同左 | 0 |
+| 香港公共服务官网 · PfHkPublicWeb | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfHkPublicWeb.domain.mrs) | 同左 | 0 |
+| 移动国际与香港官网 · PfHkMobileWeb | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfHkMobileWeb.domain.mrs) | 同左 | 0 |
+| 富途香港官网与静态资源 · PfFutuWeb | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfFutuWeb.domain.mrs) | 同左 | 0 |
+| 海外金融网站入口 · PfFinanceWeb | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfFinanceWeb.domain.mrs) | 同左 | 0 |
 | Steam 大陆下载 · PfSteamDownloadCn | 直连 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfSteamDownloadCn.domain.mrs) | 同左 | 0 |
 | Steam 全球下载 · PfSteamDownloadWorld | 默认节点 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfSteamDownloadWorld.domain.mrs) | 同左 | 0 |
 | bilibili-cdn 国际业务 · PfBilibiliCdnIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/mrs/PfBilibiliCdnIntl.domain.mrs) | 同左 | 0 |

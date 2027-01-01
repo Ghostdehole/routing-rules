@@ -1,0 +1,1 @@
+{"routing":{"rules":[{"domain":["full:www.cmi.chinamobile.com","full:www.hk.chinamobile.com"],"outboundTag":"SELECT_OUTBOUND","type":"field"}]}}
