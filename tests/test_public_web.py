@@ -8,6 +8,7 @@ from routing_rules.checks.public_services import check_public_web, first_hit, lo
 from routing_rules.core.address_space import AddressSpace
 from routing_rules.mainland.policy import DomainSet
 from routing_rules.policy import public_web as web
+from routing_rules.policy.adapter import selector_hosts
 from routing_rules.policy.protected_services import protected_hosts, terms
 from routing_rules.policy.replay import Matcher
 from routing_rules.security.ad_guards import regions
@@ -36,6 +37,22 @@ class PublicSites(unittest.TestCase):
 
     def hit(self, host):
         return first_hit(self.matcher, self.program, "fixture", host)
+
+    def test_exact_portal_does_not_hide_an_entire_catalog_suffix(self):
+        class Catalog:
+            def entries(self, name):
+                assert name == 'boc'
+                return {'!cn': {(2, 'bochk.com')}, '': {(3, 'other.example')}}
+
+        examples = selector_hosts(['geosite:boc@!cn'], Catalog())
+        self.assertEqual(set(examples), {'www.bochk.com', 'bochk.com', 'rr-witness.bochk.com'})
+        self.assertEqual(self.hit('www.bochk.com'), ('PfHkFinanceWeb', 'direct'))
+        self.assertEqual(self.hit('bochk.com'), ('PfOverseasRegion', 'proxy'))
+        self.assertTrue(any(self.hit(h)[1] == 'proxy' for h in examples))
+        self.assertEqual(selector_hosts(['full:www.bochk.com'], None), ['www.bochk.com'])
+        self.assertEqual(selector_hosts(['domain:bochk.com'], None), examples)
+        self.matcher.cache['PfHkFinanceWeb', 'names'] = DomainSet([('domain_suffix', 'bochk.com')])
+        self.assertFalse(any(self.hit(h)[1] == 'proxy' for h in examples))
 
     def test_reviewed_web_boundaries_and_owner(self):
         web.check_cases(load_cases())

@@ -4,7 +4,7 @@ import ipaddress
 import json
 import subprocess
 import sys
-from routing_rules.policy.adapter import ReleaseCatalog
+from routing_rules.policy.adapter import ReleaseCatalog, selector_hosts
 from routing_rules.policy import app_endpoints, github_actions, public_web
 from routing_rules.core.geo import cidrs
 from routing_rules.core.regex_compat import python_regex
@@ -178,15 +178,7 @@ def base_winner(host,ads_enabled=True):
 
 ad_conditional=[]
 for option in choices:
-    examples=set()
-    for expr in option['domains']:
-        kind,value=expr.split(':',1)
-        if kind=='geosite':
-            name,_,attr=value.partition('@')
-            examples.update(('www.'+v if k==2 else v) for k,v in db.entries(name)[attr] if k in (2,3))
-        elif kind in ('full','domain'):
-            examples.add(value)
-    witnesses=sorted(examples,key=lambda s:(len(s),s))
+    witnesses=selector_hosts(option['domains'],db)
     if any(base_winner(h)['rank']>=option['rank'] for h in witnesses): continue
     if any(base_winner(h)['id']=='PfAdsSafe' and base_winner(h,False)['rank']>=option['rank'] for h in witnesses):
         ad_conditional.append(option['id'])
