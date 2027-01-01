@@ -70,6 +70,33 @@ class PublicSites(unittest.TestCase):
                 self.assertNotEqual(self.hit("child." + host)[0], key)
         self.assertTrue(protected_hosts().isdisjoint(web.OWNERS))
 
+    def test_bank_homepages_do_not_change_authentication_or_shared_global_sites(self):
+        # Public homepages in the HKMA register, not registrable domains.
+        for base in ("bankcomm.com.hk", "chbank.com", "chiyubank.com", "citibank.com.hk",
+                     "dahsing.com", "fubonbank.com.hk", "hkbea.com", "icbcasia.com", "ncb.com.hk",
+                     "publicbank.com.hk", "shacombank.com.hk"):
+            self.assertEqual(self.hit("www." + base), ("PfHkFinanceWeb", "direct"))
+            for prefix in ("", "login.", "secure.", "mobile.", "api.", "cdn.", "www.www."):
+                self.assertNotEqual(self.hit(prefix + base)[0], "PfHkFinanceWeb")
+        self.assertEqual(self.hit("webtrade.citics.com.hk"), ("PfCiticsHk", "direct"))
+        self.assertEqual(self.hit("www.sc.com"), ("PfFinanceWeb", "proxy"))
+        for host in ("sc.com", "login.sc.com", "www.sc.com.hk", "www.hk.bankcomm.com",
+                     "www.asia.ccb.com", "www.ocbc.com", "www.ocbc.com.hk", "www.antbank.hk"):
+            self.assertNotIn(self.hit(host)[0], ("PfHkFinanceWeb", "PfFinanceWeb"))
+
+    def test_previous_web_matrix_must_match_its_own_witnesses(self):
+        doc = deepcopy(self.doc)
+        row = next(r for r in doc["services"] if r["id"] == "PfFinanceWeb")
+        row["host"].remove("www.sc.com")
+        row["sources"].remove("https://www.sc.com/")
+        older = web.validate(doc)
+        current = load_cases()
+        previous = [r for r in current if r["host"] != "www.sc.com"]
+        self.assertTrue(web.check_cases(previous, older))
+        for cases, snapshot in ((current, older), (previous, web.SERVICES)):
+            with self.assertRaisesRegex(ValueError, "www.sc.com"):
+                web.check_cases(cases, snapshot)
+
     def test_no_unreviewed_scope_or_ip(self):
         for patch in (dict(suffix=["hk"]), dict(host=["com.hk"]), dict(ip=["1.1.1.1"]),
                       dict(outbound="default"), dict(sources=["https://example.invalid/"])):

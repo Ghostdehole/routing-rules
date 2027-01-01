@@ -62,11 +62,15 @@
 | 分组 | 默认方向 | 范围与核对依据 |
 | --- | --- | --- |
 | `PfCiticsHk` | 直连 | [中信证券香港](https://www.citics.com.hk/)的 `citics.com.hk` 根域及子域。保留中信证券内地站及中信集团其他站点原有边界。 |
-| `PfHkFinanceWeb` | 直连 | 仅[中银香港](https://www.bochk.com/)、[招银国际](https://www.cmbi.com.hk/)、[招商永隆](https://www.cmbwinglungbank.com/)、[中信银行国际](https://www.cncbinternational.com/)、[中信建投国际](https://www.csci.hk/)和[汇丰香港](https://www.hsbc.com.hk/)这六个完整主机。 |
+| `PfHkFinanceWeb` | 直连 | 仅[中银香港](https://www.bochk.com/)、[招银国际](https://www.cmbi.com.hk/)、[招商永隆](https://www.cmbwinglungbank.com/)、[中信银行国际](https://www.cncbinternational.com/)、[中信建投国际](https://www.csci.hk/)和[汇丰香港](https://www.hsbc.com.hk/)这六个完整主机，以及下列 11 个经逐站复核的银行官网。 |
 | `PfHkPublicWeb` | 直连 | [金管局](https://www.hkma.gov.hk/)和[智方便](https://www.iamsmart.gov.hk/)的官网主机。 |
 | `PfHkMobileWeb` | 直连 | 仅移动国际与中国移动香港下表所列两个官网入口。保留国际业务接口、测速、私隐政策与其他业务原出口。 |
 | `PfFutuWeb` | 沿用默认代理 | [富途香港](https://www.futuhk.com/)官网及页面引用的脚本、图片和样式主机 `static.futunn.com`、`blogimg.futunn.com`、`cdn.futustatic.com`，以及官网请求的 `www.futuhkapp.com`、`www.futunn.com`。资源主机可能被同品牌其他页面共用。未扩大到独立认证、报告接口或 CDN IP。 |
-| `PfFinanceWeb` | 沿用默认代理 | [iFAST Global Bank](https://www.ifastgb.com/)官网、图标与页面数据（`static.ifastgb.com`、`communication-app.ifastgb.com`），以及 [MQL5](https://www.mql5.com/)和页面引用的图片、脚本与样式（`c.mql5.com`）。每项资源分别核对来源。 |
+| `PfFinanceWeb` | 沿用默认代理 | [iFAST Global Bank](https://www.ifastgb.com/)官网、图标与页面数据（`static.ifastgb.com`、`communication-app.ifastgb.com`），以及 [MQL5](https://www.mql5.com/)和页面引用的图片、脚本与样式（`c.mql5.com`），另含[渣打全球官网](https://www.sc.com/)。同一主机承载多个市场，保留代理和远程 DNS。 |
+
+[香港金管局的银行联系方式](https://www.hkma.gov.hk/eng/smart-consumers/account-opening/contact-details-of-banks/)用于核对官网身份。另核实了[交银香港](https://www.bankcomm.com.hk/)、[创兴](https://www.chbank.com/)、[集友](https://www.chiyubank.com/)、[花旗香港](https://www.citibank.com.hk/)、[大新](https://www.dahsing.com/)、[富邦香港](https://www.fubonbank.com.hk/)、[东亚](https://www.hkbea.com/)、[工银亚洲](https://www.icbcasia.com/)、[南洋商业银行](https://www.ncb.com.hk/)、[大众银行香港](https://www.publicbank.com.hk/)和[上海商业银行](https://www.shacombank.com.hk/)。两轮线路对照均确认直连可获得有效证书及页面或同站跳转。仅新增列表中的完整主机，独立网银、认证、支付、API 及共享静态资源主机均不随之调整。同一主机下的所有 URL 路径使用相同出站。
+
+回归还覆盖中信香港官网列出的 iTrade 入口 `webtrade.citics.com.hk`，由已有中信香港后缀匹配。测试公开入口和所属分组，不提交登录或交易请求。网站返回 403、字体文件 404、浏览器限制跨源请求时，分别记录，不能据此自动扩大直连或广告例外。
 
 [招商证券国际](https://www.cmschina.com.hk/)与招银国际是不同的机构，前者不随招银国际切换。
 

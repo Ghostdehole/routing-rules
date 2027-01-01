@@ -93,17 +93,26 @@ jobs:
               gh api -H "Accept: application/vnd.github.raw+json" \
                 "repos/Ghostdehole/routing-rules/contents/policies/route-dns-cases.json?ref=$shipped" \
                 > "$RUNNER_TEMP/shipped-routes.json"
+              if jq -e 'any(.cases[]; .host == "citics.com.hk")' "$RUNNER_TEMP/shipped-services.json" >/dev/null; then
+                gh api -H "Accept: application/vnd.github.raw+json" \
+                  "repos/Ghostdehole/routing-rules/contents/policies/public-web.json?ref=$shipped" \
+                  > "$RUNNER_TEMP/shipped-web.json"
+              fi
               # Only JSON crosses revisions. Validate every witness before replacing any file.
               unset GH_TOKEN
               python3 -B - "$RUNNER_TEMP" <<'PY'
           import json, sys
           from pathlib import Path
           from routing_rules.checks.public_services import validate_cases
-          from routing_rules.policy import regional
+          from routing_rules.policy import public_web, regional
           from routing_rules.checks.route_dns_consistency import validate_cases as validate_routes
 
           tmp = Path(sys.argv[1])
-          validate_cases(json.loads((tmp / "shipped-services.json").read_bytes()))
+          services = json.loads((tmp / "shipped-services.json").read_bytes())
+          validate_cases(services)
+          if any(c["host"] == "citics.com.hk" for c in services["cases"]):
+              web = public_web.validate(json.loads((tmp / "shipped-web.json").read_bytes()))
+              public_web.check_cases(services["cases"], web)
           spec = json.loads((tmp / "shipped-regional.json").read_bytes())
           regional.project(spec)
           regional.witnesses(spec)
@@ -113,7 +122,10 @@ jobs:
               cp "$RUNNER_TEMP/shipped-services.json" policies/public-services.json
               cp "$RUNNER_TEMP/shipped-regional.json" policies/regional.json
               cp "$RUNNER_TEMP/shipped-routes.json" policies/route-dns-cases.json
-              echo "Desktop compatibility replay · public services and regional decisions pinned to $shipped" >> "$GITHUB_STEP_SUMMARY"
+              if [[ -f "$RUNNER_TEMP/shipped-web.json" ]]; then
+                cp "$RUNNER_TEMP/shipped-web.json" policies/public-web.json
+              fi
+              echo "Desktop compatibility replay · service, website, route and regional decisions pinned to $shipped" >> "$GITHUB_STEP_SUMMARY"
             fi
           fi
       - name: Check the script and install pinned sing-box 1.14.7, 1.14.9 and 1.14.10

@@ -26,6 +26,7 @@ RESOURCES = {
     "PfFinanceWeb": {
         "www.ifastgb.com": {"static.ifastgb.com", "communication-app.ifastgb.com"},
         "www.mql5.com": {"c.mql5.com"},
+        "www.sc.com": set(),  # The same website serves several markets.
     },
 }
 MOBILE = frozenset({"www.cmi.chinamobile.com", "www.hk.chinamobile.com"})
@@ -60,7 +61,10 @@ def validate(doc):
             raise ValueError("Incorrect regional boundary")
         elif key in RESOURCES:
             by_site = RESOURCES[key]
-            if origins != by_site.keys() or set(hosts) != origins.union(*by_site.values()):
+            # Sites with linked resources must travel with every listed dependency.
+            # Standalone sites may be absent from older sealed snapshots.
+            required = {o for o, assets in by_site.items() if assets}
+            if not required <= origins <= by_site.keys() or set(hosts) != origins.union(*by_site.values()):
                 raise ValueError("Unreviewed shared asset or reporting host")
         elif origins != set(hosts) or any(not h.startswith("www.") for h in hosts):
             raise ValueError("Only reviewed public website hosts are accepted")
@@ -69,16 +73,27 @@ def validate(doc):
 
 
 SERVICES = validate(json.loads((ROOT / "policies/public-web.json").read_bytes()))
-OWNERS = {host: (r["id"], "direct" if r["outbound"] == "direct" else "proxy")
-          for r in SERVICES for host in r.get("host", [CITICS, "www." + CITICS])}
-LINKS = {r["id"]: set(r["sources"]) for r in SERVICES}
 
 
-def check_cases(cases):
+def owners(services):
+    return {host: (r["id"], "direct" if r["outbound"] == "direct" else "proxy")
+            for r in services for host in r.get("host", [CITICS, "www." + CITICS])}
+
+
+OWNERS = owners(SERVICES)
+
+
+def check_cases(cases, services=SERVICES):
     by_host = {c["host"]: c for c in cases}
-    for host, (owner, action) in OWNERS.items():
+    index = owners(services)
+    links = {r["id"]: set(r["sources"]) for r in services}
+    for hosts in RESOURCES.values():
+        for origin, assets in hosts.items():
+            if not assets and ((origin in by_host) != (origin in index)):
+                raise ValueError("Mismatched standalone public website " + origin)
+    for host, (owner, action) in index.items():
         case = by_host.get(host, {})
-        candidates = LINKS[owner]
+        candidates = links[owner]
         if owner in RESOURCES:
             candidates = {"https://" + origin + "/" for origin, group in RESOURCES[owner].items()
                           if host == origin or host in group}

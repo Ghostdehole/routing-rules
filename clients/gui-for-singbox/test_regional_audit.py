@@ -13,7 +13,7 @@ from test_reviewed_desktop import data, names, profile
 
 
 class RegionalCollisionTests(unittest.TestCase):
-    def test_only_stale_pushes_pin_both_tables_before_desktop_replay(self):
+    def test_only_stale_pushes_pin_all_tables_before_desktop_replay(self):
         workflow = (HERE.parents[1] / ".github/workflows/gui-for-singbox.yml").read_text(encoding="utf-8")
         push = workflow.split('if [[ "$GITHUB_EVENT_NAME" == push ]]; then', 1)[1]
         guard, replay = push.split('if [[ "$shipped" != "$GITHUB_SHA" ]]; then', 1)
@@ -21,13 +21,15 @@ class RegionalCollisionTests(unittest.TestCase):
         self.assertIn('^[0-9a-f]{40}$', guard)
         replay = replay.split("\n            fi", 1)[0]
         fetch, install = replay.split('unset GH_TOKEN', 1)
-        for policy, filename in (("public-services", "services"), ("regional", "regional")):
+        for policy, filename in (("public-services", "services"), ("regional", "regional"),
+                                 ("route-dns-cases", "routes"), ("public-web", "web")):
             endpoint = f"repos/Ghostdehole/routing-rules/contents/policies/{policy}.json?ref=$shipped"
             self.assertIn(endpoint, fetch)
             self.assertIn(f'> "$RUNNER_TEMP/shipped-{filename}.json"', fetch)
             copy = f'cp "$RUNNER_TEMP/shipped-{filename}.json" policies/{policy}.json'
             self.assertEqual(workflow.count(copy), 1)
-            for check in ("validate_cases(", "regional.project(", "regional.witnesses("):
+            for check in ("validate_cases(", "regional.project(", "regional.witnesses(",
+                          "validate_routes(", "public_web.validate(", "public_web.check_cases("):
                 self.assertLess(install.index(check), install.index(copy))
         self.assertIn('--require-reviewed --published-by "$PUBLISH_SHA" "$PUBLISH_RUN" "$PUBLISH_ATTEMPT"', workflow)
 
