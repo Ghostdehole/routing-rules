@@ -169,6 +169,6 @@ docs/allowlist-sources.md. The AdGuard DNS, web and regional projects
 share one evidence family.
 
 
-Optional extension source revision d25d83ff002aeaf3855259e7b617b627fabda6db
+Optional extension source revision 68fd9491c98b3b17e7eb152288c599cc6939d484
 Modified by Ghostdehole/routing-rules: reviewed subset, normalization, safety exclusions, deduplication, sharding and client translation. No additional independent vote. The corresponding source, headers, build code and input licenses are distributed in source.tar.gz of the same extensions tag. The reviewed selector mapping is in index.json. Core-derived records retain the original credits.
-Core data version: feeds-202612312203-c0bb1c7e12cd-4fe973e2c6c78506
+Core data version: feeds-202612312203-254640db4b04-3dfe29e919a9ffa8
