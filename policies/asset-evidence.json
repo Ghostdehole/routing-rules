@@ -431,6 +431,7 @@
     {
       "region": "cn", "source": "https://www.iqiyi.com/",
       "assets": {
+        "static-s.iqiyi.com": ["img"],
         "static.iqiyi.com": ["script"]
       }
     },

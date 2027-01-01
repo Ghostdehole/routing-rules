@@ -1,6 +1,6 @@
 # 广告误拦排查与资料来源
 
-2027 年 1 月 1 日复核陆金所公开站点。下列表格首列列出 343 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+2027 年 1 月 1 日复核陆金所公开站点和爱奇艺首页图标。下列表格首列列出 343 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 307 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
 
 ## 服务入口的广告误拦修正
 
@@ -324,7 +324,7 @@ BugSnag 的错误、会话、构建上报与[性能采集](https://github.com/bu
 | [www.huaweicloud.com](https://www.huaweicloud.com/) | `portal.hc-cdn.com`、`res-static.hc-cdn.cn`、`res-video.hc-cdn.com` |
 | [www.icbc.com.cn](https://www.icbc.com.cn/) | `v.icbc.com.cn` |
 | [www.icourse163.org](https://www.icourse163.org/) | `acstatic-dun.126.net`、`edu-cms.nosdn.127.net`、`edu-image.nosdn.127.net`、`mc.stu.126.net`、`mooc-image.nosdn.127.net` |
-| [www.iqiyi.com](https://www.iqiyi.com/) | `static.iqiyi.com` |
+| [www.iqiyi.com](https://www.iqiyi.com/) | `static.iqiyi.com`、`static-s.iqiyi.com`（首页普通图标和背景与部分推广图共用，仅对该完整主机排除广告命中） |
 | [www.jd.com](https://www.jd.com/) | `m.360buyimg.com`、`misc.360buyimg.com`、`static.360buyimg.com`、`storage.360buyimg.com` |
 | [www.jlc.com](https://www.jlc.com/) | `pbt-pub.jlc.com`、`static.jlc.com` |
 | [www.kimi.com](https://www.kimi.com/) | `statics.moonshot.cn` |

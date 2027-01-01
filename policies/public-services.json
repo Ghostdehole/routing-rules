@@ -601,6 +601,7 @@
     {"host":"ssh.github.com","expect":"proxy","evidence":"https://docs.github.com/en/authentication/troubleshooting-ssh/using-ssh-over-the-https-port","scope":"endpoint"},
     {"host":"ssl.ptlogin2.qq.com","expect":"direct","evidence":"https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/tencent#L26","scope":"qq.com"},
     {"host":"staging.to-do.microsoft.com","expect":"proxy","evidence":"https://learn.microsoft.com/en-us/windows/privacy/manage-windows-11-endpoints","scope":"endpoint"},
+    {"host":"static-s.iqiyi.com","expect":"direct","evidence":"https://www.iqiyi.com/","scope":"endpoint"},
     {"host":"static.cdninstagram.com","expect":"proxy","evidence":"https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/instagram#L7","scope":"cdninstagram.com"},
     {"host":"static.futunn.com","expect":"proxy","evidence":"https://www.futuhk.com/","scope":"endpoint"},
     {"host":"static.gc.apple.com","expect":"direct","evidence":"https://github.com/v2fly/domain-list-community/blob/51adeaf86cb21c3a32963d9f4a42e2e3d29f7f9c/data/apple#L895","scope":"static.gc.apple.com"},

@@ -56,6 +56,25 @@ class AdvertisingScope(unittest.TestCase):
                 compiled, _ = advertising.build_ads({'category-ads-all': b''}, [])
             self.assertEqual(curated_rows(compiled), accepted)
 
+    def test_shared_iqiyi_images_do_not_excuse_other_ads_or_threats(self):
+        from routing_rules.security.ad_guards import regions
+        from routing_rules.security.guard_evidence import inventory
+
+        target = 'static-s.iqiyi.com'
+        self.assertIn('policies/asset-evidence.json#www.iqiyi.com', inventory()[target]['evidence'])
+        forbidden = {'ad.' + target, 'ad.iqiyi.com', 'cm.bilibili.com'}
+        other_ads = {('domain', h) for h in forbidden}
+        for group in ('ads', 'ads-cn-extra'):
+            with self.subTest(group=group):
+                self.assertEqual(filter_ads(other_ads | {('domain', target)}, group), other_ads)
+                with self.assertRaises(ValueError):
+                    filter_ads({('domain_suffix', 'iqiyi.com')}, group)
+        protected = regions()
+        self.assertIn(target, protected['cn'])
+        self.assertTrue(forbidden.isdisjoint(protected['cn']))
+        for threat in [('domain', target), ('domain_suffix', 'iqiyi.com')]:
+            self.assertNotIn(target, eligible([threat], protected)['cn'])
+
     def test_reviewed_hosts_stay_exact_in_every_ad_layer(self):
         names = set(BILI_ROLES)
         explicit = 'ads.dataflow.biliapi.com'

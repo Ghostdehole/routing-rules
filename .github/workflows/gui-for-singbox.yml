@@ -7,7 +7,7 @@ on:
             'policies/app-endpoints.json', 'routing_rules/policy/app_endpoints.py', 'routing_rules/policy/oss_regions.py',
             'routing_rules/policy/github_actions.py', 'policies/mainland-services.json',
             'policies/regional.json', 'policies/regional-protection.json',
-            'policies/essential-endpoints.json', 'policies/collection-services.json',
+            'policies/asset-evidence.json', 'policies/essential-endpoints.json', 'policies/collection-services.json',
             'routing_rules/security/guard_evidence.py','routing_rules/clients/guarded.py',
             'routing_rules/policy/regional.py', 'routing_rules/checks/regional*.py',
             'policies/precedence.json', 'routing_rules/policy/protected_services.py',
