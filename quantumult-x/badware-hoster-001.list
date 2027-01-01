@@ -223,6 +223,7 @@ HOST-SUFFIX,blackblogs.org,reject
 HOST-SUFFIX,blink.hirebiz.com,reject
 HOST-SUFFIX,blinkweb.com,reject
 HOST-SUFFIX,blog-online.eu,reject
+HOST-SUFFIX,blog.co.uk,reject
 HOST-SUFFIX,blog.lc,reject
 HOST-SUFFIX,blogcheese.com,reject
 HOST-SUFFIX,bloggt.de,reject
@@ -243,6 +244,7 @@ HOST-SUFFIX,blogspot.co,reject
 HOST-SUFFIX,blogspot.co.at,reject
 HOST-SUFFIX,blogspot.co.id,reject
 HOST-SUFFIX,blogspot.co.il,reject
+HOST-SUFFIX,blogspot.co.in,reject
 HOST-SUFFIX,blogspot.co.ke,reject
 HOST-SUFFIX,blogspot.co.nz,reject
 HOST-SUFFIX,blogspot.co.uk,reject

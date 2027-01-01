@@ -1390,6 +1390,7 @@ HOST-SUFFIX,dns.nhtsky.com,reject
 HOST-SUFFIX,dns.nic.in,reject
 HOST-SUFFIX,dns.niccoli.cc,reject
 HOST-SUFFIX,dns.nick-slowinski.de,reject
+HOST-SUFFIX,dns.nicolas-dorriere.fr,reject
 HOST-SUFFIX,dns.nicolas.vip,reject
 HOST-SUFFIX,dns.nieto.app,reject
 HOST-SUFFIX,dns.niffelen.com,reject
@@ -1823,7 +1824,6 @@ HOST-SUFFIX,dns4.bortus.io,reject
 HOST-SUFFIX,dns4.home-albrecht.com,reject
 HOST-SUFFIX,dns4me.net,reject
 HOST-SUFFIX,dns5.home-albrecht.com,reject
-HOST-SUFFIX,dns6.web.id,reject
 HOST-SUFFIX,dns8.org,reject
 HOST-SUFFIX,dns9.quad9.net,reject
 HOST-SUFFIX,dnsadguard.destaafif.my.id,reject

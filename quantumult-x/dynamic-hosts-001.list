@@ -538,6 +538,7 @@ HOST-SUFFIX,eolicatalinay.cl,reject
 HOST-SUFFIX,epac.to,reject
 HOST-SUFFIX,epicgamer.org,reject
 HOST-SUFFIX,epicmilk.com,reject
+HOST-SUFFIX,erke.biz.tr,reject
 HOST-SUFFIX,esmtp.biz,reject
 HOST-SUFFIX,essentialventure.com,reject
 HOST-SUFFIX,essexregional.org,reject
@@ -1035,7 +1036,6 @@ HOST-SUFFIX,lflinkup.org,reject
 HOST-SUFFIX,librarybag.com,reject
 HOST-SUFFIX,likes-pie.com,reject
 HOST-SUFFIX,likescandy.com,reject
-HOST-SUFFIX,limit.org.uk,reject
 HOST-SUFFIX,line.pm,reject
 HOST-SUFFIX,linkin.tw,reject
 HOST-SUFFIX,linkpc.net,reject
@@ -1212,7 +1212,6 @@ HOST-SUFFIX,netea.me,reject
 HOST-SUFFIX,netlord.de,reject
 HOST-SUFFIX,netmask.ca,reject
 HOST-SUFFIX,networkguru.com,reject
-HOST-SUFFIX,networkoutpost.com,reject
 HOST-SUFFIX,nevalain.ru,reject
 HOST-SUFFIX,ninth.biz,reject
 HOST-SUFFIX,no-domain.name,reject

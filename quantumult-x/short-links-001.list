@@ -334,6 +334,7 @@ HOST-SUFFIX,7z.si,reject
 HOST-SUFFIX,8.ly,reject
 HOST-SUFFIX,8591.tw,reject
 HOST-SUFFIX,888df.com,reject
+HOST-SUFFIX,88win.link,reject
 HOST-SUFFIX,89bet69.cc,reject
 HOST-SUFFIX,89bet69.net,reject
 HOST-SUFFIX,89q.sk,reject
@@ -1193,6 +1194,7 @@ HOST-SUFFIX,bonai.re,reject
 HOST-SUFFIX,bonap.it,reject
 HOST-SUFFIX,bonsaifreespins.com,reject
 HOST-SUFFIX,bonsaiyamasignup.com,reject
+HOST-SUFFIX,boob.city,reject
 HOST-SUFFIX,boofola.link,reject
 HOST-SUFFIX,bookdjprime.com,reject
 HOST-SUFFIX,booki.ng,reject
@@ -2654,6 +2656,7 @@ HOST-SUFFIX,geni.us,reject
 HOST-SUFFIX,genie.co.kr,reject
 HOST-SUFFIX,geniuslink.com,reject
 HOST-SUFFIX,geniusqr.io,reject
+HOST-SUFFIX,genlink.me,reject
 HOST-SUFFIX,genvalo.com,reject
 HOST-SUFFIX,genxlink.com,reject
 HOST-SUFFIX,genzurl.com,reject
@@ -4192,7 +4195,6 @@ HOST-SUFFIX,linkjust.com,reject
 HOST-SUFFIX,linkkece.com,reject
 HOST-SUFFIX,linkkita.me,reject
 HOST-SUFFIX,linkkl.com,reject
-HOST-SUFFIX,linkko.fikydex.com,reject
 HOST-SUFFIX,linkkp.com,reject
 HOST-SUFFIX,linkku-bp.com,reject
 HOST-SUFFIX,linkku-dn.com,reject
@@ -4288,7 +4290,6 @@ HOST-SUFFIX,links4money.com,reject
 HOST-SUFFIX,linksa.me,reject
 HOST-SUFFIX,linksable.to,reject
 HOST-SUFFIX,linksbr.com.br,reject
-HOST-SUFFIX,linksc.click,reject
 HOST-SUFFIX,linkscop.me,reject
 HOST-SUFFIX,linksdr.com,reject
 HOST-SUFFIX,linksdude.com,reject
@@ -5070,7 +5071,6 @@ HOST-SUFFIX,mz.cm,reject
 HOST-SUFFIX,mzd.tools,reject
 HOST-SUFFIX,mzl.la,reject
 HOST-SUFFIX,mzm1.de,reject
-HOST-SUFFIX,n-short.me,reject
 HOST-SUFFIX,n.opn.tl,reject
 HOST-SUFFIX,n.pr,reject
 HOST-SUFFIX,n28.it,reject
@@ -6093,6 +6093,7 @@ HOST-SUFFIX,redsend.net,reject
 HOST-SUFFIX,redsto.ne,reject
 HOST-SUFFIX,redtolnk.com,reject
 HOST-SUFFIX,redu.it,reject
+HOST-SUFFIX,reduced.to,reject
 HOST-SUFFIX,reducelnk.com,reject
 HOST-SUFFIX,reel.io,reject
 HOST-SUFFIX,reelsdownload.net,reject
@@ -6543,7 +6544,6 @@ HOST-SUFFIX,shkurt.al,reject
 HOST-SUFFIX,shlink-app.ifo.am,reject
 HOST-SUFFIX,shlink.in,reject
 HOST-SUFFIX,shlink.io,reject
-HOST-SUFFIX,shln.io,reject
 HOST-SUFFIX,shln.me,reject
 HOST-SUFFIX,shlom.in,reject
 HOST-SUFFIX,shme.io,reject
@@ -8305,6 +8305,7 @@ HOST-SUFFIX,urlcentre.com,reject
 HOST-SUFFIX,urlchecker.info,reject
 HOST-SUFFIX,urlco.co,reject
 HOST-SUFFIX,urlcort.com,reject
+HOST-SUFFIX,urlcover.com,reject
 HOST-SUFFIX,urlcrop.com,reject
 HOST-SUFFIX,urlcut.at,reject
 HOST-SUFFIX,urlcut.ch,reject
@@ -8323,7 +8324,6 @@ HOST-SUFFIX,urlfile.xyz,reject
 HOST-SUFFIX,urlflea.com,reject
 HOST-SUFFIX,urlforyou.com,reject
 HOST-SUFFIX,urlgeni.us,reject
-HOST-SUFFIX,urlgit.com,reject
 HOST-SUFFIX,urlgo.fr,reject
 HOST-SUFFIX,urlhub-rouge.vercel.app,reject
 HOST-SUFFIX,urlhub.ai,reject
@@ -8946,7 +8946,6 @@ HOST-SUFFIX,x.se,reject
 HOST-SUFFIX,x10.mx,reject
 HOST-SUFFIX,x11.pw,reject
 HOST-SUFFIX,x1a.eu,reject
-HOST-SUFFIX,x2c.eu,reject
 HOST-SUFFIX,x2l.ir,reject
 HOST-SUFFIX,x2t.com,reject
 HOST-SUFFIX,x2y.me,reject
@@ -9047,7 +9046,6 @@ HOST-SUFFIX,xxlink.me,reject
 HOST-SUFFIX,xxs.pt,reject
 HOST-SUFFIX,xxxdwz.cc,reject
 HOST-SUFFIX,xxxdwz.co,reject
-HOST-SUFFIX,xxxdwz.com,reject
 HOST-SUFFIX,xxxl.ink,reject
 HOST-SUFFIX,xy.ar,reject
 HOST-SUFFIX,xzb.cc,reject

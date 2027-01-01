@@ -252,7 +252,6 @@ HOST-SUFFIX,allesescooter.de,reject
 HOST-SUFFIX,allesfurzuhause.de,reject
 HOST-SUFFIX,allesheizung.de,reject
 HOST-SUFFIX,allesschneider.shop,reject
-HOST-SUFFIX,allforyourlife.org,reject
 HOST-SUFFIX,allfree.me,reject
 HOST-SUFFIX,allgamesinone.com,reject
 HOST-SUFFIX,allgifts.site,reject
@@ -544,6 +543,7 @@ HOST-SUFFIX,asela-handel.de,reject
 HOST-SUFFIX,asfig-strasse.com,reject
 HOST-SUFFIX,asfinaq.de,reject
 HOST-SUFFIX,asfinet.info,reject
+HOST-SUFFIX,ashbergh.com,reject
 HOST-SUFFIX,ashibellebeauty.com,reject
 HOST-SUFFIX,ashvillecustomsaunas.com,reject
 HOST-SUFFIX,asiaingeschaft.com,reject
@@ -1076,7 +1076,6 @@ HOST-SUFFIX,biladishop.com,reject
 HOST-SUFFIX,billardpros.com,reject
 HOST-SUFFIX,billardsportshop.com,reject
 HOST-SUFFIX,billig-werkzeug.com,reject
-HOST-SUFFIX,billigcampings.com,reject
 HOST-SUFFIX,billigdesignerkleidung.de,reject
 HOST-SUFFIX,billigelektrofahrrad.com,reject
 HOST-SUFFIX,billiger-heizen.com,reject
@@ -1659,7 +1658,6 @@ HOST-SUFFIX,clicfenetres-sarl.de,reject
 HOST-SUFFIX,click-earn.to,reject
 HOST-SUFFIX,click-zigaretten.com,reject
 HOST-SUFFIX,clickeentregas.com.br,reject
-HOST-SUFFIX,clickgadgets.club,reject
 HOST-SUFFIX,clickworker.de,reject
 HOST-SUFFIX,client.vertorise.com,reject
 HOST-SUFFIX,clifbarosterreich.at,reject
@@ -2644,6 +2642,7 @@ HOST-SUFFIX,essanzashop.com,reject
 HOST-SUFFIX,essaro.de,reject
 HOST-SUFFIX,essayplanet.org,reject
 HOST-SUFFIX,essor-invexaro.fr,reject
+HOST-SUFFIX,essorinvexaro.fr,reject
 HOST-SUFFIX,estatesalescharlestonwestvirginia.com,reject
 HOST-SUFFIX,estilobrasilofertas.com,reject
 HOST-SUFFIX,estiloserena.com.br,reject
@@ -3272,6 +3271,7 @@ HOST-SUFFIX,gartenrasenmaher.com,reject
 HOST-SUFFIX,gartenratgeberplus.de,reject
 HOST-SUFFIX,gartensbillig.com,reject
 HOST-SUFFIX,gartenschoner.com,reject
+HOST-SUFFIX,gartenschritte.de,reject
 HOST-SUFFIX,gartenschwester.de,reject
 HOST-SUFFIX,gartensim.de,reject
 HOST-SUFFIX,gartenstores.com,reject
@@ -4219,7 +4219,6 @@ HOST-SUFFIX,hyip.com,reject
 HOST-SUFFIX,hypedrip.top,reject
 HOST-SUFFIX,hyper-pools.com,reject
 HOST-SUFFIX,hyperx-pool.com,reject
-HOST-SUFFIX,hypma.com,reject
 HOST-SUFFIX,hypo-4u.de,reject
 HOST-SUFFIX,i-velus.com,reject
 HOST-SUFFIX,ia-patrimoine.com,reject
@@ -4443,7 +4442,6 @@ HOST-SUFFIX,jackjonesbootmaker.com,reject
 HOST-SUFFIX,jackwolfskinoutletdeutschland.de,reject
 HOST-SUFFIX,jagdschwestern.de,reject
 HOST-SUFFIX,jagute.de,reject
-HOST-SUFFIX,jairpecas.com,reject
 HOST-SUFFIX,janinahfashionstore.com,reject
 HOST-SUFFIX,janner.shop,reject
 HOST-SUFFIX,jans.gmbh,reject
@@ -4516,7 +4514,6 @@ HOST-SUFFIX,jokerycasino-online.de,reject
 HOST-SUFFIX,joketland.com,reject
 HOST-SUFFIX,jokettlannd.com,reject
 HOST-SUFFIX,joko-musik.com,reject
-HOST-SUFFIX,jolamsneaker.com,reject
 HOST-SUFFIX,jolyeshop.com,reject
 HOST-SUFFIX,jon-balkanshop.de,reject
 HOST-SUFFIX,jonasblsake.com,reject
@@ -4626,7 +4623,6 @@ HOST-SUFFIX,kamagra-pro.online,reject
 HOST-SUFFIX,kamagra-shop-cesko.com,reject
 HOST-SUFFIX,kamagra-shop.eu,reject
 HOST-SUFFIX,kamagra-shop.sk,reject
-HOST-SUFFIX,kamagra-sk.eu,reject
 HOST-SUFFIX,kamagra-slovakia.sk,reject
 HOST-SUFFIX,kamagra-viagra-cialis.sk,reject
 HOST-SUFFIX,kamagra-webshop.com,reject
@@ -4702,6 +4698,7 @@ HOST-SUFFIX,kanuonlineshop.com,reject
 HOST-SUFFIX,kanyecharms.store,reject
 HOST-SUFFIX,kanzlei-neudeck.de,reject
 HOST-SUFFIX,kapitaalkern.com,reject
+HOST-SUFFIX,kapital-direkt.de,reject
 HOST-SUFFIX,kapitalcheck.de,reject
 HOST-SUFFIX,kappafi.com,reject
 HOST-SUFFIX,kappasuomi.com,reject
@@ -4899,10 +4896,12 @@ HOST-SUFFIX,kora-store.de,reject
 HOST-SUFFIX,korata.com,reject
 HOST-SUFFIX,korbheld.de,reject
 HOST-SUFFIX,korfys.shop,reject
+HOST-SUFFIX,korumde.com,reject
 HOST-SUFFIX,korvenox.com,reject
 HOST-SUFFIX,koupit-pilulky.com,reject
 HOST-SUFFIX,koupit-pilulky.cz,reject
 HOST-SUFFIX,koupitedpilulky.com,reject
+HOST-SUFFIX,koupitpsychedelika.cz,reject
 HOST-SUFFIX,kowela.com,reject
 HOST-SUFFIX,kpnukknv.shop,reject
 HOST-SUFFIX,kpoweronline.com,reject
@@ -5284,7 +5283,6 @@ HOST-SUFFIX,longchamposterrelch.com,reject
 HOST-SUFFIX,longchampsale.de,reject
 HOST-SUFFIX,longrunfood.com,reject
 HOST-SUFFIX,loomzo.com,reject
-HOST-SUFFIX,loop-earplugsschweiz.com,reject
 HOST-SUFFIX,loporty.shop,reject
 HOST-SUFFIX,loraartweare.shop,reject
 HOST-SUFFIX,lorenz-kurreisen.de,reject
@@ -5480,7 +5478,6 @@ HOST-SUFFIX,markeat.net,reject
 HOST-SUFFIX,markenboss.de,reject
 HOST-SUFFIX,market.cedarbourne.com,reject
 HOST-SUFFIX,market.darrowmere.com,reject
-HOST-SUFFIX,market.fieldcrofton.com,reject
 HOST-SUFFIX,market.galeririva.com,reject
 HOST-SUFFIX,market.glenleigha.com,reject
 HOST-SUFFIX,market.livaxxen.org,reject
@@ -6244,6 +6241,7 @@ HOST-SUFFIX,nova-finance.net,reject
 HOST-SUFFIX,novafin.org,reject
 HOST-SUFFIX,novafinanz.de,reject
 HOST-SUFFIX,novambients.de,reject
+HOST-SUFFIX,novando.de,reject
 HOST-SUFFIX,novaoutletshopcheckout.site,reject
 HOST-SUFFIX,novaoutletshopcheckoutpay.site,reject
 HOST-SUFFIX,novaoutletshopcheckoutpay.store,reject
@@ -6457,7 +6455,6 @@ HOST-SUFFIX,onlineshop77.de,reject
 HOST-SUFFIX,onlineshopman.de,reject
 HOST-SUFFIX,onlinesupport24.top,reject
 HOST-SUFFIX,onlineteddy.com,reject
-HOST-SUFFIX,onlinetoolsale.com,reject
 HOST-SUFFIX,onlinetopgarden.com,reject
 HOST-SUFFIX,onlinevrach-24.online,reject
 HOST-SUFFIX,onlinomarkt.de,reject
@@ -6666,7 +6663,6 @@ HOST-SUFFIX,pdkosmetik.de,reject
 HOST-SUFFIX,peakdesigns.de,reject
 HOST-SUFFIX,peakexperiences.ritll.com,reject
 HOST-SUFFIX,peawholesaler.com,reject
-HOST-SUFFIX,pecasusadasantista.com,reject
 HOST-SUFFIX,pedalfreunde.de,reject
 HOST-SUFFIX,pedalpalast.de,reject
 HOST-SUFFIX,peekcloppenburg-berlin.de,reject
@@ -6770,6 +6766,7 @@ HOST-SUFFIX,pharmaserve.com,reject
 HOST-SUFFIX,pharmatheke-europe.com,reject
 HOST-SUFFIX,pharmrx-1.com,reject
 HOST-SUFFIX,pharmuno.com,reject
+HOST-SUFFIX,philippsthomas.com,reject
 HOST-SUFFIX,phoenix-elektro.com,reject
 HOST-SUFFIX,phone-pool.de,reject
 HOST-SUFFIX,photoschneider.de,reject
@@ -6884,6 +6881,7 @@ HOST-SUFFIX,portugalnewstoday.com,reject
 HOST-SUFFIX,poseidon-home.com,reject
 HOST-SUFFIX,poseidonbikeworld.shop,reject
 HOST-SUFFIX,post-nachsenden.de,reject
+HOST-SUFFIX,postcard.news,reject
 HOST-SUFFIX,postgazettenewstoday.com,reject
 HOST-SUFFIX,potencia-shop.com,reject
 HOST-SUFFIX,potencianovelowebaruhaz.com,reject
@@ -7183,7 +7181,6 @@ HOST-SUFFIX,regional.events,reject
 HOST-SUFFIX,rehaubrandstore.com,reject
 HOST-SUFFIX,reichwahl.de,reject
 HOST-SUFFIX,reifen-dreyer.com,reject
-HOST-SUFFIX,reifenaro.com,reject
 HOST-SUFFIX,reifencheck.net,reject
 HOST-SUFFIX,reifendienst-notdienst.jimdosite.com,reject
 HOST-SUFFIX,reifenritter.com,reject
@@ -7462,6 +7459,7 @@ HOST-SUFFIX,saleroadvwx.com,reject
 HOST-SUFFIX,sales-deere.de,reject
 HOST-SUFFIX,salesappv51.de,reject
 HOST-SUFFIX,salesdaddymasterclass.com,reject
+HOST-SUFFIX,saleshedet.click,reject
 HOST-SUFFIX,saleshop24.shop,reject
 HOST-SUFFIX,salesmaxxer.de,reject
 HOST-SUFFIX,salesnaifest.net,reject
@@ -7497,7 +7495,6 @@ HOST-SUFFIX,sanitaer-meier.de,reject
 HOST-SUFFIX,sanitaerfreude.com,reject
 HOST-SUFFIX,sanitaetshausshop.com,reject
 HOST-SUFFIX,sante360plus.com,reject
-HOST-SUFFIX,santorinicasa.com,reject
 HOST-SUFFIX,sanuk-philippines.com,reject
 HOST-SUFFIX,sanukdublin.com,reject
 HOST-SUFFIX,sanuknz.com,reject
@@ -7646,7 +7643,6 @@ HOST-SUFFIX,senade.de,reject
 HOST-SUFFIX,sendrasuomi.net,reject
 HOST-SUFFIX,senhheiser.icu,reject
 HOST-SUFFIX,senkkopfschraube.com,reject
-HOST-SUFFIX,sensecap.io,reject
 HOST-SUFFIX,senvix.de,reject
 HOST-SUFFIX,seoeeo.com,reject
 HOST-SUFFIX,sepgoal.com,reject
@@ -7838,7 +7834,6 @@ HOST-SUFFIX,skvurthalen.at,reject
 HOST-SUFFIX,sky-trikot-shop.de,reject
 HOST-SUFFIX,skysupp.com,reject
 HOST-SUFFIX,skyvault.ltd,reject
-HOST-SUFFIX,sl-handel.de,reject
 HOST-SUFFIX,sl-leasinggesmbh.at,reject
 HOST-SUFFIX,slavianstore.com,reject
 HOST-SUFFIX,sleevefleh.com,reject
@@ -7898,7 +7893,6 @@ HOST-SUFFIX,sogoinvest.com,reject
 HOST-SUFFIX,sohigmbh.com,reject
 HOST-SUFFIX,sohlenlos.com,reject
 HOST-SUFFIX,sojakerzen.com,reject
-HOST-SUFFIX,solacebeauty.shop,reject
 HOST-SUFFIX,solagoshop.de,reject
 HOST-SUFFIX,solamira.de,reject
 HOST-SUFFIX,solancie.com,reject
@@ -7987,7 +7981,6 @@ HOST-SUFFIX,sotruck-partners.com,reject
 HOST-SUFFIX,souhutiyu-online.com,reject
 HOST-SUFFIX,soundcore.co.at,reject
 HOST-SUFFIX,soundtechnik-schmidt.de,reject
-HOST-SUFFIX,sousaltd.de,reject
 HOST-SUFFIX,southvalley.com.br,reject
 HOST-SUFFIX,souzaeoliveira.com.br,reject
 HOST-SUFFIX,sovennas-en.com,reject
@@ -8184,7 +8177,6 @@ HOST-SUFFIX,storch-apotheke.com,reject
 HOST-SUFFIX,store-awnings.com,reject
 HOST-SUFFIX,store-nyx.com,reject
 HOST-SUFFIX,store-specialty.com,reject
-HOST-SUFFIX,store.calverivani.com,reject
 HOST-SUFFIX,store.elmleigha.com,reject
 HOST-SUFFIX,store.maveliselo.com,reject
 HOST-SUFFIX,store.promomesh.com,reject
@@ -8466,6 +8458,7 @@ HOST-SUFFIX,tfbs-shop.com,reject
 HOST-SUFFIX,tfipost.com,reject
 HOST-SUFFIX,tga-degenfeld.at,reject
 HOST-SUFFIX,tgrdgljt.shop,reject
+HOST-SUFFIX,th0manns0und.shop,reject
 HOST-SUFFIX,thaibizdaily.com,reject
 HOST-SUFFIX,thailaendischekuecheberlin.de,reject
 HOST-SUFFIX,thailives.com,reject
@@ -8622,7 +8615,6 @@ HOST-SUFFIX,tondeusediscount.com,reject
 HOST-SUFFIX,tondratex.com,reject
 HOST-SUFFIX,tonedo.de,reject
 HOST-SUFFIX,toni-greif.de,reject
-HOST-SUFFIX,toniesrabattde.com,reject
 HOST-SUFFIX,toniesspielzeug.com,reject
 HOST-SUFFIX,tonmann.net,reject
 HOST-SUFFIX,toolclearancesale.com,reject
@@ -8806,7 +8798,6 @@ HOST-SUFFIX,truft.de,reject
 HOST-SUFFIX,trumanschuhe.com,reject
 HOST-SUFFIX,trumerholz-store.shop,reject
 HOST-SUFFIX,trupharmacbd.com,reject
-HOST-SUFFIX,trusted-online-generic.com,reject
 HOST-SUFFIX,trustedcroatian.com,reject
 HOST-SUFFIX,trustedmedstore24.com,reject
 HOST-SUFFIX,trustedrxsolutions.com,reject
@@ -9223,7 +9214,6 @@ HOST-SUFFIX,warenhauswelt.com,reject
 HOST-SUFFIX,warenmarkt24.com,reject
 HOST-SUFFIX,warenweltpro.com,reject
 HOST-SUFFIX,waris-solar.de,reject
-HOST-SUFFIX,warmeholz.com,reject
 HOST-SUFFIX,warmeholze.de,reject
 HOST-SUFFIX,warmeholzhaus.com,reject
 HOST-SUFFIX,warmeluxe.com,reject
@@ -9246,7 +9236,6 @@ HOST-SUFFIX,wasserwelpen.de,reject
 HOST-SUFFIX,wassono.myshopify.com,reject
 HOST-SUFFIX,watch-zorlu.de,reject
 HOST-SUFFIX,watchbyhand.com,reject
-HOST-SUFFIX,watchclock.de,reject
 HOST-SUFFIX,watchcod-nz.shop,reject
 HOST-SUFFIX,watchdealseu.shop,reject
 HOST-SUFFIX,watchfaceshub.com,reject
@@ -9464,7 +9453,6 @@ HOST-SUFFIX,workerflix.com,reject
 HOST-SUFFIX,workhomeoffice.de,reject
 HOST-SUFFIX,workingpool-el.com,reject
 HOST-SUFFIX,workshopdiac.com,reject
-HOST-SUFFIX,workshopgearonline.com,reject
 HOST-SUFFIX,workshophafen.de,reject
 HOST-SUFFIX,world-coin.eu,reject
 HOST-SUFFIX,worldchinesemedia.com,reject
@@ -9678,6 +9666,7 @@ HOST-SUFFIX,zulveninvestatm.com,reject
 HOST-SUFFIX,zumaro.de,reject
 HOST-SUFFIX,zumil.de,reject
 HOST-SUFFIX,zusammenmitthule.de,reject
+HOST-SUFFIX,zusellmk.click,reject
 HOST-SUFFIX,zweirad-handel.com,reject
 HOST-SUFFIX,zwergspitzpomeranian.com,reject
 HOST-SUFFIX,zycrian.com,reject
