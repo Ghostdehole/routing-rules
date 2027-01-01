@@ -1,13 +1,13 @@
 # Diff Report · 发布差异
 
-从 rules-202612312203-d0a398f81846 到 rules-202612312203-5ec9a6790dc9
+从 rules-202612312203-5ec9a6790dc9 到 rules-202612312203-c0bb1c7e12cd
 
 | 核心文件 | 旧组数 | 新组数 | 丢失 ID | 原有选择内容变更 |
 |---|---:|---:|---:|---:|
-| policy.json | 95 | 101 | 0 | 0 |
+| policy.json | 101 | 101 | 0 | 2 |
 | catalog.json | 1243 | 1243 | 0 | 0 |
 
-新增启用项为 PfCiticsHk、PfFinanceWeb、PfFutuWeb、PfHkFinanceWeb、PfHkMobileWeb、PfHkPublicWeb。
+新增启用项为 无。
 GeoIP 地址并集一致的分组有 262 个，变动 0 个。中美 IPv4 及 IPv6 交叠分别为 0、0 段。
 GeoSite 语义变动 0 组。
 
