@@ -326,6 +326,52 @@ class DesktopEditions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Reject priority"):
             check({"domain": "other.example"})
 
+    def test_international_size_drift_checks_every_inversion(self):
+        # Reproduce run 132 with the reviewed native slots, not a brand exemption.
+        ids = ["PfXiaomiIntl", "PfCiticIntl", "PfEspressifIntl", "PfXiaohongshuIntl"]
+        names = ["xiaomi", "citic", "espressif", "xiaohongshu"]
+        known = [[k, n + " 国际业务", "PfOverseasRegion"] for k, n in zip(ids, names)]
+        daily = [dict(id=k, label=label, rank=i, domains=["geosite:" + label.split()[0] + "@!cn"],
+                      ips=[], outbound="inherit", position="before_world", aliases=[])
+                 for i, (k, label, _) in enumerate(known[1:] + known[:1], 203)]
+        _, projected, additions = reconcile([], known, [], daily)
+        self.assertEqual(projected, known)
+        self.assertFalse(additions)
+        pairs = list(priority_swaps([r["id"] for r in daily], [s[0] for s in projected]))
+        self.assertEqual(set(pairs), {(k, ids[0]) for k in ids[1:]})
+        decoded = {k: [{"domain_suffix": n + ".example"}] for k, n in zip(ids, names)}
+        precedence = dict(before={}, rejectByDefault=[])
+        check_swaps(pairs, decoded.__getitem__, precedence)
+        for i in range(1, len(ids)):
+            with self.subTest(other=ids[i]), self.assertRaisesRegex(ValueError, "priority conflict"):
+                changed = decoded | {ids[0]: [{"domain": "cdn." + names[i] + ".example"}]}
+                check_swaps(pairs, changed.__getitem__, precedence)
+        for change in (dict(domains=["geosite:citic"]), dict(domains=["geosite:citic@cn"]),
+                       dict(domains=["geosite:xiaomi@!cn"]), dict(domains=["geosite:citic@!cn", "domain:extra.test"]),
+                       dict(ips=["203.0.113.1"]), dict(position="before_proxyfront"), dict(outbound="direct"),
+                       dict(locked=True), dict(private=True), dict(aliases=["unreviewed"]), dict(label="other 国际业务")):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "Sensitive"):
+                reconcile([], known, [], [daily[0] | change, *daily[1:]])
+        with self.assertRaisesRegex(ValueError, "New service"):
+            reconcile([], known[1:], [], daily)
+        with self.assertRaisesRegex(ValueError, "Sensitive"):
+            reconcile([], [[ids[0], known[0][1], "PfAdsSafe"], *known[1:]], [], daily)
+
+    def test_international_aliases_pure_sites_and_pinned_application_domains(self):
+        known = [["PfOppoIntl", "oppo 国际业务", "PfOverseasRegion", "oneplus"],
+                 ["PfDola", "dola 国际业务", "PfOverseasRegion"]]
+        daily = [dict(id=k, label=label, rank=i, domains=["geosite:" + label.split()[0] + "@!cn"],
+                      ips=[], outbound="inherit", position="before_world", aliases=alias)
+                 for i, (k, label, _, *alias) in enumerate(reversed(known), 1)]
+        self.assertEqual(reconcile([], known, [], daily)[1], known)
+        with self.assertRaisesRegex(ValueError, "Sensitive"):
+            reconcile([], known, [], [daily[0], daily[1] | dict(aliases=["renamed"])])
+        known = [["PfSignal", "signal", "hong-kong"], self.known[0]]
+        row = service("signal", 2) | dict(domains=["geosite:signal", "full:signalcaptchas.org"])
+        self.assertEqual(reconcile([], known, [], [service("first", 1), row])[1], known)
+        with self.assertRaisesRegex(ValueError, "Sensitive"):
+            reconcile([], known, [], [service("first", 1), row | dict(domains=["geosite:signal", "domain:org"])])
+
     def test_finite_directory_suffix_proof_checks_every_child_and_parent(self):
         from verify import domain_terms
         pattern = r"(^|\.)bilibili3(0[1-9]|1[0-2])\.xyz$"

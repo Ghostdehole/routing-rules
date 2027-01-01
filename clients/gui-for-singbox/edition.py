@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 
@@ -36,6 +37,49 @@ def ordinary(row):
     return (re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,63}", label) and not key.startswith("PfOpt")
             and row == dict(id=key, label=label, rank=row["rank"], domains=["geosite:" + label],
                             ips=[], outbound="inherit", position="before_proxyfront", aliases=[]))
+
+
+def reviewed_site(row, slot):
+    """Recognize count-ranked GeoSite rows. The SRS proof still has to pass."""
+    key, label, anchor, *alias = slot
+    if key.startswith("PfOpt") or len(alias) > 1:
+        return False
+    aliases = alias[0].split(" ") if alias else []
+    if any(not re.fullmatch(r"[a-z0-9][a-z0-9_.!-]{0,63}", a) for a in aliases):
+        return False
+
+    # Reconstruct the selector from the reviewed template, never from an
+    # arbitrary attribute or a translated label supplied by the new batch.
+    intl = label.endswith(" 国际业务")
+    site = label.removesuffix(" 国际业务")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,63}(?:-!cn)?", site):
+        return False
+    stem = "Pf" + "".join(s.capitalize() for s in re.findall(r"[a-z0-9]+", site))
+    if intl:
+        # platforms.py omits Intl when the entire GeoSite is international.
+        if key not in (stem, stem + "Intl") or anchor != "PfOverseasRegion":
+            return False
+        position, tag = "before_world", site + "@!cn"
+    else:
+        if key != stem or anchor not in {"hong-kong", "PfOverseasRegion"}:
+            return False
+        position, tag = "before_proxyfront", site
+
+    # Optional selectors can also own reviewed application and OSS endpoints.
+    # Match the exact fixed additions, then compare the *complete* binaries.
+    root = str(HERE.parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from routing_rules.policy import app_endpoints, oss_regions
+    domains = ["geosite:" + tag]
+    if key in app_endpoints.BASE:
+        if app_endpoints.BASE[key] != tag:
+            return False
+        domains.extend(app_endpoints.terms(key))
+    if key == oss_regions.CHILD:
+        domains.extend("domain:" + host for host in oss_regions.ENDPOINTS)
+    return row == dict(id=key, label=label, rank=row["rank"], domains=domains, ips=[],
+                       outbound="inherit", position=position, aliases=aliases)
 
 
 def priority_swaps(released, reviewed):
@@ -79,11 +123,16 @@ def reconcile(plan, directory, platforms, catalog):
     # verify.check_plan additionally proves disjointness against the sealed SRS.
     rows = {row["id"]: row for row in catalog}
     projected = {r[0]: r for r in result}
-    for pair in priority_swaps(rows, projected):
-        for key in pair:
-            if (not ordinary(rows[key]) or projected[key][1] != rows[key]["label"]
-                    or projected[key][2] not in {"hong-kong", "PfOverseasRegion"}):
+    checked = set()
+    for left, right in priority_swaps(rows, projected):
+        for key in (left, right):
+            if key in checked:
+                continue
+            if not reviewed_site(rows[key], projected[key]):
                 raise ValueError(f"Sensitive directory priority changed at {key}, review required")
+            checked.add(key)
+        if rows[left]["position"] != rows[right]["position"]:
+            raise ValueError(f"Directory priority crossed policy sections: {left} / {right}")
 
     # Allow rank changes only inside a run of independent default domain rules.
     # Do not cross different actions, protocols, protected rules or the region fallback.
