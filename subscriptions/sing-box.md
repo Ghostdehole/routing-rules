@@ -211,10 +211,10 @@
 | chinamobile 国际业务 · PfChinamobileIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfChinamobileIntl.srs) | 同左 | 0 |
 | cmb 国际业务 · PfCmbIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfCmbIntl.srs) | 同左 | 0 |
 | deepin 国际业务 · PfDeepinIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfDeepinIntl.srs) | 同左 | 0 |
-| xiaomi 国际业务 · PfXiaomiIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfXiaomiIntl.srs) | 同左 | 0 |
 | citic 国际业务 · PfCiticIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfCiticIntl.srs) | 同左 | 0 |
 | espressif 国际业务 · PfEspressifIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfEspressifIntl.srs) | 同左 | 0 |
 | xiaohongshu 国际业务 · PfXiaohongshuIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfXiaohongshuIntl.srs) | 同左 | 0 |
+| xiaomi 国际业务 · PfXiaomiIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfXiaomiIntl.srs) | 同左 | 0 |
 | didi 国际业务 · PfDidiIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfDidiIntl.srs) | 同左 | 0 |
 | dola 国际业务 · PfDola | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfDola.srs) | 同左 | 0 |
 | jd 国际业务 · PfJdIntl | 继承 | [1](https://raw.githubusercontent.com/Ghostdehole/routing-rules/feeds/sing-box/PfJdIntl.srs) | 同左 | 0 |

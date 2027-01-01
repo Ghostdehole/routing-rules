@@ -10,6 +10,8 @@ HOST-SUFFIX,95516.net,direct
 HOST-SUFFIX,95588.com,direct
 HOST-SUFFIX,95588.com.cn,direct
 HOST-SUFFIX,abchina.com,direct
+HOST-SUFFIX,abchina.com.cn,direct
+HOST-SUFFIX,aibank.com,direct
 HOST-SUFFIX,bank-of-china.com,direct
 HOST-SUFFIX,bankcomm.cn,direct
 HOST-SUFFIX,bankcomm.com,direct
@@ -67,6 +69,7 @@ HOST-SUFFIX,cignacmbamc.com,direct
 HOST-SUFFIX,citibank.com.cn,direct
 HOST-SUFFIX,citic,direct
 HOST-SUFFIX,citic-prudential.com.cn,direct
+HOST-SUFFIX,citicaibank.cn,direct
 HOST-SUFFIX,citicbank.com,direct
 HOST-SUFFIX,citiccapital.com,direct
 HOST-SUFFIX,citiciam.com,direct
@@ -88,6 +91,7 @@ HOST-SUFFIX,cmf.biz,direct
 HOST-SUFFIX,cmf.ltd,direct
 HOST-SUFFIX,cmfchina.com,direct
 HOST-SUFFIX,cmfunds.cn,direct
+HOST-SUFFIX,crbank.com.cn,direct
 HOST-SUFFIX,csc108.com,direct
 HOST-SUFFIX,csxbank.com,direct
 HOST-SUFFIX,cup.com.cn,direct
@@ -95,6 +99,7 @@ HOST-SUFFIX,cup62.cn,direct
 HOST-SUFFIX,dccnet.com.cn,direct
 HOST-SUFFIX,ecitic.com,direct
 HOST-SUFFIX,fbank.com,direct
+HOST-SUFFIX,hsbank.com.cn,direct
 HOST-SUFFIX,hsbc.com.cn,direct
 HOST-SUFFIX,hsbcinsurance.com.cn,direct
 HOST-SUFFIX,hsbcqh.com.cn,direct
@@ -111,10 +116,12 @@ HOST-SUFFIX,icbcstandardbank.com,direct
 HOST-SUFFIX,icbcstandardresources.com,direct
 HOST-SUFFIX,icbcstandardsecurities.com,direct
 HOST-SUFFIX,joying.com,direct
+HOST-SUFFIX,jsbchina.cn,direct
 HOST-SUFFIX,kcbebank.com,direct
 HOST-SUFFIX,kshbank.cn,direct
 HOST-SUFFIX,ms-bank.cn,direct
 HOST-SUFFIX,mybank.cn,direct
+HOST-SUFFIX,nbcb.com.cn,direct
 HOST-SUFFIX,newupbank.com,direct
 HOST-SUFFIX,njcb.com.cn,direct
 HOST-SUFFIX,onebank.com.cn,direct
@@ -122,6 +129,7 @@ HOST-SUFFIX,psbc.com,direct
 HOST-SUFFIX,shrbank.com,direct
 HOST-SUFFIX,spdb.com.cn,direct
 HOST-SUFFIX,suningbank.com,direct
+HOST-SUFFIX,suzhoubank.com,direct
 HOST-SUFFIX,tctpwebankcdn.net,direct
 HOST-SUFFIX,test-cignacmb.com,direct
 HOST-SUFFIX,unionpay.com,direct

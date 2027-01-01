@@ -1,27 +1,27 @@
 # Diff Report · 发布差异
 
-从 rules-202612300323-48122b978047 到 rules-202612302203-04c280e21ac9
+从 rules-202612302203-04c280e21ac9 到 rules-202612312203-d0a398f81846
 
 | 核心文件 | 旧组数 | 新组数 | 丢失 ID | 原有选择内容变更 |
 |---|---:|---:|---:|---:|
-| policy.json | 95 | 95 | 0 | 0 |
-| catalog.json | 1243 | 1243 | 0 | 1 |
+| policy.json | 95 | 95 | 0 | 1 |
+| catalog.json | 1243 | 1243 | 0 | 0 |
 
 新增启用项为 无。
-GeoIP 地址并集一致的分组有 259 个，变动 3 个。中美 IPv4 及 IPv6 交叠分别为 0、0 段。
-GeoSite 语义变动 22 组。
+GeoIP 地址并集一致的分组有 13 个，变动 249 个。中美 IPv4 及 IPv6 交叠分别为 0、0 段。
+GeoSite 语义变动 32 组。
 
 | 直链集合 | 新增 | 删除 | SRS 字节一致 |
 |---|---:|---:|---|
-| ads | 0 | 8 | False |
+| ads | 1 | 294 | False |
 | education-direct | 0 | 0 | True |
-| cn-supplement | 0 | 4 | False |
+| cn-supplement | 0 | 0 | True |
 
 大陆 IP 补集先取 APNIC 与 BGP 的交集并扣除已有 CN，再按地址排除 CN-WITHOUT-BGP。
 
 | 地址族 | 候选地址数 | 排除地址数 | 保留地址数 |
 |---|---:|---:|---:|
-| ipv4 | 0 | 0 | 0 |
+| ipv4 | 512 | 512 | 0 |
 | ipv6 | 0 | 0 | 0 |
 
 ## 两版有效策略回放
