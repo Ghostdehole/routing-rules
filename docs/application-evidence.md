@@ -65,12 +65,14 @@
 | `PfHkFinanceWeb` | 直连 | 仅[中银香港](https://www.bochk.com/)、[招银国际](https://www.cmbi.com.hk/)、[招商永隆](https://www.cmbwinglungbank.com/)、[中信银行国际](https://www.cncbinternational.com/)、[中信建投国际](https://www.csci.hk/)和[汇丰香港](https://www.hsbc.com.hk/)这六个完整主机。 |
 | `PfHkPublicWeb` | 直连 | [金管局](https://www.hkma.gov.hk/)和[智方便](https://www.iamsmart.gov.hk/)的官网主机。 |
 | `PfHkMobileWeb` | 直连 | 仅移动国际与中国移动香港下表所列两个官网入口。保留国际业务接口、测速、私隐政策与其他业务原出口。 |
-| `PfFutuWeb` | 沿用默认代理 | [富途香港](https://www.futuhk.com/)官网及页面引用的脚本、图片和样式主机 `static.futunn.com`、`blogimg.futunn.com`、`cdn.futustatic.com`。资源主机可能被同品牌其他页面共用。未扩大到报告接口或 CDN IP。 |
-| `PfFinanceWeb` | 沿用默认代理 | [iFAST Global Bank](https://www.ifastgb.com/)与 [MQL5](https://www.mql5.com/)的官网主机。 |
+| `PfFutuWeb` | 沿用默认代理 | [富途香港](https://www.futuhk.com/)官网及页面引用的脚本、图片和样式主机 `static.futunn.com`、`blogimg.futunn.com`、`cdn.futustatic.com`，以及官网请求的 `www.futuhkapp.com`、`www.futunn.com`。资源主机可能被同品牌其他页面共用。未扩大到独立认证、报告接口或 CDN IP。 |
+| `PfFinanceWeb` | 沿用默认代理 | [iFAST Global Bank](https://www.ifastgb.com/)官网、图标与页面数据（`static.ifastgb.com`、`communication-app.ifastgb.com`），以及 [MQL5](https://www.mql5.com/)和页面引用的图片、脚本与样式（`c.mql5.com`）。每项资源分别核对来源。 |
+
+[招商证券国际](https://www.cmschina.com.hk/)与招银国际是不同的机构，前者不随招银国际切换。
 
 用独立选择器选择经验证可用的出口。仓库不携带任何人的节点。访问受阻时同时检查页面跳转、脚本、样式、字体与图片。对照同一 IP 的 TLS 结果，区分解析、链路、证书与网站验证。访问网站根路径返回 403 无法证明实际图片链接也受阻。页面可见也无法证明已登录业务或全部资源可用。
 
-[陆金所官网](https://www.lufax.com/about/aboutus.html)的广告例外仅覆盖完整主机 `www.lufax.com`，仍经原有国内域名策略分流。广告例外无法跳过独立威胁检查。公开观测不触发自动增删，验证在离线语料上完成。
+[陆金所官网](https://www.lufax.com/about/aboutus.html)的广告例外仅覆盖完整主机 `www.lufax.com`，脚本主机 `static.lufaxcdn.com` 仍经原有国内域名策略分流，无需广告例外。广告例外无法跳过独立威胁检查。公开观测不触发自动增删，验证在离线语料上完成。
 
 ## 中国移动香港与中国移动国际
 

@@ -85,6 +85,18 @@ class PublicSites(unittest.TestCase):
             with self.assertRaises(ValueError):
                 web.validate(doc)
 
+    def test_static_hosts_must_reference_their_own_site(self):
+        cases = deepcopy(load_cases())
+        next(r for r in cases if r["host"] == "c.mql5.com")["evidence"] = "https://www.ifastgb.com/"
+        with self.assertRaisesRegex(ValueError, "c.mql5.com"):
+            web.check_cases(cases)
+        for key, sites in web.RESOURCES.items():
+            for origin, assets in sites.items():
+                for host in assets:
+                    self.assertEqual(self.hit(host), (key, "proxy"))
+                    self.assertEqual(self.hit(host), self.hit(origin))
+                    self.assertNotEqual(self.hit("next." + host)[0], key)
+
     def test_route_dns_source_and_shadowing_regressions(self):
         cases = load_cases()
         with self.assertRaises(ValueError):

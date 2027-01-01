@@ -74,7 +74,9 @@
         "blogimg.futunn.com",
         "cdn.futustatic.com",
         "static.futunn.com",
-        "www.futuhk.com"
+        "www.futuhk.com",
+        "www.futuhkapp.com",
+        "www.futunn.com"
       ],
       "sources": [
         "https://www.futuhk.com/"
@@ -86,6 +88,9 @@
       "label": "海外金融网站入口",
       "outbound": "default",
       "host": [
+        "c.mql5.com",
+        "communication-app.ifastgb.com",
+        "static.ifastgb.com",
         "www.ifastgb.com",
         "www.mql5.com"
       ],

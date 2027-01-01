@@ -16,6 +16,18 @@ SLOTS = {
     "PfFutuWeb": "default", "PfFinanceWeb": "default",
 }
 CITICS = "citics.com.hk"
+# Public pages can reference a small number of related resources. Each one
+# has a specific official source. A different service's home page is no proof.
+RESOURCES = {
+    "PfFutuWeb": {
+        "www.futuhk.com": {"cdn.futustatic.com", "static.futunn.com", "blogimg.futunn.com",
+                           "www.futuhkapp.com", "www.futunn.com"},
+    },
+    "PfFinanceWeb": {
+        "www.ifastgb.com": {"static.ifastgb.com", "communication-app.ifastgb.com"},
+        "www.mql5.com": {"c.mql5.com"},
+    },
+}
 MOBILE = frozenset({"www.cmi.chinamobile.com", "www.hk.chinamobile.com"})
 
 
@@ -46,9 +58,9 @@ def validate(doc):
         elif (CITICS in hosts or any(h.endswith("." + CITICS) for h in hosts)
               or (key == "PfHkMobileWeb" and set(hosts) != MOBILE)):
             raise ValueError("Incorrect regional boundary")
-        elif key == "PfFutuWeb":
-            if origins != {"www.futuhk.com"} or set(hosts) != {
-                    "www.futuhk.com", "cdn.futustatic.com", "static.futunn.com", "blogimg.futunn.com"}:
+        elif key in RESOURCES:
+            by_site = RESOURCES[key]
+            if origins != by_site.keys() or set(hosts) != origins.union(*by_site.values()):
                 raise ValueError("Unreviewed shared asset or reporting host")
         elif origins != set(hosts) or any(not h.startswith("www.") for h in hosts):
             raise ValueError("Only reviewed public website hosts are accepted")
@@ -62,13 +74,14 @@ OWNERS = {host: (r["id"], "direct" if r["outbound"] == "direct" else "proxy")
 LINKS = {r["id"]: set(r["sources"]) for r in SERVICES}
 
 
-def check_cases(cases, *, historical=False):
+def check_cases(cases):
     by_host = {c["host"]: c for c in cases}
-    if historical and CITICS not in by_host and not any(
-            by_host.get(h, {}).get("expect") == "direct" for h in MOBILE):
-        return False
     for host, (owner, action) in OWNERS.items():
         case = by_host.get(host, {})
-        if case.get("expect") != action or case.get("evidence") not in LINKS[owner]:
+        candidates = LINKS[owner]
+        if owner in RESOURCES:
+            candidates = {"https://" + origin + "/" for origin, group in RESOURCES[owner].items()
+                          if host == origin or host in group}
+        if case.get("expect") != action or case.get("evidence") not in candidates:
             raise ValueError("Public web evidence or route missing at " + host)
     return True
