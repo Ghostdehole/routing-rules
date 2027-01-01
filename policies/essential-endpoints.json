@@ -1,8 +1,13 @@
 {
   "schema": 1,
-  "reviewed_on": "2026-12-30",
+  "reviewed_on": "2027-01-01",
   "scope": "exact-service-endpoints-only",
   "evidence": [
+    {
+      "group": "lufax-public-site",
+      "url": "https://www.lufax.com/about/aboutus.html",
+      "hosts": ["www.lufax.com"]
+    },
     {
       "group": "aliyun-httpdns-management",
       "url": "https://help.aliyun.com/zh/document_detail/435292.html",

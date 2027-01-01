@@ -144,7 +144,7 @@ def check_app_selections(matcher, groups, scenes, base):
     """Replay each independent choice and all choices together, including promoted services."""
     from routing_rules.checks.public_services import check_chatbox, first_hit
     from routing_rules.checks.route_dns_consistency import directions
-    from routing_rules.policy import app_endpoints
+    from routing_rules.policy import app_endpoints, public_web
 
     selectors = {host: row.get('selector', row['default']) for host, row in app_endpoints.witnesses()}
 
@@ -170,8 +170,16 @@ def check_app_selections(matcher, groups, scenes, base):
         key = selectors[host]
         return first_hit(matcher, individual[key], 'hy2/' + key, host)
 
-    app_endpoints.check_owners(verdict, desktop=True)
-    app_endpoints.check_owners(lambda host: first_hit(matcher, together, 'hy2/all', host), desktop=True)
+    app_endpoints.check_owners(verdict, desktop=True, overrides=public_web.OWNERS)
+    app_endpoints.check_owners(lambda host: first_hit(matcher, together, 'hy2/all', host),
+                               desktop=True, overrides=public_web.OWNERS)
+    # Disabling the narrow website rule must expose the selected carrier,
+    # not the aggregate region. The remaining international APIs stay separate.
+    for program in (individual['PfChinamobileIntl'], together):
+        fallback = {**program, 'order': [r for r in program['order'] if r['id'] != 'PfHkMobileWeb']}
+        for host in public_web.MOBILE:
+            if first_hit(matcher, fallback, 'carrier fallback', host) != ('PfChinamobileIntl', 'proxy'):
+                raise ValueError('Incorrect international mobile fallback: ' + host)
 
 
 def check_samples(clients, groups, scenes, transports):

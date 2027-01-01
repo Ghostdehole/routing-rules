@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from edition import HERE, REGIONAL, priority_swaps, reconcile, release_alignment, stage, table
+from edition import HERE, REGIONAL, WEB_IDS, priority_swaps, reconcile, release_alignment, stage, table
 from first_hit import proxy_samples, service_owners
 from verify import REPO, check_directory_priority, check_maintenance, check_swaps, contents_fallback, extensions, fetch
 from domain_replay import first_hits
@@ -140,10 +140,11 @@ class DesktopEditions(unittest.TestCase):
               const {full, compact} = require("./check-profile.cjs");
               const {expand} = require("./full.cjs");
               const legacy = require(process.argv[1] + "/check-profile.cjs");
-              const orig = rows => rows.filter(([key]) => !key.startsWith("reviewed-"));
+              const sites = new Set(["PfCiticsHk", "PfHkFinanceWeb", "PfHkPublicWeb", "PfHkMobileWeb", "PfFutuWeb", "PfFinanceWeb"]);
+              const orig = rows => rows.filter(([key]) => !key.startsWith("reviewed-") && !sites.has(key));
               assert.deepEqual(legacy.compact.plan, orig(compact.plan));
               assert.deepEqual(legacy.full.plan, orig(full.plan));
-              assert.deepEqual(legacy.full.labels, full.labels);
+              assert.deepEqual(legacy.full.labels, Object.fromEntries(orig(Object.entries(full.labels))));
               assert.deepEqual(legacy.full.regionalPlatforms, []);
               for (const [key] of compact.plan.filter(([id]) => id.startsWith("reviewed-"))) {
                 const plan = compact.plan.filter(([id]) => id !== key);
@@ -452,7 +453,10 @@ class DesktopEditions(unittest.TestCase):
                 shifted[i] = service(shifted[i]["label"], shifted[i]["rank"])
             a, b = ids.index("PfAnexia"), ids.index("PfVercel")
             shifted[a], shifted[b] = shifted[b] | {"rank": shifted[a]["rank"]}, shifted[a] | {"rank": shifted[b]["rank"]}
-            builds = [stage(Path(temp) / f"day-{i}", policy, (shifted if i % 2 else catalog) + extra[:count])[0]
+            from routing_rules.policy.public_web import SLOTS
+            self.assertEqual(set(SLOTS), WEB_IDS)
+            web = [dict(id=k, rank=n, outbound=SLOTS[k]) for n, k in enumerate(SLOTS, 10)]
+            builds = [stage(Path(temp) / f"day-{i}", policy + web, (shifted if i % 2 else catalog) + extra[:count])[0]
                       for i, (policy, count) in enumerate([
                           ([], 1), (platforms, 1), (platforms, 2), ([], 3), (platforms, 3)
                       ])]

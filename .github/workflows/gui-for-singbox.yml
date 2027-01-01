@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, 'verify/**']
     paths: ['clients/gui-for-singbox/**', '.github/workflows/gui-for-singbox.yml', 'AGENTS.md',
-            'policies/bilibili-ads.json', 'policies/public-services.json', 'policies/route-dns-cases.json',
+            'policies/bilibili-ads.json', 'policies/public-services.json', 'policies/public-web.json', 'policies/route-dns-cases.json',
             'policies/app-endpoints.json', 'routing_rules/policy/app_endpoints.py', 'routing_rules/policy/oss_regions.py',
             'routing_rules/policy/github_actions.py', 'policies/mainland-services.json',
             'policies/regional.json', 'policies/regional-protection.json',
@@ -90,22 +90,29 @@ jobs:
               gh api -H "Accept: application/vnd.github.raw+json" \
                 "repos/Ghostdehole/routing-rules/contents/policies/regional.json?ref=$shipped" \
                 > "$RUNNER_TEMP/shipped-regional.json"
-              # Only JSON crosses revisions. Validate both before replacing either file.
+              gh api -H "Accept: application/vnd.github.raw+json" \
+                "repos/Ghostdehole/routing-rules/contents/policies/route-dns-cases.json?ref=$shipped" \
+                > "$RUNNER_TEMP/shipped-routes.json"
+              # Only JSON crosses revisions. Validate every witness before replacing any file.
               unset GH_TOKEN
               python3 -B - "$RUNNER_TEMP" <<'PY'
           import json, sys
           from pathlib import Path
           from routing_rules.checks.public_services import validate_cases
           from routing_rules.policy import regional
+          from routing_rules.checks.route_dns_consistency import validate_cases as validate_routes
 
           tmp = Path(sys.argv[1])
           validate_cases(json.loads((tmp / "shipped-services.json").read_bytes()))
           spec = json.loads((tmp / "shipped-regional.json").read_bytes())
           regional.project(spec)
           regional.witnesses(spec)
+          routes = json.loads((tmp / "shipped-routes.json").read_bytes())
+          validate_routes(routes["cases"] + routes["route_only"])
           PY
               cp "$RUNNER_TEMP/shipped-services.json" policies/public-services.json
               cp "$RUNNER_TEMP/shipped-regional.json" policies/regional.json
+              cp "$RUNNER_TEMP/shipped-routes.json" policies/route-dns-cases.json
               echo "Desktop compatibility replay · public services and regional decisions pinned to $shipped" >> "$GITHUB_STEP_SUMMARY"
             fi
           fi

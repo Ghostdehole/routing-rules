@@ -508,6 +508,7 @@
     "PfFanfiction": "Fanfiction"
   },
   "国际业务": {
+    "PfHkPublicWeb": "香港公共服务官网",
     "PfAlibabaIntl": "阿里巴巴国际业务",
     "PfAlibabacloudIntl": "Alibaba Cloud 国际业务",
     "PfAliyunIntl": "阿里云国际业务",
@@ -534,6 +535,7 @@
     "PfDeepinIntl": "深度系统国际业务"
   },
   "运营商": {
+    "PfHkMobileWeb": "移动国际与香港官网",
     "PfChinamobileIntl": "中国移动国际业务",
     "PfChinaunicomIntl": "中国联通国际业务",
     "PfChinatelecomIntl": "中国电信国际业务",
@@ -580,6 +582,10 @@
     "PfCcbIntl": "建设银行海外业务",
     "PfIcbcIntl": "工商银行海外业务",
     "PfCmbIntl": "招商银行海外业务",
+    "PfCiticsHk": "中信证券香港",
+    "PfHkFinanceWeb": "香港银行与券商官网",
+    "PfFutuWeb": "富途香港官网与静态资源",
+    "PfFinanceWeb": "海外金融网站入口",
     "PfCiticIntl": "中信海外业务",
     "PfPinganIntl": "平安海外业务",
     "PfEastmoneyIntl": "东方财富海外业务",

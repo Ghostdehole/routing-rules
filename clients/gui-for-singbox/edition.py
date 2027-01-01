@@ -175,10 +175,38 @@ def display_additions(additions):
     return dict(sorted(additions.items(), key=lambda item: (order.get(item[0], len(order)), item[0])))
 
 
+# A push checks the last published package, which may predate these slots.
+# Never mix a partial set with either the previous or the new desktop plan.
+WEB_IDS = frozenset([
+    "PfCiticsHk",
+    "PfHkFinanceWeb",
+    "PfHkPublicWeb",
+    "PfHkMobileWeb",
+    "PfFutuWeb",
+    "PfFinanceWeb"
+])
+
+
+def web_slots(platforms, *, required=False):
+    found = WEB_IDS.intersection(row["id"] for row in platforms)
+    if (required or found) and found != WEB_IDS:
+        raise ValueError(f"Incomplete public web layout: {sorted(WEB_IDS - found)}")
+    return bool(found)
+
+
 def stage(dest, platforms, catalog, *, aligned=True, protection_index=None):
     source = (HERE / "on-generate.js").read_text(encoding="utf-8")
     tables = {name: table(source, name) for name in ("plan", "catalog")}
     old = json.loads(tables["plan"])
+    split = web_slots(platforms)
+    if {r[0] for r in old} & WEB_IDS != WEB_IDS:
+        raise ValueError("Missing public web rules in the source template")
+    if not split:
+        old = [r for r in old if r[0] not in WEB_IDS]
+        for key in WEB_IDS:
+            source, count = re.subn(rf'^    "{key}": "[^"\n]+",\n', "", source, flags=re.MULTILINE)
+            if count != 1:
+                raise ValueError(f"Ambiguous public web label {key}")
     if {r[0] for r in old if r[0].startswith("reviewed-")} != REGIONAL - {"reviewed-cn"}:
         raise ValueError("Incomplete compact regional policy in the desktop generator")
     if not aligned:
@@ -188,7 +216,7 @@ def stage(dest, platforms, catalog, *, aligned=True, protection_index=None):
     order, directory, additions = reconcile(old, json.loads(tables["catalog"]), platforms, catalog)
     moves = [new[0] for orig, new in zip(old, order, strict=True) if orig != new]
     print(f"Desktop projection, added {list(additions)}, rank changes {moves}", flush=True)
-    if aligned and not moves and not additions and protection_index is None:
+    if split and aligned and not moves and not additions and protection_index is None:
         return HERE, additions
     dest.mkdir()
     for name in PUBLIC + TESTS:
@@ -198,6 +226,10 @@ def stage(dest, platforms, catalog, *, aligned=True, protection_index=None):
         source = source.replace(tables[key], "[\n" + body + "\n  ]")
     (dest / "on-generate.js").write_text(source, encoding="utf-8", newline="\n")
     families = json.loads((HERE / "families.json").read_bytes())
+    if not split:
+        for members in families.values():
+            for key in WEB_IDS:
+                members.pop(key, None)
     if additions:
         families.setdefault("新增平台", {}).update(display_additions(additions))
     (dest / "families.json").write_text(json.dumps(families, ensure_ascii=False, indent=2) + "\n",
@@ -247,6 +279,7 @@ def check_candidate(root, loopback_core=None):
     if verify.digest(sums) != clients["client_checksums_sha256"]:
         raise ValueError("Desktop candidate checksum inventory changed")
     indexed = {name: sha for sha, name in (line.split("  ", 1) for line in sums.decode().splitlines())}
+    web_slots(platforms, required=True)
     if not release_alignment(indexed):
         raise ValueError("New desktop candidates must include all regional rules")
     reader = verify.READER

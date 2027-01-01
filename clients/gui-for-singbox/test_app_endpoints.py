@@ -113,7 +113,9 @@ class ReviewedRegionalEntries(unittest.TestCase):
             self.assertCountEqual([c.args[0] for c in lookup.call_args_list], self.hosts)
         owners = {h: row.get("selector", row["default"]) for h, row in app_endpoints.witnesses()}
         owners.update(dict.fromkeys(DOMESTIC, "PfDomesticRegion"))
-        cases = [c for c in load_cases() if c["host"] in owners]
+        from routing_rules.policy.public_web import MOBILE
+        cases = [dict(c, expect="proxy") if c["host"] in MOBILE else c
+                 for c in load_cases() if c["host"] in owners]
         # This reduced fixture deliberately replays the preceding public matrix.
         owners.update({h: owner for h, owner in self.owners.items() if h not in NETWORK_HOSTS})
         owners.update(LATE)
@@ -272,11 +274,13 @@ class AppEndpointTests(unittest.TestCase):
         self.assertEqual(set(self.owners), public)
         for host in TRIALS:
             self.assertEqual(self.owners[host], "PfAliyunIntl")
-        auto = Mock(side_effect=fixture(self.owners))
+        from routing_rules.policy.public_web import MOBILE
+        self.owners.update(dict.fromkeys(MOBILE, "PfHkMobileWeb"))
+        auto = Mock(side_effect=lambda h: (self.owners[h], "direct") if h in MOBILE else fixture(self.owners)(h))
         manual = Mock(side_effect=fixture(self.owners, direct=True))
         result = self.run_matrix(auto, manual, cases)
         self.assertEqual(result["hosts"], len(public))
-        self.assertEqual(result["directions"], {"direct": len(DOMESTIC), "proxy": len(public - DOMESTIC)})
+        self.assertEqual(result["directions"], {"direct": len(DOMESTIC | MOBILE), "proxy": len(public - DOMESTIC - MOBILE)})
         self.assertEqual(result["selector_hits"], Counter(k for h, k in self.owners.items() if h not in DOMESTIC))
         self.assertCountEqual((call.args[0] for call in auto.call_args_list), public)
         self.assertCountEqual((call.args[0] for call in manual.call_args_list), public)

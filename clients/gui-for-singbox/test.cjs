@@ -166,6 +166,14 @@ async function directoryTest() {
       assert(denied.dns.rules.indexOf(dns(denied, id)) < denied.dns.rules.indexOf(dns(denied, parent)));
     }
   }
+  if (labels.PfCiticsHk) {
+    const sites = await arrange({ PfCiticsHk: "default", PfHkFinanceWeb: "reject", PfFinanceWeb: "direct" });
+    assert.equal(dns(sites, "PfCiticsHk").server, "Remote-DNS");
+    assert.equal(dns(sites, "PfHkFinanceWeb").rcode, "NXDOMAIN");
+    assert.equal(dns(sites, "PfFinanceWeb").server, "Local-DNS");
+    assert.equal(dns(sites, "PfHkMobileWeb").server, "Local-DNS");
+    assert.equal(dns(sites, "PfFutuWeb").server, "Remote-DNS");
+  }
   await assert.rejects(arrange({ PfWechat: "reject" }), /无效/);
   await assert.rejects(arrange({ PfFake: "default" }), /无效/);
   await assert.rejects(arrange({ PfOptQihooBrowser: "direct" }), /无效/);
@@ -224,7 +232,7 @@ async function test() {
     const original = structuredClone(raw);
     const got = await generate(raw);
     const info = inspect(got, n);
-    assert.equal(info.platforms, 95);
+    assert.equal(info.platforms, Object.keys(labels).length);
     assert.deepEqual(raw, original);
     assert.deepEqual(await generate(raw), got);
     assert.deepEqual(got.outbounds.slice(0, raw.outbounds.length), raw.outbounds);

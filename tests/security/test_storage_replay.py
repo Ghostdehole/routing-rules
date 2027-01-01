@@ -156,6 +156,7 @@ class StorageReplay(TestCase):
               patch("routing_rules.extensions.policy.render_program", return_value=self.core),
               patch.object(services, "replay", return_value=Counter()),
               patch.object(services, "check_app_profile"),
+              patch.object(services, "check_public_web"),
               patch.object(services, "check_reviewed_entries"),
               patch.object(services, "check_late_entries"),
               patch.object(services, "check_address_precedence"),

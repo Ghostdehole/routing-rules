@@ -3,7 +3,7 @@ from pathlib import Path
 from copy import deepcopy
 from routing_rules.clients.feeds import compact, write
 from routing_rules.clients.native import compile_file
-from routing_rules.policy import regional
+from routing_rules.policy import public_web, regional
 from routing_rules.policy.scenarios import NETWORK, public_dns_action
 from routing_rules.policy.protected_services import PRECEDENCE
 from routing_rules.delivery.toolchain import tool
@@ -18,7 +18,7 @@ PROMOTED = ('PfAppleIntelligence','PfSteamStore','PfSteamCommunity')
 FRONT = ('PfLocalDirect','PfWechat','rtc-cn','PfEducationBistu','PfEducationChaoxing',
          'education-direct','gov-direct','gov-city-cn','gov-provinces-cn','gov-social-cn',
          'net-check-cn','payment-cn')
-PLATFORM_FRONT = ('PfGoogleConnectivity','PfMicrosoftCopilot','PfSteamDownloadCn',
+PLATFORM_FRONT = ('PfGoogleConnectivity','PfMicrosoftCopilot',*public_web.SLOTS,'PfSteamDownloadCn',
                   'PfSteamDownloadWorld', *PROMOTED)
 LOCAL_SERVICE = ('microsoft-download-cn','tesla-cn','apple-cn','game-launch-cn','feishu-cn',
                  'game-mihoyo-cn','game-tencent-cn','game-netease-cn','anticheat-cn')

@@ -114,12 +114,13 @@ def witnesses():
             yield host, row
 
 
-def check_owners(verdict, desktop=False):
+def check_owners(verdict, desktop=False, *, overrides=None):
     """Check first hits on both planes via the caller's verified lookup."""
     for host, row in witnesses():
         owner = row["default"]
         if desktop or row.get("selector") == "PfAppleIntelligence":
             owner = row.get("selector", owner)
         actual = verdict(host)
-        if actual != (owner, "proxy"):
-            raise ValueError(f"App endpoint {host} first matched {actual}, expected {owner} + proxy")
+        wanted = (overrides or {}).get(host, (owner, "proxy"))
+        if actual != wanted:
+            raise ValueError(f"App endpoint {host} first matched {actual}, expected {wanted[0]} + {wanted[1]}")

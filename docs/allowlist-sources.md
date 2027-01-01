@@ -1,6 +1,6 @@
 # 广告误拦排查与资料来源
 
-2026 年 12 月 30 日补查阿里云 HTTPDNS 管理接口。下列表格首列列出 342 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
+2027 年 1 月 1 日复核陆金所公开站点。下列表格首列列出 343 个不同网址，来自同一维护者或镜像的页面只算一个来源。共在 172 个首页中采纳 306 个不重复资源主机，具体标签见 [asset-evidence.json](../policies/asset-evidence.json)。高校官网和图书馆等端点另见[逐校导航证据](../universities/campus-references.json)。
 
 ## 服务入口的广告误拦修正
 
@@ -10,6 +10,7 @@
 
 | 公开资料 | 本次核验范围 |
 | --- | --- |
+| [平安陆金所官方介绍](https://www.lufax.com/about/aboutus.html) | 只对官网完整主机 `www.lufax.com` 排除广告层误报。根域、其他子域、独立威胁与仿冒防护仍按原规则处理。 |
 | [阿里云 HTTPDNS 请求结构](https://help.aliyun.com/zh/document_detail/435292.html) | 仅采纳管理接口 `httpdns-api.aliyuncs.com`。[官方 SDK](https://github.com/aliyun/alibabacloud-python-sdk/blob/06c7849b036522cfca5734a9d1f8eef1383f3dab/httpdns-20160201/alibabacloud_httpdns20160201/client.py#L22-L65) 将杭州端点用于 `AddDomain`，与文档同源。[客户端单域名解析](https://help.aliyun.com/zh/document_detail/52679.html)另有接入方式。父域、子域及其他 HTTPDNS 主机不继承例外。 |
 | [Zoho 数据中心清单](https://www.zoho.com/analytics/help/zohoanalytics-ip-address.html) | 只保护本次命中广告表的三个报表入口 `analytics.zoho.com`、`analytics.zoho.eu`、`analytics.zoho.in`。逻辑取反只豁免这三个完整主机。仅支持正向列表时，移除相交的广告后缀会使部分子域失去该后缀的拦截，详见上文。其他数据中心和同名服务不在本次例外中。 |
 | [Zoho 报表操作指南](https://help.zoho.com/portal/en/kb/partner-support-solutions-tbs/solutions/zoho-analytics-partner-support-solutions/articles/multi-currency-financial-reports-from-multiple-zoho-books-organizations-in-zoho-analytics) | 欧洲区工作区和导入操作的补充证据。与上行同源。其他采集和营销主机仍按原策略判断。 |

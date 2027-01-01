@@ -144,6 +144,7 @@ for key,group in education.items():
     domain_list+=['geosite:'+v for v in group['geosite']]
     row('education-'+key,{'bistu':'BISTU','chaoxing':'超星学习通'}[key],
         domain_list,'before_world','direct',group['ip_cidr'],rank=-99990)['locked']=True
+from routing_rules.policy import public_web
 from routing_rules.policy.protected_services import (
     PRECEDENCE, as_passwall, bind_late_entries, overseas_terms, wechat, terms as protected_terms,
 )
@@ -154,6 +155,11 @@ for offset, service in enumerate(PRECEDENCE['passwall']):
     names, addresses = as_passwall(protected_terms(service))
     row(service['key'], service['label'], names, 'before_world',
         service['outbound'], addresses, rank=-500 + offset)
+# Website routes follow the filter boundary. Do not register them as protected services.
+for offset, service in enumerate(public_web.SERVICES):
+    names, _ = as_passwall(protected_terms(service))
+    row(service['key'], service['label'], names, 'before_world',
+        service['outbound'], rank=-450 + offset)
 row('ads-safe','广告与跟踪', ['rule-set:local:/usr/share/routing-rules/current/ads.srs'],
     'before_world','reject',rank=-99000)
 

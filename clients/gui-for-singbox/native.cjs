@@ -472,6 +472,7 @@ function baseProfile(input) {
     return p;
   const digest = createHash("sha256").update(code).digest("hex");
   ensure(code === compact.source.replaceAll("\r\n", "\n").trimEnd() ||
+    digest === "5dbd2838a0ebe3d26e0f7be8a669a305c28294f8bfb4d38d8e3bfc3ae5962135" || // last compact source before public web slots
     digest === "e897137b9a51f71adca9c8d9f90f51e858ef0759bff897e6984b5d42c7767ec5" || // compact source before child ordering
     digest === "d97c6b37533eafa4e122a1aca4e966942cd93d87fb4811068e05ce9f0eb9c973" || // rules-202612290344-f772ea8ce857
     digest === "470527905ec74752a0b5e455e4ab846f0592a8b2bc899abc55ef1beb87f97fcf" ||
@@ -484,7 +485,8 @@ function baseProfile(input) {
   // Rebuild the 95-group bindings from the authenticated historical order.
   // An ID match alone cannot prove that a subscription or custom route is untouched.
   const plan = JSON.parse(code.match(/const plan = (\[[\s\S]*?\n  \]);/)[1]);
-  const model = { ...compact, plan, compact95: true };
+  const labels = JSON.parse(code.match(/const labels = (\{[\s\S]*?\n  \});/)[1]);
+  const model = { ...compact, labels, plan, compact95: true };
   const { base } = unbind(p, true, null, model);
   base.script.code = "";
   return base;
@@ -522,7 +524,12 @@ function earlierEdition(template) {
   const beforeReview = !order.some(([id]) => id.startsWith("reviewed-"));
   // Restore the original compact order before reconstructing reserve offsets.
   // A partially removed or reordered regional policy must not pass migration.
-  const plan = compact.plan.filter(([id]) => !beforeReview || !id.startsWith("reviewed-"));
+  const web = ["PfCiticsHk", "PfHkFinanceWeb", "PfHkPublicWeb", "PfHkMobileWeb", "PfFutuWeb", "PfFinanceWeb"];
+  const count = web.filter(id => Object.hasOwn(ids, id)).length;
+  if (count !== 0 && count !== web.length) return null;
+  const omitted = new Set(count ? [] : web);
+  const labels = Object.fromEntries(Object.entries(compact.labels).filter(([id]) => !omitted.has(id)));
+  const plan = compact.plan.filter(([id]) => !omitted.has(id) && (!beforeReview || !id.startsWith("reviewed-")));
   for (let start = 0; start < plan.length;) {
     if (!movable(plan[start])) { start++; continue; }
     let end = start + 1;
@@ -533,10 +540,11 @@ function earlierEdition(template) {
   }
   const removed = new Set(Object.keys(daily).filter(id => !Object.hasOwn(ids, id)));
   const groups = structuredClone(families);
+  for (const members of Object.values(groups)) for (const id of omitted) delete members[id];
   for (const id of removed) delete groups["新增平台"][id];
   if (removed.size === Object.keys(daily).length) delete groups["新增平台"];
   const catalog = compact.catalog.filter(([id]) => !removed.has(id));
-  const old = expand({ ...compact, plan, catalog }, groups);
+  const old = expand({ ...compact, labels, plan, catalog }, groups);
   const match = matchingLayout(template, old);
   if (match) return match;
   if (!beforeReview) return null;
@@ -548,7 +556,7 @@ function earlierEdition(template) {
   const legacyProtection = digest === "cfa6d5f0495e144f536c3e8f8ad2f88b3cf676daa916b66f6e9a0fe09b2aa151";
   if (!domesticAds && !legacyProtection && digest !== "626cbe1f04349ae77f362f233212c27d15767b3395b2484b048ba859372ff2e2")
     return null;
-  const prior = domesticAds ? old : expand({ ...compact, plan, catalog }, groups, { beforeDomesticAds: true });
+  const prior = domesticAds ? old : expand({ ...compact, labels, plan, catalog }, groups, { beforeDomesticAds: true });
   if (!equal(template.match(fields), normalize(prior.source).match(fields))) return null;
   return { ...prior, legacyProtection };
 }

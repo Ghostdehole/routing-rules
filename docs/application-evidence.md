@@ -1,6 +1,6 @@
 # 应用主机的分流依据
 
-2026-12-29 复核了 33 个应用主机。30 个走代理，3 个走直连，直连项包括 Chatbox 大陆站的两个主机和贵州广电官网。另有 7 个 NI 软件主机、[55 个网站和应用入口](#网站与工程软件入口)按地区规则绑定，另为[9 个已设平台的主机](#关闭单独平台时的域名规则)补充低优先级的完整名称。[GitHub Actions 存储](github-actions-storage.md)新增 120 个完整主机。
+2027-01-01 复核了原有 33 个应用主机。28 个走代理，5 个走直连，包括 Chatbox 大陆站的两个主机、贵州广电官网及两个移动门户。另有 7 个 NI 软件主机、[55 个网站和应用入口](#网站与工程软件入口)按地区规则绑定，另为[9 个已设平台的主机](#关闭单独平台时的域名规则)补充低优先级的完整名称。[GitHub Actions 存储](github-actions-storage.md)新增 120 个完整主机。
 
 以上增补只匹配完整主机名，作用于路由和 DNS。下文另列按桶域名匹配的 OSS 地域规则。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
 
@@ -22,7 +22,7 @@
 
 ## 如何读分组
 
-[应用主机清单](../policies/app-endpoints.json)把 30 个代理主机加入已有平台。平台[排定顺序](../routing_rules/core/platforms.py)后，[绑定逻辑](../routing_rules/policy/app_endpoints.py)将 `full:` 条件写入 `default` 组和清单指定的 `selector` 组，保留两者原有顺序。一个主机写入两个组仍只计一次。
+[应用主机清单](../policies/app-endpoints.json)为 30 个主机保留原有平台绑定。两个移动官网优先使用独立的直连入口。平台[排定顺序](../routing_rules/core/platforms.py)后，[绑定逻辑](../routing_rules/policy/app_endpoints.py)将 `full:` 条件写入 `default` 组和清单指定的 `selector` 组，保留两者原有顺序。一个主机写入两个组仍只计一次。
 
 - `default` 是常规策略的代理组。`selector` 是排在它前面的细分选项。启用该选项或使用全量桌面模板时，应先命中细分组。表中的“—”表示这一项沿用 `default`，没有单列细分组。
 - [核心策略](../routing_rules/policy/routing.py)已将 `PfAppleIntelligence` 提前启用，因此 `cp4.cloudflare.com` 在常规策略中也先命中它。启用相关服务扩展时，另按下文核对扩展分片。
@@ -55,7 +55,26 @@
 
 百炼按接入地域和产品分别列出主机。[北京 DashScope 与北京试用入口](https://help.aliyun.com/zh/model-studio/regions)仍按大陆方向回放。工作空间的公网和 [VPC 私网域名](https://help.aliyun.com/zh/model-studio/access-model-studio-through-privatelink)可共用同一个 `{RegionId}.maas.aliyuncs.com` 后缀。将整个地域、`maas.aliyuncs.com` 或 `aliyuncs.com` 切到代理，会连带匹配其他租户和私网连接。
 
+## 券商、银行与香港公共入口
+
+[公开入口策略](../policies/public-web.json)单独维护入口与依赖。默认匹配在安全过滤之后、品牌和地区汇总之前。域名规则覆盖同一主机的所有 HTTPS 路径，无法区分官网、同主机登录页与交易页。切换直连会让该主机看到本地出口。需要固定登录地区时，请为该组指定适合自己的节点。
+
+| 分组 | 默认方向 | 范围与核对依据 |
+| --- | --- | --- |
+| `PfCiticsHk` | 直连 | [中信证券香港](https://www.citics.com.hk/)的 `citics.com.hk` 根域及子域。保留中信证券内地站及中信集团其他站点原有边界。 |
+| `PfHkFinanceWeb` | 直连 | 仅[中银香港](https://www.bochk.com/)、[招银国际](https://www.cmbi.com.hk/)、[招商永隆](https://www.cmbwinglungbank.com/)、[中信银行国际](https://www.cncbinternational.com/)、[中信建投国际](https://www.csci.hk/)和[汇丰香港](https://www.hsbc.com.hk/)这六个完整主机。 |
+| `PfHkPublicWeb` | 直连 | [金管局](https://www.hkma.gov.hk/)和[智方便](https://www.iamsmart.gov.hk/)的官网主机。 |
+| `PfHkMobileWeb` | 直连 | 仅移动国际与中国移动香港下表所列两个官网入口。保留国际业务接口、测速、私隐政策与其他业务原出口。 |
+| `PfFutuWeb` | 沿用默认代理 | [富途香港](https://www.futuhk.com/)官网及页面引用的脚本、图片和样式主机 `static.futunn.com`、`blogimg.futunn.com`、`cdn.futustatic.com`。资源主机可能被同品牌其他页面共用。未扩大到报告接口或 CDN IP。 |
+| `PfFinanceWeb` | 沿用默认代理 | [iFAST Global Bank](https://www.ifastgb.com/)与 [MQL5](https://www.mql5.com/)的官网主机。 |
+
+用独立选择器选择经验证可用的出口。仓库不携带任何人的节点。访问受阻时同时检查页面跳转、脚本、样式、字体与图片。对照同一 IP 的 TLS 结果，区分解析、链路、证书与网站验证。访问网站根路径返回 403 无法证明实际图片链接也受阻。页面可见也无法证明已登录业务或全部资源可用。
+
+[陆金所官网](https://www.lufax.com/about/aboutus.html)的广告例外仅覆盖完整主机 `www.lufax.com`，仍经原有国内域名策略分流。广告例外无法跳过独立威胁检查。公开观测不触发自动增删，验证在离线语料上完成。
+
 ## 中国移动香港与中国移动国际
+
+两个 www 门户优先命中 `PfHkMobileWeb`。这个独立组关闭时才回到下表的国际业务分组。其余两项始终遵循原有分组。
 
 | 完整主机名 | 公开资料能确认的用途 | `default` | `selector` | 依据 |
 | --- | --- | --- | --- | --- |
@@ -178,6 +197,6 @@
 
 [公开服务样本](../policies/public-services.json)只用于离线回归，不生成路由、DNS 规则或广告例外。上述 33 个应用主机均以 `scope: endpoint` 登记。[多方案检查](../routing_rules/checks/public_services.py)要求 30 个代理样本的证据链接与应用清单逐项一致。Chatbox 的两项直连和贵州广电官网均应先命中 `PfDomesticRegion`。每项都要核对路由与 DNS 的首个命中组和方向。`observe` 仍检查意外拒绝和路由与 DNS 的一致性。
 
-[手选回放](../routing_rules/policy/replay.py)分别验证单选和同时选择多个分组时的命中关系。[全量桌面回放](../clients/gui-for-singbox/domain_replay.py)按同批样本检查自动分流，并对 30 个代理主机核对手选组。旧批次中单独出现的 `ntfy.sh` 网站样本不触发整套新检查。
+[手选回放](../routing_rules/policy/replay.py)分别验证单选和同时选择多个分组时的命中关系。[全量桌面回放](../clients/gui-for-singbox/domain_replay.py)按同批样本检查自动分流，并对 30 个已有平台绑定核对手选组和两个门户的后备组。旧批次中单独出现的 `ntfy.sh` 网站样本不触发整套新检查。
 
 精确分流不授予过滤豁免。遇到冲突应按[扩展保护检查](../routing_rules/extensions/protection.py)核对具体命中和原有保护范围。可对照[清单边界测试](../tests/test_app_endpoints.py)、[分流回放测试](../tests/test_app_replay.py)、[扩展冲突测试](../tests/test_app_extensions.py)和[桌面首命中测试](../clients/gui-for-singbox/test_app_endpoints.py)复核。

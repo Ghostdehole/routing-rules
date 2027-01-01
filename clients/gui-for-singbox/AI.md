@@ -6,13 +6,15 @@
 
 ## 防护和顺序
 
+对照[官网与页面资源](../../policies/public-web.json)核对 6 个独立选择器。中信证券香港按后缀直连，香港银行与券商、公共服务及移动官网仅按列出的完整主机直连。富途页面与资源共用一个选择器，其他海外金融入口单列，默认均沿用原代理。保留用户已选出口。命中应晚于安全拦截、早于品牌和地区汇总。核对路由和 DNS 首个有效命中，再检查关闭独立组后的原有方向。不能把所有香港网站或共享 CDN 整体设为直连。
+
 单独核验精简脚本与全量副本。在精简脚本里分别启用哔哩哔哩国际 CDN、Dola、字节海外 AI、阿里云国际两个子组、myTV SUPER 与 Verisign PKI。检查子服务和父服务同时启用、各自关闭时的路由与 DNS。不要为让某个服务可达而提升广告控制项或整组移动地区例外。只有用户要求使用精简脚本时才安装它。
 
 若当批公开样本含香港和法兰克福两个 [OSS 双栈端点](../../docs/application-evidence.md#oss-公网双栈入口)，一并校验两个端点及各自的合成桶名。全量配置应先选 `PfAliyunIntl`，停用子组后由 `PfAlibabaIntl` 接管。沿用用户给各平台指定的出站。不要给全部阿里云域名加直连或广告例外。
 
 用同批公开样本核对全量模板的自动和手选配置。两套配置的路由与 DNS 都应先命中对应平台。Zoho Analytics 美、欧、印三个报表入口应命中 `PfZoho`，Creative Cloud 资源库、Acrobat Sign NA2、Acrobat AI 授权与 Marketo 回调应命中 `PfAdobe`。即使出口方向相同，先命中通用代理或最终兜底也会绕过平台选择。`desktop.json` 的 `replay.services.selector_hits` 只统计在两套配置中都选对平台的指定样本。本批为 Zoho 3 个、Adobe 4 个、应用代理组 30 个，共 37 个完整主机。3 个国内主机另验默认和手选的第一命中组。对于同时属于具体平台和上层组的 14 个应用主机，以及 9 个有世界组兜底的入口，验证器会依次屏蔽具体平台，在两套配置中复核下一条命中和 DNS。NI、网站入口及 GitHub 存储也另有检查。不要把 37 当作出站总数，也不要把这个随样本变化的数字写死在导入脚本里。精简版不做这项检查，旧版只回放该批已有样本。
 
-对照[应用服务核验表](../../docs/application-evidence.md)核对本批 33 个应用主机。按[应用绑定](../../policies/app-endpoints.json)检查 30 个代理主机。全量模板在有子选择器时交给子选择器，沿用该组原来的默认值。手选后检查同一个 ID 是否先命中。3 个国内主机 `chatbox.run`、`download-cdn.chatbox.run`、`www.gzcbn.com` 应先命中 `PfDomesticRegion` 并直连。不要把 Chatbox 下载站的直连扩展到 API 或整个后缀。只对包含这些主机的批次执行相应检查。
+对照[应用服务核验表](../../docs/application-evidence.md)核对本批 33 个应用主机。按[应用绑定](../../policies/app-endpoints.json)检查 30 个平台绑定。两个移动官网优先命中独立直连组，关闭该组时再验证原运营商分组。全量模板在有子选择器时交给子选择器，沿用该组原来的默认值。手选后检查同一个 ID 是否先命中。3 个国内主机 `chatbox.run`、`download-cdn.chatbox.run`、`www.gzcbn.com` 应先命中 `PfDomesticRegion` 并直连。不要把 Chatbox 下载站的直连扩展到 API 或整个后缀。只对包含这些主机的批次执行相应检查。
 
 保留 [9 个应用和测速主机](../../docs/application-evidence.md#关闭单独平台时的域名规则)的平台入口。桌面完整模板应先命中 `PfGoogleRegistryTld`、`PfAmplitude` 或 `PfSpeedtest`。`PfDomainsWorld` 中也有这些完整名称，只在前面的平台未接管时生效。不要按名字相同删除后面的规则。
 
@@ -46,7 +48,7 @@
 | 路由和 DNS | 每项域名、IP 或端口规则指向自己的平台。固定直连、基础协议等按策略处理。顶栏为 `Http + binary`，副本内为 `remote + binary + 1d`。 |
 | 可选安全控制 | 168 项只允许继续匹配或拦截，默认关闭。微信、北信科、超星和自定义直连保持固定保护。 |
 
-[policy.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) 中的 `outbound` 是初始方向。95 个基础 ID 扣除 4 项保护，再加 [catalog.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) 的可调服务。例如 91 + 1,070 = 1,161 个出站。逐 ID 核对并排除安全控制，禁止用示例数量截断目录。不要停在 95 组，不要把全部规则直接绑到节点选择或全球直连，不要按文件数或方向数建组。不要新增 HY2 或移除订阅里原有的节点。
+[policy.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/policy.json) 中的 `outbound` 是初始方向。按当批基础 ID 扣除 4 项保护，再加 [catalog.json](https://github.com/Ghostdehole/routing-rules/releases/latest/download/catalog.json) 的可调服务。例如 91 + 1,070 = 1,161 个出站。逐 ID 核对并排除安全控制，禁止用示例数量截断目录。不要停在基础组，不要把全部规则直接绑到节点选择或全球直连，不要按文件数或方向数建组。不要新增 HY2 或移除订阅里原有的节点。
 
 ## 操作顺序
 

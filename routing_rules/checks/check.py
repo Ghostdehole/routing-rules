@@ -5,7 +5,7 @@ import json
 import subprocess
 import sys
 from routing_rules.policy.adapter import ReleaseCatalog
-from routing_rules.policy import app_endpoints, github_actions
+from routing_rules.policy import app_endpoints, github_actions, public_web
 from routing_rules.core.geo import cidrs
 from routing_rules.core.regex_compat import python_regex
 from routing_rules.core.sources import DIST, ROOT
@@ -95,10 +95,22 @@ for host, definition in app_endpoints.witnesses():
     parent = definition['default']
     child = definition.get('selector', parent)
     enabled = rows if child == parent else sorted(rows+[app_choices[child]], key=lambda r:r['rank'])
-    if choose(host) != parent or choose(host,enabled) != child or choose(host,all_selected) != child:
+    normal, one, all_on = rows, enabled, all_selected
+    if host in public_web.MOBILE:
+        if any(choose(host, items) != 'PfHkMobileWeb' for items in (normal, one, all_on)):
+            raise ValueError('Carrier website lost priority over shared platform: ' + host)
+        normal, one, all_on = ([r for r in items if r['id'] != 'PfHkMobileWeb']
+                               for items in (normal, one, all_on))
+    if choose(host,normal) != parent or choose(host,one) != child or choose(host,all_on) != child:
         raise ValueError('Check app owner in the active policy or catalog: '+host)
     if choose(host+'.example.invalid', all_selected) != 'Default':
         raise ValueError('App domain boundary changed: '+host)
+
+for host, (owner, _) in public_web.OWNERS.items():
+    if (choose(host) != owner or choose(host, all_selected) != owner
+            or choose(host + '.example.invalid') == owner
+            or (owner != 'PfCiticsHk' and choose('probe.' + host) == owner)):
+        raise ValueError('Incorrect public web host boundary or priority: ' + host)
 
 from routing_rules.policy import oss_regions
 for host in oss_regions.witnesses():

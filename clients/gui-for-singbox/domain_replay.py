@@ -180,8 +180,13 @@ def app_owners(cases, observed):
     """Bind the full desktop replay to the service matrix shipped with its SRS."""
     from routing_rules.policy import app_endpoints
 
+    from routing_rules.policy import public_web
+
     exact = app_endpoints.exact_hosts()
+    split = any(c["host"] in public_web.MOBILE and c.get("expect") == "direct" for c in cases)
     required = dict.fromkeys(sorted(exact), "proxy")
+    if split:
+        required.update(dict.fromkeys(public_web.MOBILE, "direct"))
     domestic = ("chatbox.run", "download-cdn.chatbox.run", "www.gzcbn.com")
     required.update(dict.fromkeys(domestic, "direct"))
     # The previous release already had ntfy.sh as an origin. Its presence
@@ -198,7 +203,9 @@ def app_owners(cases, observed):
     owners = {host: row.get("selector", row["default"]) for host, row in app_endpoints.witnesses()}
     if owners.keys() != exact:
         raise ValueError("App owner witnesses differ from the reviewed exact hosts")
-    app_endpoints.check_owners(observed.__getitem__, desktop=True)
+    app_endpoints.check_owners(observed.__getitem__, desktop=True, overrides=public_web.OWNERS if split else None)
+    if split:
+        owners.update(dict.fromkeys(public_web.MOBILE, "PfHkMobileWeb"))
     for host in domestic:
         actual = observed[host]
         if actual != ("PfDomesticRegion", "direct"):
@@ -335,8 +342,15 @@ def verify_disabled_entries(verdict, manual_verdict, decoded):
     for host, (selector, parent) in sorted(pairs.items()):
         if host not in decoded.get(parent, {}).get("d", ()):
             raise ValueError(f"Missing exact fallback {parent} for {host}")
-        auto = verdict(host, disabled=selector)
-        manual = manual_verdict(host, disabled=selector)
+        disabled = selector
+        if "PfHkMobileWeb" in decoded and host in decoded["PfHkMobileWeb"]["d"]:
+            # The public entry point is narrower than the international carrier selector.
+            for lookup in (verdict, manual_verdict):
+                if lookup(host, disabled="PfHkMobileWeb")[0] != selector:
+                    raise ValueError(f"Lost international carrier fallback for {host}")
+            disabled = frozenset((selector, "PfHkMobileWeb"))
+        auto = verdict(host, disabled=disabled)
+        manual = manual_verdict(host, disabled=disabled)
         if auto != (parent, "proxy") or manual[0] != parent:
             raise ValueError(f"With {selector} disabled, {host} expected {parent}, got {auto} and {manual}")
 
@@ -373,6 +387,27 @@ def verify_oss_regions(verdict, manual_verdict, decoded, cases):
                 raise ValueError(f"Wrong OSS selector or direction in {profile} replay for {host}")
 
 
+def verify_web_slots(cases, decoded, verdict, manual_verdict):
+    from routing_rules.policy import public_web as web
+
+    present = web.SLOTS.keys() & decoded.keys()
+    # Old snapshots must carry neither the new selectors nor the new witnesses.
+    if not present and not any(r["host"] == web.CITICS for r in cases):
+        return
+    if present != web.SLOTS.keys():
+        raise ValueError("Missing public web SRS or mixed desktop edition")
+    web.check_cases(cases)
+    for row in web.SERVICES:
+        key = row["id"]
+        data = decoded[key]
+        if (data["s"] != set(row.get("suffix", ())) or data["d"] != set(row.get("host", ()))
+                or data["r"]):
+            raise ValueError(f"Public web binary exceeded reviewed boundaries: {key}")
+    for host, wanted in web.OWNERS.items():
+        if verdict(host) != wanted or manual_verdict(host)[0] != wanted[0]:
+            raise ValueError(f"Lost independent public website selector: {host}")
+
+
 def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
     from routing_rules.checks.public_services import ADOBE_ENDPOINTS, HTTPDNS_ADMIN
     from routing_rules.security.guard_evidence import SERVICE_SCOPES
@@ -402,6 +437,8 @@ def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
         directions[direction] += 1
     if manual_verdict is not None:
         owners = app_owners(cases, observed)
+        if decoded is not None:
+            verify_web_slots(cases, decoded, verdict, manual_verdict)
         verify_oss_regions(verdict, manual_verdict, decoded or {}, cases)
         if decoded is not None:
             from routing_rules.checks.network_services import check_inventory, check_local_entries
@@ -515,7 +552,8 @@ def first_hits(config, decoded):
         terms = suffixes(host)
         def match(key, data):
             # A disabled selector loses its ordinary slot and either side of a regional AND.
-            return key != disabled and matches(host, data, terms)
+            skip = key in disabled if isinstance(disabled, frozenset) else key == disabled
+            return not skip and matches(host, data, terms)
         def resolve(section):
             for included, required, excluded, direction in programs[section]:
                 if required and not any(match(key, data) for key, data in required):

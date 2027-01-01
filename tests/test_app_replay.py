@@ -22,7 +22,11 @@ LOCAL = ("chatbox.run", "download-cdn.chatbox.run")
 
 class AppReplay(TestCase):
     def setUp(self):
+        from routing_rules.policy import public_web
         self.groups, self.scenes, self.transports = fixture()
+        for group in self.groups:
+            if group["id"] in public_web.SLOTS:
+                group["outbound"] = public_web.SLOTS[group["id"]]
         children = {row["selector"] for _, row in apps.witnesses() if "selector" in row}
         early = {"PfAliyunIntl", "PfAlibabaIntl", "PfChinamobileIntl", "PfOverseasRegion", "PfBilibiliIntl"}
         keys = ["PfBilibiliIntl", "PfGithub", *sorted(apps.BASE, key=lambda key: key not in children)]
@@ -39,6 +43,7 @@ class AppReplay(TestCase):
         for host, row in apps.witnesses():
             for key in {row["default"], row.get("selector", row["default"])}:
                 self.matcher.dataset(key, "names").exact.add(host)
+        self.matcher.dataset("PfHkMobileWeb", "names").exact.update(public_web.MOBILE)
         self.matcher.dataset("PfGithubCopilot", "names").exact.update(COPILOT_UPSTREAM)
         self.matcher.dataset("PfGithub", "names").suffix.update(("github.com", "githubusercontent.com"))
         self.matcher.dataset("PfAzure", "names").suffix.add("azure.com")

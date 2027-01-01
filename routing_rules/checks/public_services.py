@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from routing_rules.policy import app_endpoints
+from routing_rules.policy import app_endpoints, public_web
 from routing_rules.policy.protected_services import LIGHT_INK
 
 
@@ -193,7 +193,7 @@ def check_app_cases(cases):
     published = {case["host"]: case for case in cases}
     for host in (*witnesses, *CHATBOX):
         case = published.get(host, {})
-        expected = "direct" if host in CHATBOX else "proxy"
+        expected = "direct" if host in CHATBOX or host in public_web.MOBILE else "proxy"
         if (case.get("scope") != "endpoint" or case.get("expect") != expected
                 or (host in witnesses and case.get("evidence") != witnesses[host]["source"])):
             raise ValueError(f"Missing or inconsistent public app endpoint {host}")
@@ -219,7 +219,8 @@ def check_app_profile(matcher, program, profile, groups, *, selected=()):
             raise ValueError(f"{profile} {host} missing exact entry in {actual}")
         return owner, route
 
-    app_endpoints.check_owners(verdict)
+    split = any(r["id"] == "PfHkMobileWeb" for r in program["order"])
+    app_endpoints.check_owners(verdict, overrides=public_web.OWNERS if split else None)
     check_chatbox(matcher, program, profile)
     if "ai-copilot" in selected or "dev-github" in selected:
         # Both actions normalize to proxy. Check the actual bindings and ensure
@@ -322,6 +323,27 @@ def check_storage(matcher, program, profile, groups):
             raise ValueError(f"{profile} storage {host} first matched {actual}, expected {owner} + proxy")
 
 
+def check_public_web(matcher, program, profile):
+    """Verify the actual first hit, even with an address in the opposite region."""
+    for host, wanted in public_web.OWNERS.items():
+        if first_hit(matcher, program, profile, host) != wanted:
+            raise ValueError(f"{profile} {host} lost independent route or DNS owner {wanted}")
+        for ip in ("223.5.5.6", "2400:3200::2", "93.184.216.34", "2606:2800:220:1:248:1893:25c8:1946"):
+            if matcher.evaluate(program, host=host, ip=ip) != wanted:
+                raise ValueError(f"{profile} IP overrode public website {host}")
+    for row in public_web.SERVICES:
+        key = row["id"]
+        rules = matcher.dataset(key, "names")
+        if (rules.exact != set(row.get("host", [])) or rules.suffix != set(row.get("suffix", []))
+                or rules.children or rules.patterns or rules.keywords):
+            raise ValueError(f"{profile} unexpected public website scope in {key}")
+    # The direct site and the international carrier group remain independently selectable.
+    fallback = {**program, "order": [r for r in program["order"] if r["id"] != "PfHkMobileWeb"]}
+    for host in public_web.MOBILE:
+        if first_hit(matcher, fallback, profile, host) != ("PfOverseasRegion", "proxy"):
+            raise ValueError(f"{profile} lost the international fallback of {host}")
+
+
 def audit(core, root, groups):
     from routing_rules.checks import network_services, regional_profiles
     from routing_rules.checks.route_dns_consistency import directions
@@ -331,6 +353,7 @@ def audit(core, root, groups):
 
     cases = load_cases()
     check_app_cases(cases)
+    public_web.check_cases(cases)
     network_services.check_inventory(cases)
     from routing_rules.policy import oss_regions
     seen = {case["host"] for case in cases
@@ -356,6 +379,7 @@ def audit(core, root, groups):
         directions(render(program), program)
         counts = replay(matcher, program, name, cases)
         check_app_profile(matcher, program, name, groups)
+        check_public_web(matcher, program, name)
         check_reviewed_entries(matcher, program, name)
         check_late_entries(matcher, program, name)
         check_address_precedence(matcher, program, name, cases)
@@ -370,6 +394,7 @@ def audit(core, root, groups):
         manual = render_program(core, groups, picks)
         directions(render(manual), manual)
         check_app_profile(matcher, manual, "+".join(picks), groups, selected=picks)
+        check_public_web(matcher, manual, "+".join(picks))
         check_reviewed_entries(matcher, manual, "+".join(picks))
     regional_profiles.audit(core, groups, matcher, programs)
 
