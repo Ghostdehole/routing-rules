@@ -1,6 +1,6 @@
 # 应用主机的分流依据
 
-2027-01-01 复核了原有 33 个应用主机。28 个走代理，5 个走直连，包括 Chatbox 大陆站的两个主机、贵州广电官网及两个移动门户。另有 7 个 NI 软件主机、[55 个网站和应用入口](#网站与工程软件入口)按地区规则绑定，另为[9 个已设平台的主机](#关闭单独平台时的域名规则)补充低优先级的完整名称。[GitHub Actions 存储](github-actions-storage.md)新增 120 个完整主机。
+2027-01-02 复核了原有 33 个应用主机。28 个走代理，5 个走直连，包括 Chatbox 大陆站的两个主机、贵州广电官网及两个移动门户。另有 7 个 NI 软件主机、[86 个网站、应用和资源入口](#网站与工程软件入口)按地区规则绑定，另为[9 个已设平台的主机](#关闭单独平台时的域名规则)补充低优先级的完整名称。[GitHub Actions 存储](github-actions-storage.md)新增 120 个完整主机。
 
 以上增补只匹配完整主机名，作用于路由和 DNS。下文另列按桶域名匹配的 OSS 地域规则。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
 
@@ -169,7 +169,11 @@
 
 ## 网站与工程软件入口
 
-有些主机原先只在最后一步走代理。若客户端先查到一个匹配国内地址段的 IP，这个请求可能提前改走直连。合并本轮 Box 和 Moonlight 的 26 项后，[81 个完整主机](sources.md#在地址判断前匹配的服务入口)现在先命中 `PfOverseasRegion`。用户已有的节点和按平台手选方式不变。它们与上文 7 个 NI 主机、30 个应用代理主机及 3 个国内直连主机分别计数。已有的 `ntfy.sh` 不重复计入。
+有些主机原先只在最后一步走代理。若客户端先查到一个匹配国内地址段的 IP，这个请求可能提前改走直连。原有 55 项、Box 和 Moonlight 的 26 项、香港数字银行和行情资源的 5 项，共 [86 个完整主机](sources.md#在地址判断前匹配的服务入口)，现在先命中 `PfOverseasRegion`。实际出口沿用该组的选择。NI 主机和应用主机另计，已有的 `ntfy.sh` 不重复计入。
+
+2027-01-02 复核了[富融银行](https://www.fusionbank.com/)、[livi bank](https://www.livibank.com/)和[平安数字银行](https://www.pingandb.com/)。[平安原网址](https://www.paob.com.hk/)会跳转，原入口继续按香港地区分流。新站只匹配完整的 `www` 主机。[招商证券国际](https://www.cmschina.com.hk/)首页使用 `services1.aastocks.com` 获取行情，图表来自 `webchart.aastocks.com`。只收录这两个资源主机，其他租户、登录子域和共享 IP 沿用原规则。
+
+复核时分别看 TLS、跳转目标、网页正文和图片。服务端可对脚本返回 403 或验证页，根路径也可能不提供内容。页面可用性证据与离线分流检查分开记录。不会据一次探测自动换区、删除规则或绕过证书校验。
 
 其中 52 个是[公开检查表](../policies/public-services.json)中的网站或应用接口，另 3 个来自 [Altium 网络要求](https://www.altium.com/documentation/knowledge-base/altium-designer/network-requirements-for-altium-designer-installation-and-update)。下表把涉及的 10 个安装与认证主机放在一起，便于区分新旧客户端。
 

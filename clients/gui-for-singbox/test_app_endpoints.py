@@ -101,9 +101,9 @@ class ReviewedRegionalEntries(unittest.TestCase):
         self.manual = fixture(self.owners, direct=True)
 
     def test_all_exact_entries_keep_the_selected_exit_without_changing_report_counts(self):
-        from routing_rules.policy.protected_services import NETWORK_HOSTS
-        self.assertEqual(len(self.hosts - NETWORK_HOSTS), 55)
-        self.assertTrue(NETWORK_HOSTS <= self.hosts)
+        from routing_rules.policy.protected_services import FINANCE_ENTRIES, NETWORK_HOSTS
+        self.assertEqual(len(self.hosts - NETWORK_HOSTS - FINANCE_ENTRIES), 55)
+        self.assertTrue(NETWORK_HOSTS | FINANCE_ENTRIES <= self.hosts)
         self.assertTrue({"bank.za.group", "7-zip.org", "www.7-zip.org", "actionwait.altium.com",
                          "appregistry.live.altium.com", "vaultinstallation.live.altium.com"} <= self.hosts)
         self.assertTrue(self.hosts.isdisjoint(app_endpoints.exact_hosts()))
@@ -117,7 +117,7 @@ class ReviewedRegionalEntries(unittest.TestCase):
         cases = [dict(c, expect="proxy") if c["host"] in MOBILE else c
                  for c in load_cases() if c["host"] in owners]
         # This reduced fixture deliberately replays the preceding public matrix.
-        owners.update({h: owner for h, owner in self.owners.items() if h not in NETWORK_HOSTS})
+        owners.update({h: owner for h, owner in self.owners.items() if h not in NETWORK_HOSTS | FINANCE_ENTRIES})
         owners.update(LATE)
         decoded = bindings(owners, PARENTS.items())
         with (patch("domain_replay.load_cases", return_value=cases),
@@ -133,6 +133,24 @@ class ReviewedRegionalEntries(unittest.TestCase):
                 verify_services_matrix(auto, manual, decoded={**decoded, self.key: data()})
             with self.assertRaisesRegex(ValueError, "exact world fallback"):
                 verify_services_matrix(auto, manual, decoded={**decoded, WORLD: data()})
+
+    def test_hk_bank_and_chart_witnesses_match_their_own_sealed_binary(self):
+        from routing_rules.policy.protected_services import FINANCE_ENTRIES
+        from routing_rules.checks.public_services import check_finance_cases
+        current = load_cases()
+        previous = [row for row in current if row["host"] not in FINANCE_ENTRIES]
+        self.assertTrue(check_finance_cases(current))
+        self.assertFalse(check_finance_cases(previous, allow_previous=True))
+        old = {self.key: data(exact=self.hosts - FINANCE_ENTRIES)}
+        verify_reviewed_entries(self.auto, self.manual, old, True, finance=False)
+        with self.assertRaisesRegex(ValueError, "legacy binaries"):
+            verify_reviewed_entries(self.auto, self.manual, self.current, True, finance=False)
+        with self.assertRaisesRegex(ValueError, "exact reviewed regional"):
+            verify_reviewed_entries(self.auto, self.manual, old, True)
+        for host in FINANCE_ENTRIES:
+            partial = [row for row in current if row["host"] != host]
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, "public finance entry"):
+                check_finance_cases(partial, allow_previous=True)
 
     def test_box_and_connection_tests_require_matching_matrix_and_binaries(self):
         from routing_rules.policy.protected_services import NETWORK_HOSTS

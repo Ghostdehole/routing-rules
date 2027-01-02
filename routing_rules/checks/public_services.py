@@ -248,6 +248,20 @@ def replay(matcher, program, profile, cases):
     return counts
 
 
+def check_finance_cases(cases, *, allow_previous=False):
+    """Match the complete reviewed group, including on the last published desktop edition."""
+    from routing_rules.policy.protected_services import BANK_PORTALS, FINANCE_ENTRIES, QUOTE_SOURCE
+
+    index = {c["host"]: c for c in cases}
+    if allow_previous and not FINANCE_ENTRIES.intersection(index):
+        return False
+    for host in sorted(FINANCE_ENTRIES):
+        scope, url = ("origin", "https://" + host + "/") if host in BANK_PORTALS else ("endpoint", QUOTE_SOURCE)
+        if index.get(host) != {"host": host, "expect": "proxy", "scope": scope, "evidence": url}:
+            raise ValueError("Missing or inconsistent public finance entry " + host)
+    return True
+
+
 def check_reviewed_entries(matcher, program, profile):
     """Reject accidental address fallback even when its final route is also proxy."""
     from routing_rules.mainland.policy import suffixes
@@ -353,6 +367,7 @@ def audit(core, root, groups):
 
     cases = load_cases()
     check_app_cases(cases)
+    check_finance_cases(cases)
     public_web.check_cases(cases)
     network_services.check_inventory(cases)
     from routing_rules.policy import oss_regions

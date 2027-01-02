@@ -49,6 +49,13 @@ NETWORK_ENTRIES = {
     ),
 }
 NETWORK_HOSTS = frozenset(h for _, hosts in NETWORK_ENTRIES.values() for h in hosts)
+# An issuer's public site references the quote API and its chart renderer.
+# Keep these exact hosts out of parent suffixes and all ad exceptions.
+QUOTE_ENTRY = "entry-hk-market-quotes"
+QUOTE_SOURCE = "https://www.cmschina.com.hk/"
+QUOTE_HOSTS = ("services1.aastocks.com", "webchart.aastocks.com")
+BANK_PORTALS = frozenset({"www.fusionbank.com", "www.livibank.com", "www.pingandb.com"})
+FINANCE_ENTRIES = BANK_PORTALS.union(QUOTE_HOSTS)
 LIGHT_INK = frozenset({"lightink.zhendong.ltd", "api.lightink.zhendong.ltd"})
 
 
@@ -89,6 +96,9 @@ def overseas_terms(rows=None):
         if key == "entry-altium-setup":
             if field != "host" or row["source"] != ALTIUM_GUIDE or tuple(row[field]) != ALTIUM_SETUP:
                 raise ValueError("Unreviewed Altium setup host")
+        elif key == QUOTE_ENTRY:
+            if field != "host" or (row["source"], tuple(row[field])) != (QUOTE_SOURCE, QUOTE_HOSTS):
+                raise ValueError("Unreviewed public quote service")
         elif key in NETWORK_ENTRIES:
             if field != "host" or (row["source"], tuple(row[field])) != NETWORK_ENTRIES[key]:
                 raise ValueError("Unreviewed network entry " + key)

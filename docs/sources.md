@@ -42,7 +42,7 @@ Signal 的 [iOS](https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb
 
 另有 [9 个单独平台关闭时仍需按域名识别的入口](application-evidence.md#关闭单独平台时的域名规则)。它们在 `PfDomainsWorld` 中保留已有的平台优先级。
 
-[优先级清单](../policies/precedence.json)中以 `entry-` 开头的记录只绑定完整主机名。下表的 81 个入口沿用代理方向，统一先匹配已有的 `PfOverseasRegion`。规则不指定具体节点，实际出口由该组的设置决定。表中链接用来确认站点或接口用途，分流方向由本项目决定。另见[分流边界与补充依据](application-evidence.md#网站与工程软件入口)。
+[优先级清单](../policies/precedence.json)中以 `entry-` 开头的记录只绑定完整主机名。下表的 86 个入口沿用代理方向，统一先匹配已有的 `PfOverseasRegion`。规则不指定具体节点，实际出口由该组的设置决定。表中链接用来确认站点或接口用途，分流方向由本项目决定。另见[分流边界与补充依据](application-evidence.md#网站与工程软件入口)。
 
 | 类别 | 主机数 | 网站或网络要求 |
 | --- | ---: | --- |
@@ -55,6 +55,10 @@ Signal 的 [iOS](https://github.com/signalapp/Signal-iOS/blob/0ea898eb41ac77a1cb
 | 区域产品 | 2 | [www.awesun.com](https://www.awesun.com/)、[www.gl-inet.com](https://www.gl-inet.com/) |
 | 银行与金融服务 | 8 | [bank.za.group](https://bank.za.group/)、[gomoney.global](https://gomoney.global/)、[mox.com](https://mox.com/)、[neverless.com](https://neverless.com/)、[www.elebank.com](https://www.elebank.com/)、[www.hangseng.com](https://www.hangseng.com/)、[www.ocbc.com](https://www.ocbc.com/)、[www.welab.bank](https://www.welab.bank/) |
 | 身份核验、邮政与金融工具 | 8 | [backpack.exchange](https://backpack.exchange/)、[idnow.io](https://idnow.io/)、[postident.deutschepost.de](https://postident.deutschepost.de/)、[www.deutschepost.de](https://www.deutschepost.de/)、[www.identity.tm](https://www.identity.tm/)、[www.metatrader5.com](https://www.metatrader5.com/)、[www.tronlink.org](https://www.tronlink.org/)、[www.webid-solutions.de](https://www.webid-solutions.de/) |
+| 香港数字银行 | 3 | [富融银行](https://www.fusionbank.com/)、[livi bank](https://www.livibank.com/)、[平安数字银行](https://www.pingandb.com/)（[原入口](https://www.paob.com.hk/)跳转到新主机） |
+| 证券行情与图表 | 2 | [招商证券国际首页](https://www.cmschina.com.hk/)引用的 `services1.aastocks.com` 行情接口和 `webchart.aastocks.com` 图表 |
+
+[公开服务回归表](../policies/public-services.json)逐项标注依据。资源类样本可追溯到页面，例如[中信证券香港](https://www.citics.com.hk/)的行情组件、[任天堂](https://www.nintendo.com/us/)的素材和 [IPRoyal](https://iproyal.com/) 的图片。样本仅供验证，不能自动生成广告例外。
 
 ## 校园、政务和日常服务
 

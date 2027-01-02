@@ -288,17 +288,22 @@ def verify_ni(verdict, manual_verdict, decoded, current):
     print(f"NI web and updates: {len(hosts)} exact first hits on both profiles", flush=True)
 
 
-def verify_reviewed_entries(verdict, manual_verdict, decoded, current, *, network=True):
+def verify_reviewed_entries(verdict, manual_verdict, decoded, current, *, network=True, finance=True):
     """Check the reviewed regional hosts separately from public selector counts."""
-    from routing_rules.policy.protected_services import NETWORK_HOSTS, reviewed_entries
+    from routing_rules.policy.protected_services import FINANCE_ENTRIES, NETWORK_HOSTS, reviewed_entries
 
     owner = "PfOverseasRegion"
     data = decoded[owner]
     hosts = reviewed_entries()
+    expected = hosts if current else set()
+    if not network:
+        expected = expected - NETWORK_HOSTS
+    if not finance:
+        expected = expected - FINANCE_ENTRIES
     for host in sorted(hosts):
         if matches("rr-audit." + host, data) or matches(host + ".example.invalid", data):
             raise ValueError("Reviewed regional entry exceeds its exact boundary: " + host)
-        if not current or (not network and host in NETWORK_HOSTS):
+        if host not in expected:
             if matches(host, data):
                 raise ValueError("Reviewed regional entry in legacy binaries: " + host)
             continue
@@ -308,8 +313,7 @@ def verify_reviewed_entries(verdict, manual_verdict, decoded, current, *, networ
         if verdict(host) != (owner, "proxy") or manual_verdict(host)[0] != owner:
             raise ValueError("Reviewed entry bypassed regional policy: " + host)
     if current:
-        count = len(hosts if network else hosts - NETWORK_HOSTS)
-        print(f"Reviewed regional entries: {count} exact first hits on both profiles", flush=True)
+        print(f"Reviewed regional entries: {len(expected)} exact first hits on both profiles", flush=True)
 
 
 def verify_late_entries(verdict, manual_verdict, decoded, current):
@@ -449,7 +453,11 @@ def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
                                     verdict, manual_verdict)
             verify_copilot(verdict, manual_verdict, decoded, cases)
             verify_ni(verdict, manual_verdict, decoded, bool(owners))
-            verify_reviewed_entries(verdict, manual_verdict, decoded, bool(owners), network=network)
+            from routing_rules.checks.public_services import check_finance_cases
+            finance = check_finance_cases(cases, allow_previous=True)
+            if finance and (not owners or not network):
+                raise ValueError("Public finance entries in an incomplete desktop edition")
+            verify_reviewed_entries(verdict, manual_verdict, decoded, bool(owners), network=network, finance=finance)
             verify_late_entries(verdict, manual_verdict, decoded, bool(owners))
             if owners:
                 from routing_rules.checks.public_services import check_explicit

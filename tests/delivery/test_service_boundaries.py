@@ -196,9 +196,9 @@ class ServiceBoundaries(unittest.TestCase):
         # A public direction witness alone must never become an input rule.
         # These three additional installer roles are in the vendor guide.
         cases = {r["host"]: r["expect"] for r in read(ROOT / "policies/public-services.json")["cases"]}
-        from routing_rules.policy.protected_services import NETWORK_HOSTS
-        self.assertEqual(len(hosts - NETWORK_HOSTS), 55)
-        self.assertTrue(NETWORK_HOSTS <= hosts)
+        from routing_rules.policy.protected_services import FINANCE_ENTRIES, NETWORK_HOSTS
+        self.assertEqual(len(hosts - NETWORK_HOSTS - FINANCE_ENTRIES), 55)
+        self.assertTrue(NETWORK_HOSTS | FINANCE_ENTRIES <= hosts)
         self.assertEqual(hosts - cases.keys(), {"actionwait.altium.com", "appregistry.live.altium.com",
                                                "vaultinstallation.live.altium.com"})
         self.assertEqual({cases[h] for h in hosts & cases.keys()}, {"proxy"})
@@ -218,6 +218,44 @@ class ServiceBoundaries(unittest.TestCase):
             with self.assertRaises(ValueError):
                 overseas_terms([{k: v for k, v in row.items() if k != "host"} | {"suffix": row["host"]}])
 
+    def test_finance_entry_evidence_and_quoted_assets_are_indivisible(self):
+        from routing_rules.checks.public_services import check_finance_cases, load_cases
+        from routing_rules.policy.protected_services import FINANCE_ENTRIES, reviewed_entries
+        expected = {"www.fusionbank.com", "www.livibank.com", "www.pingandb.com",
+                    "services1.aastocks.com", "webchart.aastocks.com"}
+        self.assertEqual(expected, FINANCE_ENTRIES)
+        self.assertTrue(expected <= reviewed_entries())
+        blocked = {"aastocks.com", "login.aastocks.com", "www.aastocks.com", "www.paob.com.hk",
+                   "login.fusionbank.com", "api.livibank.com", "app.pingandb.com"}
+        self.assertTrue(blocked.isdisjoint(reviewed_entries()))
+        cases = load_cases()
+        self.assertTrue(check_finance_cases(cases))
+        older = [row for row in cases if row["host"] not in expected]
+        with self.assertRaises(ValueError):
+            check_finance_cases(older)
+        self.assertFalse(check_finance_cases(older, allow_previous=True))
+        for host in expected:
+            for patch in ({"expect": "direct"}, {"scope": "aastocks.com"}, {"evidence": "https://example.org/"}):
+                rows = [{**r, **patch} if r["host"] == host else r for r in cases]
+                with self.subTest(host=host, patch=patch), self.assertRaises(ValueError):
+                    check_finance_cases(rows, allow_previous=True)
+
+    def test_public_pages_and_resources_have_independent_witnesses(self):
+        from routing_rules.checks.public_services import load_cases
+        cases = {r["host"]: r for r in load_cases()}
+        direct = {"mp.weixin.qq.com", "wealth.citics.com", "www.citics.com", "www.citicbank.com",
+                  "www.bankcomm.com", "www.ccb.com", "www.chinamobileltd.com", "www.tesla.cn"}
+        proxy = {"www.chinaunicom.com.hk", "www.sfc.hk", "www.hkex.com.hk", "www.paob.com.hk",
+                 "www.ocbc.com.hk", "www.larksuite.com", "www.zoho.com", "www.playstation.com",
+                 "www.nintendo.com", "openai.com", "huggingface.co", "www.anthropic.com"}
+        for names, direction in ((direct, "direct"), (proxy, "proxy")):
+            self.assertEqual({cases[h]["expect"] for h in names}, {direction})
+        for host, origin in {"content.etnet.com.hk": "www.citics.com.hk/",
+                             "assets.nintendo.com": "www.nintendo.com/us/",
+                             "cms.iproyal.com": "iproyal.com/"}.items():
+            self.assertEqual(cases[host], {"host": host, "evidence": "https://" + origin,
+                                           "scope": "endpoint", "expect": "proxy"})
+
     def test_public_route_cannot_fall_back_to_address_or_widen(self):
         from unittest.mock import Mock
         from routing_rules.checks.public_services import check_reviewed_entries
@@ -234,7 +272,8 @@ class ServiceBoundaries(unittest.TestCase):
 
         matcher.evaluate.side_effect = replay
         check_reviewed_entries(matcher, {}, "baseline")
-        for host in ("auth.altium.com", "account.t-mobile.com", "www.7-zip.org", "www.ocbc.com"):
+        for host in ("auth.altium.com", "account.t-mobile.com", "www.7-zip.org", "www.ocbc.com",
+                     "www.pingandb.com", "services1.aastocks.com", "webchart.aastocks.com"):
             for first in ("Final", "PfOther"):
                 with self.assertRaises(ValueError):
                     check_reviewed_entries(matcher, {host: first}, "baseline")
