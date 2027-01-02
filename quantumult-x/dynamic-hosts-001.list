@@ -208,7 +208,6 @@ HOST-SUFFIX,clawmap.com,reject
 HOST-SUFFIX,cleansite.biz,reject
 HOST-SUFFIX,cleansite.info,reject
 HOST-SUFFIX,cleansite.us,reject
-HOST-SUFFIX,clickip.de,reject
 HOST-SUFFIX,clienturl.net,reject
 HOST-SUFFIX,cloud-ip.biz,reject
 HOST-SUFFIX,cloud-ip.cc,reject
@@ -281,7 +280,6 @@ HOST-SUFFIX,daveengineer.com,reject
 HOST-SUFFIX,dd-dns.de,reject
 HOST-SUFFIX,ddns-ip.net,reject
 HOST-SUFFIX,ddns-only.xyz,reject
-HOST-SUFFIX,ddns.cam,reject
 HOST-SUFFIX,ddns.com.br,reject
 HOST-SUFFIX,ddns.com.co,reject
 HOST-SUFFIX,ddns.info,reject
@@ -319,11 +317,9 @@ HOST-SUFFIX,digikabel.hu,reject
 HOST-SUFFIX,digitalgroupe.com,reject
 HOST-SUFFIX,diskstation.eu,reject
 HOST-SUFFIX,diskstation.org,reject
-HOST-SUFFIX,dive2.net,reject
 HOST-SUFFIX,diyplans.org,reject
 HOST-SUFFIX,dlinkddns.com,reject
 HOST-SUFFIX,dmtr.ru,reject
-HOST-SUFFIX,dn3.co,reject
 HOST-SUFFIX,dnc.su,reject
 HOST-SUFFIX,dnet.hu,reject
 HOST-SUFFIX,dnmcoffman.com,reject
@@ -445,7 +441,6 @@ HOST-SUFFIX,dynamicdns.com.co,reject
 HOST-SUFFIX,dynamicdns.me.uk,reject
 HOST-SUFFIX,dynamicdns.org.uk,reject
 HOST-SUFFIX,dynamisches-dns.de,reject
-HOST-SUFFIX,dynamix.run,reject
 HOST-SUFFIX,dynathome.net,reject
 HOST-SUFFIX,dyndns-at-home.com,reject
 HOST-SUFFIX,dyndns-at-work.com,reject
@@ -594,20 +589,18 @@ HOST-SUFFIX,flashserv.net,reject
 HOST-SUFFIX,flat4free.com,reject
 HOST-SUFFIX,flazzard.com,reject
 HOST-SUFFIX,flexiblegeeks.com,reject
-HOST-SUFFIX,flick2.me,reject
-HOST-SUFFIX,flick2.net,reject
 HOST-SUFFIX,flnet.org,reject
 HOST-SUFFIX,float-zone.com,reject
 HOST-SUFFIX,flowergardendaycare.com,reject
 HOST-SUFFIX,fluxus.org,reject
-HOST-SUFFIX,flyme2.me,reject
-HOST-SUFFIX,flyme2.net,reject
 HOST-SUFFIX,for-better.biz,reject
 HOST-SUFFIX,for-more.biz,reject
 HOST-SUFFIX,for-our.info,reject
 HOST-SUFFIX,for-some.biz,reject
 HOST-SUFFIX,for-the.biz,reject
 HOST-SUFFIX,foreignresident.com,reject
+HOST-SUFFIX,forgot.her.name,reject
+HOST-SUFFIX,forgot.his.name,reject
 HOST-SUFFIX,foroemprende.com,reject
 HOST-SUFFIX,forss.to,reject
 HOST-SUFFIX,fortiddns.com,reject
@@ -684,8 +677,6 @@ HOST-SUFFIX,ftp1.biz,reject
 HOST-SUFFIX,ftpaccess.cc,reject
 HOST-SUFFIX,ftpserver.biz,reject
 HOST-SUFFIX,fuettertdasnetz.de,reject
-HOST-SUFFIX,fxnxs.com,reject
-HOST-SUFFIX,g2url.com,reject
 HOST-SUFFIX,gally.jp,reject
 HOST-SUFFIX,game-host.org,reject
 HOST-SUFFIX,game-server.cc,reject
@@ -701,11 +692,9 @@ HOST-SUFFIX,gettrials.com,reject
 HOST-SUFFIX,ghostnation.org,reject
 HOST-SUFFIX,gicp.net,reject
 HOST-SUFFIX,gigaportal.pl,reject
-HOST-SUFFIX,glddns.com,reject
 HOST-SUFFIX,global-instr.us,reject
 HOST-SUFFIX,gluebank.com,reject
 HOST-SUFFIX,gnway.cc,reject
-HOST-SUFFIX,go2host.co,reject
 HOST-SUFFIX,godrejeyetrace.com,reject
 HOST-SUFFIX,goho.co,reject
 HOST-SUFFIX,golaud.com,reject
@@ -730,7 +719,6 @@ HOST-SUFFIX,gtodo.cn,reject
 HOST-SUFFIX,guild-site.com,reject
 HOST-SUFFIX,gurcanozturk.com,reject
 HOST-SUFFIX,gurdit.com,reject
-HOST-SUFFIX,guthriecontainers.com,reject
 HOST-SUFFIX,gw.lt,reject
 HOST-SUFFIX,gw1.org,reject
 HOST-SUFFIX,h-o-s-t.name,reject
@@ -744,7 +732,6 @@ HOST-SUFFIX,ham.gd,reject
 HOST-SUFFIX,hamshack.info,reject
 HOST-SUFFIX,happyforever.com,reject
 HOST-SUFFIX,hbmc.net,reject
-HOST-SUFFIX,her.name,reject
 HOST-SUFFIX,here-for-more.info,reject
 HOST-SUFFIX,herodias.net,reject
 HOST-SUFFIX,heroinewarrior.com,reject
@@ -756,7 +743,6 @@ HOST-SUFFIX,hiddencorner.org,reject
 HOST-SUFFIX,hijaxdesigns.com,reject
 HOST-SUFFIX,hin.tw,reject
 HOST-SUFFIX,hiprinter.com,reject
-HOST-SUFFIX,his.name,reject
 HOST-SUFFIX,hitremixes.com,reject
 HOST-SUFFIX,hldns.com,reject
 HOST-SUFFIX,hldns.ru,reject
@@ -784,9 +770,7 @@ HOST-SUFFIX,homeunix.net,reject
 HOST-SUFFIX,homeunix.org,reject
 HOST-SUFFIX,homingbeacon.net,reject
 HOST-SUFFIX,hopto.com,reject
-HOST-SUFFIX,host2.me,reject
 HOST-SUFFIX,host2go.net,reject
-HOST-SUFFIX,hostdns.me,reject
 HOST-SUFFIX,hpc.tw,reject
 HOST-SUFFIX,hs.vc,reject
 HOST-SUFFIX,hsk.la,reject
@@ -975,7 +959,6 @@ HOST-SUFFIX,joe.dj,reject
 HOST-SUFFIX,jomblo.asia,reject
 HOST-SUFFIX,jonward.com,reject
 HOST-SUFFIX,jpe.gs,reject
-HOST-SUFFIX,jump2me.com,reject
 HOST-SUFFIX,jumpingcrab.com,reject
 HOST-SUFFIX,jundy.org,reject
 HOST-SUFFIX,jungleheart.com,reject
@@ -1022,12 +1005,10 @@ HOST-SUFFIX,larzzons.com,reject
 HOST-SUFFIX,ldtp.com,reject
 HOST-SUFFIX,lebtimnetz.de,reject
 HOST-SUFFIX,lee.mx,reject
-HOST-SUFFIX,legitdns.com,reject
 HOST-SUFFIX,leitud.ee,reject
 HOST-SUFFIX,leitungsen.de,reject
 HOST-SUFFIX,leivo.org,reject
 HOST-SUFFIX,lessmiths.com,reject
-HOST-SUFFIX,letsgo2.me,reject
 HOST-SUFFIX,level3.net,reject
 HOST-SUFFIX,lflink.com,reject
 HOST-SUFFIX,lflinkup.com,reject
@@ -1074,7 +1055,6 @@ HOST-SUFFIX,medbury.com,reject
 HOST-SUFFIX,medittech.com,reject
 HOST-SUFFIX,mefound.com,reject
 HOST-SUFFIX,meibu.net,reject
-HOST-SUFFIX,meicosoft.com,reject
 HOST-SUFFIX,mein-vigor.de,reject
 HOST-SUFFIX,melakaboy.com,reject
 HOST-SUFFIX,melbrotech.co.za,reject
@@ -1142,7 +1122,6 @@ HOST-SUFFIX,myaddr.dev,reject
 HOST-SUFFIX,myaddr.io,reject
 HOST-SUFFIX,myaddr.tools,reject
 HOST-SUFFIX,myclarevision.com,reject
-HOST-SUFFIX,mycompany.tv,reject
 HOST-SUFFIX,mydad.info,reject
 HOST-SUFFIX,myddns.biz,reject
 HOST-SUFFIX,myddns.com,reject
@@ -1154,7 +1133,6 @@ HOST-SUFFIX,mydns.vc,reject
 HOST-SUFFIX,myfirewall.org,reject
 HOST-SUFFIX,myftp.info,reject
 HOST-SUFFIX,myhome-server.de,reject
-HOST-SUFFIX,myhouse.tv,reject
 HOST-SUFFIX,myip.org,reject
 HOST-SUFFIX,myiphost.com,reject
 HOST-SUFFIX,myjino.ru,reject
@@ -1204,11 +1182,9 @@ HOST-SUFFIX,ndcg.com,reject
 HOST-SUFFIX,neat-url.com,reject
 HOST-SUFFIX,nerdcamp.net,reject
 HOST-SUFFIX,nerdpol.ovh,reject
-HOST-SUFFIX,net2me.me,reject
 HOST-SUFFIX,netcabo.pt,reject
 HOST-SUFFIX,netcraze.pro,reject
 HOST-SUFFIX,netdorm.com,reject
-HOST-SUFFIX,netea.me,reject
 HOST-SUFFIX,netlord.de,reject
 HOST-SUFFIX,netmask.ca,reject
 HOST-SUFFIX,networkguru.com,reject
@@ -1364,7 +1340,6 @@ HOST-SUFFIX,portrelay.com,reject
 HOST-SUFFIX,possessed.us,reject
 HOST-SUFFIX,prettyweak.com,reject
 HOST-SUFFIX,priamaakcia.sk,reject
-HOST-SUFFIX,pride.moe,reject
 HOST-SUFFIX,privatedns.com,reject
 HOST-SUFFIX,privatedns.org,reject
 HOST-SUFFIX,privateimport.jp,reject
@@ -1374,7 +1349,6 @@ HOST-SUFFIX,project.zone,reject
 HOST-SUFFIX,prostore.ru,reject
 HOST-SUFFIX,prout.be,reject
 HOST-SUFFIX,proxydns.com,reject
-HOST-SUFFIX,prvcy.page,reject
 HOST-SUFFIX,psybnc.org,reject
 HOST-SUFFIX,ptchat.net,reject
 HOST-SUFFIX,publicvm.com,reject
@@ -1493,17 +1467,13 @@ HOST-SUFFIX,sitelutions.com,reject
 HOST-SUFFIX,sitodom.website,reject
 HOST-SUFFIX,skc.su,reject
 HOST-SUFFIX,skies.tw,reject
-HOST-SUFFIX,skipurl.me,reject
-HOST-SUFFIX,skipurl.org,reject
 HOST-SUFFIX,slasdot.com,reject
 HOST-SUFFIX,sleepless.hk,reject
-HOST-SUFFIX,slide2.net,reject
 HOST-SUFFIX,sline.net,reject
 HOST-SUFFIX,sly.io,reject
 HOST-SUFFIX,slyip.com,reject
 HOST-SUFFIX,slyip.net,reject
 HOST-SUFFIX,smelly.cc,reject
-HOST-SUFFIX,snap2.info,reject
 HOST-SUFFIX,sne.jp,reject
 HOST-SUFFIX,socialadhesion.com,reject
 HOST-SUFFIX,softether.net,reject
@@ -1555,7 +1525,6 @@ HOST-SUFFIX,surak.kz,reject
 HOST-SUFFIX,surfnet.ca,reject
 HOST-SUFFIX,suroot.com,reject
 HOST-SUFFIX,sux.ms,reject
-HOST-SUFFIX,swoop2.me,reject
 HOST-SUFFIX,swtest.ru,reject
 HOST-SUFFIX,syno-ds.de,reject
 HOST-SUFFIX,synology-diskstation.de,reject
@@ -1591,6 +1560,7 @@ HOST-SUFFIX,thesemmels.com,reject
 HOST-SUFFIX,thruhere.net,reject
 HOST-SUFFIX,ticp.net,reject
 HOST-SUFFIX,ticp.vip,reject
+HOST-SUFFIX,tintira.com,reject
 HOST-SUFFIX,tinyrealm.com,reject
 HOST-SUFFIX,tobuy.us,reject
 HOST-SUFFIX,toh.info,reject
@@ -1668,7 +1638,6 @@ HOST-SUFFIX,vicp.io,reject
 HOST-SUFFIX,vicp.la,reject
 HOST-SUFFIX,vicp.me,reject
 HOST-SUFFIX,vicp.net,reject
-HOST-SUFFIX,vietnamddns.com,reject
 HOST-SUFFIX,viiic.net,reject
 HOST-SUFFIX,vinaddns.com,reject
 HOST-SUFFIX,vincomlimited.com,reject
