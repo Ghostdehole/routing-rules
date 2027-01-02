@@ -277,7 +277,12 @@ def verify_services(exe, folder, config, labels, env, url, plan, check_only=Fals
         return matches(domain, phishing) or (matches(domain, ads) and not matches(domain, guards))
 
     source = Path(__file__).resolve().parents[2] / "policies/route-dns-cases.json"
-    owners = service_owners(config, labels, decoded, blocked, json.loads(source.read_bytes())["route_only"])
+    routes = json.loads(source.read_bytes())
+    if "PfFinanceWeb" in decoded:
+        from routing_rules.checks.route_dns_consistency import validate_web_cases
+        from routing_rules.policy.public_web import SERVICES
+        validate_web_cases(routes, SERVICES)
+    owners = service_owners(config, labels, decoded, blocked, routes["route_only"])
     assert {"account.apple.com", "appleid.cdn-apple.com", "setup.icloud.com"} <= owners.keys()
     print(f"Protected first-match owners: {len(owners)} route and DNS witnesses", flush=True)
 

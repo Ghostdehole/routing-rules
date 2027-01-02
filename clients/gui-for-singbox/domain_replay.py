@@ -288,23 +288,33 @@ def verify_ni(verdict, manual_verdict, decoded, current):
     print(f"NI web and updates: {len(hosts)} exact first hits on both profiles", flush=True)
 
 
-def verify_reviewed_entries(verdict, manual_verdict, decoded, current, *, network=True, finance=True):
+def verify_reviewed_entries(verdict, manual_verdict, decoded, current, *, network=True, finance=True,
+                            expanded=True):
     """Check the reviewed regional hosts separately from public selector counts."""
     from routing_rules.policy.protected_services import FINANCE_ENTRIES, NETWORK_HOSTS, reviewed_entries
+    from routing_rules.policy.public_web import FINANCE_PAIR, OCBC
 
     owner = "PfOverseasRegion"
     data = decoded[owner]
     hosts = reviewed_entries()
-    expected = hosts if current else set()
+    if hosts & FINANCE_PAIR:
+        raise ValueError("Financial website duplicated in the current regional policy")
+    expected = hosts if current else frozenset()
+    # The current policy stays checked out during compatibility runs. Previous
+    # editions already had the OCBC origin, but only in the regional binary.
+    if current and not expanded:
+        expected = expected | {OCBC}
     if not network:
         expected = expected - NETWORK_HOSTS
     if not finance:
         expected = expected - FINANCE_ENTRIES
-    for host in sorted(hosts):
+    for host in sorted(hosts | FINANCE_PAIR):
         if matches("rr-audit." + host, data) or matches(host + ".example.invalid", data):
             raise ValueError("Reviewed regional entry exceeds its exact boundary: " + host)
         if host not in expected:
             if matches(host, data):
+                if host in FINANCE_PAIR:
+                    raise ValueError("Unexpected regional financial website: " + host)
                 raise ValueError("Reviewed regional entry in legacy binaries: " + host)
             continue
         if (host not in data["d"] or not suffixes(host).isdisjoint(data["s"])
@@ -392,24 +402,36 @@ def verify_oss_regions(verdict, manual_verdict, decoded, cases):
 
 
 def verify_web_slots(cases, decoded, verdict, manual_verdict):
+    """Return the regional bank cohort and the later finance-selector migration separately."""
+    from routing_rules.checks.public_services import check_finance_cases
     from routing_rules.policy import public_web as web
 
     present = web.SLOTS.keys() & decoded.keys()
+    finance = check_finance_cases(cases, allow_previous=True)
     # Old snapshots must carry neither the new selectors nor the new witnesses.
-    if not present and not any(r["host"] == web.CITICS for r in cases):
-        return
+    if not present and not finance and not any(r["host"] in (web.CITICS, web.IFAST_ASSET) for r in cases):
+        return False, False
     if present != web.SLOTS.keys():
         raise ValueError("Missing public web SRS or mixed desktop edition")
-    web.check_cases(cases)
+    web.check_cases(cases, web.SERVICES)
+    expanded = web.finance_expanded(web.SERVICES)
+    owners = web.owners(web.SERVICES)
+    if (expanded and not finance) or (finance and "www.sc.com" not in owners):
+        raise ValueError("Regional bank witnesses and financial website snapshot differ")
     for row in web.SERVICES:
         key = row["id"]
         data = decoded[key]
         if (data["s"] != set(row.get("suffix", ())) or data["d"] != set(row.get("host", ()))
                 or data["r"]):
             raise ValueError(f"Public web binary exceeded reviewed boundaries: {key}")
-    for host, wanted in web.OWNERS.items():
+    for host, wanted in owners.items():
         if verdict(host) != wanted or manual_verdict(host)[0] != wanted[0]:
             raise ValueError(f"Lost independent public website selector: {host}")
+        if expanded and host in web.FINANCE_PAIR:
+            for lookup in (verdict, manual_verdict):
+                if lookup(host, disabled=wanted[0])[0] in (wanted[0], "PfOverseasRegion"):
+                    raise ValueError("Stale financial website fallback: " + host)
+    return finance, expanded
 
 
 def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
@@ -441,23 +463,21 @@ def verify_services_matrix(verdict, manual_verdict=None, *, decoded=None):
         directions[direction] += 1
     if manual_verdict is not None:
         owners = app_owners(cases, observed)
-        if decoded is not None:
-            verify_web_slots(cases, decoded, verdict, manual_verdict)
         verify_oss_regions(verdict, manual_verdict, decoded or {}, cases)
         if decoded is not None:
             from routing_rules.checks.network_services import check_inventory, check_local_entries
+            finance, expanded = verify_web_slots(cases, decoded, verdict, manual_verdict)
             network = check_inventory(cases, allow_previous=True)
+            if finance and (not owners or not network):
+                raise ValueError("Public finance entries in an incomplete desktop edition")
             if network:
                 check_local_entries(decoded["PfDomesticRegion"]["d"],
                                     lambda h: matches(h, decoded["PfDomesticRegion"]),
                                     verdict, manual_verdict)
             verify_copilot(verdict, manual_verdict, decoded, cases)
             verify_ni(verdict, manual_verdict, decoded, bool(owners))
-            from routing_rules.checks.public_services import check_finance_cases
-            finance = check_finance_cases(cases, allow_previous=True)
-            if finance and (not owners or not network):
-                raise ValueError("Public finance entries in an incomplete desktop edition")
-            verify_reviewed_entries(verdict, manual_verdict, decoded, bool(owners), network=network, finance=finance)
+            verify_reviewed_entries(verdict, manual_verdict, decoded, bool(owners), network=network,
+                                    finance=finance, expanded=expanded)
             verify_late_entries(verdict, manual_verdict, decoded, bool(owners))
             if owners:
                 from routing_rules.checks.public_services import check_explicit

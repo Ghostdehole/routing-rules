@@ -269,6 +269,8 @@ def check_reviewed_entries(matcher, program, profile):
 
     owner = "PfOverseasRegion"
     rules = matcher.dataset(owner, "names")
+    if not public_web.FINANCE_PAIR.isdisjoint(rules.exact):
+        raise ValueError(f"{profile} duplicate financial host in the regional rules")
     for host in sorted(reviewed_entries()):
         if host not in rules.exact or any(rules.matches(n, suffixes(n)) for n in
                                           ("rr-audit." + host, host + ".example.invalid")):
@@ -368,6 +370,7 @@ def audit(core, root, groups):
     cases = load_cases()
     check_app_cases(cases)
     check_finance_cases(cases)
+    public_web.require_current()
     public_web.check_cases(cases)
     network_services.check_inventory(cases)
     from routing_rules.policy import oss_regions

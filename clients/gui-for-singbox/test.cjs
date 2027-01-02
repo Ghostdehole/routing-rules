@@ -170,9 +170,21 @@ async function directoryTest() {
     const sites = await arrange({ PfCiticsHk: "default", PfHkFinanceWeb: "reject", PfFinanceWeb: "direct" });
     assert.equal(dns(sites, "PfCiticsHk").server, "Remote-DNS");
     assert.equal(dns(sites, "PfHkFinanceWeb").rcode, "NXDOMAIN");
+    assert.equal(group(sites, "PfFinanceWeb").default, "direct");
     assert.equal(dns(sites, "PfFinanceWeb").server, "Local-DNS");
     assert.equal(dns(sites, "PfHkMobileWeb").server, "Local-DNS");
     assert.equal(dns(sites, "PfFutuWeb").server, "Remote-DNS");
+    const chosen = await arrange({ PfFinanceWeb: { kind: "node", node: "测试节点 2" }, PfOverseasRegion: "direct" });
+    assert.equal(group(chosen, "PfFinanceWeb").default, "测试节点 2");
+    assert.equal(dns(chosen, "PfFinanceWeb").server, "Remote-DNS");
+    assert.equal(dns(chosen, "PfOverseasRegion").server, "Local-DNS");
+    const skipped = await arrange({ PfFinanceWeb: "off" });
+    for (const section of ["route", "dns"]) {
+      const tags = tagOrder(chosen, section);
+      const at = tags.indexOf("rr.PfFinanceWeb.names");
+      assert(tags.indexOf("rr.PfAdsSafe.names") < at && at < tags.indexOf("rr.PfOverseasRegion.names"));
+      assert.deepEqual(tagOrder(skipped, section), tagOrder(baseOrder, section).filter(t => t !== "rr.PfFinanceWeb.names"));
+    }
   }
   await assert.rejects(arrange({ PfWechat: "reject" }), /无效/);
   await assert.rejects(arrange({ PfFake: "default" }), /无效/);

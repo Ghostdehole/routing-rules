@@ -102,7 +102,7 @@ class ReviewedRegionalEntries(unittest.TestCase):
 
     def test_all_exact_entries_keep_the_selected_exit_without_changing_report_counts(self):
         from routing_rules.policy.protected_services import FINANCE_ENTRIES, NETWORK_HOSTS
-        self.assertEqual(len(self.hosts - NETWORK_HOSTS - FINANCE_ENTRIES), 55)
+        self.assertEqual(len(self.hosts - NETWORK_HOSTS - FINANCE_ENTRIES), 54)
         self.assertTrue(NETWORK_HOSTS | FINANCE_ENTRIES <= self.hosts)
         self.assertTrue({"bank.za.group", "7-zip.org", "www.7-zip.org", "actionwait.altium.com",
                          "appregistry.live.altium.com", "vaultinstallation.live.altium.com"} <= self.hosts)
@@ -113,11 +113,12 @@ class ReviewedRegionalEntries(unittest.TestCase):
             self.assertCountEqual([c.args[0] for c in lookup.call_args_list], self.hosts)
         owners = {h: row.get("selector", row["default"]) for h, row in app_endpoints.witnesses()}
         owners.update(dict.fromkeys(DOMESTIC, "PfDomesticRegion"))
-        from routing_rules.policy.public_web import MOBILE
+        from routing_rules.policy.public_web import MOBILE, OCBC
         cases = [dict(c, expect="proxy") if c["host"] in MOBILE else c
                  for c in load_cases() if c["host"] in owners]
         # This reduced fixture deliberately replays the preceding public matrix.
         owners.update({h: owner for h, owner in self.owners.items() if h not in NETWORK_HOSTS | FINANCE_ENTRIES})
+        owners[OCBC] = self.key
         owners.update(LATE)
         decoded = bindings(owners, PARENTS.items())
         with (patch("domain_replay.load_cases", return_value=cases),

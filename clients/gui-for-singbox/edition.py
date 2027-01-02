@@ -188,10 +188,39 @@ WEB_IDS = frozenset([
 
 
 def web_slots(platforms, *, required=False):
-    found = WEB_IDS.intersection(row["id"] for row in platforms)
+    slots = [row["id"] for row in platforms if row["id"] in WEB_IDS]
+    found = set(slots)
+    if len(slots) != len(found):
+        raise ValueError("Duplicate public web selector")
     if (required or found) and found != WEB_IDS:
         raise ValueError(f"Incomplete public web layout: {sorted(WEB_IDS - found)}")
     return bool(found)
+
+
+def check_web_inventory(platforms, *, required=False):
+    """Compare the released policy with the web snapshot before rendering the SRS plan."""
+    if not web_slots(platforms, required=required):
+        return
+    root = str(HERE.parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from routing_rules.policy import public_web as web
+    from routing_rules.policy.protected_services import as_passwall, terms
+
+    if required:
+        web.require_current(web.SERVICES)
+    by_id = {row["id"]: row for row in platforms}
+    for service in web.SERVICES:
+        key = service["id"]
+        row = by_id[key]
+        if ((row.get("domains"), row.get("ips")) != as_passwall(terms(service))
+                or row["outbound"] != service["outbound"]):
+            raise ValueError("Public web policy and desktop snapshot differ at " + key)
+    region = by_id.get("PfOverseasRegion", {}).get("domains")
+    expected = set() if web.finance_expanded(web.SERVICES) else {"full:" + web.OCBC}
+    pair = {"full:" + name for name in web.FINANCE_PAIR}
+    if region is None or pair.intersection(region) != expected:
+        raise ValueError("Regional policy and financial website snapshot differ")
 
 
 def stage(dest, platforms, catalog, *, aligned=True, protection_index=None):
@@ -279,7 +308,7 @@ def check_candidate(root, loopback_core=None):
     if verify.digest(sums) != clients["client_checksums_sha256"]:
         raise ValueError("Desktop candidate checksum inventory changed")
     indexed = {name: sha for sha, name in (line.split("  ", 1) for line in sums.decode().splitlines())}
-    web_slots(platforms, required=True)
+    check_web_inventory(platforms, required=True)
     if not release_alignment(indexed):
         raise ValueError("New desktop candidates must include all regional rules")
     reader = verify.READER

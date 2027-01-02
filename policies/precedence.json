@@ -323,12 +323,6 @@
       "source": "https://www.metatrader5.com/"
     },
     {
-      "key": "entry-www-ocbc-com",
-      "host": ["www.ocbc.com"],
-      "reviewed_on": "2026-12-29",
-      "source": "https://www.ocbc.com/"
-    },
-    {
       "key": "entry-www-opendesign-com",
       "host": ["www.opendesign.com"],
       "reviewed_on": "2026-12-29",

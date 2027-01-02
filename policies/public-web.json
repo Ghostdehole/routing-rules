@@ -1,6 +1,6 @@
 {
   "scope": "route-and-dns-only",
-  "reviewed": "2027-01-01",
+  "reviewed": "2027-01-02",
   "services": [
     {
       "key": "citics-hk",
@@ -112,14 +112,17 @@
       "host": [
         "c.mql5.com",
         "communication-app.ifastgb.com",
+        "secure.fundsupermart.com",
         "static.ifastgb.com",
         "www.ifastgb.com",
         "www.mql5.com",
+        "www.ocbc.com",
         "www.sc.com"
       ],
       "sources": [
         "https://www.ifastgb.com/",
         "https://www.mql5.com/",
+        "https://www.ocbc.com/",
         "https://www.sc.com/"
       ]
     }

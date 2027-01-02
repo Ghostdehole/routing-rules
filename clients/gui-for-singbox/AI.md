@@ -8,6 +8,8 @@
 
 对照[官网与页面资源](../../policies/public-web.json)核对 6 个独立选择器。中信证券香港按后缀直连，香港银行与券商、公共服务及移动官网仅按列出的完整主机直连。富途页面与资源共用一个选择器，其他海外金融入口单列，默认均沿用原代理。保留用户已选出口。命中应晚于安全拦截、早于品牌和地区汇总。核对路由和 DNS 首个有效命中，再检查关闭独立组后的原有方向。不能把所有香港网站或共享 CDN 整体设为直连。
 
+新版把 `www.ocbc.com` 从 `PfOverseasRegion` 移到 `PfFinanceWeb`，并让 `secure.fundsupermart.com` 跟随引用它的 `www.ifastgb.com`。只匹配这两个完整主机。保留 `fsm.global` 和包括 `auth.fsm.global` 在内的子域原有的匹配结果。回放旧包时，OCBC 仍由原地区组处理。新包即使金融组先命中，也要核对地区组没有残留。
+
 单独核验精简脚本与全量副本。在精简脚本里分别启用哔哩哔哩国际 CDN、Dola、字节海外 AI、阿里云国际两个子组、myTV SUPER 与 Verisign PKI。检查子服务和父服务同时启用、各自关闭时的路由与 DNS。不要为让某个服务可达而提升广告控制项或整组移动地区例外。只有用户要求使用精简脚本时才安装它。
 
 若当批公开样本含香港和法兰克福两个 [OSS 双栈端点](../../docs/application-evidence.md#oss-公网双栈入口)，一并校验两个端点及各自的合成桶名。全量配置应先选 `PfAliyunIntl`，停用子组后由 `PfAlibabaIntl` 接管。沿用用户给各平台指定的出站。不要给全部阿里云域名加直连或广告例外。
@@ -18,7 +20,7 @@
 
 保留 [9 个应用和测速主机](../../docs/application-evidence.md#关闭单独平台时的域名规则)的平台入口。桌面完整模板应先命中 `PfGoogleRegistryTld`、`PfAmplitude` 或 `PfSpeedtest`。`PfDomainsWorld` 中也有这些完整名称，只在前面的平台未接管时生效。不要按名字相同删除后面的规则。
 
-同批还有 [7 个 NI 软件主机和 55 个已核对的网站与软件入口](../../docs/application-evidence.md#网站与工程软件入口)。这 55 项中有 52 个已在公开样本表内，另 3 个用于 Altium 登录等待和旧版安装更新。逐个检查自动与手选时首次命中的平台均为 `PfOverseasRegion`，不能用 `Final` 代理代替。测试公司或学校内网时，请保留机构配置的许可服务器和私网解析，勿把整个 `ni.com` 或共享图片 CDN 划入这个组。
+同批还有 [7 个 NI 软件主机和 54 个已核对的网站与软件入口](../../docs/application-evidence.md#网站与工程软件入口)。这 54 项中有 51 个已在公开样本表内，另 3 个用于 Altium 登录等待和旧版安装更新。逐个检查自动与手选时首次命中的平台均为 `PfOverseasRegion`，不能用 `Final` 代理代替。测试公司或学校内网时，请保留机构配置的许可服务器和私网解析，勿把整个 `ni.com` 或共享图片 CDN 划入这个组。
 
 验证 [GitHub Copilot 的专用主机](../../docs/application-evidence.md#github-copilot)。令 GitHub、Azure 和 GitHub Copilot 使用不同的占位选择，核对全部七个实时入口、公开代码比对、报告下载和建议代理服务。默认与手选均须先命中 `PfGithubCopilot`，DNS 与流量匹配同一组。切勿把整个 `githubusercontent.com` 或 `webpubsub.azure.com` 绑定到此组。不要为用户另建节点。
 

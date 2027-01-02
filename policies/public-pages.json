@@ -1,0 +1,22 @@
+{
+  "scope": "manual-public-pages-only",
+  "pages": [
+    {"id":"bank-of-china","label":"中国银行官网","url":"https://www.boc.cn/","expect":"direct"},
+    {"id":"bochk","label":"中银香港个人银行公开页","url":"https://www.bochk.com/tc/home.html","expect":"direct"},
+    {"id":"broadcasting","label":"中国广电网上营业厅","url":"https://www.10099.com.cn/","expect":"direct"},
+    {"id":"cainiao","label":"菜鸟官网","url":"https://www.cainiao.com/","expect":"direct"},
+    {"id":"chaoxing","label":"超星门户","url":"https://www.chaoxing.com/","expect":"direct"},
+    {"id":"china-mobile","label":"中国移动网上营业厅","url":"https://www.10086.cn/","expect":"direct"},
+    {"id":"citics-hk","label":"中信证券香港官网","url":"https://www.citics.com.hk/","expect":"direct"},
+    {"id":"citics-wealth","label":"中信证券跨境理财通公开入口","url":"https://wealth.citics.com/wm/wmct/index.html","expect":"direct"},
+    {"id":"ctexcel-hk","label":"中国电信香港 CTExcel","url":"https://www.ctexcel.com.hk/index","expect":"proxy"},
+    {"id":"douyin","label":"抖音首页","url":"https://www.douyin.com/","expect":"direct"},
+    {"id":"grid-service","label":"国家电网用电服务","url":"https://www.95598.cn/osgweb/","expect":"direct"},
+    {"id":"hibit","label":"HiBit 软件官网","url":"https://www.hibitsoft.ir/","expect":"proxy"},
+    {"id":"ifast","label":"iFAST Global Bank 官网","url":"https://www.ifastgb.com/","expect":"proxy"},
+    {"id":"ocbc","label":"华侨银行集团导航","url":"https://www.ocbc.com/group/gateway","expect":"proxy"},
+    {"id":"sf-express","label":"顺丰内地官网","url":"https://www.sf-express.com/chn/sc","expect":"direct"},
+    {"id":"unicom-hk","label":"中国联通香港上市公司","url":"https://www.chinaunicom.com.hk/tc/global/home.php","expect":"proxy"},
+    {"id":"unionpay","label":"中国银联中国大陆站","url":"https://cn.unionpay.com/","expect":"direct"}
+  ]
+}

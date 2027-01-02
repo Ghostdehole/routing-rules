@@ -29,7 +29,8 @@ class RegionalCollisionTests(unittest.TestCase):
             copy = f'cp "$RUNNER_TEMP/shipped-{filename}.json" policies/{policy}.json'
             self.assertEqual(workflow.count(copy), 1)
             for check in ("validate_cases(", "regional.project(", "regional.witnesses(",
-                          "validate_routes(", "public_web.validate(", "public_web.check_cases("):
+                          "validate_routes(", "public_web.validate(", "public_web.check_cases(",
+                          "validate_web_cases(routes, web)"):
                 self.assertLess(install.index(check), install.index(copy))
         self.assertIn('--require-reviewed --published-by "$PUBLISH_SHA" "$PUBLISH_RUN" "$PUBLISH_ATTEMPT"', workflow)
 

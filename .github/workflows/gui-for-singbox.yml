@@ -11,6 +11,7 @@ on:
             'routing_rules/security/guard_evidence.py','routing_rules/clients/guarded.py',
             'routing_rules/policy/regional.py', 'routing_rules/checks/regional*.py',
             'policies/precedence.json', 'routing_rules/policy/protected_services.py',
+            'routing_rules/policy/public_web.py', 'routing_rules/checks/route_dns_consistency.py',
             'routing_rules/checks/public_services.py', 'routing_rules/checks/network_services.py']
   workflow_dispatch:
   workflow_run:
@@ -105,19 +106,20 @@ jobs:
           from pathlib import Path
           from routing_rules.checks.public_services import validate_cases
           from routing_rules.policy import public_web, regional
-          from routing_rules.checks.route_dns_consistency import validate_cases as validate_routes
+          from routing_rules.checks.route_dns_consistency import validate_cases as validate_routes, validate_web_cases
 
           tmp = Path(sys.argv[1])
           services = json.loads((tmp / "shipped-services.json").read_bytes())
           validate_cases(services)
+          routes = json.loads((tmp / "shipped-routes.json").read_bytes())
+          validate_routes(routes["cases"] + routes["route_only"])
           if any(c["host"] == "citics.com.hk" for c in services["cases"]):
               web = public_web.validate(json.loads((tmp / "shipped-web.json").read_bytes()))
               public_web.check_cases(services["cases"], web)
+              validate_web_cases(routes, web)
           spec = json.loads((tmp / "shipped-regional.json").read_bytes())
           regional.project(spec)
           regional.witnesses(spec)
-          routes = json.loads((tmp / "shipped-routes.json").read_bytes())
-          validate_routes(routes["cases"] + routes["route_only"])
           PY
               cp "$RUNNER_TEMP/shipped-services.json" policies/public-services.json
               cp "$RUNNER_TEMP/shipped-regional.json" policies/regional.json

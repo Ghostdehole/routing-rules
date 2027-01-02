@@ -587,7 +587,7 @@ def main():
     platforms, catalog, bundle, package, sums, refs = release(
         args.from_dir, args.release_meta, args.published_by, provenance=provenance)
     aligned = edition.release_alignment(sums)
-    edition.web_slots(platforms, required=args.require_reviewed)
+    edition.check_web_inventory(platforms, required=args.require_reviewed)
     if args.require_reviewed and not aligned:
         raise ValueError("Awaiting the first complete regional rules release")
     if not aligned:

@@ -1,10 +1,16 @@
 # 应用主机的分流依据
 
-2027-01-02 复核了原有 33 个应用主机。28 个走代理，5 个走直连，包括 Chatbox 大陆站的两个主机、贵州广电官网及两个移动门户。另有 7 个 NI 软件主机、[86 个网站、应用和资源入口](#网站与工程软件入口)按地区规则绑定，另为[9 个已设平台的主机](#关闭单独平台时的域名规则)补充低优先级的完整名称。[GitHub Actions 存储](github-actions-storage.md)新增 120 个完整主机。
+2027-01-02 复核了原有 33 个应用主机。28 个走代理，5 个走直连，包括 Chatbox 大陆站的两个主机、贵州广电官网及两个移动门户。另有 7 个 NI 软件主机、[85 个网站、应用和资源入口](#网站与工程软件入口)按地区规则绑定，另为[9 个已设平台的主机](#关闭单独平台时的域名规则)补充低优先级的完整名称。[GitHub Actions 存储](github-actions-storage.md)新增 120 个完整主机。
 
 以上增补只匹配完整主机名，作用于路由和 DNS。下文另列按桶域名匹配的 OSS 地域规则。下表的业务用途来自公开资料，方向和分组由本项目确定。接入地域不能证明实际计算位置、CDN 节点或可用性。
 
 [贵州广电](https://www.gzcbn.com/gywm2)披露了在贵州经营的通信业务，[公司公告](https://www.gzcbn.com/newsinfo/6884092.html)也列出省内宽带与移动通信。仅 `www.gzcbn.com` 进入大陆完整主机表，默认命中 `PfDomesticRegion`。其他子域和集团境外业务单独判断。
+
+## 分流样本与实际网页
+
+[公开网页清单](../policies/public-pages.json)记录人工复核用的 HTTPS 地址。在仓库根目录运行 `python -m routing_rules.checks.public_pages` 可离线列出路径和预期方向。CI 校验主机、方向和路径格式，不会从海外批量探活或根据网络超时删除规则。
+
+例如，中信证券的[跨境理财通](https://wealth.citics.com/wm/wmct/index.html)应请求完整路径。[华侨银行集团导航](https://www.ocbc.com/group/gateway)与 iFAST 引用的图片主机要分开检查。若图片发生跳转，还需核对目的地址和实际图片内容。路由测试里的合成子域只用于验证匹配范围。相关官网能打开，不代表原地址已恢复，收到 HTTP 错误页也不能算业务通过。
 
 ## 云文件与网络服务
 
@@ -66,7 +72,9 @@
 | `PfHkPublicWeb` | 直连 | [金管局](https://www.hkma.gov.hk/)和[智方便](https://www.iamsmart.gov.hk/)的官网主机。 |
 | `PfHkMobileWeb` | 直连 | 仅移动国际与中国移动香港下表所列两个官网入口。保留国际业务接口、测速、私隐政策与其他业务原出口。 |
 | `PfFutuWeb` | 沿用默认代理 | [富途香港](https://www.futuhk.com/)官网及页面引用的脚本、图片和样式主机 `static.futunn.com`、`blogimg.futunn.com`、`cdn.futustatic.com`，以及官网请求的 `www.futuhkapp.com`、`www.futunn.com`。资源主机可能被同品牌其他页面共用。未扩大到独立认证、报告接口或 CDN IP。 |
-| `PfFinanceWeb` | 沿用默认代理 | [iFAST Global Bank](https://www.ifastgb.com/)官网、图标与页面数据（`static.ifastgb.com`、`communication-app.ifastgb.com`），以及 [MQL5](https://www.mql5.com/)和页面引用的图片、脚本与样式（`c.mql5.com`），另含[渣打全球官网](https://www.sc.com/)。同一主机承载多个市场，保留代理和远程 DNS。 |
+| `PfFinanceWeb` | 沿用默认代理 | [iFAST Global Bank](https://www.ifastgb.com/)官网、图标与页面数据（`static.ifastgb.com`、`communication-app.ifastgb.com`），以及 [MQL5](https://www.mql5.com/)和页面引用的图片、脚本与样式（`c.mql5.com`），另含[渣打全球官网](https://www.sc.com/)、[华侨银行集团导航](https://www.ocbc.com/group/gateway)和 iFAST 页面曾引用的图片主机 `secure.fundsupermart.com`。同一主机承载多个市场，保留代理和远程 DNS。 |
+
+[华侨银行集团](https://www.ocbc.com/group/about-us/international-network)的完整主机 `www.ocbc.com` 只在 `PfFinanceWeb` 中声明。香港站 `www.ocbc.com.hk`、个人和企业网银的其他主机保留原有匹配。iFAST 公开页面的部分图片经 `secure.fundsupermart.com` 跳转到 [FSM Global](https://fsm.global/sg/global-investor) 所在的 `fsm.global`，后者保留原有策略。前一主机也可能承载账户服务。测试时分别核实跳转前后的 TLS、最终内容类型和图片解码结果，不把跳转状态或错误页计为图片加载成功。
 
 [香港金管局的银行联系方式](https://www.hkma.gov.hk/eng/smart-consumers/account-opening/contact-details-of-banks/)用于核对官网身份。另核实了[交银香港](https://www.bankcomm.com.hk/)、[创兴](https://www.chbank.com/)、[集友](https://www.chiyubank.com/)、[花旗香港](https://www.citibank.com.hk/)、[大新](https://www.dahsing.com/)、[富邦香港](https://www.fubonbank.com.hk/)、[东亚](https://www.hkbea.com/)、[工银亚洲](https://www.icbcasia.com/)、[南洋商业银行](https://www.ncb.com.hk/)、[大众银行香港](https://www.publicbank.com.hk/)和[上海商业银行](https://www.shacombank.com.hk/)。两轮线路对照均确认直连可获得有效证书及页面或同站跳转。仅新增列表中的完整主机，独立网银、认证、支付、API 及共享静态资源主机均不随之调整。同一主机下的所有 URL 路径使用相同出站。
 
@@ -169,13 +177,13 @@
 
 ## 网站与工程软件入口
 
-有些主机原先只在最后一步走代理。若客户端先查到一个匹配国内地址段的 IP，这个请求可能提前改走直连。原有 55 项、Box 和 Moonlight 的 26 项、香港数字银行和行情资源的 5 项，共 [86 个完整主机](sources.md#在地址判断前匹配的服务入口)，现在先命中 `PfOverseasRegion`。实际出口沿用该组的选择。NI 主机和应用主机另计，已有的 `ntfy.sh` 不重复计入。
+有些主机原先只在最后一步走代理。若客户端先查到一个匹配国内地址段的 IP，这个请求可能提前改走直连。原有入口中 54 项、Box 和 Moonlight 的 26 项、香港数字银行和行情资源的 5 项，共 [85 个完整主机](sources.md#在地址判断前匹配的服务入口)，现在先命中 `PfOverseasRegion`。实际出口沿用该组的选择。NI 主机和应用主机另计，已有的 `ntfy.sh` 不重复计入。
 
 2027-01-02 复核了[富融银行](https://www.fusionbank.com/)、[livi bank](https://www.livibank.com/)和[平安数字银行](https://www.pingandb.com/)。[平安原网址](https://www.paob.com.hk/)会跳转，原入口继续按香港地区分流。新站只匹配完整的 `www` 主机。[招商证券国际](https://www.cmschina.com.hk/)首页使用 `services1.aastocks.com` 获取行情，图表来自 `webchart.aastocks.com`。只收录这两个资源主机，其他租户、登录子域和共享 IP 沿用原规则。
 
 复核时分别看 TLS、跳转目标、网页正文和图片。服务端可对脚本返回 403 或验证页，根路径也可能不提供内容。页面可用性证据与离线分流检查分开记录。不会据一次探测自动换区、删除规则或绕过证书校验。
 
-其中 52 个是[公开检查表](../policies/public-services.json)中的网站或应用接口，另 3 个来自 [Altium 网络要求](https://www.altium.com/documentation/knowledge-base/altium-designer/network-requirements-for-altium-designer-installation-and-update)。下表把涉及的 10 个安装与认证主机放在一起，便于区分新旧客户端。
+原有入口中的 51 个是[公开检查表](../policies/public-services.json)中的网站或应用接口，另 3 个来自 [Altium 网络要求](https://www.altium.com/documentation/knowledge-base/altium-designer/network-requirements-for-altium-designer-installation-and-update)。下表把涉及的 10 个安装与认证主机放在一起，便于区分新旧客户端。
 
 | 环节 | 完整主机 |
 | --- | --- |
@@ -190,7 +198,7 @@
 - 运营商与旅行通信　[account.t-mobile.com](https://www.t-mobile.com/privacy-center/privacy-rights-request/self-serve-consumer)、[dito.ph](https://dito.ph/sim-registration)、[mobile.lebara.com](https://www.lebara.co.uk/en/terms-and-conditions.html?country=gb&language=en-GB)、[one.nz](https://one.nz/using-self-service/)、[saily.com](https://saily.com/legal/terms-of-service/)、[www.ctm.net](https://www.ctm.net/static/2023/2/1/da41c638-b09b-4948-8650-5cc8fb1a2745.pdf#page=4)、[www.dito.ph](https://dito.ph/terms-and-conditions)、[www.lebara.com](https://www.lebara.com/partner-info#page=20)、[www.redteago.com](https://www.redteamobile.com/resource/pdf/CompanyProfile.pdf#page=5)、[www.t-mobile.com](https://www.t-mobile.com/apps)。
 - 开源软件与网络工具　[gpac.io](https://gpac.io/about/)、[www.realvnc.com](https://www.realvnc.com/en/connect/download/viewer/)。
 - 区域产品　[www.gl-inet.com](https://www.gl-inet.com/pages/shipping-policy)。
-- 银行与金融服务　[gomoney.global](https://privacy.gomoney.global/)、[www.elebank.com](https://www.elebank.com/en-hk/about-us)、[www.hangseng.com](https://www.hangseng.com/en-hk/home/)、[www.ocbc.com](https://www.ocbc.com/group/about-us/international-network)、[www.welab.bank](https://www.welab.bank/zh/legal/terms-and-conditions/)。
+- 银行与金融服务　[gomoney.global](https://privacy.gomoney.global/)、[www.elebank.com](https://www.elebank.com/en-hk/about-us)、[www.hangseng.com](https://www.hangseng.com/en-hk/home/)、[www.welab.bank](https://www.welab.bank/zh/legal/terms-and-conditions/)。
 - 身份核验、邮政与金融工具　[backpack.exchange](https://backpack.exchange/official-links)、[idnow.io](https://idnow.io/solutions/identity-verification/)、[postident.deutschepost.de](https://www.deutschepost.de/dam/jcr%3A47023f13-8912-469a-ab56-a7c5d29f01fc/dp-postident-sst-easyconnect-guide.pdf#page=5)、[www.deutschepost.de](https://www.deutschepost.de/de/p/postident/geschaeftskunden/faq.html)、[www.metatrader5.com](https://www.metatrader5.com/en/trading-platform/web-trading/how-to-connect)、[www.tronlink.org](https://www.tronlink.org/download/privacy.html)。
 
 同一主机可以承载多地区页面，身份核验也可能有独立的服务条款。保留 [国泰航空](https://www.cathaypacific.com/cx/sc_CN/book-a-trip.html)、[杜比](https://www.dolby.com/zh-cn/experience/qq-music/)、[瑞昱](https://www.realtek.com/Sales/ContactUs?cate_id=499&menu_id=851)、[AdsPower 两个站点](https://www.adspower.com/blog/recognize-adspower-official-site-channels)、[Ether.fi 的网站和应用](https://www.ether.fi/legal/terms-of-use)、[九安帮助站](https://doc.juancloud.com/)及[倒数日](https://daysmatter.com/android?lang=zh_hans)的原判断路径。这 9 个主机仍接受误拦与解析一致性检查。只核实到网页用途时，不能推断该软件的所有连接。

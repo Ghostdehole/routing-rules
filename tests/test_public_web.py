@@ -9,7 +9,7 @@ from routing_rules.core.address_space import AddressSpace
 from routing_rules.mainland.policy import DomainSet
 from routing_rules.policy import public_web as web
 from routing_rules.policy.adapter import selector_hosts
-from routing_rules.policy.protected_services import protected_hosts, terms
+from routing_rules.policy.protected_services import overseas_terms, protected_hosts, terms
 from routing_rules.policy.replay import Matcher
 from routing_rules.security.ad_guards import regions
 from routing_rules.security.guard_evidence import endpoint_region, load
@@ -79,23 +79,68 @@ class PublicSites(unittest.TestCase):
             for prefix in ("", "login.", "secure.", "mobile.", "api.", "cdn.", "www.www."):
                 self.assertNotEqual(self.hit(prefix + base)[0], "PfHkFinanceWeb")
         self.assertEqual(self.hit("webtrade.citics.com.hk"), ("PfCiticsHk", "direct"))
-        self.assertEqual(self.hit("www.sc.com"), ("PfFinanceWeb", "proxy"))
+        for host in ("www.sc.com", "www.ocbc.com", "secure.fundsupermart.com"):
+            self.assertEqual(self.hit(host), ("PfFinanceWeb", "proxy"))
+            self.assertNotIn(("domain", host), overseas_terms())
         for host in ("sc.com", "login.sc.com", "www.sc.com.hk", "www.hk.bankcomm.com",
-                     "www.asia.ccb.com", "www.ocbc.com", "www.ocbc.com.hk", "www.antbank.hk"):
+                     "www.asia.ccb.com", "ocbc.com", "www.ocbc.com.hk", "login.ocbc.com", "www.antbank.hk",
+                     "fundsupermart.com", "www.fundsupermart.com", "secure.fundsupermart.com.example.invalid",
+                     "fsm.global", "www.fsm.global"):
             self.assertNotIn(self.hit(host)[0], ("PfHkFinanceWeb", "PfFinanceWeb"))
 
     def test_previous_web_matrix_must_match_its_own_witnesses(self):
+        web.require_current()
+        self.assertTrue(web.finance_expanded())
         doc = deepcopy(self.doc)
         row = next(r for r in doc["services"] if r["id"] == "PfFinanceWeb")
-        row["host"].remove("www.sc.com")
-        row["sources"].remove("https://www.sc.com/")
+        row["host"].remove("www.ocbc.com")
+        row["host"].remove("secure.fundsupermart.com")
+        row["sources"].remove("https://www.ocbc.com/")
         older = web.validate(doc)
         current = load_cases()
-        previous = [r for r in current if r["host"] != "www.sc.com"]
+        previous = [r for r in current if r["host"] != "secure.fundsupermart.com"]
+        self.assertFalse(web.finance_expanded(older))
+        with self.assertRaises(ValueError):
+            web.require_current(older)
         self.assertTrue(web.check_cases(previous, older))
-        for cases, snapshot in ((current, older), (previous, web.SERVICES)):
-            with self.assertRaisesRegex(ValueError, "www.sc.com"):
+        for cases, snapshot in ((current, older), (previous, web.SERVICES),
+                                ([r for r in previous if r["host"] != "www.ocbc.com"], older)):
+            with self.assertRaises(ValueError):
                 web.check_cases(cases, snapshot)
+
+        # The pre-SC snapshot also predates the eleven additional HK bank origins.
+        row["host"].remove("www.sc.com")
+        row["sources"].remove("https://www.sc.com/")
+        with self.assertRaises(ValueError):
+            web.validate(doc)
+        hk = next(r for r in doc["services"] if r["id"] == "PfHkFinanceWeb")
+        original = ["www.bochk.com", "www.cmbi.com.hk", "www.cmbwinglungbank.com",
+                    "www.cncbinternational.com", "www.csci.hk", "www.hsbc.com.hk"]
+        removed = set(hk["host"]) - set(original) | {"www.sc.com"}
+        hk["host"] = original
+        hk["sources"] = ["https://" + host + "/" for host in original]
+        earliest = web.validate(doc)
+        self.assertTrue(web.check_cases([r for r in previous if r["host"] not in removed], earliest))
+        with self.assertRaisesRegex(ValueError, "www.sc.com"):
+            web.check_cases(previous, earliest)
+
+    def test_finance_migration_is_atomic_and_asset_source_is_pinned(self):
+        for host in ("www.ocbc.com", "secure.fundsupermart.com", "www.sc.com"):
+            doc = deepcopy(self.doc)
+            row = next(r for r in doc["services"] if r["id"] == "PfFinanceWeb")
+            row["host"].remove(host)
+            if host.startswith("www."):
+                row["sources"].remove("https://" + host + "/")
+            with self.subTest(missing=host), self.assertRaises(ValueError):
+                web.validate(doc)
+        cases = load_cases()
+        for host, change in (("secure.fundsupermart.com", {"scope": "origin"}),
+                             ("secure.fundsupermart.com", {"evidence": "https://www.ocbc.com/"}),
+                             ("secure.fundsupermart.com", {"evidence": "https://secure.fundsupermart.com/"}),
+                             ("secure.fundsupermart.com", {"expect": "direct"}),
+                             ("www.ocbc.com", {"scope": "endpoint"})):
+            with self.subTest(host=host, change=change), self.assertRaises(ValueError):
+                web.check_cases([{**r, **change} if r["host"] == host else r for r in cases])
 
     def test_no_unreviewed_scope_or_ip(self):
         for patch in (dict(suffix=["hk"]), dict(host=["com.hk"]), dict(ip=["1.1.1.1"]),

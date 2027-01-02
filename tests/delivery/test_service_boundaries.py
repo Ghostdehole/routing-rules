@@ -197,7 +197,8 @@ class ServiceBoundaries(unittest.TestCase):
         # These three additional installer roles are in the vendor guide.
         cases = {r["host"]: r["expect"] for r in read(ROOT / "policies/public-services.json")["cases"]}
         from routing_rules.policy.protected_services import FINANCE_ENTRIES, NETWORK_HOSTS
-        self.assertEqual(len(hosts - NETWORK_HOSTS - FINANCE_ENTRIES), 55)
+        self.assertEqual(len(hosts - NETWORK_HOSTS - FINANCE_ENTRIES), 54)
+        self.assertTrue(hosts.isdisjoint({"www.ocbc.com", "secure.fundsupermart.com"}))
         self.assertTrue(NETWORK_HOSTS | FINANCE_ENTRIES <= hosts)
         self.assertEqual(hosts - cases.keys(), {"actionwait.altium.com", "appregistry.live.altium.com",
                                                "vaultinstallation.live.altium.com"})
@@ -272,7 +273,12 @@ class ServiceBoundaries(unittest.TestCase):
 
         matcher.evaluate.side_effect = replay
         check_reviewed_entries(matcher, {}, "baseline")
-        for host in ("auth.altium.com", "account.t-mobile.com", "www.7-zip.org", "www.ocbc.com",
+        for host in ("www.ocbc.com", "secure.fundsupermart.com"):
+            names.exact.add(host)
+            with self.assertRaisesRegex(ValueError, "duplicate financial host"):
+                check_reviewed_entries(matcher, {}, "baseline")
+            names.exact.remove(host)
+        for host in ("auth.altium.com", "account.t-mobile.com", "www.7-zip.org", "www.hibitsoft.ir",
                      "www.pingandb.com", "services1.aastocks.com", "webchart.aastocks.com"):
             for first in ("Final", "PfOther"):
                 with self.assertRaises(ValueError):

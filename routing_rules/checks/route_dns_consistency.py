@@ -39,6 +39,26 @@ def validate_cases(cases):
             raise ValueError('Invalid first-match owner in ' + case['group'])
 
 
+def validate_web_cases(routes, services):
+    """A route-only marker must describe the same snapshot as its web selector."""
+    for service in services:
+        if 'host' not in service:
+            continue  # A suffix has separate apex, www and child witnesses.
+        name = service['key'].replace('-', '_')
+        owner = service['id']
+        expected = dict(group=name, owner=owner, hosts=service['host'],
+                        direction='direct' if service['outbound'] == 'direct' else 'proxy')
+        # Any split, duplicate, direction-only substitute or migration of a
+        # test into 'cases' would weaken the check or create an ad exception.
+        def belongs(row):
+            return (row.get('group') == name or row.get('owner') == owner
+                    or not set(expected['hosts']).isdisjoint(row['hosts']))
+
+        if (any(belongs(row) for row in routes['cases'])
+                or [row for row in routes['route_only'] if belongs(row)] != [expected]):
+            raise ValueError('Mismatched public route/DNS snapshot for ' + owner)
+
+
 def check_owner(case, host, winner, active):
     """A correct action alone cannot prove a user's independent exit still works."""
     owner = case.get('owner')
@@ -335,6 +355,9 @@ def check_address_fallbacks(program, matcher, known):
 
 def check(program,config,matcher,checks=CHECKS):
     validate_cases(checks)
+    if checks is CHECKS:
+        from routing_rules.policy.public_web import SERVICES
+        validate_web_cases(_CASES, SERVICES)
     try:
         projected = directions(config,program)
     except (KeyError,ValueError,TypeError) as err:

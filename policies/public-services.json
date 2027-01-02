@@ -579,6 +579,7 @@
     {"host":"scriptable.app","expect":"proxy","evidence":"https://scriptable.app/","scope":"origin"},
     {"host":"sd.189.cn","expect":"direct","evidence":"https://github.com/v2fly/domain-list-community/blob/2c22408bf551d648cad456c14499ca7a508e8952/data/chinatelecom#L3","scope":"189.cn"},
     {"host":"sdkgw.us1.twilio.com","expect":"proxy","evidence":"https://www.twilio.com/docs/video/ip-addresses","scope":"endpoint"},
+    {"host":"secure.fundsupermart.com","expect":"proxy","evidence":"https://www.ifastgb.com/","scope":"endpoint"},
     {"host":"secure.na2.adobesign.com","expect":"proxy","evidence":"https://helpx.adobe.com/si/sign/web/system-level-resources/system-requirements.html","scope":"endpoint"},
     {"host":"serverstatus.apple.com","expect":"proxy","evidence":"https://support.apple.com/zh-cn/101555","scope":"endpoint"},
     {"host":"service.bj.10086.cn","expect":"direct","evidence":"https://service.bj.10086.cn/m/style/5Gzt1/sub1_6.html","scope":"endpoint"},
