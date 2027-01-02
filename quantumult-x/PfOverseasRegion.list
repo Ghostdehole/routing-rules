@@ -75,6 +75,7 @@ HOST,prd-v3.altium.com,proxy
 HOST,protocol.verification.hk.chinamobile.com,proxy
 HOST,public.boxcloud.com,proxy
 HOST,saily.com,proxy
+HOST,services1.aastocks.com,proxy
 HOST,status.iproyal.com,proxy
 HOST,sybogames.com,proxy
 HOST,trust.iproyal.com,proxy
@@ -82,6 +83,7 @@ HOST,upload.box.com,proxy
 HOST,vaultinstall.altium.com,proxy
 HOST,vaultinstallation.api.altium.com,proxy
 HOST,vaultinstallation.live.altium.com,proxy
+HOST,webchart.aastocks.com,proxy
 HOST,www.7-zip.org,proxy
 HOST,www.alipayhk.com,proxy
 HOST,www.altium.com,proxy
@@ -94,6 +96,7 @@ HOST,www.ctm.net,proxy
 HOST,www.deutschepost.de,proxy
 HOST,www.dito.ph,proxy
 HOST,www.elebank.com,proxy
+HOST,www.fusionbank.com,proxy
 HOST,www.gl-inet.com,proxy
 HOST,www.hangseng.com,proxy
 HOST,www.hibitsoft.ir,proxy
@@ -101,10 +104,12 @@ HOST,www.hk.chinamobile.com,proxy
 HOST,www.identity.tm,proxy
 HOST,www.iproyal.com,proxy
 HOST,www.lebara.com,proxy
+HOST,www.livibank.com,proxy
 HOST,www.metatrader5.com,proxy
 HOST,www.ni.com,proxy
 HOST,www.ocbc.com,proxy
 HOST,www.opendesign.com,proxy
+HOST,www.pingandb.com,proxy
 HOST,www.rarlab.com,proxy
 HOST,www.realvnc.com,proxy
 HOST,www.redteago.com,proxy
