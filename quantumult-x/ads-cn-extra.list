@@ -470,7 +470,6 @@ HOST-SUFFIX,ab.hc23.com,reject
 HOST-SUFFIX,ab.meishiba.com.cn,reject
 HOST-SUFFIX,ab.rejushe.com,reject
 HOST-SUFFIX,ab3de9.gamersky.com,reject
-HOST-SUFFIX,abc.colayun.cn,reject
 HOST-SUFFIX,abc.douguo.com,reject
 HOST-SUFFIX,abc.ruodian360.com,reject
 HOST-SUFFIX,abc.yebaike.com,reject
@@ -510,9 +509,7 @@ HOST-SUFFIX,adm.265g.com,reject
 HOST-SUFFIX,adm.52swine.com,reject
 HOST-SUFFIX,adm.baidu.com,reject
 HOST-SUFFIX,adm.cloud.cnfol.com,reject
-HOST-SUFFIX,adm.easou.com,reject
 HOST-SUFFIX,adm.funshion.com,reject
-HOST-SUFFIX,adm.ps.easou.com,reject
 HOST-SUFFIX,adm.xmfish.com,reject
 HOST-SUFFIX,adp.atm.youku.com,reject
 HOST-SUFFIX,adp.cnool.net,reject
@@ -582,7 +579,6 @@ HOST-SUFFIX,appwall.tv2phone.cn,reject
 HOST-SUFFIX,aqc.gucheng.com,reject
 HOST-SUFFIX,as1.m.hao123.com,reject
 HOST-SUFFIX,as1.wenku.baidu.com,reject
-HOST-SUFFIX,assets.ps.easou.com,reject
 HOST-SUFFIX,assp.sohu.com,reject
 HOST-SUFFIX,astat.bugly.qq.com,reject
 HOST-SUFFIX,atiws.aipai.com,reject
@@ -807,6 +803,7 @@ HOST-SUFFIX,dytuj6zs26.com,reject
 HOST-SUFFIX,e-stat.huya.com,reject
 HOST-SUFFIX,eap.big5.enorth.com.cn,reject
 HOST-SUFFIX,eap.enorth.com.cn,reject
+HOST-SUFFIX,easou.com,reject
 HOST-SUFFIX,ebp.renren.com,reject
 HOST-SUFFIX,ecpm.tanx.com,reject
 HOST-SUFFIX,eduad.baidu.com,reject
@@ -905,6 +902,7 @@ HOST-SUFFIX,gsols.edm.globalsources.com,reject
 HOST-SUFFIX,gt.duowan.com,reject
 HOST-SUFFIX,gt.yy.com,reject
 HOST-SUFFIX,guang1.zhakao.cn,reject
+HOST-SUFFIX,gvje.cn,reject
 HOST-SUFFIX,gw7jpuouik.com,reject
 HOST-SUFFIX,gxb.mmstat.com,reject
 HOST-SUFFIX,gxqzz.7766.org,reject
@@ -1001,6 +999,7 @@ HOST-SUFFIX,jscode.jbzj.com,reject
 HOST-SUFFIX,jun01.oss-cn-beijing.aliyuncs.com,reject
 HOST-SUFFIX,jy135.com,reject
 HOST-SUFFIX,k6d.falang.net,reject
+HOST-SUFFIX,kacq.cn,reject
 HOST-SUFFIX,kfjbitxzlhijfcenxejc.top,reject
 HOST-SUFFIX,kmqianneng66.com,reject
 HOST-SUFFIX,kpshx.douguo.com,reject
@@ -1272,8 +1271,6 @@ HOST-SUFFIX,tefbawbee.top,reject
 HOST-SUFFIX,thetestpage.39.net,reject
 HOST-SUFFIX,tiexing.com,reject
 HOST-SUFFIX,tiqcdn.com,reject
-HOST-SUFFIX,tjlog.easou.com,reject
-HOST-SUFFIX,tjlog.ps.easou.com,reject
 HOST-SUFFIX,tkll12131nb.com,reject
 HOST-SUFFIX,tmea116.oss-cn-beijing.aliyuncs.com,reject
 HOST-SUFFIX,tmkfjbitxzlhijfcenxe.top,reject
@@ -1350,6 +1347,7 @@ HOST-SUFFIX,valt.atm.youku.com,reject
 HOST-SUFFIX,vamaker.com,reject
 HOST-SUFFIX,vd.l.qq.com,reject
 HOST-SUFFIX,vd6.l.qq.com,reject
+HOST-SUFFIX,vdxu.cn,reject
 HOST-SUFFIX,verboten84.top,reject
 HOST-SUFFIX,vertigo52.top,reject
 HOST-SUFFIX,vesuvinaqueity.top,reject
@@ -1407,6 +1405,7 @@ HOST-SUFFIX,xiaoshuoyun.cn,reject
 HOST-SUFFIX,xiongyin.com,reject
 HOST-SUFFIX,xiyouence.com,reject
 HOST-SUFFIX,xjkugh.waterdropfilter.com,reject
+HOST-SUFFIX,xkum.cn,reject
 HOST-SUFFIX,xpjcg.oss-accelerate.aliyuncs.com,reject
 HOST-SUFFIX,xs.houyi.baofeng.net,reject
 HOST-SUFFIX,xsyhy.cn,reject
